@@ -2,6 +2,7 @@ import type { LumiContext } from '@duxweb/lumi'
 import type { SelectionExtra, TableSelection } from '@duxweb/lumi-ui'
 import type { PropsWithChildren, ReactElement, MouseEvent as ReactMouseEvent, ReactNode } from 'react'
 import type { AdminApp, AdminEventHandler, AdminRoute } from '../../catalog.js'
+import type { AdminMenuPageItem } from '../../menu.js'
 import type { AdminColorModeValue } from '../colorMode.js'
 import type {
   AdminIdentity,
@@ -13,6 +14,8 @@ import { executeAuthAction, useChangeLocale, useClient, useIdentity, useLocale, 
 import { LumiSelectionExtras } from '@duxweb/lumi-ui'
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore } from 'react'
 import { matchPath, useHref, useLocation, useNavigate } from 'react-router'
+import { flattenAdminMenuPages, resolveAdminLabel } from '../../menu.js'
+import { useAssistantSessionRequests } from '../assistant-session.js'
 import { AdminColorModeProvider, readStoredColorMode, useAdminColorMode, writeStoredLocale } from '../colorMode.js'
 import { buildModules, groupMenu } from '../menu.js'
 import { findAdminRouteMatch, findBestAdminPath } from '../routeMatch.js'
@@ -116,7 +119,7 @@ export interface ShellMenuBadge {
 const ShellContext = createContext<ShellInternalContextValue | null>(null)
 
 // Hidden routes still provide labels for open pages without becoming menu items.
-export const AdminRouteLabelsContext = createContext<readonly Pick<AdminRoute, 'path' | 'menu'>[]>([])
+export const AdminRouteLabelsContext = createContext<readonly Pick<AdminRoute, 'name' | 'path' | 'menu'>[]>([])
 
 function isColorMode(value: unknown): value is ShellColorModePreference {
   return value === 'light' || value === 'dark' || value === 'system'
@@ -235,8 +238,37 @@ function reducer(state: ShellState, action: ShellAction): ShellState {
   }
 }
 
-export function findLongestMenuItem(items: readonly LumiAdminMenuItem[], pathname: string): LumiAdminMenuItem | undefined {
-  return findBestAdminPath(items, pathname)
+function findLongestMenuItem(
+  items: readonly LumiAdminMenuItem[],
+  pathname: string,
+  routeName?: string,
+): AdminMenuPageItem | undefined {
+  return findBestAdminPath(flattenAdminMenuPages(items), pathname, routeName ? { routeName } : undefined)
+}
+
+function firstMenuPagePath(
+  items: readonly LumiAdminMenuItem[],
+): string | undefined {
+  return flattenAdminMenuPages(items)[0]?.path
+}
+
+function findMenuDirectoryAncestors(
+  items: readonly LumiAdminMenuItem[],
+  pageName: string,
+): Extract<LumiAdminMenuItem, { type: 'directory' }>[] {
+  for (const item of items) {
+    if (item.type !== 'directory')
+      continue
+    if (
+      flattenAdminMenuPages(item.children).some(
+        page => page.name === pageName,
+      )
+    ) {
+      const nested = findMenuDirectoryAncestors(item.children, pageName)
+      return [item, ...nested]
+    }
+  }
+  return []
 }
 
 function pathnameOf(path: string): string {
@@ -331,30 +363,68 @@ function LumiAdminShellProviderContent(props: LumiAdminShellProviderProps & { co
   const [state, dispatch] = useReducer(reducer, { tabsKey, preferencesKey, assistantDefaultOpen: props.assistantDefaultOpen ?? true }, initialState)
   const menu = useMemo(() => {
     // Items without a group or module share one, named in the reader's language.
-    const workspace = { name: 'workspace', label: translate('lumi.admin.workspace', undefined, 'Workspace'), icon: 'layout-grid' }
-    return props.menu.map(item => ({
+    const workspace = {
+      name: 'workspace',
+      label: translate('lumi.admin.workspace', undefined, 'Workspace'),
+      icon: 'layout-grid',
+    }
+    // Text entered for the reader's language wins over the message key; see resolveAdminLabel.
+    const localize = (item: LumiAdminMenuItem): LumiAdminMenuItem => ({
       ...item,
-      label: item.labelKey ? translate(item.labelKey, undefined, item.label) : item.label,
-      group: item.group ? { ...item.group, label: item.group.labelKey ? translate(item.group.labelKey, undefined, item.group.label) : item.group.label } : workspace,
-      module: item.module ? { ...item.module, label: item.module.labelKey ? translate(item.module.labelKey, undefined, item.module.label) : item.module.label } : workspace,
-    }))
+      label: resolveAdminLabel(item, locale, translate),
+      group: item.group
+        ? { ...item.group, label: resolveAdminLabel(item.group, locale, translate) }
+        : workspace,
+      module: item.module
+        ? { ...item.module, label: resolveAdminLabel(item.module, locale, translate) }
+        : workspace,
+      ...(item.type === 'directory'
+        ? { children: item.children.map(localize) }
+        : {}),
+    })
+    return props.menu.map(localize)
   }, [props.menu, translate, locale])
   const groups = useMemo(() => groupMenu(menu), [menu])
   const modules = useMemo(() => buildModules(menu), [menu])
-  const allItems = useMemo(() => groups.flatMap(group => group.items), [groups])
-  const routePatterns = useMemo(
-    () => (props.routePatterns ?? allItems.map(item => item.path)).map(path => ({ path })),
-    [allItems, props.routePatterns],
+  const allItems = useMemo(
+    () => groups.flatMap(group => group.items),
+    [groups],
   )
-  const activeItem = findLongestMenuItem(allItems, location.pathname)
+  const pageItems = useMemo(() => flattenAdminMenuPages(allItems), [allItems])
+  const routePatterns = useMemo(
+    () =>
+      (props.routePatterns ?? pageItems.map(item => item.path)).map(
+        path => ({ path }),
+      ),
+    [pageItems, props.routePatterns],
+  )
+  const activeRoute = findAdminRouteMatch(routeLabels, location.pathname)
+  const activeItem = findLongestMenuItem(allItems, location.pathname, activeRoute?.name)
   const activeModule = activeItem
-    ? modules.find(module => module.groups.some(group => group.items.some(item => item.path === activeItem.path)))
+    ? modules.find(module =>
+        module.groups.some(group =>
+          flattenAdminMenuPages(group.items).some(
+            item => item.path === activeItem.path,
+          ),
+        ),
+      )
     : undefined
   const activeGroup = activeItem
-    ? (activeModule?.groups.find(group => group.items.some(item => item.path === activeItem.path))
-      ?? groups.find(group => group.items.some(item => item.path === activeItem.path)))
+    ? (activeModule?.groups.find(group =>
+        flattenAdminMenuPages(group.items).some(
+          item => item.path === activeItem.path,
+        ),
+      )
+      ?? groups.find(group =>
+        flattenAdminMenuPages(group.items).some(
+          item => item.path === activeItem.path,
+        ),
+      ))
     : undefined
-  const homePath = allItems[0]?.path ?? '/'
+  const homePath = pageItems[0]?.path ?? '/'
+  const activeDirectories = activeItem
+    ? findMenuDirectoryAncestors(allItems, activeItem.name)
+    : []
   const sanitizedTabs = useMemo(() => sanitizeTabs(state.tabs, routePatterns, homePath), [homePath, routePatterns, state.tabs])
   const mobileTrigger = useRef<HTMLButtonElement | null>(null)
   const mobileFocusTarget = useRef<'main' | 'trigger' | undefined>(undefined)
@@ -396,6 +466,14 @@ function LumiAdminShellProviderContent(props: LumiAdminShellProviderProps & { co
     return () => setAssistantHides(count => count - 1)
   }, [])
   const assistantAvailable = assistantConfigured && assistantHides === 0
+  // A conversation asked for from elsewhere (a notice) opens the closed panel;
+  // the panel itself then switches to it.
+  const assistantShownRef = useRef(state.assistantOpen)
+  assistantShownRef.current = state.assistantOpen
+  useAssistantSessionRequests(useCallback(() => {
+    if (assistantConfigured && !assistantShownRef.current)
+      dispatch({ type: 'toggle-assistant' })
+  }, [assistantConfigured]))
   useEffect(() => {
     if (typeof window !== 'undefined') {
       writeJson('localStorage', preferencesKey, {
@@ -453,8 +531,8 @@ function LumiAdminShellProviderContent(props: LumiAdminShellProviderProps & { co
 
   // The agent bridge reads where the reader is and the pages the menu offers,
   // and opens them through the Shell, so nothing is declared per route.
-  const agentRoutes = useRef({ items: allItems, active: activeItem, pathname: location.pathname, go, workspace: currentWorkspace })
-  agentRoutes.current = { items: allItems, active: activeItem, pathname: location.pathname, go, workspace: currentWorkspace }
+  const agentRoutes = useRef({ items: pageItems, active: activeItem, pathname: location.pathname, go, workspace: currentWorkspace })
+  agentRoutes.current = { items: pageItems, active: activeItem, pathname: location.pathname, go, workspace: currentWorkspace }
   const bridge = context.agentBridge
   useEffect(() => bridge?.registerNavigation({
     current: () => {
@@ -553,11 +631,13 @@ function LumiAdminShellProviderContent(props: LumiAdminShellProviderProps & { co
   // A path's name, as its tab and the browser title show it: the route's or
   // menu item's label, followed by the route parameters it was opened with.
   const labelFor = (path: string): string => {
-    const item = findLongestMenuItem(allItems, path)
     const route = findAdminRouteMatch(routeLabels, path)
-    const source = route?.menu ?? item
+    const item = findLongestMenuItem(allItems, path, route?.name)
+    // A menu entry on this very route names it (its text may be entered per language); a route
+    // below one, such as an edit page, keeps its own name.
+    const source = item && route && item.path === route.path ? item : route?.menu ?? item
     const label = source
-      ? source.labelKey ? translate(source.labelKey, undefined, source.label) : source.label
+      ? resolveAdminLabel(source, locale, translate)
       : (path === '/' ? translate('lumi.admin.dashboard', undefined, 'Dashboard') : path.slice(1))
     const params = route ? Object.values(matchPath(route.path, path)?.params ?? {}).filter(Boolean) : []
     return params.length > 0 ? `${label} · ${params.join(' / ')}` : label
@@ -580,9 +660,31 @@ function LumiAdminShellProviderContent(props: LumiAdminShellProviderProps & { co
       group: activeGroup,
       module: activeModule,
       breadcrumbs: [
-        activeModule ? { key: `module:${activeModule.name}`, label: activeModule.label, path: activeModule.groups[0]?.items[0]?.path } : undefined,
-        activeGroup ? { key: `group:${activeGroup.name}`, label: activeGroup.label, path: activeGroup.items[0]?.path } : undefined,
-        activeItem ? { key: `item:${activeItem.name}`, label: activeItem.label, path: activeItem.path } : undefined,
+        activeModule
+          ? {
+              key: `module:${activeModule.name}`,
+              label: activeModule.label,
+              path: firstMenuPagePath(activeModule.groups[0]?.items ?? []),
+            }
+          : undefined,
+        activeGroup
+          ? {
+              key: `group:${activeGroup.name}`,
+              label: activeGroup.label,
+              path: firstMenuPagePath(activeGroup.items),
+            }
+          : undefined,
+        ...activeDirectories.map(item => ({
+          key: `directory:${item.name}`,
+          label: item.label,
+        })),
+        activeItem
+          ? {
+              key: `item:${activeItem.name}`,
+              label: activeItem.label,
+              path: activeItem.path,
+            }
+          : undefined,
       ].filter(breadcrumb => breadcrumb !== undefined),
     },
     navigation: {
@@ -653,6 +755,7 @@ function LumiAdminShellProviderContent(props: LumiAdminShellProviderProps & { co
       logout,
     },
   }), [
+    activeDirectories,
     activeGroup,
     activeItem,
     activeModule,
@@ -747,6 +850,13 @@ export function useShell(): ShellContextValue {
   if (!context)
     throw new Error('[lumi-admin] useShell must be used within LumiAdminShellProvider')
   return context.facade
+}
+
+const NO_LOCALES: readonly { value: string, label: string }[] = []
+
+/** The languages the admin offers, or none outside a shell. */
+export function useShellLocales(): readonly { value: string, label: string }[] {
+  return useContext(ShellContext)?.facade.locale.options ?? NO_LOCALES
 }
 
 export function useShellHeaderEnd(): ReactNode {

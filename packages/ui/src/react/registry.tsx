@@ -15,6 +15,7 @@ import { Children, useMemo } from 'react'
 import { uiComponentDefinitions } from '../catalog/index.js'
 import { LumiActivityFeed } from '../components/activity-feed.js'
 import { LumiAutoComplete } from '../components/autocomplete.js'
+import { LumiAvatarPicker } from '../components/avatar-picker.js'
 import { LumiAvatar, LumiAvatarGroup } from '../components/avatar.js'
 import {
   LumiButton,
@@ -41,7 +42,6 @@ import { LumiHtml, LumiMarkdownContent, LumiProse } from '../components/content.
 import {
   LumiCheckbox,
   LumiCheckboxGroup,
-  LumiImageGrid,
   LumiInput,
   LumiMultiSelect,
   LumiNumberInput,
@@ -51,7 +51,6 @@ import {
   LumiSwitch,
   LumiTagsInput,
   LumiTextarea,
-  LumiUpload,
 } from '../components/controls.js'
 import { LumiDatePicker, LumiDateRangePicker, LumiDateTimePicker, LumiTimePicker } from '../components/datetime.js'
 import { LumiAlert, LumiBadge, LumiDescriptionList, LumiPagination, LumiTable, LumiText } from '../components/display.js'
@@ -65,6 +64,7 @@ import {
 import { LumiForm, LumiFormField } from '../components/form.js'
 import { LumiIconPicker } from '../components/icon-picker.js'
 import { LumiIframe } from '../components/iframe.js'
+import { LumiInlineEdit } from '../components/inline-edit.js'
 import { LumiInputOTP } from '../components/input-otp.js'
 import { LumiAccordion, LumiMenu, LumiTooltip } from '../components/interactive.js'
 import { LumiKbd } from '../components/kbd.js'
@@ -85,8 +85,9 @@ import { LumiTag, LumiTagGroup } from '../components/tag.js'
 import { LumiTransfer } from '../components/transfer.js'
 import { LumiTreeSelect } from '../components/tree-select.js'
 import { LumiTree } from '../components/tree.js'
+import { LumiImageGrid, LumiUpload } from '../components/upload.js'
 import { LumiIcon } from '../icons.js'
-import { agentRegistryComponents } from './agent-registry.js'
+import { lazyComponent } from './lazy.js'
 import { rowActionsRenderer } from './row-actions.js'
 
 const ICON_SIZE = { sm: 'size-3.5', md: 'size-4', lg: 'size-5' } as const
@@ -169,16 +170,23 @@ const BoundTree = control(LumiTree)
 function TreeBody(args: BaseComponentProps): ReactElement {
   const { props, bindings, emit } = args
   const [expanded, setExpanded] = useBoundProp(props.expandedValue, bindings?.expandedValue)
+  const [, setMoved] = useBoundProp(props.moved, bindings?.moved)
   const tracked = bindings?.expandedValue !== undefined || props.expandedValue !== undefined
+  const { moved: _moved, ...rest } = props
   return (
     <BoundTree
       {...args}
       props={{
-        ...props,
+        ...rest,
         ...(tracked ? { expandedValue: expanded ?? [] } : {}),
         onExpandedChange: (next: unknown) => {
           setExpanded(next)
           emit('expandedChange')
+        },
+        // The bound `moved` holds the move before the page's `move` actions run.
+        onMove: (next: unknown) => {
+          setMoved(next)
+          emit('move')
         },
       }}
     />
@@ -200,9 +208,29 @@ function FormBody({ props, emit, children }: BaseComponentProps): ReactElement {
   )
 }
 
+let agentModule: Promise<typeof import('./agent-registry.js')> | undefined
+const loadAgent = (): Promise<typeof import('./agent-registry.js')> => (agentModule ??= import('./agent-registry.js'))
+
+function lazyAgent(key: keyof typeof import('./agent-registry.js')['agentRegistryComponents']) {
+  const Lazy = lazyComponent<BaseComponentProps<any>>(async () => (await loadAgent()).agentRegistryComponents[key] as ComponentType<BaseComponentProps<any>>)
+  return (context: BaseComponentProps<any>): ReactElement => <Lazy {...context} />
+}
+
 export const { registry: uiRegistry } = defineRegistry(uiCatalog, {
   components: {
-    ...agentRegistryComponents,
+    PromptInput: lazyAgent('PromptInput'),
+    ChatMessage: lazyAgent('ChatMessage'),
+    MessageActions: lazyAgent('MessageActions'),
+    Thinking: lazyAgent('Thinking'),
+    ToolCall: lazyAgent('ToolCall'),
+    Approval: lazyAgent('Approval'),
+    AgentQuestion: lazyAgent('AgentQuestion'),
+    AgentMentionPicker: lazyAgent('AgentMentionPicker'),
+    AgentSessionList: lazyAgent('AgentSessionList'),
+    AgentPlan: lazyAgent('AgentPlan'),
+    ChangeDiff: lazyAgent('ChangeDiff'),
+    ContextChips: lazyAgent('ContextChips'),
+    ChatThread: lazyAgent('ChatThread'),
     Skeleton: ({ props }) => <LumiSkeleton {...props} />,
     Spinner: ({ props }) => <LumiSpinner {...props} />,
     Loading: ({ props }) => <LumiLoading {...props} />,
@@ -298,6 +326,7 @@ export const { registry: uiRegistry } = defineRegistry(uiCatalog, {
     InputOTP: control(LumiInputOTP, { onComplete: 'complete' }),
     SignaturePad: control(LumiSignaturePad),
     IconPicker: control(LumiIconPicker),
+    AvatarPicker: control(LumiAvatarPicker),
     ImageGrid: control(LumiImageGrid),
     Repeater: ({ props, bindings, emit, children }) => {
       const [value, setValue] = useBoundProp(props.value, bindings?.value)
@@ -359,6 +388,22 @@ export const { registry: uiRegistry } = defineRegistry(uiCatalog, {
     },
     Image: ({ props }) => <LumiImage {...props} />,
     Iframe: ({ props }) => <LumiIframe {...props} />,
+    InlineEdit: ({ props, bindings, emit, children }) => {
+      const [value, setValue] = useBoundProp(props.value, bindings?.value)
+      return (
+        <LumiInlineEdit
+          {...props}
+          value={bindings?.value ? value : props.value}
+          onSave={(next) => {
+            setValue(next)
+            emit('change')
+            emit('save')
+          }}
+        >
+          {Children.count(children) ? children : undefined}
+        </LumiInlineEdit>
+      )
+    },
     Lightbox: ({ props, bindings, emit }) => {
       const [open, setOpen] = useBoundProp(props.open, bindings?.open)
       const [index, setIndex] = useBoundProp(props.index, bindings?.index)
@@ -454,12 +499,22 @@ export const { registry: uiRegistry } = defineRegistry(uiCatalog, {
         props.selectedKeys,
         bindings?.selectedKeys,
       )
+      const [expandedKeys, setExpandedKeys] = useBoundProp(
+        props.expandedKeys,
+        bindings?.expandedKeys,
+      )
       const { activeRow, activeAction, ...rest } = props
       return (
         <LumiTable
           {...rest}
           sorters={sorters}
           selectedKeys={selectedKeys}
+          // Left uncontrolled unless bound, so `defaultExpandDepth` applies.
+          expandedKeys={bindings?.expandedKeys ? expandedKeys : props.expandedKeys}
+          onExpandedChange={(value) => {
+            setExpandedKeys(value)
+            emit('expandedChange')
+          }}
           onSort={(value) => {
             setSorters(value)
             emit('sort')

@@ -61,6 +61,18 @@ const dataProvider: DataProvider = {
 }
 
 describe('upload runtime', () => {
+  it('lets a field replace the host ticket transport with a multipart endpoint', async () => {
+    vi.stubGlobal('XMLHttpRequest', UploadXhr)
+    const inherited = { sign: { url: '/upload/sign', complete: '/upload/complete' } }
+    const options = mergeUploadOptions(inherited, {}, { url: '/knowledge/documents', data: { knowledge_base_id: 3 } })
+    expect(options.sign).toBeUndefined()
+    await uploadFiles(createLumi({ dataProvider }), new File(['Document'], 'notes.txt'), options)
+    expect(UploadXhr.instance?.url).toBe('https://api.example.com/v1/knowledge/documents')
+    expect(UploadXhr.instance?.body?.get('knowledge_base_id')).toBe('3')
+    expect(mergeUploadOptions(inherited, { url: '/custom' }, {}).sign).toBeUndefined()
+    expect(mergeUploadOptions(inherited, {}, { sign: { url: '/private/sign' } }).sign?.url).toBe('/private/sign')
+  })
+
   afterEach(() => {
     vi.unstubAllGlobals()
     UploadXhr.instance = undefined

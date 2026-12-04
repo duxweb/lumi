@@ -4,6 +4,7 @@ import type { AgentSessionComponentProps } from '../catalog/agent.js'
 import type {
   AgentApprovalMode,
   AgentChatMessage,
+  AgentChatPart,
   AgentChatSession,
   AgentChatSnapshot,
   AgentChunk,
@@ -99,6 +100,17 @@ function messagesOf(data: unknown): AgentChatMessage[] {
  * the auth provider's error handling like any other Lumi request. One session
  * serves the hook and the JSON AgentSession component.
  */
+const READ_ONLY_SERVER_TOOLS = new Set(['admin.api.list', 'admin.api.get', 'skill.load', 'knowledge.search'])
+
+function hasServerMutation(parts: readonly AgentChatPart[], clientTools: Record<string, unknown>): boolean {
+  return parts.some(part =>
+    part.type === 'tool-call'
+    && part.status === 'success'
+    && !Object.hasOwn(clientTools, part.toolName)
+    && !READ_ONLY_SERVER_TOOLS.has(part.toolName),
+  )
+}
+
 export function useAgentChat(options: UseAgentChatOptions = {}): AgentChat {
   const lumi = useLumi()
   const queryClient = useQueryClient()
@@ -148,6 +160,11 @@ export function useAgentChat(options: UseAgentChatOptions = {}): AgentChat {
         const { resource, dataProviderName } = latest.current
         if (resource)
           void invalidateResourceQueries(queryClient, lumi, resource, dataProviderName).catch(() => {})
+        if (hasServerMutation(event.message.parts, bridge()?.tools() ?? {})) {
+          void queryClient.invalidateQueries({ queryKey: ['lumi'], refetchType: 'active' }).catch(() => {})
+          if (typeof window !== 'undefined')
+            window.dispatchEvent(new CustomEvent('lumi:data-mutated', { detail: { sessionId: event.sessionId } }))
+        }
         latest.current.onFinish?.(event)
       },
     })

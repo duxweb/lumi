@@ -11,7 +11,7 @@ import { Timeline, TimelineRow } from './timeline.js'
 interface HostProps { 'className'?: string, 'data-testid'?: string, 'aria-label'?: string, 'children'?: ReactNode }
 
 /** The icon of a tool row: a spinner while it runs, a clock while queued, an alert when it failed, else the tool's own icon. */
-export function ToolRowIcon({ status, icon }: { status: AgentToolStatus, icon?: string | undefined }): ReactElement {
+function ToolRowIcon({ status, icon }: { status: AgentToolStatus, icon?: string | undefined }): ReactElement {
   const Icon = useOutlineIcon(icon) ?? WrenchIcon
   if (status === 'running')
     return <SpinnerGlyph size="sm" tone="muted" />

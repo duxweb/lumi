@@ -3,12 +3,13 @@ import type { DateRange, Matcher } from 'react-day-picker'
 import type { ControlAppearance, DatePickerProps, DateRangePickerProps, DateTimePickerProps, Size, TimePickerProps } from '../catalog/types-public.js'
 import { format, isSameDay, isValid, parseISO } from 'date-fns'
 import { useLayoutEffect, useRef, useState } from 'react'
-import { CalendarIcon, ClockIcon } from '../icons.js'
+import { CalendarIcon, ClockIcon, XIcon } from '../icons.js'
 import { Button } from '../internal/shadcn/button.js'
 import { Calendar } from '../internal/shadcn/calendar.js'
 import { Popover, PopoverContent, PopoverTrigger } from '../internal/shadcn/popover.js'
 import { cn } from '../internal/utils.js'
 import { CHOICE_CLASS, CONTENT_PANEL_CLASS, CONTROL_HEIGHT, FIELD_PLACEHOLDER_CLASS, FIELD_TRIGGER_CLASS, MENU_PANEL_CLASS, OPTION_CLASS, useControllableValue } from './control.js'
+import { useFieldPlaceholder } from './field-placeholder.js'
 import { useUiText } from './text.js'
 
 interface HostProps { 'className'?: string, 'children'?: ReactNode, 'data-testid'?: string, 'aria-label'?: string, 'aria-describedby'?: string, 'id'?: string }
@@ -56,20 +57,24 @@ interface TriggerProps extends HostProps {
   readonly?: boolean | undefined
   invalid?: boolean | undefined
   ariaLabel?: string | undefined
+  /** Shows a clear button while there is a value; it calls `onClear`. */
+  clearable?: boolean | undefined
+  onClear?: (() => void) | undefined
 }
 
 /**
  * Pickers open from a field-shaped button: left-aligned like an Input, full
  * width, and muted while it only shows the placeholder.
  */
-function PickerTrigger({ icon: Icon, text, placeholder, size, appearance = 'outline', disabled, readonly, invalid, ariaLabel, className, id, ...rest }: TriggerProps): ReactElement {
-  return (
+function PickerTrigger({ icon: Icon, text, placeholder, size, appearance = 'outline', disabled, readonly, invalid, ariaLabel, clearable, onClear, className, id, ...rest }: TriggerProps): ReactElement {
+  const { t } = useUiText()
+  const trigger = (
     <PopoverTrigger asChild>
       <Button
         id={id}
         type="button"
         variant="outline"
-        className={cn('w-full min-w-0 justify-start px-inset-md font-normal tabular-nums', FIELD_TRIGGER_CLASS, CONTROL_HEIGHT[size ?? 'md'], !text && FIELD_PLACEHOLDER_CLASS, className)}
+        className={cn('w-full min-w-0 justify-start px-inset-md font-normal tabular-nums', FIELD_TRIGGER_CLASS, CONTROL_HEIGHT[size ?? 'md'], !text && FIELD_PLACEHOLDER_CLASS, clearable ? 'pe-8' : className)}
         disabled={disabled || readonly}
         aria-label={ariaLabel}
         aria-invalid={invalid}
@@ -83,11 +88,26 @@ function PickerTrigger({ icon: Icon, text, placeholder, size, appearance = 'outl
       </Button>
     </PopoverTrigger>
   )
+  // The wrapper is there whenever the picker may clear, so the trigger keeps
+  // its node (and focus) as the value comes and goes.
+  if (!clearable)
+    return trigger
+  return (
+    <div className={cn('relative w-full min-w-0', className)} data-slot="picker-field">
+      {trigger}
+      {text && (
+        <Button type="button" variant="ghost" size="icon-xs" className="absolute top-1/2 right-1.5 -translate-y-1/2 text-muted-foreground" disabled={disabled || readonly} aria-label={t('lumi.common.clear', 'Clear')} onClick={onClear}>
+          <XIcon />
+        </Button>
+      )}
+    </div>
+  )
 }
 
 /** The popover sizes to its picker instead of shadcn's fixed 18rem. */
 
-export function LumiDatePicker(props: DatePickerProps & HostProps): ReactElement {
+export function LumiDatePicker(given: DatePickerProps & HostProps): ReactElement {
+  const props = useFieldPlaceholder(given, 'select')
   const { t } = useUiText()
   const { value, defaultValue = '', onChange, min, max, captionLayout, placeholder = t('lumi.date.pick', 'Pick a date'), name, ...trigger } = props
   const [selected, setSelected] = useControllableValue(value, defaultValue, next => onChange?.(next || null))
@@ -96,7 +116,7 @@ export function LumiDatePicker(props: DatePickerProps & HostProps): ReactElement
   return (
     <Popover open={open} onOpenChange={setOpen}>
       {name && <input type="hidden" name={name} value={selected ?? ''} disabled={props.disabled} />}
-      <PickerTrigger {...trigger} icon={CalendarIcon} text={date && format(date, DATE)} placeholder={placeholder} />
+      <PickerTrigger {...trigger} icon={CalendarIcon} text={date && format(date, DATE)} placeholder={placeholder} onClear={() => setSelected('')} />
       <PopoverContent align="start" className={CONTENT_PANEL_CLASS}>
         <Calendar
           mode="single"
@@ -211,7 +231,8 @@ function TimeColumns({ value, step, seconds, min, max, onPick, fill }: TimeColum
   )
 }
 
-export function LumiTimePicker(props: TimePickerProps & HostProps): ReactElement {
+export function LumiTimePicker(given: TimePickerProps & HostProps): ReactElement {
+  const props = useFieldPlaceholder(given, 'select')
   const { t } = useUiText()
   const { value, defaultValue = '', onChange, min, max, step = 5, seconds = false, placeholder = t('lumi.time.pick', 'Pick a time'), name, ...trigger } = props
   const [selected, setSelected] = useControllableValue(value, defaultValue, next => onChange?.(next || null))
@@ -221,7 +242,7 @@ export function LumiTimePicker(props: TimePickerProps & HostProps): ReactElement
   return (
     <Popover open={open} onOpenChange={setOpen}>
       {name && <input type="hidden" name={name} value={selected ?? ''} disabled={props.disabled} />}
-      <PickerTrigger {...trigger} icon={ClockIcon} text={time && formatTime(time, seconds)} placeholder={placeholder} />
+      <PickerTrigger {...trigger} icon={ClockIcon} text={time && formatTime(time, seconds)} placeholder={placeholder} onClear={() => setSelected('')} />
       <PopoverContent align="start" className={cn(MENU_PANEL_CLASS, 'min-w-0')}>
         <TimeColumns
           value={time}
@@ -240,9 +261,10 @@ export function LumiTimePicker(props: TimePickerProps & HostProps): ReactElement
   )
 }
 
-export function LumiDateTimePicker(props: DateTimePickerProps & HostProps): ReactElement {
+export function LumiDateTimePicker(given: DateTimePickerProps & HostProps): ReactElement {
+  const props = useFieldPlaceholder(given, 'select')
   const { t } = useUiText()
-  const { value, defaultValue = '', onChange, min, max, step = 5, seconds = false, captionLayout, placeholder = t('lumi.dateTime.pick', 'Pick a date and time'), name, ...trigger } = props
+  const { value, defaultValue = '', valueFormat, onChange, min, max, step = 5, seconds = false, captionLayout, placeholder = t('lumi.dateTime.pick', 'Pick a date and time'), name, ...trigger } = props
   const [selected, setSelected] = useControllableValue(value, defaultValue, next => onChange?.(next || null))
   const [open, setOpen] = useState(false)
   const date = validDate(selected)
@@ -257,7 +279,7 @@ export function LumiDateTimePicker(props: DateTimePickerProps & HostProps): Reac
   const timeMax = maxDate && isSameDay(shownDay, maxDate) ? parts(maxDate) : undefined
   // A value written with an offset (`…Z`, `…+08:00`) is an instant and goes
   // back as one, in UTC; one written without is wall-clock time and stays so.
-  const zoned = ZONED_RE.test(selected ?? '')
+  const zoned = valueFormat === 'iso' || (valueFormat !== 'local' && ZONED_RE.test(selected ?? ''))
   const commit = (day: Date, time: TimeParts): void => {
     let next = new Date(day)
     next.setHours(time.hour, time.minute, time.second, 0)
@@ -271,7 +293,7 @@ export function LumiDateTimePicker(props: DateTimePickerProps & HostProps): Reac
   return (
     <Popover open={open} onOpenChange={setOpen}>
       {name && <input type="hidden" name={name} value={selected ?? ''} disabled={props.disabled} />}
-      <PickerTrigger {...trigger} icon={CalendarIcon} text={date && format(date, seconds ? `${DATE} HH:mm:ss` : `${DATE} HH:mm`)} placeholder={placeholder} />
+      <PickerTrigger {...trigger} icon={CalendarIcon} text={date && format(date, seconds ? `${DATE} HH:mm:ss` : `${DATE} HH:mm`)} placeholder={placeholder} onClear={() => setSelected('')} />
       <PopoverContent align="start" collisionPadding={8} className={cn(CONTENT_PANEL_CLASS, FIT_VIEWPORT_CLASS)}>
         <div data-slot="datetime-panel">
           <Calendar
@@ -305,7 +327,8 @@ export function LumiDateTimePicker(props: DateTimePickerProps & HostProps): Reac
 
 const ordered = (left: Date, right: Date): DateRange => left <= right ? { from: left, to: right } : { from: right, to: left }
 
-export function LumiDateRangePicker(props: DateRangePickerProps & HostProps): ReactElement {
+export function LumiDateRangePicker(given: DateRangePickerProps & HostProps): ReactElement {
+  const props = useFieldPlaceholder(given, 'select')
   const { t } = useUiText()
   const { value, defaultValue = [], onChange, min, max, presets, months = 2, captionLayout, placeholder = t('lumi.dateRange.pick', 'Pick a date range'), name, ...trigger } = props
   const [selected, setSelected] = useControllableValue<readonly string[]>(value, defaultValue, next => onChange?.(next.length ? [...next] : null))
@@ -330,7 +353,7 @@ export function LumiDateRangePicker(props: DateRangePickerProps & HostProps): Re
       }}
     >
       {name && <input type="hidden" name={name} value={selected.join(',')} disabled={props.disabled} />}
-      <PickerTrigger {...trigger} icon={CalendarIcon} text={text} placeholder={placeholder} />
+      <PickerTrigger {...trigger} icon={CalendarIcon} text={text} placeholder={placeholder} onClear={() => setSelected([])} />
       <PopoverContent align="start" collisionPadding={8} className={cn(CONTENT_PANEL_CLASS, FIT_VIEWPORT_CLASS)}>
         <div data-slot="date-range-panel">
           {presets?.length

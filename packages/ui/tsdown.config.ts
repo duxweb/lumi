@@ -1,7 +1,7 @@
 import { defineLumiPackage } from '../../config/tsdown.base.ts'
 
 export default defineLumiPackage({
-  entry: { index: 'src/index.ts', catalog: 'src/catalog.ts', charts: 'src/charts.tsx' },
+  entry: { index: 'src/index.ts', catalog: 'src/catalog.ts', charts: 'src/charts.tsx', agent: 'src/agent.tsx' },
   sourcemap: true,
   outputOptions: {
     // The editor chunk imports the highlighter statically, and each editor
@@ -9,6 +9,18 @@ export default defineLumiPackage({
     // imports get re-export facades. A `code-` prefix keeps the size budget's
     // `highlight-*`, `grammar-*` and `language-*` patterns on the one chunk
     // that holds each piece of code.
-    chunkFileNames: chunk => chunk.isDynamicEntry && chunk.facadeModuleId?.includes('/src/code/') && !chunk.moduleIds.includes(chunk.facadeModuleId) ? 'code-[name]-[hash].js' : '[name]-[hash].js',
+    chunkFileNames: (chunk) => {
+      if (chunk.isDynamicEntry && chunk.facadeModuleId && !chunk.moduleIds.includes(chunk.facadeModuleId)) {
+        if (chunk.facadeModuleId.includes('/src/code/'))
+          return 'code-[name]-[hash].js'
+        if (chunk.facadeModuleId.includes('/src/react/agent-registry'))
+          return 'lazy-[name]-[hash].js'
+      }
+      if (!chunk.isDynamicEntry && chunk.name === 'code')
+        return 'code-shared-[hash].js'
+      if (!chunk.isDynamicEntry && chunk.name === 'agent')
+        return 'agent-catalog-[hash].js'
+      return '[name]-[hash].js'
+    },
   },
 })

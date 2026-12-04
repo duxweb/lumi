@@ -50,5 +50,6 @@ description: "保存表单：先校验页面状态里的表单值，等业务校
 | `resultPath` | 把保存结果 `{ data }` 写进页面状态的路径。 | `string` |
 | `valuesPath`（必填） | 表单值在页面状态里的路径，如 `/form`。 | `string` |
 | `validationPath` | 保存状态写进页面状态的路径：`{ pending, valid, errors, fieldErrors }`。省略时写在内部路径里。 | `string` |
+| `fields` | 只校验并提交这些字段名，用于设置卡片按改动字段局部保存。 | `string[]` |
 | `rules` | 业务校验规则，交给注册的 Validator；没有注册 Validator 时不要写。 | `unknown` |
 | `successState` | 保存成功后写入的状态，键是状态路径，如 `{ "/drawer/open": false }`。 | `object` |

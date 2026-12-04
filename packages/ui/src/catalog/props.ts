@@ -4,6 +4,7 @@ import type { uiComponentDefinitions } from './definitions.js'
 import type { FilterModel } from './filter'
 import type * as FormControlsPlus from './form-controls-plus-props.js'
 import type { TextTranslator, TextValue } from './text'
+import type { TreeMove } from './tree.js'
 
 type Sorter = NonNullable<z.input<typeof uiComponentDefinitions.Table.props>['sorters']>[number]
 
@@ -39,6 +40,8 @@ export interface Option {
   avatar?: string
   /** Square thumbnail image. */
   image?: string
+  /** Leading icon name from the Lumi icon set. */
+  icon?: string
 }
 
 export interface TableAction {
@@ -59,12 +62,36 @@ export interface TableColumn {
    * `code` is a machine identifier — a SKU, a reference, an id. It reads in a
    * monospace face and steps back, because nobody scans it for meaning; they
    * scan it for a match.
+   *
+   * `switch` shows a boolean as a switch, which the reader flips in the row
+   * when the column is `editable`.
    */
-  kind?: 'text' | 'code' | 'badge' | 'tags' | 'entity' | 'date' | 'datetime' | 'currency' | 'actions'
+  kind?: 'text' | 'code' | 'badge' | 'tags' | 'entity' | 'date' | 'datetime' | 'currency' | 'switch' | 'actions'
+  /**
+   * Lets the reader change the value in its cell: click the text to type a
+   * new one, or pick from `options`. The host saves the change.
+   */
+  editable?: boolean
+  /** Control used when an `editable` cell opens: `text`, `number`, or `select`. */
+  editor?: 'text' | 'number' | 'select'
+  /**
+   * A row field that, when truthy, locks that row's cell against editing,
+   * e.g. the switch of the account that is signed in.
+   */
+  lockedField?: string
+  /**
+   * Starts out of view. A host with a column menu, such as a list page, lets
+   * the reader show it; an id is the usual case.
+   */
+  hidden?: boolean
+  /** Choices of an editable cell, which then edits as a select. */
+  options?: { label: string, value: string | number | boolean }[]
   valueMap?: Record<string, string>
   toneMap?: Record<string, BadgeTone>
   descriptionField?: string
   imageField?: string
+  iconField?: string
+  colorField?: string
   /**
    * Reads the displayed text from another field of the row while `field` keeps
    * the code that `toneMap` colours, e.g. `Overdue 26h` over an `overdue` state.
@@ -81,7 +108,16 @@ export interface TableColumn {
    * widening the table. Narrow tables keep it readable and scroll instead.
    */
   wrap?: boolean
-  /** `entity` columns without an image lead with the name's initial in a disc. */
+  /**
+   * Keeps the column in view while a wide table scrolls sideways: `left` pins
+   * it to the start edge, `right` to the end. Pinned columns gather at their
+   * edge in their own order and stack without overlapping; give them a
+   * `width` so the scrolling columns keep their room.
+   */
+  fixed?: 'left' | 'right'
+  /** The row is a person: their avatar beside the name. */
+  avatar?: boolean
+  /** Same as `avatar`. */
   initials?: boolean
   /** ISO 4217 code for `currency` columns. Without it the amount is formatted as a plain decimal. */
   currency?: string
@@ -91,6 +127,10 @@ export interface TableColumn {
 export interface Tab {
   label: string
   value: string
+  /** A registered or HugeIcons icon name shown before the label. */
+  icon?: string
+  /** One line under the label, shown when the tabs are a vertical list. */
+  description?: string
   disabled?: boolean
   content?: string
 }
@@ -192,8 +232,12 @@ export interface CascaderOption {
   value: OptionValue
   disabled?: boolean | undefined
   icon?: string | undefined
+  /** A short note drawn after the label (Tree). */
+  tag?: string | undefined
   /** With no `children`, a node that is not a leaf loads them through `onLoadChildren`. */
   isLeaf?: boolean | undefined
+  /** `false` refuses nodes dropped inside it in a `draggable` Tree. */
+  droppable?: boolean | undefined
   children?: CascaderOption[] | undefined
 }
 
@@ -212,6 +256,8 @@ export type TreeProps = Omit<z.input<typeof uiComponentDefinitions.Tree.props>, 
   items?: readonly CascaderOption[] | undefined
   onChange?: ((value: TreeValue) => void) | undefined
   onExpandedChange?: ((value: OptionValue[]) => void) | undefined
+  /** A `draggable` tree's node was dropped at a new place; the host answers by updating `items`. */
+  onMove?: ((move: TreeMove) => void) | undefined
   onLoadChildren?: LoadChildren | undefined
   /** Search text for an external search box; replaces the built-in one. */
   query?: string | undefined
@@ -259,6 +305,7 @@ export type TableProps = z.input<typeof uiComponentDefinitions.Table.props> & {
   onRowAction?: ((value: { action: string, row: Record<string, unknown> }) => void) | undefined
   onSelectionChange?: ((keys: Array<string | number>) => void) | undefined
   onBulkAction?: ((value: { action: string, keys: Array<string | number> }) => void) | undefined
+  onExpandedChange?: ((keys: Array<string | number>) => void) | undefined
 }
 
 export interface DescriptionListItem {
@@ -367,8 +414,12 @@ export type IframeProps = z.input<typeof uiComponentDefinitions.Iframe.props>
 export type LightboxProps = z.input<typeof uiComponentDefinitions.Lightbox.props> & {
   onOpenChange?: ((open: boolean) => void) | undefined
   onIndexChange?: ((index: number) => void) | undefined
+  /** Shows the download button and replaces the built-in `url` download. */
+  onDownload?: ((item: LightboxItem) => void) | undefined
+  /** Called once per shown item when the browser cannot load or decode its image, video or audio; the inline notice still renders. */
+  onMediaError?: ((item: LightboxItem) => void) | undefined
 }
-export type LightboxItem = LightboxProps['items'][number]
+export type LightboxItem = z.input<typeof uiComponentDefinitions.Lightbox.props>['items'][number]
 export type CarouselProps = z.input<typeof uiComponentDefinitions.Carousel.props> & {
   onChange?: ((index: number) => void) | undefined
 }
@@ -490,6 +541,9 @@ export type TimelineProps = z.input<typeof uiComponentDefinitions.Timeline.props
 
 export type ActivityFeedProps = z.input<typeof uiComponentDefinitions.ActivityFeed.props>
 export type ActivityFeedItem = ActivityFeedProps['items'][number]
+export type InlineEditProps = z.input<typeof uiComponentDefinitions.InlineEdit.props> & {
+  onSave?: ((value: unknown) => void | Promise<unknown>) | undefined
+}
 
 export interface CoreProps {
   Fragment: FragmentProps
@@ -585,6 +639,8 @@ export interface ExtensionProps {
   InputOTP: FormControlsPlus.InputOTPProps
   SignaturePad: FormControlsPlus.SignaturePadProps
   IconPicker: FormControlsPlus.IconPickerProps
+  AvatarPicker: FormControlsPlus.AvatarPickerProps
+  InlineEdit: InlineEditProps
 }
 
 export type ExtensionPropsKey = keyof ExtensionProps

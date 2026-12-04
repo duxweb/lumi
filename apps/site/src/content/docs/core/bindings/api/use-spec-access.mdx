@@ -1,0 +1,18 @@
+---
+title: "useSpecAccess"
+description: "useSpecAccess React hook 的签名、参数和返回值。"
+---
+
+The Spec with each `$can` in an element's `visible` answered for the
+signed-in reader, to hand to the native `Renderer`; LumiSpecPage does this
+for the pages it loads. It is the same object while no answer changes.
+
+```typescript
+useSpecAccess(spec: Spec): Spec
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `spec` | `Spec` | 是 |  |
+
+返回 `Spec`。

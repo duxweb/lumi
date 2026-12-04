@@ -1,6 +1,6 @@
 ---
 title: "组件总览"
-description: "Lumi 的 138 个组件，按用途分组，每个组件一页：说明、JSON 示例和参数表。"
+description: "Lumi 的 141 个组件，按用途分组，每个组件一页：说明、JSON 示例和参数表。"
 ---
 
 页面 JSON 里的 `type` 只能是下面这些组件。每个组件页有实时预览、可复制的 JSON 示例和完整参数表。
@@ -57,6 +57,7 @@ description: "Lumi 的 138 个组件，按用途分组，每个组件一页：�
 | [`CodeEditor`](/components/ui/code-editor/) | 编辑源码，高亮与 CodeBlock 相同，带行号、括号匹配、自动缩进和撤销。 |
 | [`TagsInput`](/components/ui/tags-input/) | 以可移除标签块表示的文字标签。 |
 | [`ImageGrid`](/components/ui/image-grid/) | 基于绑定的 `{ url, thumbnail?, alt? }[]` 值显示图片格子，第一张是封面。 |
+| [`InlineEdit`](/components/ui/inline-edit/) | 行内点击编辑：常态保持占位按钮在文档流中，切入编辑时用绝对定位浮层覆盖（不挤动列宽），内置支持文本（`Input`）、数字（`NumberInput`）、选择（`Select`），也可直接包裹任意自定义编辑控件。 |
 | [`Segmented`](/components/connected/segmented/) | 同一份数据的少量互斥视图；用 $bindState 绑定 value。 |
 
 ## 数据展示
@@ -84,6 +85,7 @@ description: "Lumi 的 138 个组件，按用途分组，每个组件一页：�
 | [`MetricCard`](/components/connected/metric-card/) | 一个核心数字，带单位、变化幅度块和可选的迷你趋势图。 |
 | [`StatStrip`](/components/connected/stat-strip/) | 下方表格的合计，与表格行来自同一次查询快照。 |
 | [`MatrixChart`](/components/connected/matrix-chart/) | 按天数据的点阵趋势图，附带可被读屏软件读取的数值列表。 |
+| [`Heatmap`](/components/connected/heatmap/) | 按行列展示活动密度的热力图，适合日历活跃度或星期 × 小时分布，按五档色阶呈现。 |
 | [`BarChart`](/components/connected/bar-chart/) | 柱状图，适合少量分类或天数，带虚线网格、数值轴和悬停读数。 |
 | [`ProportionList`](/components/connected/proportion-list/) | 按数值排名的条目：标签、读数和可选的占总数比例，下方细条按最大项的比例绘制。 |
 | [`FunnelChart`](/components/connected/funnel-chart/) | 居中的转化漏斗：有序的阶段画成逐级变窄的色带，阶段间用梯形连接，颜色按调色板逐级变化。 |
@@ -142,6 +144,7 @@ description: "Lumi 的 138 个组件，按用途分组，每个组件一页：�
 | [`InputOTP`](/components/ui/input-otp/) | 一次性验证码，每位一个格子。 |
 | [`SignaturePad`](/components/ui/signature-pad/) | 用鼠标、笔或手指签名。 |
 | [`IconPicker`](/components/ui/icon-picker/) | 从可搜索的网格中按名称选一个 HugeIcons 图标（如 `delivery-truck-01`）。 |
+| [`AvatarPicker`](/components/ui/avatar-picker/) | 头像选择器：从一组生成的抽象头像中选取一个，或换一批重选；值为写入 `Avatar` 的 JSON 字符串。 |
 | [`PromptInput`](/components/ui/prompt-input/) | 聊天的输入框：随文字增高的文本区、可移除的附件和 @ 引用上下文块、可选的紧凑模型选择器和发送按钮。 |
 | [`ChatMessage`](/components/ui/chat-message/) | 对话中的一条消息，按智能体消息约定绘制。 |
 | [`MessageActions`](/components/ui/message-actions/) | 回答下方的操作：复制、重新生成，以及作为切换按钮的赞和踩。 |
@@ -162,7 +165,7 @@ description: "Lumi 的 138 个组件，按用途分组，每个组件一页：�
 | [`Popconfirm`](/components/ui/popconfirm/) | 在破坏性行内操作旁用小气泡问“确定吗？ |
 | [`Image`](/components/ui/image/) | 图片，放在固定 `aspectRatio` 的框里（默认 4/3；`auto` 保持原比例），加载时闪烁占位，失败时显示图片失效的替代图形。 |
 | [`Iframe`](/components/ui/iframe/) | 在页面里显示另一个网页，比如报表或老系统。 |
-| [`Lightbox`](/components/ui/lightbox/) | 全屏看图：缩放（按钮、滚轮、双击；拖动平移）、上一张/下一张、计数和说明文字。 |
+| [`Lightbox`](/components/ui/lightbox/) | 全屏预览图片、视频和音频：`items[].type` 不填时按图片处理，`video` 和 `audio` 使用原生播放控件，切换或关闭时停止播放。 |
 | [`Carousel`](/components/ui/carousel/) | 滚动吸附轨道上的幻灯片，带上一张/下一张按钮和圆点。 |
 | [`Breadcrumb`](/components/ui/breadcrumb/) | 到当前页面的路径，最后一项是当前页。 |
 | [`Prose`](/components/ui/prose/) | 排版长文内容：标题、段落、列表、引用、代码、表格、图片和分隔线共用一套阅读节奏。 |

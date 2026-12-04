@@ -1,7 +1,7 @@
 export type * from '../catalog/types-public.js'
 export * from '../components/activity-feed.js'
-export * from '../components/agent/index.js'
 export { LumiAutoComplete } from '../components/autocomplete.js'
+export * from '../components/avatar-picker.js'
 export * from '../components/avatar.js'
 export * from '../components/base.js'
 export * from '../components/breadcrumb.js'
@@ -17,13 +17,16 @@ export { LumiColorSwatches } from '../components/color-swatches.js'
 export * from '../components/content.js'
 export * from '../components/controls.js'
 export * from '../components/datetime.js'
+export * from '../components/designer/index.js'
 export * from '../components/display.js'
 export * from '../components/empty.js'
 export * from '../components/extensions.js'
 export * from '../components/field-error.js'
+export * from '../components/file-picker.js'
 export * from '../components/form.js'
 export * from '../components/icon-picker.js'
 export * from '../components/iframe.js'
+export * from '../components/inline-edit.js'
 export * from '../components/input-otp.js'
 export * from '../components/interactive.js'
 export * from '../components/kbd.js'
@@ -49,10 +52,41 @@ export { LumiTransfer } from '../components/transfer.js'
 export * from '../components/tree-select.js'
 export { treeSubtree } from '../components/tree-utils.js'
 export * from '../components/tree.js'
-export type { LumiIconProps } from '../icons.js'
-export { hugeiconsExportName, loadOutlineIcon, loadOutlineIconNames, LumiIcon, useOutlineIcon } from '../icons.js'
+export { LumiImageGrid, LumiUpload, matchesAccept } from '../components/upload.js'
+export type { LumiIconProps, OutlineIconComponent, OutlineIconProps } from '../icons.js'
+export {
+  ActivityIcon,
+  ArrowUpStemIcon,
+  CalendarIcon,
+  CheckCircleIcon,
+  CheckIcon,
+  ChevronDownIcon,
+  ChevronRightIcon,
+  ClockIcon,
+  createOutlineIcon,
+  DownloadIcon,
+  EyeIcon,
+  EyeOffIcon,
+  FileIcon,
+  hugeiconsExportName,
+  ImageIcon,
+  InboxIcon,
+  InfoIcon,
+  ListIcon,
+  loadOutlineIcon,
+  loadOutlineIconNames,
+  LumiIcon,
+  PrinterIcon,
+  SearchIcon,
+  SlidersHorizontalIcon,
+  SparklesIcon,
+  TruckIcon,
+  UndoIcon,
+  UploadIcon,
+  useOutlineIcon,
+  XIcon,
+} from '../icons.js'
 export * from '../theme.js'
-export { connectPromptInput, useBoundOrLocal } from './agent-registry.js'
 export * from './registry.js'
 export { rowActionsRenderer } from './row-actions.js'
 

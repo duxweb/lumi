@@ -37,6 +37,7 @@ description: "日期范围，值为 [start, end]（yyyy-MM-dd），与 dateRange
 | `months` | 并排显示几个月。 | `integer` | `2` |
 | `presets` | 左侧的快捷范围，每项 `{ label, value: [开始, 结束] }`，如“最近 7 天”。 字段：`label`、`value` | `object[]` |  |
 | `captionLayout` | `panel`：点击月份标题切换到月份网格，再点年份切换到年份网格，选中后逐级返回，Esc 返回上一级；超出 `min`/`max` 的月份和年份不可选。`label`：只显示标题。选中的月份落在被点击的那一栏，其余月份随之衔接。 | `"panel" \| "label"` | `"panel"` |
+| `clearable` | 有值时显示清除按钮。 | `boolean` | `false` |
 | `placeholder` | 没有值时显示的提示文字。 | `string` |  |
 | `size` | 尺寸：`sm` 紧凑，`md` 标准，`lg` 宽松。 | `"sm" \| "md" \| "lg"` | `"md"` |
 | `appearance` | 外观：`outline` 描边，`filled` 浅色填充。 | `"outline" \| "filled"` | `"outline"` |

@@ -3,7 +3,7 @@ title: "@duxweb/lumi-admin API"
 description: "@duxweb/lumi-admin 的全部公开方法、类型、参数和返回值。"
 ---
 
-Native json-render Admin configuration and React application shell. 入口：`@duxweb/lumi-admin`、`@duxweb/lumi-admin/catalog`。共 295 个公开符号，由 TypeScript 入口自动生成。
+Native json-render Admin configuration and React application shell. 入口：`@duxweb/lumi-admin`、`@duxweb/lumi-admin/catalog`。共 333 个公开符号，由 TypeScript 入口自动生成。
 
 ## 函数
 
@@ -20,6 +20,36 @@ activeAttributes(attributes: readonly SkuAttribute[]): SkuAttribute[]
 | `attributes` | `readonly SkuAttribute[]` | 是 |  |
 
 返回 `SkuAttribute[]`。
+
+### adaptHeatmap
+
+Adapts columns and cells to the available container width:
+- `none`: keeps all columns and labels as provided.
+- `window`: slices the rightmost columns that fit comfortably at ~20px stride.
+- `bucket`: merges adjacent columns (e.g. 24h -&gt; 12x2h / 8x3h) when narrow so the grid fills 100% width.
+
+```typescript
+adaptHeatmap(rows: readonly string[], columns: readonly string[], cells: readonly LumiHeatmapCell[], fit: LumiHeatmapFit, containerWidth: number, locale?: string): AdaptedHeatmap
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `rows` | `readonly string[]` | 是 |  |
+| `columns` | `readonly string[]` | 是 |  |
+| `cells` | `readonly LumiHeatmapCell[]` | 是 |  |
+| `fit` | `LumiHeatmapFit` | 是 |  |
+| `containerWidth` | `number` | 是 |  |
+| `locale` | `string \| undefined` | 否 |  |
+
+返回 `AdaptedHeatmap`。
+
+返回结构：
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `cells` | `LumiHeatmapCell[]` | 是 |  |
+| `columns` | `string[]` | 是 |  |
+| `headers` | `string[]` | 是 | 请求头。 |
 
 ### AdminColorModeProvider
 
@@ -151,6 +181,32 @@ AdminManifestAssistant({ config, additions }: { config: AdminAssistant; addition
 
 返回 `ReactElement<unknown, string | JSXElementConstructor<any>>`。
 
+### adminMenuRoutes
+
+导入路径：`@duxweb/lumi-admin/catalog`
+
+The routes that `iframe` menu entries stand for: each shows its address at
+the entry's `path`, guarded by the entry's `access`. An entry whose path a
+manifest route already takes adds none and simply opens that route.
+
+```typescript
+adminMenuRoutes(manifest: AdminManifest): AdminRoute[]
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `manifest` | `{ app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 9 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }` | 是 | 本地 Manifest 对象或远程 URL。 |
+
+`manifest` 的字段：
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `app` | `{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 9 more ...; header?: { ...; } \| undefined; }` | 是 |  |
+| `menu` | `AdminMenuEntry[] \| undefined` | 否 | A recursive navigation tree. Older manifests can continue deriving a flat menu from route metadata. |
+| `routes` | `AdminRoute[]` | 是 |  |
+
+返回 `AdminRoute[]`。
+
 ### AdminModulePage
 
 A route whose page is a JavaScript module: loads it, then renders it with the route's params and query.
@@ -169,6 +225,30 @@ AdminModulePage({ url, load }: { url: string; load: AdminPageModuleLoader; }): R
 | --- | --- | --- | --- |
 | `load` | `AdminPageModuleLoader` | 是 |  |
 | `url` | `string` | 是 | 请求地址。 |
+
+返回 `ReactElement<unknown, string | JSXElementConstructor<any>>`。
+
+### AdminRealtime
+
+Wires the admin's realtime stream to what it should do: actions the backend
+sends on the `admin` channel run like JSON page actions (`toast`, `notify`,
+`invalidate`, `navigate`, `openDrawer`, and every handler extensions add),
+and extensions' listeners hear their channels. Renders nothing.
+
+```typescript
+AdminRealtime({ handlers, listeners }: { handlers?: Record<string, ActionHandler>; listeners?: readonly AdminRealtimeListener[]; }): ReactElement
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `__0` | `{ handlers?: Record<string, ActionHandler>; listeners?: readonly AdminRealtimeListener[]; }` | 是 |  |
+
+`__0` 的字段：
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `handlers` | `Record<string, ActionHandler> \| undefined` | 否 |  |
+| `listeners` | `readonly AdminRealtimeListener[] \| undefined` | 否 |  |
 
 返回 `ReactElement<unknown, string | JSXElementConstructor<any>>`。
 
@@ -206,14 +286,15 @@ assertAdminRoutesAvailable(manifest: AdminManifest, options: AssertAdminRoutesOp
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `manifest` | `{ app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 8 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; }` | 是 | 本地 Manifest 对象或远程 URL。 |
+| `manifest` | `{ app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 9 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }` | 是 | 本地 Manifest 对象或远程 URL。 |
 | `options` | `AssertAdminRoutesOptions` | 是 |  |
 
 `manifest` 的字段：
 
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `app` | `{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 8 more ...; header?: { ...; } \| undefined; }` | 是 |  |
+| `app` | `{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 9 more ...; header?: { ...; } \| undefined; }` | 是 |  |
+| `menu` | `AdminMenuEntry[] \| undefined` | 否 | A recursive navigation tree. Older manifests can continue deriving a flat menu from route metadata. |
 | `routes` | `AdminRoute[]` | 是 |  |
 
 `options` 的字段：
@@ -317,6 +398,7 @@ composeAdminExtensions(list: readonly AdminExtension[]): MountAdminExtensions
 | `assistantMentions` | `AdminPromptMentions \| undefined` | 否 |  |
 | `auditLogProvider` | `AuditLogProvider \| undefined` | 否 | Records each accepted write and lists the record history; optional. |
 | `authProviders` | `Record<string, AuthProvider> \| undefined` | 否 | Auth providers by `auth` name, replacing the simple convention for the panels that use it. |
+| `basename` | `string \| undefined` | 否 | Router prefix used by a host-mounted Admin, e.g. `/admin`. |
 | `catalog` | `Catalog<SchemaDefinition<SchemaType<string, unknown>, SchemaType<string, unknown>>, unknown> \| undefined` | 否 |  |
 | `dataProviders` | `Record<string, DataProvider \| AdminRequestHooks> \| undefined` | 否 | Data providers by `data` name, reached with `dataProviderName`; `default` stands for the mounted panel's own backend. Build them on the `http` the extension context hands over, so they carry the reader's credentials, locale and tenant. An entry may instead give only `{ onRequest, onResponse }`: the provider the config already builds for that name keeps its address and gains the hooks. On the panel's backend they reach every request to it, sign-in, uploads, the agent, the event stream and served pages included. |
 | `drawers` | `AdminRoutedDrawerRegistry \| undefined` | 否 |  |
@@ -326,12 +408,13 @@ composeAdminExtensions(list: readonly AdminExtension[]): MountAdminExtensions
 | `i18nProvider` | `I18nProvider \| undefined` | 否 | 翻译、切换语言和格式化。 |
 | `liveProvider` | `LiveProvider \| undefined` | 否 | Pushes backend changes; with it, queries refetch what an event touches. |
 | `loadPageModule` | `AdminPageModuleLoader \| undefined` | 否 | Loads a `page.module` route's component; defaults to `import()` and the module's default export. Each URL loads once. |
-| `manifestLoader` | `LumiJsonLoader<{ app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 8 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; }> \| undefined` | 否 |  |
+| `manifestLoader` | `LumiJsonLoader<{ app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 9 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }> \|...` | 否 |  |
 | `menuBadges` | `Readonly<Record<string, ShellMenuBadge>> \| undefined` | 否 | Live counts beside menu items, keyed by route name. |
 | `notificationProvider` | `NotificationProvider \| undefined` | 否 | Draws `notify` notices; without one the action is a no-op. |
 | `onEvent` | `AdminEventHandler \| undefined` | 否 |  |
 | `onWorkspaceChange` | `((value: string) => void) \| undefined` | 否 | Called when the user picks another workspace in the sidebar switcher (`app.workspaces`). |
 | `packKey` | `string \| undefined` | 否 | Key of packed manifests, pages and themes, when the backend masks them with one. A backend may answer `{ "packed": "…" }` instead of readable JSON (see `packDocument` in `@duxweb/lumi/catalog`); it is unpacked either way, and this is only needed when a key was used. |
+| `realtime` | `AdminRealtimeListener[] \| undefined` | 否 | Listeners for realtime messages on channels of the app's own, beside the resources' refetching. |
 | `registry` | `ComponentRegistry \| undefined` | 否 |  |
 | `routes` | `RouteObject[] \| undefined` | 否 |  |
 | `shell` | `ComponentType<{ children?: ReactNode \| undefined; }> \| undefined` | 否 |  |
@@ -363,6 +446,7 @@ createAdmin(options: CreateAdminOptions): LumiAdminReact
 | `assistantCommands` | `{ value: string; label: string; description?: string \| undefined; icon?: string \| undefined; prompt?: string \| undefined; }[] \| undefined` | 否 | / commands added to the manifest's `app.assistant`. |
 | `assistantDefaultOpen` | `boolean \| undefined` | 否 | Whether the assistant panel starts open for a reader who has not toggled it yet; defaults to open. The reader's own choice is remembered. |
 | `assistantMentions` | `AdminPromptMentions \| undefined` | 否 |  |
+| `basename` | `string \| undefined` | 否 | Router prefix used by a host-mounted Admin, e.g. `/admin`. |
 | `cacheKey` | `string \| undefined` | 否 |  |
 | `catalog` | `Catalog<SchemaDefinition<SchemaType<string, unknown>, SchemaType<string, unknown>>, unknown> \| undefined` | 否 |  |
 | `context` | `LumiContext` | 是 | `createLumi` 创建的共享上下文。 |
@@ -372,15 +456,16 @@ createAdmin(options: CreateAdminOptions): LumiAdminReact
 | `handlers` | `Record<string, ActionHandler> \| undefined` | 否 |  |
 | `headerEnd` | `ReactNode` | 否 | Rendered on the header's trailing edge — the design's notifications bell and anything else app-wide the shell cannot supply the feature for. |
 | `loadPageModule` | `AdminPageModuleLoader \| undefined` | 否 | Loads a `page.module` route's component; defaults to `import()` and the module's default export. Each URL loads once. |
-| `login` | `{ title?: string \| undefined; subtitle?: string \| undefined; badge?: string \| undefined; heroTitle?: string \| undefined; heroHighlight?: string \| undefined; heroDescription?: string \| undefined; ... 8 more ...; copyright?: string \| undefined; } \| undefined` | 否 | Copy, demo account and links of the sign-in page; see `AdminLoginConfig`. |
-| `manifest` | `string \| { app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 8 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; }` | 是 | 本地 Manifest 对象或远程 URL。 |
+| `login` | `{ title?: string \| undefined; logo?: string \| undefined; subtitle?: string \| undefined; badge?: string \| undefined; heroTitle?: string \| undefined; heroHighlight?: string \| undefined; ... 9 more ...; copyright?: string \| undefined; } \| undefined` | 否 | Copy, demo account and links of the sign-in page; see `AdminLoginConfig`. |
+| `manifest` | `string \| { app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 9 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }` | 是 | 本地 Manifest 对象或远程 URL。 |
 | `manifestAuth` | `"public" \| "protected" \| undefined` | 否 |  |
-| `manifestLoader` | `LumiJsonLoader<{ app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 8 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; }> \| undefined` | 否 |  |
+| `manifestLoader` | `LumiJsonLoader<{ app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 9 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }> \|...` | 否 |  |
 | `menuBadges` | `Readonly<Record<string, ShellMenuBadge>> \| undefined` | 否 | Live counts beside menu items, keyed by route name. |
 | `onEvent` | `AdminEventHandler \| undefined` | 否 |  |
 | `onWorkspaceChange` | `((value: string) => void) \| undefined` | 否 | Called when the user picks another workspace in the sidebar switcher (`app.workspaces`). |
 | `packKey` | `string \| undefined` | 否 | Key of packed manifests, pages and themes, when the backend masks them with one. A backend may answer `{ "packed": "…" }` instead of readable JSON (see `packDocument` in `@duxweb/lumi/catalog`); it is unpacked either way, and this is only needed when a key was used. |
 | `pages` | `{ endpoint: string; method?: "GET" \| "POST" \| undefined; data?: Record<string, unknown> \| undefined; } \| undefined` | 否 | Loads page JSON through the backend instead of as files: each page `src` that is not a full URL is sent as `path` to `endpoint` through the data provider, so it is signed and unwrapped like any other request. A `specLoader` you pass loads pages its own way. |
+| `realtime` | `AdminRealtimeListener[] \| undefined` | 否 | Listeners for realtime messages on channels of the app's own, beside the resources' refetching. |
 | `registry` | `ComponentRegistry \| undefined` | 否 |  |
 | `routes` | `RouteObject[] \| undefined` | 否 |  |
 | `shell` | `ComponentType<{ children?: ReactNode \| undefined; }> \| undefined` | 否 |  |
@@ -504,13 +589,14 @@ createAdminMenu(manifest: AdminManifest): AdminMenuItem[]
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `manifest` | `{ app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 8 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; }` | 是 | 本地 Manifest 对象或远程 URL。 |
+| `manifest` | `{ app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 9 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }` | 是 | 本地 Manifest 对象或远程 URL。 |
 
 `manifest` 的字段：
 
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `app` | `{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 8 more ...; header?: { ...; } \| undefined; }` | 是 |  |
+| `app` | `{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 9 more ...; header?: { ...; } \| undefined; }` | 是 |  |
+| `menu` | `AdminMenuEntry[] \| undefined` | 否 | A recursive navigation tree. Older manifests can continue deriving a flat menu from route metadata. |
 | `routes` | `AdminRoute[]` | 是 |  |
 
 返回 `AdminMenuItem[]`。
@@ -564,15 +650,15 @@ createManifestLoader(catalog: Catalog, options?: CreateLumiLoaderOptions & Docum
 | `timeout` | `number \| undefined` | 否 | 超时毫秒数。 |
 | `trustedOrigins` | `string[] \| undefined` | 否 |  |
 
-返回 `LumiJsonLoader<{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 8 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; }>`。
+返回 `LumiJsonLoader<{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 9 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }>`。
 
 返回结构：
 
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `invalidate` | `(url?: string, cacheKey?: string) => void` | 是 |  |
-| `load` | `(input: string \| { app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 8 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; }, options?: LumiLoadOptions) => Promis...` | 是 |  |
-| `peek` | `(url: string, cacheKey?: string) => { app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; ... 9 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; } \| undefined` | 是 |  |
+| `load` | `(input: string \| { app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 9 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; },...` | 是 |  |
+| `peek` | `(url: string, cacheKey?: string) => { app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; ... 10 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; } \| undefined` | 是 |  |
 
 ### createPageModuleCache
 
@@ -679,6 +765,22 @@ filterAdminMenuByAccess(context: Pick<LumiContext, "accessProvider">, items: Adm
 
 返回 `Promise<AdminMenuItem[]>`。
 
+### flattenAdminMenuPages
+
+导入路径：`@duxweb/lumi-admin/catalog`
+
+Returns every navigable menu page in display order; links to other sites are not pages.
+
+```typescript
+flattenAdminMenuPages(items: readonly AdminMenuItem[]): AdminMenuPageItem[]
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `items` | `readonly AdminMenuItem[]` | 是 |  |
+
+返回 `AdminMenuPageItem[]`。
+
 ### flattenAdminRoutes
 
 导入路径：`@duxweb/lumi-admin/catalog`
@@ -743,12 +845,30 @@ funnelWidths(values: readonly number[], scale?: "sqrt" | "linear"): number[]
 
 返回 `number[]`。
 
+### gridPageSizes
+
+The sizes offered beside the pager, with the current one among them so the
+select never shows a value it does not list. Without a handler the pager is
+a display and offers none.
+
+```typescript
+gridPageSizes(pageSize: number, options: readonly number[] | undefined, onPageSizeChange: unknown): number[] | undefined
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `pageSize` | `number` | 是 | 每页条数。 |
+| `options` | `readonly number[] \| undefined` | 是 |  |
+| `onPageSizeChange` | `unknown` | 是 |  |
+
+返回 `number[] | undefined`。
+
 ### gridSelection
 
 The selected keys with the row of each the grid has loaded, for a selection bar's added commands.
 
 ```typescript
-gridSelection(keys: ReadonlyArray<string | number>, rows: ReadonlyArray<Record<string, unknown>>, rowKey?: string): TableSelection
+gridSelection(keys: ReadonlyArray<string | number>, rows: ReadonlyArray<Record<string, unknown>>, rowKey?: string, childrenField?: string): TableSelection
 ```
 
 | 参数 | 类型 | 必填 | 说明 |
@@ -756,6 +876,7 @@ gridSelection(keys: ReadonlyArray<string | number>, rows: ReadonlyArray<Record<s
 | `keys` | `readonly (string \| number)[]` | 是 |  |
 | `rows` | `readonly Record<string, unknown>[]` | 是 |  |
 | `rowKey` | `string` | 否 |  |
+| `childrenField` | `string \| undefined` | 否 |  |
 
 返回 `TableSelection`。
 
@@ -1030,7 +1151,7 @@ LumiAdminShellProvider(props: LumiAdminShellProviderProps): ReactElement
 
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `app` | `{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 8 more ...; header?: { ...; } \| undefined; }` | 是 |  |
+| `app` | `{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 9 more ...; header?: { ...; } \| undefined; }` | 是 |  |
 | `assistant` | `ReactNode` | 否 | Host slot for a panel beside the page, such as an AI assistant. The shell owns its frame, toggle and persisted open state; the host owns everything inside it. |
 | `assistantDefaultOpen` | `boolean \| undefined` | 否 | Whether the assistant panel starts open before the reader toggles it; defaults to open. |
 | `authError` | `unknown` | 否 |  |
@@ -1375,8 +1496,9 @@ LumiCodeExample({ title, description, code, codeLabel, codeActions, preview, pre
 
 ### LumiColumnsMenu
 
-Column visibility, named rather than drawn as a bare icon: three stacked bars
-read as "menu" or "sort" just as readily as "columns".
+Column visibility. The panel is fixed to the viewport and placed from the
+trigger, so a results surface that clips its overflow never cuts it off; it
+opens toward whichever side of the trigger has more room.
 
 ```typescript
 LumiColumnsMenu(props: LumiColumnsMenuProps): ReactElement
@@ -1392,6 +1514,7 @@ LumiColumnsMenu(props: LumiColumnsMenuProps): ReactElement
 | --- | --- | --- | --- |
 | `className` | `string \| undefined` | 否 |  |
 | `columns` | `readonly TableColumn[]` | 是 |  |
+| `iconOnly` | `boolean \| undefined` | 否 | Draws the trigger as a bare icon named by `label`, for a table footer. |
 | `label` | `string \| undefined` | 否 |  |
 | `onChange` | `(visible: string[]) => void` | 是 |  |
 | `value` | `readonly string[]` | 是 | Fields currently shown. Everything outside this list is hidden. |
@@ -1474,14 +1597,20 @@ LumiDataGrid(props: LumiDataGridProps): ReactElement
 | `aria-label` | `string \| undefined` | 否 |  |
 | `ariaLabel` | `string \| undefined` | 否 |  |
 | `bulkActions` | `{ value: string; label: string; icon?: string \| undefined; tone?: "success" \| "warning" \| "danger" \| "info" \| "neutral" \| "primary" \| undefined; disabled?: boolean \| undefined; }[] \| undefined` | 否 |  |
+| `childrenField` | `string \| undefined` | 否 |  |
 | `className` | `string \| undefined` | 否 |  |
 | `columnOrder` | `string[] \| undefined` | 否 |  |
-| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; kind?: "date" \| "text" \| "badge" \| ... 6 more ... \| undefined; ... 9 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
+| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; kind?: "date" \| "text" \| "badge" \| ... 7 more ... \| undefined; ... 19 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
 | `data-testid` | `string \| undefined` | 否 |  |
+| `defaultExpandDepth` | `number \| undefined` | 否 | Levels open at first sight: 0 shows only top-level rows, 1 also their children. |
 | `disabled` | `boolean \| undefined` | 否 |  |
+| `expandedKeys` | `(string \| number)[] \| undefined` | 否 | Keys of the open rows; bind it to keep them in state. |
+| `footerStart` | `ReactNode` | 否 | Leads the footer, before the row count; a list page puts its column menu here. |
 | `highlightField` | `string \| undefined` | 否 |  |
 | `loading` | `boolean \| undefined` | 否 |  |
 | `onBulkAction` | `((value: { action: string; keys: Array<string \| number>; }) => void) \| undefined` | 否 |  |
+| `onCellEdit` | `((edit: TableCellEdit) => void \| Promise<unknown>) \| undefined` | 否 | Saves a value the reader changed in an `editable` cell or a `switch` column. The cell shows the new value while the returned promise is pending and goes back to the row's value if it rejects; the host then updates `rows`. |
+| `onExpandedChange` | `((keys: Array<string \| number>) => void) \| undefined` | 否 |  |
 | `onPageChange` | `(page: number) => void` | 是 |  |
 | `onPageSizeChange` | `((pageSize: number) => void) \| undefined` | 否 |  |
 | `onRowAction` | `((value: { action: string; row: Record<string, unknown>; }) => void) \| undefined` | 否 |  |
@@ -1502,6 +1631,7 @@ LumiDataGrid(props: LumiDataGridProps): ReactElement
 | `summary` | `string \| undefined` | 否 |  |
 | `total` | `number` | 是 |  |
 | `totals` | `{ label: string; value: string; emphasis?: boolean \| undefined; }[] \| undefined` | 否 |  |
+| `tree` | `boolean \| undefined` | 否 | Rows nest: each row's `childrenField` array (default `children`) holds its sub-rows, opened from the first column. |
 | `visibleColumns` | `string[] \| undefined` | 否 |  |
 
 返回 `ReactElement<unknown, string | JSXElementConstructor<any>>`。
@@ -1562,6 +1692,7 @@ LumiEmptyState(props: LumiEmptyStateProps): ReactElement
 | `nextStep` | `string` | 是 |  |
 | `onAction` | `(() => void) \| undefined` | 否 |  |
 | `reason` | `string` | 是 |  |
+| `surface` | `"plain" \| "dashed" \| "card" \| null \| undefined` | 否 |  |
 | `title` | `string` | 是 |  |
 
 返回 `ReactElement<unknown, string | JSXElementConstructor<any>>`。
@@ -1595,10 +1726,11 @@ LumiExample({ id, title, description, source, language, children, className }: L
 
 ### LumiFilterBar
 
-The React component of the JSON `FilterBar` element. Admin filter toolbar. Bind value to query filters.
+A filter bar wherever it is used. A field with a `source` gets its options
+from that resource, so pages never copy database rows into `options`.
 
 ```typescript
-LumiFilterBar({ title, description, className, ...filters }: LumiFilterBarProps): ReactElement
+LumiFilterBar({ title, description, className, schema, ...filters }: LumiFilterBarProps): ReactElement
 ```
 
 | 参数 | 类型 | 必填 | 说明 |
@@ -1615,9 +1747,11 @@ LumiFilterBar({ title, description, className, ...filters }: LumiFilterBarProps)
 | `defaultValue` | `Record<string, unknown> \| undefined` | 否 |  |
 | `description` | `string \| undefined` | 否 |  |
 | `disabled` | `boolean \| undefined` | 否 |  |
+| `inline` | `boolean \| undefined` | 否 | The fields as one row of compact controls, for a list band. |
 | `loading` | `boolean \| undefined` | 否 |  |
 | `onChange` | `((value: FilterModel) => void) \| undefined` | 否 |  |
-| `schema` | `{ fields: { field: string; label: string; widget: "search" \| "select" \| "dateRange" \| "tags" \| "chips" \| "cascader" \| "numberRange"; options?: FilterOption[] \| undefined; presets?: { ...; }[] \| undefined; placeholder?: string \| undefined; primary?: boolean \| undefined; }[]; presets?: { ...; }[] \| undefined; }` | 是 |  |
+| `schema` | `{ fields: { field: string; label: string; widget: "search" \| "select" \| "dateRange" \| "tags" \| "chips" \| "cascader" \| "numberRange"; options?: FilterOption[] \| undefined; presets?: { ...; }[] \| undefined; placeholder?: string \| undefined; primary?: boolean \| undefined; source?: { ...; } \| ... 1 more ... \| undefined;...` | 是 |  |
+| `stacked` | `boolean \| undefined` | 否 | Every field as a named row, for a panel a toggle opens. |
 | `title` | `string \| undefined` | 否 |  |
 | `toolbarEnd` | `ReactNode` | 否 | Trailing toolbar controls that act on the view rather than the query. |
 | `toolbarStart` | `ReactNode` | 否 | Leading toolbar controls that choose the current view. |
@@ -1628,7 +1762,7 @@ LumiFilterBar({ title, description, className, ...filters }: LumiFilterBarProps)
 
 ### LumiFormPage
 
-The React component of the JSON `FormPage` element. Admin form with business validation, dirty guards and one native value path.
+The React component of the JSON `FormPage` element. Admin form with business validation, dirty guards and one native value path. `resultPath` stores the successful response in page state before `saved`, for a result view such as a one-time credential. A save raises a success toast (`savedToast` replaces its text, `false` silences it) and a failed save a danger toast, so a page adds no feedback of its own.
 
 ```typescript
 LumiFormPage<T extends Record<string, any>>(props: LumiFormPageProps<T>): ReactElement
@@ -1665,6 +1799,7 @@ LumiFormPage<T extends Record<string, any>>(props: LumiFormPageProps<T>): ReactE
 | `renderActions` | `((context: LumiFormPageActionContext) => ReactNode) \| undefined` | 否 | Replaces the built-in Reset / Save buttons (not used by `steps`). The save state label and `actions` still render; use it for paired commits such as Save draft and Publish that write a field before saving. |
 | `resetLabel` | `string \| undefined` | 否 |  |
 | `savedLabel` | `string \| undefined` | 否 | Announced once after a successful save, then cleared by the next edit. |
+| `savedToast` | `string \| false \| undefined` | 否 | The success toast raised after every save. Failures always raise a danger toast; `false` keeps the success silent, for a page that confirms the save in its own way (for example by closing a drawer with its own message). |
 | `saveLabel` | `string \| undefined` | 否 |  |
 | `savingLabel` | `string \| undefined` | 否 |  |
 | `sections` | `readonly LumiFormPageSection[] \| undefined` | 否 | The parts of the form, for `tabs` and `steps`. |
@@ -1751,6 +1886,35 @@ LumiFunnelChart({ stages, ariaLabel, color, scale, className }: LumiFunnelChartP
 
 返回 `ReactElement<unknown, string | JSXElementConstructor<any>>`。
 
+### LumiHeatmap
+
+Compact density grid for calendar activity or weekday-by-hour distributions.
+Each cell maps its value onto a 5-step intensity scale over the active tone.
+
+```typescript
+LumiHeatmap({ rows, columns, cells, ariaLabel, tone, fit, caption, showLegend, className, }: LumiHeatmapProps): ReactElement
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `__0` | `LumiHeatmapProps` | 是 |  |
+
+`__0` 的字段：
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `ariaLabel` | `string` | 是 |  |
+| `caption` | `string \| undefined` | 否 |  |
+| `cells` | `readonly LumiHeatmapCell[]` | 是 |  |
+| `className` | `string \| undefined` | 否 |  |
+| `columns` | `readonly string[]` | 是 |  |
+| `fit` | `LumiHeatmapFit \| undefined` | 否 |  |
+| `rows` | `readonly string[]` | 是 |  |
+| `showLegend` | `boolean \| undefined` | 否 |  |
+| `tone` | `LumiHeatmapTone \| undefined` | 否 |  |
+
+返回 `ReactElement<unknown, string | JSXElementConstructor<any>>`。
+
 ### LumiKanban
 
 Columns of cards that move by native drag and drop or from the keyboard.
@@ -1790,7 +1954,7 @@ LumiKanban(props: LumiKanbanProps): ReactElement
 Summary, filters and results each own a distinct surface.
 
 ```typescript
-LumiListPage({ grid, results, pager, filters, toolbar, batchActions, state, frameTitle, frameDescription, stats, kpis, columnsMenu, allCount, aside, ...header }: LumiListPageProps): ReactElement
+LumiListPage({ grid, results, pager, filters, toolbar, batchActions, state, frameTitle, frameDescription, stats, kpis, columnsMenu, allCount, aside, views, search, panel, ...header }: LumiListPageProps): ReactElement
 ```
 
 | 参数 | 类型 | 必填 | 说明 |
@@ -1814,11 +1978,14 @@ LumiListPage({ grid, results, pager, filters, toolbar, batchActions, state, fram
 | `kpis` | `readonly (LumiMetricCardProps & { key: string; })[] \| undefined` | 否 | Standalone cards above the results, for figures the table only samples. |
 | `meta` | `ReactNode` | 否 | 原样传给 DataProvider 的扩展数据。 |
 | `pager` | `LumiListPagePager \| undefined` | 否 | Pagination for a custom `results` body. Ignored when `grid` is rendering. |
+| `panel` | `LumiListFilterPanel \| undefined` | 否 | Filters kept with the table: a toggle in the band opens them in a panel inside the results surface. Use `filters` or `toolbar` instead for a filter card of its own above the results. |
 | `results` | `ReactNode` | 否 | Replaces the data grid. Card and search lists share the list chrome (title, filters, stats) but not the table. |
+| `search` | `LumiListSearch \| undefined` | 否 | A search box at the end of the views band; the caller applies the text. |
 | `state` | `LumiPageState \| undefined` | 否 |  |
 | `stats` | `readonly LumiListStat[] \| undefined` | 否 | Figures that summarise the rows below, shown as independent summary cards. Use this or `kpis`, never both: they say the same thing at two scales. |
 | `title` | `string` | 是 |  |
 | `toolbar` | `ReactNode` | 否 | What sits between the header and the results in place of `filters`, e.g. a FilterBar element of a JSON page. |
+| `views` | `LumiListViews \| undefined` | 否 | Named views of the same list, as tabs leading the results, e.g. All, Enabled and Disabled. The caller applies the chosen view's filters. |
 
 返回 `ReactElement<unknown, string | JSXElementConstructor<any>>`。
 
@@ -1839,6 +2006,43 @@ LumiLoadingState(props: { label?: string; }): ReactElement
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `label` | `string \| undefined` | 否 |  |
+
+返回 `ReactElement<unknown, string | JSXElementConstructor<any>>`。
+
+### LumiLocalizedInput
+
+One text in several languages, without a field per language: the interface
+language is edited in place and the others in a panel behind a button that
+counts how many are filled in. The form stays the same height however many
+languages the admin has.
+
+It reads and writes `{ locale: { field: text } }`, the shape of a record's
+`translations`, so several localized inputs can share one object. Clearing
+a language removes its entry for this field.
+
+```typescript
+LumiLocalizedInput(props: LumiLocalizedInputProps): ReactElement
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `props` | `LumiLocalizedInputProps` | 是 |  |
+
+`props` 的字段：
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `ariaLabel` | `string \| undefined` | 否 |  |
+| `className` | `string \| undefined` | 否 |  |
+| `disabled` | `boolean \| undefined` | 否 |  |
+| `field` | `string` | 是 | The translated field this input edits, e.g. `title`. |
+| `invalid` | `boolean \| undefined` | 否 |  |
+| `locale` | `string \| undefined` | 否 | The language edited in place; defaults to the interface language. |
+| `locales` | `readonly LumiLocalizedInputLocale[] \| undefined` | 否 | Languages offered; defaults to the languages of the admin. |
+| `onChange` | `((value: LumiTranslations) => void) \| undefined` | 否 |  |
+| `placeholder` | `string \| undefined` | 否 |  |
+| `placeholders` | `Record<string, string \| undefined> \| undefined` | 否 | What each language shows while it is empty, e.g. an inherited default. |
+| `value` | `LumiTranslations \| null \| undefined` | 否 | The record's translations. Other fields and locales in it are kept as they are. |
 
 返回 `ReactElement<unknown, string | JSXElementConstructor<any>>`。
 
@@ -1901,12 +2105,55 @@ LumiMetricCard({ label, value, unit, icon, description, change, tone, series, sc
 
 返回 `ReactElement<unknown, string | JSXElementConstructor<any>>`。
 
+### LumiNoticeBell
+
+The header's bell: the unread count, and a panel of the latest notices that
+opens a notice's link and marks it read. It refetches when the backend
+pushes a change on the notices' channel, and may show notices that ask for
+something on the desktop while the tab is in the background.
+
+```typescript
+LumiNoticeBell({ config }: { config: AdminNoticesConfig; }): ReactElement
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `__0` | `{ config: AdminNoticesConfig; }` | 是 |  |
+
+`__0` 的字段：
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `config` | `AdminNoticesConfig` | 是 | 创建 Lumi 上下文时使用的 Provider 与运行环境配置。 |
+
+返回 `ReactElement<unknown, string | JSXElementConstructor<any>>`。
+
+### LumiNoticesPage
+
+Every notice of the signed-in administrator, newest first, all or unread only.
+
+```typescript
+LumiNoticesPage({ resource }: { resource?: string; }): ReactElement
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `__0` | `{ resource?: string; }` | 是 |  |
+
+`__0` 的字段：
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `resource` | `string \| undefined` | 否 | 交给 DataProvider 解释的数据目标，如 `orders`。 |
+
+返回 `ReactElement<unknown, string | JSXElementConstructor<any>>`。
+
 ### LumiPage
 
 The React component of the JSON `Page` element. Admin page surface. `stack` spaces several sections (cards, grids, tables) with the standard section gap.
 
 ```typescript
-LumiPage({ children, state, width, stretch, stack, ariaLabel, className }: LumiPageProps): ReactElement
+LumiPage({ children, state, width, stretch, fill, stack, ariaLabel, className }: LumiPageProps): ReactElement
 ```
 
 | 参数 | 类型 | 必填 | 说明 |
@@ -1920,6 +2167,7 @@ LumiPage({ children, state, width, stretch, stack, ariaLabel, className }: LumiP
 | `ariaLabel` | `string \| undefined` | 否 |  |
 | `children` | `ReactNode` | 否 |  |
 | `className` | `string \| undefined` | 否 |  |
+| `fill` | `boolean \| undefined` | 否 | Takes exactly the height the shell gives the page: the header keeps its height and the last block fills the rest, scrolling inside its own panels rather than the page. For master-detail pages such as a tree beside a form. Below 900px wide the page flows and scrolls as usual. |
 | `stack` | `boolean \| undefined` | 否 | Stacks several sections (cards, tables, previews) with the standard section gap. |
 | `state` | `LumiPageState \| undefined` | 否 |  |
 | `stretch` | `boolean \| undefined` | 否 | Takes the height the shell gives the page instead of the height its content happens to need — for pages whose foot is part of the design, like a wizard's step controls, which must not float halfway up an empty well. |
@@ -1983,6 +2231,34 @@ LumiPageHeader({ title, description, actions, meta }: LumiPageHeaderProps): Reac
 | `description` | `string \| undefined` | 否 |  |
 | `meta` | `ReactNode` | 否 | 原样传给 DataProvider 的扩展数据。 |
 | `title` | `string` | 是 |  |
+
+返回 `ReactElement<unknown, string | JSXElementConstructor<any>>`。
+
+### LumiPanelHeader
+
+The head of a panel inside a page: the selected record of a two-column
+editor, or a card. One title line, one muted description line, the actions
+on the right. Every panel head looks the same, whichever module draws it.
+
+```typescript
+LumiPanelHeader({ title, meta, description, icon, actions, as: Heading, className }: LumiPanelHeaderProps): ReactElement
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `__0` | `LumiPanelHeaderProps` | 是 |  |
+
+`__0` 的字段：
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `actions` | `ReactNode` | 否 | Controls on the right. |
+| `as` | `"h2" \| "h3" \| undefined` | 否 | The heading level; `h2` by default. |
+| `className` | `string \| undefined` | 否 |  |
+| `description` | `ReactNode` | 否 | A sentence under the description line, such as a note the record carries. |
+| `icon` | `ReactNode` | 否 | Shown in a square before the text: a manifest icon name, or an icon element. |
+| `meta` | `readonly LumiPanelHeaderMeta[] \| undefined` | 否 | The description line, its parts joined by a dot: plain words, or a state as `{ label, tone }`. Type and state belong here, never as tags beside the title. |
+| `title` | `ReactNode` | 是 |  |
 
 返回 `ReactElement<unknown, string | JSXElementConstructor<any>>`。
 
@@ -2141,7 +2417,7 @@ LumiRecordPicker(props: LumiRecordPickerProps): ReactElement
 | --- | --- | --- | --- |
 | `ariaLabel` | `string \| undefined` | 否 |  |
 | `className` | `string \| undefined` | 否 |  |
-| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; kind?: "date" \| "text" \| "badge" \| ... 6 more ... \| undefined; ... 9 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
+| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; kind?: "date" \| "text" \| "badge" \| ... 7 more ... \| undefined; ... 19 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
 | `dataProviderName` | `string \| undefined` | 否 | 多数据源名称；省略时使用 default。 |
 | `description` | `string \| undefined` | 否 |  |
 | `disabled` | `boolean \| undefined` | 否 |  |
@@ -2168,12 +2444,12 @@ LumiRecordPicker(props: LumiRecordPickerProps): ReactElement
 A success result: a title, a message and an optional next action.
 
 ```typescript
-LumiResultState({ title, message, actionLabel, onAction }: Omit<LumiSuccessPageState, "kind">): ReactElement
+LumiResultState({ title, message, actionLabel, onAction, surface }: Omit<LumiSuccessPageState, "kind"> & { surface?: EmptyProps["surface"]; }): ReactElement
 ```
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `__0` | `Omit<LumiSuccessPageState, "kind">` | 是 |  |
+| `__0` | `Omit<LumiSuccessPageState, "kind"> & { surface?: EmptyProps["surface"]; }` | 是 |  |
 
 `__0` 的字段：
 
@@ -2182,6 +2458,7 @@ LumiResultState({ title, message, actionLabel, onAction }: Omit<LumiSuccessPageS
 | `actionLabel` | `string \| undefined` | 否 | The next task, e.g. back to the list the record was created from. |
 | `message` | `string` | 是 |  |
 | `onAction` | `(() => void) \| undefined` | 否 |  |
+| `surface` | `"plain" \| "dashed" \| "card" \| null \| undefined` | 否 |  |
 | `title` | `string` | 是 |  |
 
 返回 `ReactElement<unknown, string | JSXElementConstructor<any>>`。
@@ -2308,12 +2585,12 @@ LumiSettingsForm<T extends Record<string, any>>(props: LumiSettingsFormProps<T>)
 | `aria-description` | `string \| undefined` | 否 | Defines a string value that describes or annotates the current element. |
 | `aria-details` | `string \| undefined` | 否 | Identifies the element that provides a detailed, extended description for the object. |
 | `aria-disabled` | `Booleanish \| undefined` | 否 | Indicates that the element is perceivable but disabled, so it is not editable or otherwise operable. |
-| `aria-dropeffect` | `"none" \| "copy" \| "link" \| "execute" \| "move" \| "popup" \| undefined` | 否 | Indicates what functions can be performed when a dragged object is released on the drop target. |
+| `aria-dropeffect` | `"none" \| "copy" \| "link" \| "move" \| "execute" \| "popup" \| undefined` | 否 | Indicates what functions can be performed when a dragged object is released on the drop target. |
 | `aria-errormessage` | `string \| undefined` | 否 | Identifies the element that provides an error message for the object. |
 | `aria-expanded` | `Booleanish \| undefined` | 否 | Indicates whether the element, or another grouping element it controls, is currently expanded or collapsed. |
 | `aria-flowto` | `string \| undefined` | 否 | Identifies the next element (or elements) in an alternate reading order of content which, at the user's discretion, allows assistive technology to override the general default of reading in document source order. |
 | `aria-grabbed` | `Booleanish \| undefined` | 否 | Indicates an element's "grabbed" state in a drag-and-drop operation. |
-| `aria-haspopup` | `boolean \| "grid" \| "menu" \| "dialog" \| "listbox" \| "tree" \| "true" \| "false" \| undefined` | 否 | Indicates the availability and type of interactive popup element, such as menu or dialog, that can be triggered by an element. |
+| `aria-haspopup` | `boolean \| "tree" \| "grid" \| "menu" \| "dialog" \| "listbox" \| "true" \| "false" \| undefined` | 否 | Indicates the availability and type of interactive popup element, such as menu or dialog, that can be triggered by an element. |
 | `aria-hidden` | `Booleanish \| undefined` | 否 | Indicates whether the element is exposed to an accessibility API. |
 | `aria-invalid` | `boolean \| "true" \| "false" \| "grammar" \| "spelling" \| undefined` | 否 | Indicates the entered value does not conform to the format expected by the application. |
 | `aria-keyshortcuts` | `string \| undefined` | 否 | Indicates keyboard shortcuts that an author has implemented to activate or give focus to an element. |
@@ -2348,9 +2625,10 @@ LumiSettingsForm<T extends Record<string, any>>(props: LumiSettingsFormProps<T>)
 | `autoCorrect` | `string \| undefined` | 否 |  |
 | `autoFocus` | `boolean \| undefined` | 否 |  |
 | `autoSave` | `string \| undefined` | 否 |  |
+| `beforeSubmit` | `(() => boolean \| Promise<boolean>) \| undefined` | 否 | Native field checks must settle before a manual or automatic save. |
 | `children` | `ReactNode` | 否 |  |
 | `className` | `string \| undefined` | 否 |  |
-| `cleanLabel` | `string \| undefined` | 否 | `manual` footer text while nothing is pending. |
+| `cleanLabel` | `string \| undefined` | 否 | `manual` footer text while every change is saved. |
 | `color` | `string \| undefined` | 否 |  |
 | `columns` | `2 \| 1 \| undefined` | 否 | Arranges compact controls below the heading. Two columns collapse on narrow screens. |
 | `content` | `string \| undefined` | 否 |  |
@@ -2370,6 +2648,7 @@ LumiSettingsForm<T extends Record<string, any>>(props: LumiSettingsFormProps<T>)
 | `exportparts` | `string \| undefined` | 否 |  |
 | `form` | `UseFormReturn<T>` | 是 |  |
 | `hidden` | `boolean \| undefined` | 否 |  |
+| `icon` | `string \| undefined` | 否 | An icon name shown in a tile before the heading. |
 | `id` | `string \| undefined` | 否 | 记录主键。 |
 | `inert` | `boolean \| undefined` | 否 |  |
 | `inlist` | `any` | 否 |  |
@@ -2625,7 +2904,7 @@ LumiSettingsPage(props: LumiSettingsPageProps): ReactElement
 A settings group owns one card with a heading, fields and optional footer.
 
 ```typescript
-LumiSettingsRow({ label, description, required, columns, actions, status, children, className, ...rest }: LumiSettingsRowProps): ReactElement
+LumiSettingsRow({ label, description, icon, required, columns, actions, status, children, className, ...rest }: LumiSettingsRowProps): ReactElement
 ```
 
 | 参数 | 类型 | 必填 | 说明 |
@@ -2656,12 +2935,12 @@ LumiSettingsRow({ label, description, required, columns, actions, status, childr
 | `aria-description` | `string \| undefined` | 否 | Defines a string value that describes or annotates the current element. |
 | `aria-details` | `string \| undefined` | 否 | Identifies the element that provides a detailed, extended description for the object. |
 | `aria-disabled` | `Booleanish \| undefined` | 否 | Indicates that the element is perceivable but disabled, so it is not editable or otherwise operable. |
-| `aria-dropeffect` | `"none" \| "copy" \| "link" \| "execute" \| "move" \| "popup" \| undefined` | 否 | Indicates what functions can be performed when a dragged object is released on the drop target. |
+| `aria-dropeffect` | `"none" \| "copy" \| "link" \| "move" \| "execute" \| "popup" \| undefined` | 否 | Indicates what functions can be performed when a dragged object is released on the drop target. |
 | `aria-errormessage` | `string \| undefined` | 否 | Identifies the element that provides an error message for the object. |
 | `aria-expanded` | `Booleanish \| undefined` | 否 | Indicates whether the element, or another grouping element it controls, is currently expanded or collapsed. |
 | `aria-flowto` | `string \| undefined` | 否 | Identifies the next element (or elements) in an alternate reading order of content which, at the user's discretion, allows assistive technology to override the general default of reading in document source order. |
 | `aria-grabbed` | `Booleanish \| undefined` | 否 | Indicates an element's "grabbed" state in a drag-and-drop operation. |
-| `aria-haspopup` | `boolean \| "grid" \| "menu" \| "dialog" \| "listbox" \| "tree" \| "true" \| "false" \| undefined` | 否 | Indicates the availability and type of interactive popup element, such as menu or dialog, that can be triggered by an element. |
+| `aria-haspopup` | `boolean \| "tree" \| "grid" \| "menu" \| "dialog" \| "listbox" \| "true" \| "false" \| undefined` | 否 | Indicates the availability and type of interactive popup element, such as menu or dialog, that can be triggered by an element. |
 | `aria-hidden` | `Booleanish \| undefined` | 否 | Indicates whether the element is exposed to an accessibility API. |
 | `aria-invalid` | `boolean \| "true" \| "false" \| "grammar" \| "spelling" \| undefined` | 否 | Indicates the entered value does not conform to the format expected by the application. |
 | `aria-keyshortcuts` | `string \| undefined` | 否 | Indicates keyboard shortcuts that an author has implemented to activate or give focus to an element. |
@@ -2713,6 +2992,7 @@ LumiSettingsRow({ label, description, required, columns, actions, status, childr
 | `enterKeyHint` | `"search" \| "done" \| "enter" \| "go" \| "next" \| "previous" \| "send" \| undefined` | 否 |  |
 | `exportparts` | `string \| undefined` | 否 |  |
 | `hidden` | `boolean \| undefined` | 否 |  |
+| `icon` | `string \| undefined` | 否 | An icon name shown in a tile before the heading. |
 | `id` | `string \| undefined` | 否 | 记录主键。 |
 | `inert` | `boolean \| undefined` | 否 |  |
 | `inlist` | `any` | 否 |  |
@@ -3230,6 +3510,22 @@ registerShellIcons(icons: Record<string, OutlineIconComponent>): void
 
 返回 `void`。
 
+### requestAssistantSession
+
+Opens a conversation in the assistant panel from anywhere, such as a notice
+that an agent waits for approval. The shell opens the panel if it is
+closed; the panel, once mounted, switches to the conversation.
+
+```typescript
+requestAssistantSession(id: string): void
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `id` | `string` | 是 | 记录主键。 |
+
+返回 `void`。
+
 ### resolveAdminBaseConfig
 
 Reads the config: an object, or the URL of one, checked against the schema.
@@ -3264,8 +3560,39 @@ resolveAdminBaseConfig(source: string | unknown, overrides?: Partial<AdminBaseCo
 | `i18n` | `{ locale: string; fallbackLocale?: string \| undefined; translations?: Record<string, string \| Record<string, string>> \| undefined; format?: { currency: string; currencyUnit: "major" \| "minor"; timeZone: string; dateTimeInput: "iso-utc"; } \| undefined; } \| undefined` | 否 |  |
 | `modules` | `string[] \| undefined` | 否 | Extension modules the base imports before it mounts: plain ES modules whose default export receives the runtime (React, Lumi, UI, Admin, zod) and returns the components, actions and callbacks they add. |
 | `packKey` | `string \| undefined` | 否 | Key of packed manifests, pages and themes. The backend may answer `{ "packed": "…" }` instead of readable JSON so the text does not show in the network panel; that works without any setting here, and this is the key when the backend masks the packed bytes with one. It hides documents from a casual look only: this file is itself readable. |
-| `panels` | `{ manifest: string \| { app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 8 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; }; ... 11 more ...; shellStorageKey...` | 是 | The back offices this deployment serves, chosen by path. |
+| `panels` | `{ manifest: string \| { app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 9 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined...` | 是 | The back offices this deployment serves, chosen by path. |
 | `theme` | `string \| { mode?: "light" \| "dark" \| "system" \| undefined; primary?: string \| undefined; brand?: string \| undefined; radius?: "sm" \| "md" \| "lg" \| undefined; fontSize?: "sm" \| "md" \| "lg" \| undefined; ... 5 more ...; info?: string \| undefined; } \| undefined` | 否 | Theme every panel uses unless it names its own. |
+
+### resolveAdminLabel
+
+导入路径：`@duxweb/lumi-admin/catalog`
+
+The text of a menu label in the reader's locale:
+1. `labels[locale]`, the text entered for that language;
+2. the `labelKey` translation, when the messages have one;
+3. `labels['en-US']`, then any other entered text;
+4. `label`.
+Empty entries count as missing.
+
+```typescript
+resolveAdminLabel(source: AdminLabelSource, locale: string, translate: (key: string, params?: Record<string, unknown>, defaultMessage?: string) => string): string
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `source` | `AdminLabelSource` | 是 |  |
+| `locale` | `string` | 是 |  |
+| `translate` | `(key: string, params?: Record<string, unknown>, defaultMessage?: string) => string` | 是 |  |
+
+`source` 的字段：
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `label` | `string` | 是 |  |
+| `labelKey` | `string \| undefined` | 否 |  |
+| `labels` | `Record<string, string> \| undefined` | 否 |  |
+
+返回 `string`。
 
 ### resolveAdminSource
 
@@ -3280,7 +3607,7 @@ resolveAdminSource(src: string, manifestSource: string | AdminManifest): string
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `src` | `string` | 是 |  |
-| `manifestSource` | `string \| { app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 8 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; }` | 是 |  |
+| `manifestSource` | `string \| { app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 9 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }` | 是 |  |
 
 返回 `string`。
 
@@ -3317,7 +3644,7 @@ selectAdminPanel(config: AdminBaseConfig, pathname: string, panel?: string): Adm
 | `i18n` | `{ locale: string; fallbackLocale?: string \| undefined; translations?: Record<string, string \| Record<string, string>> \| undefined; format?: { currency: string; currencyUnit: "major" \| "minor"; timeZone: string; dateTimeInput: "iso-utc"; } \| undefined; } \| undefined` | 否 |  |
 | `modules` | `string[] \| undefined` | 否 | Extension modules the base imports before it mounts: plain ES modules whose default export receives the runtime (React, Lumi, UI, Admin, zod) and returns the components, actions and callbacks they add. |
 | `packKey` | `string \| undefined` | 否 | Key of packed manifests, pages and themes. The backend may answer `{ "packed": "…" }` instead of readable JSON so the text does not show in the network panel; that works without any setting here, and this is the key when the backend masks the packed bytes with one. It hides documents from a casual look only: this file is itself readable. |
-| `panels` | `{ manifest: string \| { app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 8 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; }; ... 11 more ...; shellStorageKey...` | 是 | The back offices this deployment serves, chosen by path. |
+| `panels` | `{ manifest: string \| { app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 9 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined...` | 是 | The back offices this deployment serves, chosen by path. |
 | `theme` | `string \| { mode?: "light" \| "dark" \| "system" \| undefined; primary?: string \| undefined; brand?: string \| undefined; radius?: "sm" \| "md" \| "lg" \| undefined; fontSize?: "sm" \| "md" \| "lg" \| undefined; ... 5 more ...; info?: string \| undefined; } \| undefined` | 否 | Theme every panel uses unless it names its own. |
 
 返回 `AdminPanelSetup`。
@@ -3418,6 +3745,31 @@ useAdminDrawerChrome(chrome: AdminDrawerChrome): void
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `chrome` | `AdminDrawerChrome` | 是 |  |
+
+`chrome` 的字段：
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `description` | `string \| undefined` | 否 |  |
+| `footerEnd` | `ReactNode` | 否 |  |
+| `footerStart` | `ReactNode` | 否 |  |
+| `revision` | `string` | 是 | Identity of this chrome snapshot. Change it when the footer or title should refresh; the host stores the nodes from that render. |
+| `title` | `string \| undefined` | 否 |  |
+
+返回 `void`。
+
+### useAdminDrawerChromeOptional
+
+Like `useAdminDrawerChrome`, but a no-op outside a layer or when `chrome` is
+null, so a page usable both full-screen and in a layer can call it always.
+
+```typescript
+useAdminDrawerChromeOptional(chrome: AdminDrawerChrome | null): void
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `chrome` | `AdminDrawerChrome \| null` | 是 |  |
 
 `chrome` 的字段：
 
@@ -3566,6 +3918,26 @@ useHideShellAssistant(): void
 
 返回 `void`。
 
+### useInAdminDrawerLayer
+
+Whether this content renders inside a drawer or modal layer opened with `openDrawer`.
+
+```typescript
+useInAdminDrawerLayer(): boolean
+```
+
+返回 `boolean`。
+
+### useOpenNoticeLink
+
+A notice's link: an admin path, or `assistant:<conversation>` to open that conversation in the assistant panel.
+
+```typescript
+useOpenNoticeLink(): (link: string | undefined) => void
+```
+
+返回 `(link: string | undefined) => void`。
+
 ### useShell
 
 The shell's state and actions; throws outside `LumiAdminShellProvider`.
@@ -3581,7 +3953,7 @@ useShell(): ShellContextValue
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `active` | `{ pathname: string; item?: LumiAdminMenuItem; group?: LumiAdminMenuGroup; module?: LumiAdminModule; breadcrumbs: readonly ShellBreadcrumb[]; }` | 是 |  |
-| `app` | `Pick<{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 8 more ...; header?: { ...; } \| undefined; }, "id" \| ... 5 more ... \| "header"> & { ...; }` | 是 |  |
+| `app` | `Pick<{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 9 more ...; header?: { ...; } \| undefined; }, "id" \| ... 5 more ... \| "header"> & { ...; }` | 是 |  |
 | `assistant` | `{ available: boolean; open: boolean; toggle: () => void; }` | 是 | The host-provided assistant panel beside the page; `available` is false when the host supplies none. |
 | `auth` | `{ available: boolean; pending: boolean; error?: unknown; logout: () => Promise<void>; }` | 是 |  |
 | `colorMode` | `{ preference: ShellColorModePreference; resolved: Exclude<ShellColorModePreference, "system">; set: (value: ShellColorModePreference) => void; toggle: () => void; }` | 是 |  |
@@ -3662,7 +4034,7 @@ useUnsavedChangesGuard(props: UnsavedChangesGuardOptions): UnsavedChangesGuard
 
 导入路径：`@duxweb/lumi-admin/catalog`
 
-Checks a manifest's shape, that route names and paths are unique, and every inline page Spec against the Catalog.
+Checks route and menu uniqueness, page targets, and every inline page Spec against the Catalog.
 
 ```typescript
 validateAdminManifest(value: unknown, catalog: Catalog, options?: DocumentValidationOptions): DocumentValidation
@@ -3704,6 +4076,38 @@ variantKey(options: Record<string, string>): string
 | `options` | `Record<string, string>` | 是 |  |
 
 返回 `string`。
+
+### withAdminMenuRoutes
+
+导入路径：`@duxweb/lumi-admin/catalog`
+
+The manifest with the routes of its `iframe` menu entries added; the same object when it has none.
+
+```typescript
+withAdminMenuRoutes(manifest: AdminManifest): AdminManifest
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `manifest` | `{ app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 9 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }` | 是 | 本地 Manifest 对象或远程 URL。 |
+
+`manifest` 的字段：
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `app` | `{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 9 more ...; header?: { ...; } \| undefined; }` | 是 |  |
+| `menu` | `AdminMenuEntry[] \| undefined` | 否 | A recursive navigation tree. Older manifests can continue deriving a flat menu from route metadata. |
+| `routes` | `AdminRoute[]` | 是 |  |
+
+返回 `{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 9 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }`。
+
+返回结构：
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `app` | `{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 9 more ...; header?: { ...; } \| undefined; }` | 是 |  |
+| `menu` | `AdminMenuEntry[] \| undefined` | 否 | A recursive navigation tree. Older manifests can continue deriving a flat menu from route metadata. |
+| `routes` | `AdminRoute[]` | 是 |  |
 
 ### writeDrawerLayers
 
@@ -3747,7 +4151,7 @@ const adminActionDefinitions: { navigate: { params: z.ZodObject<{ to: z.ZodStrin
 导入路径：`@duxweb/lumi-admin/catalog`
 
 ```typescript
-const adminAppSchema: z.ZodObject<{ id: z.ZodString; title: z.ZodOptional<z.ZodString>; titleKey: z.ZodOptional<z.ZodString>; subtitle: z.ZodOptional<z.ZodString>; subtitleKey: z.ZodOptional<z.ZodString>; ... 9 more ...; header: z.ZodOptional<...>; }, z.core.$strict>
+const adminAppSchema: z.ZodObject<{ id: z.ZodString; title: z.ZodOptional<z.ZodString>; titleKey: z.ZodOptional<z.ZodString>; subtitle: z.ZodOptional<z.ZodString>; subtitleKey: z.ZodOptional<z.ZodString>; ... 10 more ...; header: z.ZodOptional<...>; }, z.core.$strict>
 ```
 
 ### adminAssistantSchema
@@ -3822,7 +4226,7 @@ The sign-in page. Every string is looked up in the app's messages first
 copy; anything left out falls back to Lumi's translated defaults.
 
 ```typescript
-const adminLoginConfigSchema: z.ZodObject<{ title: z.ZodOptional<z.ZodString>; subtitle: z.ZodOptional<z.ZodString>; badge: z.ZodOptional<z.ZodString>; heroTitle: z.ZodOptional<z.ZodString>; ... 10 more ...; copyright: z.ZodOptional<...>; }, z.core.$strict>
+const adminLoginConfigSchema: z.ZodObject<{ title: z.ZodOptional<z.ZodString>; logo: z.ZodOptional<z.ZodString>; subtitle: z.ZodOptional<z.ZodString>; badge: z.ZodOptional<z.ZodString>; heroTitle: z.ZodOptional<...>; ... 10 more ...; copyright: z.ZodOptional<...>; }, z.core.$strict>
 ```
 
 ### adminManifestSchema
@@ -3830,7 +4234,7 @@ const adminLoginConfigSchema: z.ZodObject<{ title: z.ZodOptional<z.ZodString>; s
 导入路径：`@duxweb/lumi-admin/catalog`
 
 ```typescript
-const adminManifestSchema: z.ZodObject<{ app: z.ZodObject<{ id: z.ZodString; title: z.ZodOptional<z.ZodString>; titleKey: z.ZodOptional<z.ZodString>; subtitle: z.ZodOptional<z.ZodString>; subtitleKey: z.ZodOptional<z.ZodString>; ... 9 more ...; header: z.ZodOptional<...>; }, z.core.$strict>; routes: z.ZodArray<...>; }, z.core.$strict>
+const adminManifestSchema: z.ZodObject<{ app: z.ZodObject<{ id: z.ZodString; title: z.ZodOptional<z.ZodString>; titleKey: z.ZodOptional<z.ZodString>; subtitle: z.ZodOptional<z.ZodString>; subtitleKey: z.ZodOptional<z.ZodString>; ... 10 more ...; header: z.ZodOptional<...>; }, z.core.$strict>; routes: z.ZodArray<...>; menu: z.ZodOptional<...>;...
 ```
 
 ### adminPageSchema
@@ -3861,13 +4265,13 @@ const adminPagesSourceSchema: z.ZodObject<{ endpoint: z.ZodString; method: z.Zod
 One back office: its path, menus, sign-in page, and which data, auth and access it uses.
 
 ```typescript
-const adminPanelConfigSchema: z.ZodUnion<readonly [z.ZodObject<{ name: z.ZodOptional<z.ZodString>; } & { path: z.ZodOptional<z.ZodString>; manifest: z.ZodUnion<readonly [z.ZodString, z.ZodObject<{ app: z.ZodObject<{ id: z.ZodString; title: z.ZodOptional<z.ZodString>; ... 12 more ...; header: z.ZodOptional<...>; }, z.core.$strict>; routes: z.ZodA...
+const adminPanelConfigSchema: z.ZodUnion<readonly [z.ZodObject<{ name: z.ZodOptional<z.ZodString>; } & { path: z.ZodOptional<z.ZodString>; manifest: z.ZodUnion<readonly [z.ZodString, z.ZodObject<{ app: z.ZodObject<{ id: z.ZodString; title: z.ZodOptional<z.ZodString>; ... 13 more ...; header: z.ZodOptional<...>; }, z.core.$strict>; routes: z.ZodA...
 ```
 
 ### adminRegistry
 
 ```typescript
-const adminRegistry: { [x: string]: ComponentRenderer<any>; }
+const adminRegistry: { [x: string]: ComponentRenderer<any>; readonly CheckboxGroup: (context: BaseComponentProps) => ReactElement; readonly RadioGroup: (context: BaseComponentProps) => ReactElement; readonly Table: (context: BaseComponentProps<any> & { element?: { props: Record<string, unknown>; }; }) => ReactElement; }
 ```
 
 ### adminRouteSchema
@@ -3913,6 +4317,18 @@ const promptMentionsSchema: z.ZodObject<{ types: z.ZodOptional<z.ZodArray<z.ZodO
 ```
 
 ## 接口
+
+### AdaptedHeatmap
+
+```typescript
+interface AdaptedHeatmap
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `cells` | `LumiHeatmapCell[]` | 是 |  |
+| `columns` | `string[]` | 是 |  |
+| `headers` | `string[]` | 是 | 请求头。 |
 
 ### AdminAssistantAdditions
 
@@ -4096,26 +4512,95 @@ interface AdminIdentity
 | `name` | `string \| undefined` | 否 |  |
 | `role` | `string \| undefined` | 否 |  |
 
-### AdminMenuItem
+### AdminLabelSource
+
+导入路径：`@duxweb/lumi-admin/catalog`
+
+What carries a name to show: a menu item, its group or module, or a route's `menu`.
+
+```typescript
+interface AdminLabelSource
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `label` | `string` | 是 |  |
+| `labelKey` | `string \| undefined` | 否 |  |
+| `labels` | `Record<string, string> \| undefined` | 否 |  |
+
+### AdminMenuDirectoryItem
 
 导入路径：`@duxweb/lumi-admin/catalog`
 
 ```typescript
-interface AdminMenuItem
+interface AdminMenuDirectoryItem
 ```
 
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `action` | `string \| undefined` | 否 |  |
-| `group` | `{ name: string; label: string; labelKey?: string \| undefined; icon?: string \| undefined; } \| undefined` | 否 |  |
+| `children` | `AdminMenuItem[]` | 是 |  |
+| `group` | `{ name: string; label: string; labelKey?: string \| undefined; labels?: Record<string, string> \| undefined; icon?: string \| undefined; } \| undefined` | 否 |  |
 | `icon` | `string \| undefined` | 否 |  |
 | `label` | `string` | 是 |  |
 | `labelKey` | `string \| undefined` | 否 |  |
-| `module` | `{ name: string; label: string; labelKey?: string \| undefined; icon?: string \| undefined; } \| undefined` | 否 |  |
+| `labels` | `Record<string, string> \| undefined` | 否 | Text entered per locale; see `resolveAdminLabel`. |
+| `module` | `{ name: string; label: string; labelKey?: string \| undefined; labels?: Record<string, string> \| undefined; icon?: string \| undefined; } \| undefined` | 否 |  |
+| `name` | `string` | 是 |  |
+| `order` | `number \| undefined` | 否 |  |
+| `path` | `string \| undefined` | 否 |  |
+| `resource` | `string \| undefined` | 否 | 交给 DataProvider 解释的数据目标，如 `orders`。 |
+| `type` | `"directory"` | 是 |  |
+
+### AdminMenuLinkItem
+
+导入路径：`@duxweb/lumi-admin/catalog`
+
+An address outside the Admin; it opens in a new browser tab unless `target` is `_self`.
+
+```typescript
+interface AdminMenuLinkItem
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `action` | `string \| undefined` | 否 |  |
+| `group` | `{ name: string; label: string; labelKey?: string \| undefined; labels?: Record<string, string> \| undefined; icon?: string \| undefined; } \| undefined` | 否 |  |
+| `href` | `string` | 是 |  |
+| `icon` | `string \| undefined` | 否 |  |
+| `label` | `string` | 是 |  |
+| `labelKey` | `string \| undefined` | 否 |  |
+| `labels` | `Record<string, string> \| undefined` | 否 | Text entered per locale; see `resolveAdminLabel`. |
+| `module` | `{ name: string; label: string; labelKey?: string \| undefined; labels?: Record<string, string> \| undefined; icon?: string \| undefined; } \| undefined` | 否 |  |
+| `name` | `string` | 是 |  |
+| `order` | `number \| undefined` | 否 |  |
+| `path` | `string \| undefined` | 否 |  |
+| `resource` | `string \| undefined` | 否 | 交给 DataProvider 解释的数据目标，如 `orders`。 |
+| `target` | `"_blank" \| "_self" \| undefined` | 否 |  |
+| `type` | `"link"` | 是 |  |
+
+### AdminMenuPageItem
+
+导入路径：`@duxweb/lumi-admin/catalog`
+
+```typescript
+interface AdminMenuPageItem
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `action` | `string \| undefined` | 否 |  |
+| `group` | `{ name: string; label: string; labelKey?: string \| undefined; labels?: Record<string, string> \| undefined; icon?: string \| undefined; } \| undefined` | 否 |  |
+| `icon` | `string \| undefined` | 否 |  |
+| `label` | `string` | 是 |  |
+| `labelKey` | `string \| undefined` | 否 |  |
+| `labels` | `Record<string, string> \| undefined` | 否 | Text entered per locale; see `resolveAdminLabel`. |
+| `module` | `{ name: string; label: string; labelKey?: string \| undefined; labels?: Record<string, string> \| undefined; icon?: string \| undefined; } \| undefined` | 否 |  |
 | `name` | `string` | 是 |  |
 | `order` | `number \| undefined` | 否 |  |
 | `path` | `string` | 是 |  |
 | `resource` | `string \| undefined` | 否 | 交给 DataProvider 解释的数据目标，如 `orders`。 |
+| `type` | `"page" \| undefined` | 否 |  |
 
 ### AdminModulePageProps
 
@@ -4129,6 +4614,41 @@ interface AdminModulePageProps
 | --- | --- | --- | --- |
 | `params` | `Record<string, string \| undefined>` | 是 |  |
 | `query` | `Record<string, string>` | 是 | 查询参数。 |
+
+### AdminNotice
+
+One notice as the backend sends it.
+
+```typescript
+interface AdminNotice
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `body` | `string \| undefined` | 否 |  |
+| `body_key` | `string \| undefined` | 否 |  |
+| `created_at` | `string` | 是 |  |
+| `id` | `string \| number` | 是 | 记录主键。 |
+| `kind` | `"success" \| "warning" \| "info" \| "action"` | 是 |  |
+| `link` | `string \| undefined` | 否 |  |
+| `module` | `string \| undefined` | 否 |  |
+| `params` | `Record<string, string> \| undefined` | 否 |  |
+| `read` | `boolean` | 是 |  |
+| `title` | `string` | 是 |  |
+| `title_key` | `string \| undefined` | 否 |  |
+
+### AdminNoticesConfig
+
+The manifest's `app.notices`: the reader's notices resource and the page listing them all.
+
+```typescript
+interface AdminNoticesConfig
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `page` | `string \| undefined` | 否 |  |
+| `resource` | `string` | 是 | 交给 DataProvider 解释的数据目标，如 `orders`。 |
 
 ### AdminPanelSetup
 
@@ -4149,6 +4669,22 @@ interface AdminPanelSetup
 | `defaultData` | `AdminDataConfig` | 是 | The panel's backend. |
 | `panel` | `AdminPanelConfig` | 是 |  |
 
+### AdminRealtimeListener
+
+A listener an admin extension registers for realtime messages on a channel,
+e.g. `{ channel: 'ai/sessions', onLiveEvent: event => … }`. Resources need
+none: their lists and records refetch on their `resources/<name>` channel.
+
+```typescript
+interface AdminRealtimeListener
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `channel` | `string` | 是 |  |
+| `onLiveEvent` | `(event: LiveEvent) => void` | 是 |  |
+| `types` | `readonly string[] \| undefined` | 否 |  |
+
 ### AdminRoute
 
 导入路径：`@duxweb/lumi-admin/catalog`
@@ -4162,7 +4698,7 @@ interface AdminRoute
 | `access` | `{ resource: string; action?: string; } \| undefined` | 否 |  |
 | `children` | `AdminRoute[] \| undefined` | 否 |  |
 | `dataProvider` | `string \| undefined` | 否 | The data provider this route and the routes below it use unless a call names another. |
-| `menu` | `{ label: string; labelKey?: string; icon?: string; hidden?: boolean; order?: number; group?: z.infer<typeof group>; module?: z.infer<typeof group>; } \| undefined` | 否 |  |
+| `menu` | `{ label: string; labelKey?: string; labels?: Record<string, string>; icon?: string; hidden?: boolean; order?: number; group?: z.infer<typeof group>; module?: z.infer<typeof group>; } \| undefined` | 否 |  |
 | `name` | `string \| undefined` | 否 |  |
 | `page` | `{ spec: Spec; src?: never; module?: never; iframe?: never; } \| { src: string; spec?: never; module?: never; iframe?: never; } \| { module: string; spec?: never; src?: never; iframe?: never; } \| { iframe: string; spec?: never; src?: never; module?: never; } \| undefined` | 否 |  |
 | `path` | `string` | 是 |  |
@@ -4248,6 +4784,7 @@ interface CreateAdminOptions
 | `assistantCommands` | `{ value: string; label: string; description?: string \| undefined; icon?: string \| undefined; prompt?: string \| undefined; }[] \| undefined` | 否 | / commands added to the manifest's `app.assistant`. |
 | `assistantDefaultOpen` | `boolean \| undefined` | 否 | Whether the assistant panel starts open for a reader who has not toggled it yet; defaults to open. The reader's own choice is remembered. |
 | `assistantMentions` | `AdminPromptMentions \| undefined` | 否 |  |
+| `basename` | `string \| undefined` | 否 | Router prefix used by a host-mounted Admin, e.g. `/admin`. |
 | `cacheKey` | `string \| undefined` | 否 |  |
 | `catalog` | `Catalog<SchemaDefinition<SchemaType<string, unknown>, SchemaType<string, unknown>>, unknown> \| undefined` | 否 |  |
 | `context` | `LumiContext` | 是 | `createLumi` 创建的共享上下文。 |
@@ -4257,15 +4794,16 @@ interface CreateAdminOptions
 | `handlers` | `Record<string, ActionHandler> \| undefined` | 否 |  |
 | `headerEnd` | `ReactNode` | 否 | Rendered on the header's trailing edge — the design's notifications bell and anything else app-wide the shell cannot supply the feature for. |
 | `loadPageModule` | `AdminPageModuleLoader \| undefined` | 否 | Loads a `page.module` route's component; defaults to `import()` and the module's default export. Each URL loads once. |
-| `login` | `{ title?: string \| undefined; subtitle?: string \| undefined; badge?: string \| undefined; heroTitle?: string \| undefined; heroHighlight?: string \| undefined; heroDescription?: string \| undefined; ... 8 more ...; copyright?: string \| undefined; } \| undefined` | 否 | Copy, demo account and links of the sign-in page; see `AdminLoginConfig`. |
-| `manifest` | `string \| { app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 8 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; }` | 是 | 本地 Manifest 对象或远程 URL。 |
+| `login` | `{ title?: string \| undefined; logo?: string \| undefined; subtitle?: string \| undefined; badge?: string \| undefined; heroTitle?: string \| undefined; heroHighlight?: string \| undefined; ... 9 more ...; copyright?: string \| undefined; } \| undefined` | 否 | Copy, demo account and links of the sign-in page; see `AdminLoginConfig`. |
+| `manifest` | `string \| { app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 9 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }` | 是 | 本地 Manifest 对象或远程 URL。 |
 | `manifestAuth` | `"public" \| "protected" \| undefined` | 否 |  |
-| `manifestLoader` | `LumiJsonLoader<{ app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 8 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; }> \| undefined` | 否 |  |
+| `manifestLoader` | `LumiJsonLoader<{ app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 9 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }> \|...` | 否 |  |
 | `menuBadges` | `Readonly<Record<string, ShellMenuBadge>> \| undefined` | 否 | Live counts beside menu items, keyed by route name. |
 | `onEvent` | `AdminEventHandler \| undefined` | 否 |  |
 | `onWorkspaceChange` | `((value: string) => void) \| undefined` | 否 | Called when the user picks another workspace in the sidebar switcher (`app.workspaces`). |
 | `packKey` | `string \| undefined` | 否 | Key of packed manifests, pages and themes, when the backend masks them with one. A backend may answer `{ "packed": "…" }` instead of readable JSON (see `packDocument` in `@duxweb/lumi/catalog`); it is unpacked either way, and this is only needed when a key was used. |
 | `pages` | `{ endpoint: string; method?: "GET" \| "POST" \| undefined; data?: Record<string, unknown> \| undefined; } \| undefined` | 否 | Loads page JSON through the backend instead of as files: each page `src` that is not a full URL is sent as `path` to `endpoint` through the data provider, so it is signed and unwrapped like any other request. A `specLoader` you pass loads pages its own way. |
+| `realtime` | `AdminRealtimeListener[] \| undefined` | 否 | Listeners for realtime messages on channels of the app's own, beside the resources' refetching. |
 | `registry` | `ComponentRegistry \| undefined` | 否 |  |
 | `routes` | `RouteObject[] \| undefined` | 否 |  |
 | `shell` | `ComponentType<{ children?: ReactNode \| undefined; }> \| undefined` | 否 |  |
@@ -4478,7 +5016,7 @@ interface LumiAdminShellProviderProps
 
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `app` | `{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 8 more ...; header?: { ...; } \| undefined; }` | 是 |  |
+| `app` | `{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 9 more ...; header?: { ...; } \| undefined; }` | 是 |  |
 | `assistant` | `ReactNode` | 否 | Host slot for a panel beside the page, such as an AI assistant. The shell owns its frame, toggle and persisted open state; the host owns everything inside it. |
 | `assistantDefaultOpen` | `boolean \| undefined` | 否 | Whether the assistant panel starts open before the reader toggles it; defaults to open. |
 | `authError` | `unknown` | 否 |  |
@@ -4749,6 +5287,7 @@ interface LumiColumnsMenuProps
 | --- | --- | --- | --- |
 | `className` | `string \| undefined` | 否 |  |
 | `columns` | `readonly TableColumn[]` | 是 |  |
+| `iconOnly` | `boolean \| undefined` | 否 | Draws the trigger as a bare icon named by `label`, for a table footer. |
 | `label` | `string \| undefined` | 否 |  |
 | `onChange` | `(visible: string[]) => void` | 是 |  |
 | `value` | `readonly string[]` | 是 | Fields currently shown. Everything outside this list is hidden. |
@@ -4817,14 +5356,20 @@ interface LumiDataGridProps
 | `aria-label` | `string \| undefined` | 否 |  |
 | `ariaLabel` | `string \| undefined` | 否 |  |
 | `bulkActions` | `{ value: string; label: string; icon?: string \| undefined; tone?: "success" \| "warning" \| "danger" \| "info" \| "neutral" \| "primary" \| undefined; disabled?: boolean \| undefined; }[] \| undefined` | 否 |  |
+| `childrenField` | `string \| undefined` | 否 |  |
 | `className` | `string \| undefined` | 否 |  |
 | `columnOrder` | `string[] \| undefined` | 否 |  |
-| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; kind?: "date" \| "text" \| "badge" \| ... 6 more ... \| undefined; ... 9 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
+| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; kind?: "date" \| "text" \| "badge" \| ... 7 more ... \| undefined; ... 19 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
 | `data-testid` | `string \| undefined` | 否 |  |
+| `defaultExpandDepth` | `number \| undefined` | 否 | Levels open at first sight: 0 shows only top-level rows, 1 also their children. |
 | `disabled` | `boolean \| undefined` | 否 |  |
+| `expandedKeys` | `(string \| number)[] \| undefined` | 否 | Keys of the open rows; bind it to keep them in state. |
+| `footerStart` | `ReactNode` | 否 | Leads the footer, before the row count; a list page puts its column menu here. |
 | `highlightField` | `string \| undefined` | 否 |  |
 | `loading` | `boolean \| undefined` | 否 |  |
 | `onBulkAction` | `((value: { action: string; keys: Array<string \| number>; }) => void) \| undefined` | 否 |  |
+| `onCellEdit` | `((edit: TableCellEdit) => void \| Promise<unknown>) \| undefined` | 否 | Saves a value the reader changed in an `editable` cell or a `switch` column. The cell shows the new value while the returned promise is pending and goes back to the row's value if it rejects; the host then updates `rows`. |
+| `onExpandedChange` | `((keys: Array<string \| number>) => void) \| undefined` | 否 |  |
 | `onPageChange` | `(page: number) => void` | 是 |  |
 | `onPageSizeChange` | `((pageSize: number) => void) \| undefined` | 否 |  |
 | `onRowAction` | `((value: { action: string; row: Record<string, unknown>; }) => void) \| undefined` | 否 |  |
@@ -4845,6 +5390,7 @@ interface LumiDataGridProps
 | `summary` | `string \| undefined` | 否 |  |
 | `total` | `number` | 是 |  |
 | `totals` | `{ label: string; value: string; emphasis?: boolean \| undefined; }[] \| undefined` | 否 |  |
+| `tree` | `boolean \| undefined` | 否 | Rows nest: each row's `childrenField` array (default `children`) holds its sub-rows, opened from the first column. |
 | `visibleColumns` | `string[] \| undefined` | 否 |  |
 
 ### LumiDetailBlock
@@ -4939,9 +5485,11 @@ interface LumiFilterBarProps
 | `defaultValue` | `Record<string, unknown> \| undefined` | 否 |  |
 | `description` | `string \| undefined` | 否 |  |
 | `disabled` | `boolean \| undefined` | 否 |  |
+| `inline` | `boolean \| undefined` | 否 | The fields as one row of compact controls, for a list band. |
 | `loading` | `boolean \| undefined` | 否 |  |
 | `onChange` | `((value: FilterModel) => void) \| undefined` | 否 |  |
-| `schema` | `{ fields: { field: string; label: string; widget: "search" \| "select" \| "dateRange" \| "tags" \| "chips" \| "cascader" \| "numberRange"; options?: FilterOption[] \| undefined; presets?: { ...; }[] \| undefined; placeholder?: string \| undefined; primary?: boolean \| undefined; }[]; presets?: { ...; }[] \| undefined; }` | 是 |  |
+| `schema` | `{ fields: { field: string; label: string; widget: "search" \| "select" \| "dateRange" \| "tags" \| "chips" \| "cascader" \| "numberRange"; options?: FilterOption[] \| undefined; presets?: { ...; }[] \| undefined; placeholder?: string \| undefined; primary?: boolean \| undefined; source?: { ...; } \| ... 1 more ... \| undefined;...` | 是 |  |
+| `stacked` | `boolean \| undefined` | 否 | Every field as a named row, for a panel a toggle opens. |
 | `title` | `string \| undefined` | 否 |  |
 | `toolbarEnd` | `ReactNode` | 否 | Trailing toolbar controls that act on the view rather than the query. |
 | `toolbarStart` | `ReactNode` | 否 | Leading toolbar controls that choose the current view. |
@@ -4992,6 +5540,7 @@ interface LumiFormPageProps
 | `renderActions` | `((context: LumiFormPageActionContext) => ReactNode) \| undefined` | 否 | Replaces the built-in Reset / Save buttons (not used by `steps`). The save state label and `actions` still render; use it for paired commits such as Save draft and Publish that write a field before saving. |
 | `resetLabel` | `string \| undefined` | 否 |  |
 | `savedLabel` | `string \| undefined` | 否 | Announced once after a successful save, then cleared by the next edit. |
+| `savedToast` | `string \| false \| undefined` | 否 | The success toast raised after every save. Failures always raise a danger toast; `false` keeps the success silent, for a page that confirms the save in its own way (for example by closing a drawer with its own message). |
 | `saveLabel` | `string \| undefined` | 否 |  |
 | `savingLabel` | `string \| undefined` | 否 |  |
 | `sections` | `readonly LumiFormPageSection[] \| undefined` | 否 | The parts of the form, for `tabs` and `steps`. |
@@ -5071,6 +5620,37 @@ interface LumiFunnelStage
 | `label` | `string` | 是 |  |
 | `value` | `number` | 是 |  |
 
+### LumiHeatmapCell
+
+```typescript
+interface LumiHeatmapCell
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `col` | `number` | 是 |  |
+| `label` | `string \| undefined` | 否 |  |
+| `row` | `number` | 是 |  |
+| `value` | `number` | 是 |  |
+
+### LumiHeatmapProps
+
+```typescript
+interface LumiHeatmapProps
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `ariaLabel` | `string` | 是 |  |
+| `caption` | `string \| undefined` | 否 |  |
+| `cells` | `readonly LumiHeatmapCell[]` | 是 |  |
+| `className` | `string \| undefined` | 否 |  |
+| `columns` | `readonly string[]` | 是 |  |
+| `fit` | `LumiHeatmapFit \| undefined` | 否 |  |
+| `rows` | `readonly string[]` | 是 |  |
+| `showLegend` | `boolean \| undefined` | 否 |  |
+| `tone` | `LumiHeatmapTone \| undefined` | 否 |  |
+
 ### LumiIdlePageState
 
 ```typescript
@@ -5149,6 +5729,19 @@ interface LumiKanbanProps
 | `today` | `string \| undefined` | 否 | Reference day for overdue dates, `YYYY-MM-DD`; defaults to today. |
 | `value` | `readonly LumiKanbanCard[] \| null \| undefined` | 是 | Every card on the board, in board order; each names its column in `columnField`. |
 
+### LumiListFilterPanel
+
+```typescript
+interface LumiListFilterPanel
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `active` | `number` | 是 | How many filters are set, shown on the toggle while the panel is closed. |
+| `bar` | `LumiFilterBarProps` | 是 | The filter bar shown in the panel. |
+| `layout` | `"panel" \| "inline" \| undefined` | 否 | `inline` puts the fields in the band, the default; `panel` puts them behind a toggle. |
+| `onReset` | `() => void` | 是 | Clears every filter; Reset beside the toggle calls it. |
+
 ### LumiListPagePager
 
 ```typescript
@@ -5187,11 +5780,26 @@ interface LumiListPageProps
 | `kpis` | `readonly (LumiMetricCardProps & { key: string; })[] \| undefined` | 否 | Standalone cards above the results, for figures the table only samples. |
 | `meta` | `ReactNode` | 否 | 原样传给 DataProvider 的扩展数据。 |
 | `pager` | `LumiListPagePager \| undefined` | 否 | Pagination for a custom `results` body. Ignored when `grid` is rendering. |
+| `panel` | `LumiListFilterPanel \| undefined` | 否 | Filters kept with the table: a toggle in the band opens them in a panel inside the results surface. Use `filters` or `toolbar` instead for a filter card of its own above the results. |
 | `results` | `ReactNode` | 否 | Replaces the data grid. Card and search lists share the list chrome (title, filters, stats) but not the table. |
+| `search` | `LumiListSearch \| undefined` | 否 | A search box at the end of the views band; the caller applies the text. |
 | `state` | `LumiPageState \| undefined` | 否 |  |
 | `stats` | `readonly LumiListStat[] \| undefined` | 否 | Figures that summarise the rows below, shown as independent summary cards. Use this or `kpis`, never both: they say the same thing at two scales. |
 | `title` | `string` | 是 |  |
 | `toolbar` | `ReactNode` | 否 | What sits between the header and the results in place of `filters`, e.g. a FilterBar element of a JSON page. |
+| `views` | `LumiListViews \| undefined` | 否 | Named views of the same list, as tabs leading the results, e.g. All, Enabled and Disabled. The caller applies the chosen view's filters. |
+
+### LumiListSearch
+
+```typescript
+interface LumiListSearch
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `onChange` | `(value: string) => void` | 是 |  |
+| `placeholder` | `string \| undefined` | 否 |  |
+| `value` | `string` | 是 |  |
 
 ### LumiListStat
 
@@ -5211,6 +5819,18 @@ interface LumiListStat
 | `tone` | `"success" \| "warning" \| "danger" \| "info" \| "neutral" \| "primary" \| undefined` | 否 | Colours the delta chip, and the number itself when the figure is the problem — a low-stock count is read as a warning, not as a total. |
 | `value` | `string \| number` | 是 |  |
 
+### LumiListViews
+
+```typescript
+interface LumiListViews
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `onChange` | `(name: string) => void` | 是 |  |
+| `options` | `readonly { name: string; label: string; count?: number; }[]` | 是 |  |
+| `value` | `string` | 是 |  |
+
 ### LumiLoadingPageState
 
 ```typescript
@@ -5221,6 +5841,37 @@ interface LumiLoadingPageState
 | --- | --- | --- | --- |
 | `kind` | `"loading"` | 是 |  |
 | `label` | `string \| undefined` | 否 |  |
+
+### LumiLocalizedInputLocale
+
+```typescript
+interface LumiLocalizedInputLocale
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `label` | `string` | 是 |  |
+| `value` | `string` | 是 |  |
+
+### LumiLocalizedInputProps
+
+```typescript
+interface LumiLocalizedInputProps
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `ariaLabel` | `string \| undefined` | 否 |  |
+| `className` | `string \| undefined` | 否 |  |
+| `disabled` | `boolean \| undefined` | 否 |  |
+| `field` | `string` | 是 | The translated field this input edits, e.g. `title`. |
+| `invalid` | `boolean \| undefined` | 否 |  |
+| `locale` | `string \| undefined` | 否 | The language edited in place; defaults to the interface language. |
+| `locales` | `readonly LumiLocalizedInputLocale[] \| undefined` | 否 | Languages offered; defaults to the languages of the admin. |
+| `onChange` | `((value: LumiTranslations) => void) \| undefined` | 否 |  |
+| `placeholder` | `string \| undefined` | 否 |  |
+| `placeholders` | `Record<string, string \| undefined> \| undefined` | 否 | What each language shows while it is empty, e.g. an inherited default. |
+| `value` | `LumiTranslations \| null \| undefined` | 否 | The record's translations. Other fields and locales in it are kept as they are. |
 
 ### LumiMatrixChartPoint
 
@@ -5321,10 +5972,40 @@ interface LumiPageProps
 | `ariaLabel` | `string \| undefined` | 否 |  |
 | `children` | `ReactNode` | 否 |  |
 | `className` | `string \| undefined` | 否 |  |
+| `fill` | `boolean \| undefined` | 否 | Takes exactly the height the shell gives the page: the header keeps its height and the last block fills the rest, scrolling inside its own panels rather than the page. For master-detail pages such as a tree beside a form. Below 900px wide the page flows and scrolls as usual. |
 | `stack` | `boolean \| undefined` | 否 | Stacks several sections (cards, tables, previews) with the standard section gap. |
 | `state` | `LumiPageState \| undefined` | 否 |  |
 | `stretch` | `boolean \| undefined` | 否 | Takes the height the shell gives the page instead of the height its content happens to need — for pages whose foot is part of the design, like a wizard's step controls, which must not float halfway up an empty well. |
 | `width` | `"full" \| "content" \| "wide" \| undefined` | 否 | Shared responsive width by default; content narrows prose, full fills the parent. |
+
+### LumiPanelHeaderProps
+
+```typescript
+interface LumiPanelHeaderProps
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `actions` | `ReactNode` | 否 | Controls on the right. |
+| `as` | `"h2" \| "h3" \| undefined` | 否 | The heading level; `h2` by default. |
+| `className` | `string \| undefined` | 否 |  |
+| `description` | `ReactNode` | 否 | A sentence under the description line, such as a note the record carries. |
+| `icon` | `ReactNode` | 否 | Shown in a square before the text: a manifest icon name, or an icon element. |
+| `meta` | `readonly LumiPanelHeaderMeta[] \| undefined` | 否 | The description line, its parts joined by a dot: plain words, or a state as `{ label, tone }`. Type and state belong here, never as tags beside the title. |
+| `title` | `ReactNode` | 是 |  |
+
+### LumiPanelHeaderStatus
+
+A state shown in the description line: a coloured dot and its words.
+
+```typescript
+interface LumiPanelHeaderStatus
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `label` | `string` | 是 |  |
+| `tone` | `"success" \| "warning" \| "danger" \| "info" \| "neutral" \| undefined` | 否 |  |
 
 ### LumiPipelineProps
 
@@ -5458,7 +6139,7 @@ interface LumiRecordPickerProps
 | --- | --- | --- | --- |
 | `ariaLabel` | `string \| undefined` | 否 |  |
 | `className` | `string \| undefined` | 否 |  |
-| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; kind?: "date" \| "text" \| "badge" \| ... 6 more ... \| undefined; ... 9 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
+| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; kind?: "date" \| "text" \| "badge" \| ... 7 more ... \| undefined; ... 19 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
 | `dataProviderName` | `string \| undefined` | 否 | 多数据源名称；省略时使用 default。 |
 | `description` | `string \| undefined` | 否 |  |
 | `disabled` | `boolean \| undefined` | 否 |  |
@@ -5598,12 +6279,12 @@ interface LumiSettingsFormProps
 | `aria-description` | `string \| undefined` | 否 | Defines a string value that describes or annotates the current element. |
 | `aria-details` | `string \| undefined` | 否 | Identifies the element that provides a detailed, extended description for the object. |
 | `aria-disabled` | `Booleanish \| undefined` | 否 | Indicates that the element is perceivable but disabled, so it is not editable or otherwise operable. |
-| `aria-dropeffect` | `"none" \| "copy" \| "link" \| "execute" \| "move" \| "popup" \| undefined` | 否 | Indicates what functions can be performed when a dragged object is released on the drop target. |
+| `aria-dropeffect` | `"none" \| "copy" \| "link" \| "move" \| "execute" \| "popup" \| undefined` | 否 | Indicates what functions can be performed when a dragged object is released on the drop target. |
 | `aria-errormessage` | `string \| undefined` | 否 | Identifies the element that provides an error message for the object. |
 | `aria-expanded` | `Booleanish \| undefined` | 否 | Indicates whether the element, or another grouping element it controls, is currently expanded or collapsed. |
 | `aria-flowto` | `string \| undefined` | 否 | Identifies the next element (or elements) in an alternate reading order of content which, at the user's discretion, allows assistive technology to override the general default of reading in document source order. |
 | `aria-grabbed` | `Booleanish \| undefined` | 否 | Indicates an element's "grabbed" state in a drag-and-drop operation. |
-| `aria-haspopup` | `boolean \| "grid" \| "menu" \| "dialog" \| "listbox" \| "tree" \| "true" \| "false" \| undefined` | 否 | Indicates the availability and type of interactive popup element, such as menu or dialog, that can be triggered by an element. |
+| `aria-haspopup` | `boolean \| "tree" \| "grid" \| "menu" \| "dialog" \| "listbox" \| "true" \| "false" \| undefined` | 否 | Indicates the availability and type of interactive popup element, such as menu or dialog, that can be triggered by an element. |
 | `aria-hidden` | `Booleanish \| undefined` | 否 | Indicates whether the element is exposed to an accessibility API. |
 | `aria-invalid` | `boolean \| "true" \| "false" \| "grammar" \| "spelling" \| undefined` | 否 | Indicates the entered value does not conform to the format expected by the application. |
 | `aria-keyshortcuts` | `string \| undefined` | 否 | Indicates keyboard shortcuts that an author has implemented to activate or give focus to an element. |
@@ -5638,9 +6319,10 @@ interface LumiSettingsFormProps
 | `autoCorrect` | `string \| undefined` | 否 |  |
 | `autoFocus` | `boolean \| undefined` | 否 |  |
 | `autoSave` | `string \| undefined` | 否 |  |
+| `beforeSubmit` | `(() => boolean \| Promise<boolean>) \| undefined` | 否 | Native field checks must settle before a manual or automatic save. |
 | `children` | `ReactNode` | 否 |  |
 | `className` | `string \| undefined` | 否 |  |
-| `cleanLabel` | `string \| undefined` | 否 | `manual` footer text while nothing is pending. |
+| `cleanLabel` | `string \| undefined` | 否 | `manual` footer text while every change is saved. |
 | `color` | `string \| undefined` | 否 |  |
 | `columns` | `2 \| 1 \| undefined` | 否 | Arranges compact controls below the heading. Two columns collapse on narrow screens. |
 | `content` | `string \| undefined` | 否 |  |
@@ -5660,6 +6342,7 @@ interface LumiSettingsFormProps
 | `exportparts` | `string \| undefined` | 否 |  |
 | `form` | `UseFormReturn<T>` | 是 |  |
 | `hidden` | `boolean \| undefined` | 否 |  |
+| `icon` | `string \| undefined` | 否 | An icon name shown in a tile before the heading. |
 | `id` | `string \| undefined` | 否 | 记录主键。 |
 | `inert` | `boolean \| undefined` | 否 |  |
 | `inlist` | `any` | 否 |  |
@@ -5926,12 +6609,12 @@ interface LumiSettingsRowProps
 | `aria-description` | `string \| undefined` | 否 | Defines a string value that describes or annotates the current element. |
 | `aria-details` | `string \| undefined` | 否 | Identifies the element that provides a detailed, extended description for the object. |
 | `aria-disabled` | `Booleanish \| undefined` | 否 | Indicates that the element is perceivable but disabled, so it is not editable or otherwise operable. |
-| `aria-dropeffect` | `"none" \| "copy" \| "link" \| "execute" \| "move" \| "popup" \| undefined` | 否 | Indicates what functions can be performed when a dragged object is released on the drop target. |
+| `aria-dropeffect` | `"none" \| "copy" \| "link" \| "move" \| "execute" \| "popup" \| undefined` | 否 | Indicates what functions can be performed when a dragged object is released on the drop target. |
 | `aria-errormessage` | `string \| undefined` | 否 | Identifies the element that provides an error message for the object. |
 | `aria-expanded` | `Booleanish \| undefined` | 否 | Indicates whether the element, or another grouping element it controls, is currently expanded or collapsed. |
 | `aria-flowto` | `string \| undefined` | 否 | Identifies the next element (or elements) in an alternate reading order of content which, at the user's discretion, allows assistive technology to override the general default of reading in document source order. |
 | `aria-grabbed` | `Booleanish \| undefined` | 否 | Indicates an element's "grabbed" state in a drag-and-drop operation. |
-| `aria-haspopup` | `boolean \| "grid" \| "menu" \| "dialog" \| "listbox" \| "tree" \| "true" \| "false" \| undefined` | 否 | Indicates the availability and type of interactive popup element, such as menu or dialog, that can be triggered by an element. |
+| `aria-haspopup` | `boolean \| "tree" \| "grid" \| "menu" \| "dialog" \| "listbox" \| "true" \| "false" \| undefined` | 否 | Indicates the availability and type of interactive popup element, such as menu or dialog, that can be triggered by an element. |
 | `aria-hidden` | `Booleanish \| undefined` | 否 | Indicates whether the element is exposed to an accessibility API. |
 | `aria-invalid` | `boolean \| "true" \| "false" \| "grammar" \| "spelling" \| undefined` | 否 | Indicates the entered value does not conform to the format expected by the application. |
 | `aria-keyshortcuts` | `string \| undefined` | 否 | Indicates keyboard shortcuts that an author has implemented to activate or give focus to an element. |
@@ -5983,6 +6666,7 @@ interface LumiSettingsRowProps
 | `enterKeyHint` | `"search" \| "done" \| "enter" \| "go" \| "next" \| "previous" \| "send" \| undefined` | 否 |  |
 | `exportparts` | `string \| undefined` | 否 |  |
 | `hidden` | `boolean \| undefined` | 否 |  |
+| `icon` | `string \| undefined` | 否 | An icon name shown in a tile before the heading. |
 | `id` | `string \| undefined` | 否 | 记录主键。 |
 | `inert` | `boolean \| undefined` | 否 |  |
 | `inlist` | `any` | 否 |  |
@@ -6204,6 +6888,7 @@ interface LumiSettingsSection
 | `description` | `string \| undefined` | 否 | One line explaining what can be changed in this section. |
 | `disabled` | `boolean \| undefined` | 否 |  |
 | `group` | `string \| undefined` | 否 | Optional host metadata. Horizontal settings tabs do not render group headings. |
+| `icon` | `string \| undefined` | 否 | An icon before the label in the section list. |
 | `label` | `string` | 是 |  |
 | `layout` | `"rows" \| "content" \| undefined` | 否 | `rows` contains independent setting cards; `content` owns one shared card. |
 | `showHeader` | `boolean \| undefined` | 否 | Hides the active-tab heading when the content supplies its own titled rows. |
@@ -6369,7 +7054,7 @@ interface ShellContextValue
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `active` | `{ pathname: string; item?: LumiAdminMenuItem; group?: LumiAdminMenuGroup; module?: LumiAdminModule; breadcrumbs: readonly ShellBreadcrumb[]; }` | 是 |  |
-| `app` | `Pick<{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 8 more ...; header?: { ...; } \| undefined; }, "id" \| ... 5 more ... \| "header"> & { ...; }` | 是 |  |
+| `app` | `Pick<{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 9 more ...; header?: { ...; } \| undefined; }, "id" \| ... 5 more ... \| "header"> & { ...; }` | 是 |  |
 | `assistant` | `{ available: boolean; open: boolean; toggle: () => void; }` | 是 | The host-provided assistant panel beside the page; `available` is false when the host supplies none. |
 | `auth` | `{ available: boolean; pending: boolean; error?: unknown; logout: () => Promise<void>; }` | 是 |  |
 | `colorMode` | `{ preference: ShellColorModePreference; resolved: Exclude<ShellColorModePreference, "system">; set: (value: ShellColorModePreference) => void; toggle: () => void; }` | 是 |  |
@@ -6508,9 +7193,11 @@ interface TreeNode
 | --- | --- | --- | --- |
 | `children` | `TreeNode[] \| undefined` | 否 |  |
 | `disabled` | `boolean \| undefined` | 否 |  |
+| `droppable` | `boolean \| undefined` | 否 | `false` refuses nodes dropped inside it in a `draggable` Tree; they still drop before or after it. |
 | `icon` | `string \| undefined` | 否 | A bundled Lumi or HugeIcons icon name drawn before the label. |
 | `isLeaf` | `boolean \| undefined` | 否 |  |
 | `label` | `string` | 是 |  |
+| `tag` | `string \| undefined` | 否 | A short note drawn after the label, e.g. `Custom` or `Hidden` (Tree). |
 | `value` | `string \| number \| boolean` | 是 |  |
 
 ### UseAgentConversationOptions
@@ -6554,7 +7241,7 @@ type AdminAccessConfig = AdminAccessConfig
 导入路径：`@duxweb/lumi-admin/catalog`
 
 ```typescript
-type AdminApp = { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 8 more ...; header?: { ...; } | undefined; }
+type AdminApp = { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 9 more ...; header?: { ...; } | undefined; }
 ```
 
 | 名称 | 类型 | 必填 | 说明 |
@@ -6566,6 +7253,7 @@ type AdminApp = { id: string; title?: string | undefined; titleKey?: string | un
 | `layout` | `"single" \| "dual" \| undefined` | 否 |  |
 | `locales` | `{ value: string; label: string; }[] \| undefined` | 否 | Languages offered in the account menu; shown from two entries up. |
 | `logo` | `string \| undefined` | 否 |  |
+| `notices` | `{ resource: string; page?: string \| undefined; } \| undefined` | 否 | The reader's notices: the header bell lists `resource` and links to `page` for all of them; changes arrive on the resource's live channel. |
 | `search` | `"sidebar" \| "header" \| "none" \| undefined` | 否 | Where the menu search sits: atop the sidebar (default), in the header, or nowhere. |
 | `subtitle` | `string \| undefined` | 否 |  |
 | `subtitleKey` | `string \| undefined` | 否 |  |
@@ -6633,7 +7321,7 @@ type AdminBaseConfig = { data: { url: string; name?: string | undefined; live?: 
 | `i18n` | `{ locale: string; fallbackLocale?: string \| undefined; translations?: Record<string, string \| Record<string, string>> \| undefined; format?: { currency: string; currencyUnit: "major" \| "minor"; timeZone: string; dateTimeInput: "iso-utc"; } \| undefined; } \| undefined` | 否 |  |
 | `modules` | `string[] \| undefined` | 否 | Extension modules the base imports before it mounts: plain ES modules whose default export receives the runtime (React, Lumi, UI, Admin, zod) and returns the components, actions and callbacks they add. |
 | `packKey` | `string \| undefined` | 否 | Key of packed manifests, pages and themes. The backend may answer `{ "packed": "…" }` instead of readable JSON so the text does not show in the network panel; that works without any setting here, and this is the key when the backend masks the packed bytes with one. It hides documents from a casual look only: this file is itself readable. |
-| `panels` | `{ manifest: string \| { app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 8 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; }; ... 11 more ...; shellStorageKey...` | 是 | The back offices this deployment serves, chosen by path. |
+| `panels` | `{ manifest: string \| { app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 9 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined...` | 是 | The back offices this deployment serves, chosen by path. |
 | `theme` | `string \| { mode?: "light" \| "dark" \| "system" \| undefined; primary?: string \| undefined; brand?: string \| undefined; radius?: "sm" \| "md" \| "lg" \| undefined; fontSize?: "sm" \| "md" \| "lg" \| undefined; ... 5 more ...; info?: string \| undefined; } \| undefined` | 否 | Theme every panel uses unless it names its own. |
 
 ### AdminDataConfig
@@ -6690,6 +7378,7 @@ type AdminExtension = AdminExtension
 | `assistantMentions` | `AdminPromptMentions \| undefined` | 否 |  |
 | `auditLogProvider` | `AuditLogProvider \| undefined` | 否 | Records each accepted write and lists the record history; optional. |
 | `authProviders` | `Record<string, AuthProvider> \| undefined` | 否 | Auth providers by `auth` name, replacing the simple convention for the panels that use it. |
+| `basename` | `string \| undefined` | 否 | Router prefix used by a host-mounted Admin, e.g. `/admin`. |
 | `components` | `Record<string, AdminExtensionComponent> \| undefined` | 否 |  |
 | `dataProviders` | `Record<string, DataProvider \| AdminRequestHooks> \| undefined` | 否 | Data providers by `data` name, reached with `dataProviderName`; `default` stands for the mounted panel's own backend. Build them on the `http` the extension context hands over, so they carry the reader's credentials, locale and tenant. An entry may instead give only `{ onRequest, onResponse }`: the provider the config already builds for that name keeps its address and gains the hooks. On the panel's backend they reach every request to it, sign-in, uploads, the agent, the event stream and served pages included. |
 | `drawers` | `AdminRoutedDrawerRegistry \| undefined` | 否 |  |
@@ -6699,12 +7388,13 @@ type AdminExtension = AdminExtension
 | `i18nProvider` | `I18nProvider \| undefined` | 否 | 翻译、切换语言和格式化。 |
 | `liveProvider` | `LiveProvider \| undefined` | 否 | Pushes backend changes; with it, queries refetch what an event touches. |
 | `loadPageModule` | `AdminPageModuleLoader \| undefined` | 否 | Loads a `page.module` route's component; defaults to `import()` and the module's default export. Each URL loads once. |
-| `manifestLoader` | `LumiJsonLoader<{ app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 8 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; }> \| undefined` | 否 |  |
+| `manifestLoader` | `LumiJsonLoader<{ app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 9 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }> \|...` | 否 |  |
 | `menuBadges` | `Readonly<Record<string, ShellMenuBadge>> \| undefined` | 否 | Live counts beside menu items, keyed by route name. |
 | `notificationProvider` | `NotificationProvider \| undefined` | 否 | Draws `notify` notices; without one the action is a no-op. |
 | `onEvent` | `AdminEventHandler \| undefined` | 否 |  |
 | `onWorkspaceChange` | `((value: string) => void) \| undefined` | 否 | Called when the user picks another workspace in the sidebar switcher (`app.workspaces`). |
 | `packKey` | `string \| undefined` | 否 | Key of packed manifests, pages and themes, when the backend masks them with one. A backend may answer `{ "packed": "…" }` instead of readable JSON (see `packDocument` in `@duxweb/lumi/catalog`); it is unpacked either way, and this is only needed when a key was used. |
+| `realtime` | `AdminRealtimeListener[] \| undefined` | 否 | Listeners for realtime messages on channels of the app's own, beside the resources' refetching. |
 | `routes` | `RouteObject[] \| undefined` | 否 |  |
 | `shell` | `ComponentType<{ children?: ReactNode \| undefined; }> \| undefined` | 否 |  |
 | `sidebarFooter` | `ReactNode` | 否 | Rendered at the foot of the navigation sidebar, below the menu. |
@@ -6754,7 +7444,7 @@ type AdminLayout = AdminLayout
 导入路径：`@duxweb/lumi-admin/catalog`
 
 ```typescript
-type AdminLoginConfig = { title?: string | undefined; subtitle?: string | undefined; badge?: string | undefined; heroTitle?: string | undefined; heroHighlight?: string | undefined; heroDescription?: string | undefined; ... 8 more ...; copyright?: string | undefined; }
+type AdminLoginConfig = { title?: string | undefined; logo?: string | undefined; subtitle?: string | undefined; badge?: string | undefined; heroTitle?: string | undefined; heroHighlight?: string | undefined; ... 9 more ...; copyright?: string | undefined; }
 ```
 
 | 名称 | 类型 | 必填 | 说明 |
@@ -6770,6 +7460,7 @@ type AdminLoginConfig = { title?: string | undefined; subtitle?: string | undefi
 | `heroHighlight` | `string \| undefined` | 否 | A phrase of the headline drawn in the brand colour. |
 | `heroTitle` | `string \| undefined` | 否 | The headline beside the form, on every account page. |
 | `links` | `{ label: string; href: string; }[] \| undefined` | 否 | Links under the card, such as help, privacy or terms. |
+| `logo` | `string \| undefined` | 否 | The mark's image; defaults to the manifest's app logo, then the title's first letter. |
 | `register` | `false \| undefined` | 否 | `false` hides "Create an account" even when the auth provider can register. |
 | `remember` | `boolean \| undefined` | 否 | Offer "Remember me" (default true); the choice reaches the auth provider's `login` as `remember`. |
 | `subtitle` | `string \| undefined` | 否 | Line under the "Welcome back" heading. |
@@ -6780,13 +7471,43 @@ type AdminLoginConfig = { title?: string | undefined; subtitle?: string | undefi
 导入路径：`@duxweb/lumi-admin/catalog`
 
 ```typescript
-type AdminManifest = { app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 8 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; }
+type AdminManifest = { app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 9 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }
 ```
 
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `app` | `{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 8 more ...; header?: { ...; } \| undefined; }` | 是 |  |
+| `app` | `{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 9 more ...; header?: { ...; } \| undefined; }` | 是 |  |
+| `menu` | `AdminMenuEntry[] \| undefined` | 否 | A recursive navigation tree. Older manifests can continue deriving a flat menu from route metadata. |
 | `routes` | `AdminRoute[]` | 是 |  |
+
+### AdminMenuEntry
+
+导入路径：`@duxweb/lumi-admin/catalog`
+
+```typescript
+type AdminMenuEntry = AdminMenuEntry
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `access` | `{ resource: string; action?: string \| undefined; } \| undefined` | 否 |  |
+| `group` | `{ name: string; label: string; labelKey?: string \| undefined; labels?: Record<string, string> \| undefined; icon?: string \| undefined; } \| undefined` | 否 |  |
+| `icon` | `string \| undefined` | 否 |  |
+| `label` | `string` | 是 |  |
+| `labelKey` | `string \| undefined` | 否 |  |
+| `labels` | `Record<string, string> \| undefined` | 否 |  |
+| `module` | `{ name: string; label: string; labelKey?: string \| undefined; labels?: Record<string, string> \| undefined; icon?: string \| undefined; } \| undefined` | 否 |  |
+| `name` | `string` | 是 |  |
+| `order` | `number \| undefined` | 否 |  |
+| `type` | `"page" \| "link" \| "directory" \| "iframe"` | 是 |  |
+
+### AdminMenuItem
+
+导入路径：`@duxweb/lumi-admin/catalog`
+
+```typescript
+type AdminMenuItem = AdminMenuItem
+```
 
 ### AdminPage
 
@@ -6832,8 +7553,9 @@ type AdminPanelConfig = AdminPanelConfig
 | `auditLog` | `string \| undefined` | 否 | The resource of the audit log, e.g. `audit-logs`. With it each accepted write is recorded there, and AuditLog elements list it, filtered by `resource` and `id`. |
 | `auth` | `string \| undefined` | 否 | The `auth` it signs in with. Panels naming the same one share a session. |
 | `data` | `string \| undefined` | 否 | The `data` its pages use by default; other backends stay reachable by name. |
-| `login` | `{ title?: string \| undefined; subtitle?: string \| undefined; badge?: string \| undefined; heroTitle?: string \| undefined; heroHighlight?: string \| undefined; heroDescription?: string \| undefined; ... 8 more ...; copyright?: string \| undefined; } \| undefined` | 否 |  |
-| `manifest` | `string \| { app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 8 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; }` | 是 | The Admin manifest, or the URL that serves it. |
+| `dictionaries` | `{ resource: string; } \| undefined` | 否 | Where dictionaries are read: the resource that lists one dictionary's entries, with `{code}` in place of its code; `dictionaries/{code}` by default. |
+| `login` | `{ title?: string \| undefined; logo?: string \| undefined; subtitle?: string \| undefined; badge?: string \| undefined; heroTitle?: string \| undefined; heroHighlight?: string \| undefined; ... 9 more ...; copyright?: string \| undefined; } \| undefined` | 否 |  |
+| `manifest` | `string \| { app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 9 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }` | 是 | The Admin manifest, or the URL that serves it. |
 | `manifestAuth` | `"public" \| "protected" \| undefined` | 否 | Whether the manifest needs a signed-in reader before it loads. |
 | `menuBadges` | `Record<string, { label: string \| number; tone?: "warning" \| "neutral" \| undefined; }> \| undefined` | 否 | Counts beside menu items, keyed by route name. |
 | `name` | `string` | 是 |  |
@@ -6854,7 +7576,7 @@ type AdminPromptMentions = AdminPromptMentions
 | --- | --- | --- | --- |
 | `options` | `{ value: string \| number; label: string; description?: string \| undefined; avatar?: string \| undefined; image?: string \| undefined; type?: string \| undefined; }[] \| undefined` | 否 |  |
 | `placeholder` | `string \| undefined` | 否 |  |
-| `sources` | `Record<string, { resource: string; dataProviderName?: string \| undefined; meta?: Record<string, unknown> \| undefined; filters?: { field: string; operator: "null" \| "in" \| "eq" \| "ne" \| ... 8 more ... \| "nnull"; value: unknown; }[] \| undefined; ... 8 more ...; clearOnDependencyChange?: boolean \| undefined; }> \| undef...` | 否 |  |
+| `sources` | `Record<string, { resource: string; dataProviderName?: string \| undefined; meta?: Record<string, unknown> \| undefined; filters?: { field: string; operator: "null" \| "in" \| "eq" \| "ne" \| ... 8 more ... \| "nnull"; value: unknown; }[] \| undefined; ... 9 more ...; clearOnDependencyChange?: boolean \| undefined; }> \| undef...` | 否 |  |
 | `types` | `{ value: string; label: string; icon?: string \| undefined; }[] \| undefined` | 否 |  |
 
 ### AdminPromptMentionsConfig
@@ -6869,7 +7591,7 @@ type AdminPromptMentionsConfig = { types?: { value: string; label: string; icon?
 | --- | --- | --- | --- |
 | `options` | `{ value: string \| number; label: string; description?: string \| undefined; avatar?: string \| undefined; image?: string \| undefined; type?: string \| undefined; }[] \| undefined` | 否 |  |
 | `placeholder` | `string \| undefined` | 否 |  |
-| `sources` | `Record<string, { resource: string; dataProviderName?: string \| undefined; meta?: Record<string, unknown> \| undefined; filters?: { field: string; operator: "null" \| "in" \| "eq" \| "ne" \| ... 8 more ... \| "nnull"; value: unknown; }[] \| undefined; ... 8 more ...; clearOnDependencyChange?: boolean \| undefined; }> \| undef...` | 否 |  |
+| `sources` | `Record<string, { resource: string; dataProviderName?: string \| undefined; meta?: Record<string, unknown> \| undefined; filters?: { field: string; operator: "null" \| "in" \| "eq" \| "ne" \| ... 8 more ... \| "nnull"; value: unknown; }[] \| undefined; ... 9 more ...; clearOnDependencyChange?: boolean \| undefined; }> \| undef...` | 否 |  |
 | `types` | `{ value: string; label: string; icon?: string \| undefined; }[] \| undefined` | 否 |  |
 
 ### AdminRequestHooks
@@ -6912,19 +7634,6 @@ type AdminWorkspace = { value: string; label: string; description?: string | und
 type LumiAdminMenuItem = AdminMenuItem
 ```
 
-| 名称 | 类型 | 必填 | 说明 |
-| --- | --- | --- | --- |
-| `action` | `string \| undefined` | 否 |  |
-| `group` | `{ name: string; label: string; labelKey?: string \| undefined; icon?: string \| undefined; } \| undefined` | 否 |  |
-| `icon` | `string \| undefined` | 否 |  |
-| `label` | `string` | 是 |  |
-| `labelKey` | `string \| undefined` | 否 |  |
-| `module` | `{ name: string; label: string; labelKey?: string \| undefined; icon?: string \| undefined; } \| undefined` | 否 |  |
-| `name` | `string` | 是 |  |
-| `order` | `number \| undefined` | 否 |  |
-| `path` | `string` | 是 |  |
-| `resource` | `string \| undefined` | 否 | 交给 DataProvider 解释的数据目标，如 `orders`。 |
-
 ### LumiEmptyStateProps
 
 ```typescript
@@ -6941,7 +7650,20 @@ type LumiEmptyStateProps = LumiEmptyStateProps
 | `nextStep` | `string` | 是 |  |
 | `onAction` | `(() => void) \| undefined` | 否 |  |
 | `reason` | `string` | 是 |  |
+| `surface` | `"plain" \| "dashed" \| "card" \| null \| undefined` | 否 |  |
 | `title` | `string` | 是 |  |
+
+### LumiHeatmapFit
+
+```typescript
+type LumiHeatmapFit = LumiHeatmapFit
+```
+
+### LumiHeatmapTone
+
+```typescript
+type LumiHeatmapTone = LumiHeatmapTone
+```
 
 ### LumiKanbanKey
 
@@ -6959,6 +7681,12 @@ type LumiKanbanPriority = LumiKanbanPriority
 
 ```typescript
 type LumiPageState = LumiPageState
+```
+
+### LumiPanelHeaderMeta
+
+```typescript
+type LumiPanelHeaderMeta = LumiPanelHeaderMeta
 ```
 
 ### LumiRecoverableStateKind
@@ -7009,6 +7737,14 @@ type LumiShellIconComponent = OutlineIconComponent
 type LumiShellIconName = "check" | "search" | "bell" | "chevron-down" | "chevron-right" | "chevrons-up-down" | "circle-dot" | "ellipsis" | "eye" | "eye-off" | "folder" | "home" | "languages" | "layout-grid" | ... 8 more ... | "x"
 ```
 
+### LumiTranslations
+
+A record's translated fields by locale, e.g. `{ "zh-CN": { "title": "仪表盘" } }`.
+
+```typescript
+type LumiTranslations = LumiTranslations
+```
+
 ### MountAdminExtensions
 
 Everything JSON cannot carry, supplied by a compiled host or by a page script
@@ -7032,6 +7768,7 @@ type MountAdminExtensions = MountAdminExtensions
 | `assistantMentions` | `AdminPromptMentions \| undefined` | 否 |  |
 | `auditLogProvider` | `AuditLogProvider \| undefined` | 否 | Records each accepted write and lists the record history; optional. |
 | `authProviders` | `Record<string, AuthProvider> \| undefined` | 否 | Auth providers by `auth` name, replacing the simple convention for the panels that use it. |
+| `basename` | `string \| undefined` | 否 | Router prefix used by a host-mounted Admin, e.g. `/admin`. |
 | `catalog` | `Catalog<SchemaDefinition<SchemaType<string, unknown>, SchemaType<string, unknown>>, unknown> \| undefined` | 否 |  |
 | `dataProviders` | `Record<string, DataProvider \| AdminRequestHooks> \| undefined` | 否 | Data providers by `data` name, reached with `dataProviderName`; `default` stands for the mounted panel's own backend. Build them on the `http` the extension context hands over, so they carry the reader's credentials, locale and tenant. An entry may instead give only `{ onRequest, onResponse }`: the provider the config already builds for that name keeps its address and gains the hooks. On the panel's backend they reach every request to it, sign-in, uploads, the agent, the event stream and served pages included. |
 | `drawers` | `AdminRoutedDrawerRegistry \| undefined` | 否 |  |
@@ -7041,12 +7778,13 @@ type MountAdminExtensions = MountAdminExtensions
 | `i18nProvider` | `I18nProvider \| undefined` | 否 | 翻译、切换语言和格式化。 |
 | `liveProvider` | `LiveProvider \| undefined` | 否 | Pushes backend changes; with it, queries refetch what an event touches. |
 | `loadPageModule` | `AdminPageModuleLoader \| undefined` | 否 | Loads a `page.module` route's component; defaults to `import()` and the module's default export. Each URL loads once. |
-| `manifestLoader` | `LumiJsonLoader<{ app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 8 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; }> \| undefined` | 否 |  |
+| `manifestLoader` | `LumiJsonLoader<{ app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 9 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }> \|...` | 否 |  |
 | `menuBadges` | `Readonly<Record<string, ShellMenuBadge>> \| undefined` | 否 | Live counts beside menu items, keyed by route name. |
 | `notificationProvider` | `NotificationProvider \| undefined` | 否 | Draws `notify` notices; without one the action is a no-op. |
 | `onEvent` | `AdminEventHandler \| undefined` | 否 |  |
 | `onWorkspaceChange` | `((value: string) => void) \| undefined` | 否 | Called when the user picks another workspace in the sidebar switcher (`app.workspaces`). |
 | `packKey` | `string \| undefined` | 否 | Key of packed manifests, pages and themes, when the backend masks them with one. A backend may answer `{ "packed": "…" }` instead of readable JSON (see `packDocument` in `@duxweb/lumi/catalog`); it is unpacked either way, and this is only needed when a key was used. |
+| `realtime` | `AdminRealtimeListener[] \| undefined` | 否 | Listeners for realtime messages on channels of the app's own, beside the resources' refetching. |
 | `registry` | `ComponentRegistry \| undefined` | 否 |  |
 | `routes` | `RouteObject[] \| undefined` | 否 |  |
 | `shell` | `ComponentType<{ children?: ReactNode \| undefined; }> \| undefined` | 否 |  |

@@ -1,27 +1,29 @@
+import type { FilterModel } from '@duxweb/lumi-ui/catalog'
 import type { BaseComponentProps } from '@json-render/react'
-import type { ReactElement } from 'react'
+import type { ComponentType, ReactElement } from 'react'
 import type { z } from 'zod'
-import { composeDefinitions, connectOptions, connectTree, connectUpload, lumiRegistry, useForm, useLumiSpec, useOne, useTable } from '@duxweb/lumi'
-import { connectPromptInput, LumiAutoComplete, LumiCascader, LumiCascaderPanel, LumiImageGrid, LumiMention, LumiMultiSelect, LumiSelect, LumiTransfer, LumiTree, LumiTreeSelect, LumiUpload, rowActionsRenderer, uiRegistry, useUiText } from '@duxweb/lumi-ui'
+import { composeDefinitions, connectOptions, connectTree, connectUpload, lumiRegistry, useForm, useFormatDate, useLumi, useLumiSpec, useOne, useTable, withDictionaryOptions } from '@duxweb/lumi'
+import { LumiAutoComplete, LumiCascader, LumiCascaderPanel, LumiImageGrid, LumiMention, LumiMultiSelect, LumiSelect, LumiTransfer, LumiTree, LumiTreeSelect, LumiUpload, rowActionsRenderer, uiRegistry, useUiText } from '@duxweb/lumi-ui'
+import { filterConditionsToQueryFilters, filterModelToConditions } from '@duxweb/lumi-ui/catalog'
 import { chartRegistry } from '@duxweb/lumi-ui/charts'
 import { defineCatalog } from '@json-render/core'
 import {
   defineRegistry,
   useBoundProp,
+  useStateStore,
   useValidation,
   ValidationProvider,
 } from '@json-render/react'
 import { schema } from '@json-render/react/schema'
-import { useMemo } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import {
   adminCatalogDefinitions,
   adminComponentDefinitions,
 } from '../catalog/index.js'
-import { AdminPromptMentionPicker, AgentMentionPickerBody } from './agent-mention.js'
 import { AssistantContextElement } from './assistant-context.js'
+import { useDictionaryColumns, withDictionaryColumns } from './dictionary-columns.js'
+import { AdminFormField, FormFieldErrors } from './form-fields.js'
 import { AdminInclude } from './include.js'
-import { LumiAgentWorkspace } from './pages/LumiAgentWorkspace.js'
-import { LumiArticle } from './pages/LumiArticle.js'
 import { LumiAuditLog } from './pages/LumiAuditLog.js'
 import { LumiBarChart } from './pages/LumiBarChart.js'
 import { LumiDashboardCard } from './pages/LumiDashboardCard.js'
@@ -32,7 +34,7 @@ import { exampleSpec, LumiExample } from './pages/LumiExample.js'
 import { LumiFilterBar } from './pages/LumiFilterBar.js'
 import { LumiFormPage } from './pages/LumiFormPage.js'
 import { LumiFunnelChart } from './pages/LumiFunnelChart.js'
-import { LumiKanban } from './pages/LumiKanban.js'
+import { LumiHeatmap } from './pages/LumiHeatmap.js'
 import { LumiListPage } from './pages/LumiListPage.js'
 import { LumiMatrixChart } from './pages/LumiMatrixChart.js'
 import { LumiMetricCard } from './pages/LumiMetricCard.js'
@@ -41,19 +43,43 @@ import { LumiPageFrame } from './pages/LumiPageFrame.js'
 import { LumiPipeline } from './pages/LumiPipeline.js'
 import { LumiProportionList } from './pages/LumiProportionList.js'
 import { LumiRecordList } from './pages/LumiRecordList.js'
-import { LumiScheduleCalendar } from './pages/LumiScheduleCalendar.js'
 import { LumiSegmented } from './pages/LumiSegmented.js'
 import { LumiSettingsForm } from './pages/LumiSettingsForm.js'
 import { LumiSettingsPage } from './pages/LumiSettingsPage.js'
-import { LumiSkuEditor } from './pages/LumiSkuEditor.js'
 import { LumiStatStrip } from './pages/LumiStatStrip.js'
 import { LumiEmptyState } from './pages/state.js'
 import { RecordPickerBody, TreeFilterBody } from './tree-fields.js'
+
+let agentBundle: Promise<typeof import('./agent-bundle.js')> | undefined
+const loadAgentBundle = (): Promise<typeof import('./agent-bundle.js')> => (agentBundle ??= import('./agent-bundle.js'))
+
+function lazyPanel<P extends object>(load: () => Promise<ComponentType<P>>): ComponentType<P> {
+  const Lazy = lazy(async () => ({ default: await load() }))
+  return function LazyPanel(props: P): ReactElement {
+    return (
+      <Suspense fallback={null}>
+        <Lazy {...props} />
+      </Suspense>
+    )
+  }
+}
+
+const LazyPromptInput = lazyPanel(async () => (await loadAgentBundle()).AdminPromptInput)
+const LazyAgentMentionPicker = lazyPanel(async () => (await loadAgentBundle()).AgentMentionPickerBody)
+const LazyAgentWorkspace = lazyPanel(async () => (await loadAgentBundle()).LumiAgentWorkspaceInner)
+const LazyArticle = lazyPanel(async () => (await import('./pages/LumiArticle.js')).LumiArticle)
+const LazySkuEditor = lazyPanel(async () => (await import('./pages/LumiSkuEditor.js')).LumiSkuEditor)
+const LazyKanban = lazyPanel(async () => (await import('./pages/LumiKanban.js')).LumiKanban)
+const LazyScheduleCalendar = lazyPanel(async () => (await import('./pages/LumiScheduleCalendar.js')).LumiScheduleCalendar)
+
+/** The page sizes a ListPage offers unless its `pageSizeOptions` names others or `false`. */
+const LIST_PAGE_SIZES = [10, 20, 50, 100]
 
 export const adminCatalog = defineCatalog(schema, adminCatalogDefinitions)
 const pageCatalog = defineCatalog(schema, {
   components: {
     ...adminComponentDefinitions,
+    FormField: adminCatalogDefinitions.components.FormField,
     Upload: adminCatalogDefinitions.components.Upload,
     ImageGrid: adminCatalogDefinitions.components.ImageGrid,
     Tree: adminCatalogDefinitions.components.Tree,
@@ -72,6 +98,7 @@ const pageCatalog = defineCatalog(schema, {
 })
 const { registry: pages } = defineRegistry(pageCatalog, {
   components: {
+    FormField: AdminFormField,
     DashboardPage: ({ props, children, slots }) => (
       <LumiDashboardPage {...props} {...slots}>
         {children}
@@ -146,6 +173,9 @@ const { registry: pages } = defineRegistry(pageCatalog, {
             emit('pageChange')
           }}
           onPageSizeChange={(next) => {
+            // A new size starts on the first page, in the same update.
+            if ((page ?? props.page) !== 1)
+              setPage(1)
             setPageSize(next)
             emit('pageSizeChange')
           }}
@@ -184,7 +214,7 @@ const { registry: pages } = defineRegistry(pageCatalog, {
     Example: ExampleBody,
     Upload: connectUpload(LumiUpload),
     ImageGrid: connectUpload(LumiImageGrid),
-    Tree: connectTree(LumiTree, { expanded: true }),
+    Tree: connectTree(LumiTree, { expanded: true, move: true }),
     TreeSelect: connectTree(LumiTreeSelect),
     Cascader: connectTree(LumiCascader, { itemsProp: 'options' }),
     CascaderPanel: connectTree(LumiCascaderPanel, { itemsProp: 'options' }),
@@ -193,9 +223,9 @@ const { registry: pages } = defineRegistry(pageCatalog, {
     AutoComplete: connectOptions(LumiAutoComplete, { mode: 'text', events: { onSelect: 'select' } }),
     Mention: connectOptions(LumiMention, { mode: 'text', events: { onSelect: 'select' } }),
     Transfer: connectOptions(LumiTransfer, { mode: 'multiple' }),
-    PromptInput: connectPromptInput(AdminPromptMentionPicker),
-    AgentMentionPicker: AgentMentionPickerBody,
-    AgentWorkspace: ({ props }) => <LumiAgentWorkspace {...props} />,
+    PromptInput: context => <LazyPromptInput {...context} />,
+    AgentMentionPicker: context => <LazyAgentMentionPicker {...context} />,
+    AgentWorkspace: ({ props }) => <LazyAgentWorkspace {...props} />,
     TreeFilter: TreeFilterBody,
     RecordPicker: RecordPickerBody,
     AssistantContext: AssistantContextElement,
@@ -203,8 +233,62 @@ const { registry: pages } = defineRegistry(pageCatalog, {
     Include: ({ props }) => <AdminInclude src={props.src} params={props.params} />,
     ListPage: ({ props, bindings, emit, slots }) => {
       // The element's flat `pageSize` is the hook's first page size.
-      const { pageSize, ...rest } = props
-      const table = useTable({ ...rest, ...(pageSize ? { pagination: { pageSize } } : {}) })
+      const { pageSize, pageSizeOptions = LIST_PAGE_SIZES, views, search, filterFields, filterLayout, ...rest } = props
+      const store = useStateStore()
+      const basePath = typeof props.statePath === 'string' && props.statePath.startsWith('/') ? props.statePath : undefined
+      const [localModel, setLocalModel] = useState<FilterModel>({})
+      const rawStoreModel = basePath ? store.get(`${basePath}/filters`) : undefined
+      const model: FilterModel = basePath
+        ? (rawStoreModel && typeof rawStoreModel === 'object' && !Array.isArray(rawStoreModel) ? rawStoreModel as FilterModel : {})
+        : localModel
+      const setModel = useCallback((next: FilterModel) => {
+        if (basePath)
+          store.set(`${basePath}/filters`, next)
+        else
+          setLocalModel(next)
+      }, [basePath, store])
+      const conditions = useMemo(() => filterFields?.length ? filterModelToConditions(filterFields, model) : [], [filterFields, model])
+      const columns = useDictionaryColumns(props.columns)
+      const lumi = useLumi()
+      // The chosen view and the search text narrow the list beside its own filters.
+      // Store them under `${statePath}` when set so the agent bridge can read and update them.
+      const [localView, setLocalView] = useState('')
+      const rawStoreView = basePath ? store.get(`${basePath}/view`) : undefined
+      const view = basePath ? (typeof rawStoreView === 'string' ? rawStoreView : '') : localView
+      const setView = useCallback((next: string) => {
+        if (basePath)
+          store.set(`${basePath}/view`, next)
+        else
+          setLocalView(next)
+      }, [basePath, store])
+      const [localKeyword, setLocalKeyword] = useState('')
+      const rawStoreKeyword = basePath ? store.get(`${basePath}/keyword`) : undefined
+      const storeKeyword = basePath ? (typeof rawStoreKeyword === 'string' ? rawStoreKeyword : '') : localKeyword
+      const [text, setText] = useState(storeKeyword)
+      useEffect(() => {
+        setText(storeKeyword)
+      }, [storeKeyword])
+      useEffect(() => {
+        const trimmed = text.trim()
+        if (trimmed === storeKeyword)
+          return
+        const timer = setTimeout(() => {
+          if (basePath)
+            store.set(`${basePath}/keyword`, trimmed)
+          else
+            setLocalKeyword(trimmed)
+        }, 300)
+        return () => clearTimeout(timer)
+      }, [text, storeKeyword, basePath, store])
+      const keyword = storeKeyword
+      const searchField = typeof search === 'object' ? search.field ?? 'keyword' : 'keyword'
+      const filters = useMemo(() => [
+        ...(props.filters ?? []),
+        ...(views?.find(item => item.name === view)?.filters ?? []),
+        ...(search !== false && keyword ? [{ field: searchField, operator: 'eq' as const, value: keyword }] : []),
+        ...filterConditionsToQueryFilters(conditions),
+      ], [props.filters, views, view, search, keyword, searchField, conditions])
+      const table = useTable({ ...rest, filters, ...(pageSize ? { pagination: { pageSize } } : {}) })
       const [selectedKeys, select] = useBoundProp(
         props.selectedKeys,
         bindings?.selectedKeys,
@@ -223,10 +307,40 @@ const { registry: pages } = defineRegistry(pageCatalog, {
           actions={slots?.actions}
           aside={slots?.aside}
           toolbar={slots?.toolbar}
+          views={views?.length
+            ? { options: [{ name: '', label: t('lumi.common.all', 'All') }, ...views.map(item => ({ name: item.name, label: item.label }))], value: view, onChange: setView }
+            : undefined}
+          panel={filterFields?.length
+            ? {
+                bar: { schema: { fields: filterFields }, applyMode: 'immediate', value: model, onChange: setModel },
+                active: conditions.length,
+                onReset: () => setModel({}),
+                layout: filterLayout ?? (filterFields.length > 4 ? 'panel' : 'inline'),
+              }
+            : undefined}
+          search={search === false
+            ? undefined
+            : { value: text, onChange: setText, placeholder: typeof search === 'object' ? search.placeholder : undefined }}
           grid={{
             rows: table.rows,
-            columns: props.columns,
+            columns,
             rowKey: props.rowKey,
+            tree: props.tree,
+            childrenField: props.childrenField,
+            defaultExpandDepth: props.defaultExpandDepth,
+            // A value changed in its cell is saved as an update of that one field.
+            onCellEdit: async ({ row: edited, field, value }) => {
+              try {
+                await lumi.getDataProvider(props.dataProviderName).update({ resource: props.resource, id: edited[props.rowKey ?? 'id'] as string | number, variables: { [field]: value }, meta: props.meta })
+              }
+              catch (error) {
+                lumi.notificationProvider?.open({ tone: 'danger', title: t('lumi.table.saveFailed', 'The change could not be saved'), description: error instanceof Error ? error.message : undefined })
+                throw error
+              }
+              finally {
+                await table.query.refetch()
+              }
+            },
             page: table.page,
             pageSize: table.pageSize,
             total: table.total,
@@ -236,6 +350,7 @@ const { registry: pages } = defineRegistry(pageCatalog, {
             selectable: props.selectable,
             bulkActions: props.bulkActions,
             onPageChange: table.setPage,
+            pageSizeOptions: pageSizeOptions || undefined,
             onPageSizeChange: table.setPageSize,
             onSort: table.setSorters,
             onSelectionChange: (values) => {
@@ -261,7 +376,7 @@ const { registry: pages } = defineRegistry(pageCatalog, {
                   kind: 'error',
                   title: t('lumi.list.loadFailed', 'Could not load records'),
                   reason: table.query.error.message,
-                  nextStep: t('lumi.page.tryRefresh', 'Try refreshing the page.'),
+                  nextStep: t('lumi.page.tryRefresh', 'Try refreshing the page'),
                 }
               : undefined,
           }}
@@ -273,7 +388,11 @@ const { registry: pages } = defineRegistry(pageCatalog, {
         <NativeFormPage {...context} />
       </ValidationProvider>
     ),
-    SettingsForm: NativeSettingsForm,
+    SettingsForm: context => (
+      <ValidationProvider>
+        <NativeSettingsForm {...context} />
+      </ValidationProvider>
+    ),
     DashboardCard: ({ props, children, slots }) => (
       <LumiDashboardCard {...props} action={slots?.action} footer={slots?.footer}>
         {children}
@@ -282,10 +401,11 @@ const { registry: pages } = defineRegistry(pageCatalog, {
     MetricCard: ({ props }) => <LumiMetricCard {...props} />,
     StatStrip: ({ props }) => <LumiStatStrip {...props} />,
     MatrixChart: ({ props }) => <LumiMatrixChart {...props} />,
-    BarChart: ({ props }) => <LumiBarChart {...props} />,
+    Heatmap: ({ props }) => <LumiHeatmap {...props} />,
+    BarChart: ({ props }) => <LumiBarChart {...props} points={props.points ?? []} />,
     ProportionList: ({ props }) => <LumiProportionList {...props} />,
-    RecordList: ({ props }) => <LumiRecordList {...props} />,
-    Article: ({ props, children, slots }) => <LumiArticle {...props} {...slots}>{children}</LumiArticle>,
+    RecordList: NativeRecordList,
+    Article: ({ props, children, slots }) => <LazyArticle {...props} {...slots}>{children}</LazyArticle>,
     Pipeline: ({ props }) => <LumiPipeline {...props} />,
     FunnelChart: ({ props }) => <LumiFunnelChart {...props} />,
     Segmented: ({ props, bindings, emit }) => {
@@ -305,7 +425,7 @@ const { registry: pages } = defineRegistry(pageCatalog, {
       const [value, setValue] = useBoundProp(props.value, bindings?.value)
       const [errors, setErrors] = useBoundProp(props.errors, bindings?.errors)
       return (
-        <LumiSkuEditor
+        <LazySkuEditor
           {...props}
           value={value}
           errors={errors}
@@ -324,7 +444,7 @@ const { registry: pages } = defineRegistry(pageCatalog, {
       const [, setColumn] = useBoundProp(props.activeColumn, bindings?.activeColumn)
       const [, setCard] = useBoundProp(props.activeCard, bindings?.activeCard)
       return (
-        <LumiKanban
+        <LazyKanban
           {...rest}
           value={value ?? props.value}
           onValueChange={next => setValue(next as typeof props.value)}
@@ -350,7 +470,7 @@ const { registry: pages } = defineRegistry(pageCatalog, {
       const [, setDay] = useBoundProp(props.activeDate, bindings?.activeDate)
       const [, setEvent] = useBoundProp(props.activeEvent, bindings?.activeEvent)
       return (
-        <LumiScheduleCalendar
+        <LazyScheduleCalendar
           {...rest}
           view={view}
           date={date}
@@ -381,7 +501,13 @@ export const adminRegistry = composeDefinitions(
   uiRegistry,
   chartRegistry,
   pages,
-  { override: ['Upload', 'ImageGrid', 'Tree', 'TreeSelect', 'Cascader', 'CascaderPanel', 'Select', 'MultiSelect', 'AutoComplete', 'Mention', 'Transfer', 'PromptInput', 'AgentMentionPicker'] },
+  {
+    // A dictionary `source` fills the plain choice groups; a column's `dictionary` names its values.
+    RadioGroup: withDictionaryOptions(uiRegistry.RadioGroup as ComponentType<any>),
+    CheckboxGroup: withDictionaryOptions(uiRegistry.CheckboxGroup as ComponentType<any>),
+    Table: withDictionaryColumns(uiRegistry.Table as ComponentType<any>),
+  },
+  { override: ['FormField', 'RadioGroup', 'CheckboxGroup', 'Table', 'Upload', 'ImageGrid', 'Tree', 'TreeSelect', 'Cascader', 'CascaderPanel', 'Select', 'MultiSelect', 'AutoComplete', 'Mention', 'Transfer', 'PromptInput', 'AgentMentionPicker'] },
 )
 
 function ExampleBody({ props, children }: BaseComponentProps<z.input<typeof adminComponentDefinitions.Example.props>>): ReactElement {
@@ -393,6 +519,21 @@ function ExampleBody({ props, children }: BaseComponentProps<z.input<typeof admi
   return <LumiExample {...props} source={source}>{children}</LumiExample>
 }
 
+function NativeRecordList({ props }: BaseComponentProps<z.input<typeof adminComponentDefinitions.RecordList.props>>): ReactElement {
+  const { translate } = useUiText()
+  const formatDate = useFormatDate()
+  const items = (props.items ?? []).map(item => ({
+    ...item,
+    title: item.titleKey ? translate(item.titleKey, item.titleParams, item.title ?? item.titleKey) : item.title ?? item.key,
+    status: item.status && {
+      tone: item.status.tone,
+      label: item.status.labelKey ? translate(item.status.labelKey, undefined, item.status.label ?? item.status.labelKey) : item.status.label ?? '',
+    },
+    meta: item.timestamp ? formatDate(item.timestamp, { dateStyle: 'short', timeStyle: 'short' }) : item.meta,
+  }))
+  return <LumiRecordList {...props} items={items} />
+}
+
 function NativeFormPage({
   props,
   children,
@@ -402,6 +543,7 @@ function NativeFormPage({
   z.input<typeof adminComponentDefinitions.FormPage.props>
 >): ReactElement {
   const { t } = useUiText()
+  const store = useStateStore()
   const validation = useValidation()
   const record = useOne({
     resource: props.resource,
@@ -422,7 +564,7 @@ function NativeFormPage({
             kind: 'error' as const,
             title: t('lumi.detail.loadFailed', 'Could not load record'),
             reason: record.error.message,
-            nextStep: t('lumi.page.tryRefresh', 'Try refreshing the page.'),
+            nextStep: t('lumi.page.tryRefresh', 'Try refreshing the page'),
           }
         : props.state
   return (
@@ -431,14 +573,21 @@ function NativeFormPage({
       description={props.description}
       layout={props.layout}
       saveLabel={props.saveLabel}
+      savedToast={props.savedToast}
       state={state}
       form={form}
       aside={slots?.aside}
       actions={slots?.actions}
       beforeSubmit={() => validation.validateAll()}
-      onSaved={() => emit('saved')}
+      onSaved={(result) => {
+        if (props.resultPath)
+          store.set(props.resultPath, result)
+        emit('saved')
+      }}
     >
-      {children}
+      <FormFieldErrors.Provider value={{ valuesPath: form.valuesPath, errors: form.errors }}>
+        {children}
+      </FormFieldErrors.Provider>
     </LumiFormPage>
   )
 }
@@ -450,6 +599,7 @@ function NativeSettingsForm({
 }: BaseComponentProps<
   z.input<typeof adminComponentDefinitions.SettingsForm.props>
 >): ReactElement {
+  const validation = useValidation()
   const loads = props.id !== undefined && props.initialValues === undefined
   const record = useOne<Record<string, unknown>>({
     resource: props.resource,
@@ -476,13 +626,17 @@ function NativeSettingsForm({
       form={form}
       label={props.title}
       description={props.description}
+      icon={props.icon}
       columns={props.columns}
       saveMode={props.saveMode}
       saveLabel={props.saveLabel}
       disabled={loads && record.isPending}
+      beforeSubmit={() => validation.validateAll()}
       onSaved={() => emit('saved')}
     >
-      {children}
+      <FormFieldErrors.Provider value={{ valuesPath: form.valuesPath, errors: form.errors }}>
+        {children}
+      </FormFieldErrors.Provider>
     </LumiSettingsForm>
   )
 }

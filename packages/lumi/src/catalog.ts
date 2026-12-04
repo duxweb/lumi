@@ -4,6 +4,7 @@
 export * from './catalog/index.js'
 export * from './catalog/tree.js'
 export * from './config-validation.js'
+export * from './core/can-directive.js'
 export * from './core/compose.js'
 export type { LumiContext } from './core/context.js'
 export { normalizeResource } from './core/path.js'

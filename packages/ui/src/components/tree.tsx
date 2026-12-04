@@ -1,6 +1,7 @@
-import type { CSSProperties, KeyboardEvent, ReactElement, ReactNode } from 'react'
+import type { CSSProperties, DragEvent, KeyboardEvent, ReactElement, ReactNode } from 'react'
 import type { OptionValue, TreeProps, TreeValue } from '../catalog/types-public.js'
-import type { CheckState, TreeItem } from './tree-utils.js'
+import type { TreeNodeActions } from './tree-actions.js'
+import type { CheckState, TreeDropZone, TreeItem } from './tree-utils.js'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { CheckIcon, ChevronRightIcon, LumiIcon, SearchIcon, SearchRemoveIcon } from '../icons.js'
 import { Input } from '../internal/shadcn/input.js'
@@ -9,7 +10,10 @@ import { cn } from '../internal/utils.js'
 import { optionKey, useControllableValue } from './control.js'
 import { LumiEmpty } from './empty.js'
 import { useUiText } from './text.js'
-import { checkedLeafKeys, checkedValues, filterTree, indexTree, splitMatch, toggleChecked, toValueArray, treeCheckStates, treeGuides, treeHasChildren, treeNeedsLoad } from './tree-utils.js'
+import { useTreeActions } from './tree-actions.js'
+import { checkedLeafKeys, checkedValues, filterTree, indexTree, splitMatch, toggleChecked, toValueArray, treeCheckStates, treeGuides, treeHasChildren, treeMove, treeNeedsLoad } from './tree-utils.js'
+
+export type { TreeNodeActions } from './tree-actions.js'
 
 interface HostProps { 'className'?: string, 'data-testid'?: string, 'aria-label'?: string, 'aria-describedby'?: string, 'id'?: string }
 
@@ -42,11 +46,30 @@ export function TreeLabel({ label, needle }: { label: string, needle: string }):
 }
 
 /**
+ * The zone of a row the pointer is over: its upper and lower quarters place
+ * the dragged node before or after it, the middle inside it. A row that takes
+ * no children splits in half.
+ */
+function dropZone(event: DragEvent<HTMLElement>, inside: boolean): TreeDropZone {
+  const box = event.currentTarget.getBoundingClientRect()
+  const ratio = box.height > 0 ? (event.clientY - box.top) / box.height : 0.5
+  if (!inside)
+    return ratio < 0.5 ? 'before' : 'after'
+  return ratio < 0.25 ? 'before' : ratio > 0.75 ? 'after' : 'inside'
+}
+
+/**
  * Hierarchical list with expand/collapse, single or multiple selection, and
  * tri-state checkboxes. Nodes without `children` load through `onLoadChildren`
  * the first time they open; the host answers by updating `items`.
+ *
+ * With `draggable`, a node can be dragged before, after or inside another one
+ * (Alt + arrow keys do the same from the keyboard); `onMove` reports the new
+ * place and the host answers by updating `items`.
  */
-export function LumiTree(props: TreeProps & HostProps): ReactElement {
+export interface LumiTreeProps extends TreeProps, HostProps { nodeActions?: TreeNodeActions | undefined }
+
+export function LumiTree(props: LumiTreeProps): ReactElement {
   const { t } = useUiText()
   const {
     items: inputItems,
@@ -61,11 +84,15 @@ export function LumiTree(props: TreeProps & HostProps): ReactElement {
     defaultExpandAll = false,
     onExpandedChange,
     onLoadChildren,
+    nodeActions,
     searchable = false,
     searchPlaceholder,
     query: externalQuery,
     onSearch,
     showLine = true,
+    draggable = false,
+    moved: _moved,
+    onMove,
     loading = false,
     empty,
     size = 'md',
@@ -90,6 +117,8 @@ export function LumiTree(props: TreeProps & HostProps): ReactElement {
   const [ownQuery, setOwnQuery] = useState('')
   const [pending, setPending] = useState<ReadonlySet<string>>(() => new Set())
   const [focusKey, setFocusKey] = useState<string>()
+  const [dragKey, setDragKey] = useState<string>()
+  const [drop, setDrop] = useState<{ key: string, zone: TreeDropZone }>()
   const mounted = useRef(new Set<string>())
   const typeahead = useRef({ value: '', at: 0 })
   const baseId = useId()
@@ -108,6 +137,8 @@ export function LumiTree(props: TreeProps & HostProps): ReactElement {
   }, [items])
   const needle = query.trim().toLocaleLowerCase()
   const unavailable = Boolean(disabled || readonly)
+  // A filtered tree shows part of each level, so a place in it is not a place in `items`.
+  const movable = draggable && !unavailable && !needle
 
   const filtered = useMemo(() => needle ? filterTree(items, needle) : { items: [...items], open: new Set<string>() }, [items, needle])
   const expandedKeys = useMemo(() => new Set([...expanded.map(optionKey), ...filtered.open]), [expanded, filtered])
@@ -131,6 +162,8 @@ export function LumiTree(props: TreeProps & HostProps): ReactElement {
   }, [filtered, expandedKeys])
   const focusable = rows.find(row => row.key === focusKey) ?? rows.find(row => selectedKeys.has(row.key)) ?? rows[0]
   const rowId = (key: string): string => `${baseId}-${key}`
+
+  const actions = useTreeActions(items, nodeActions, unavailable || loading, rowId)
 
   useEffect(() => {
     if (focusKey && treeRef.current?.contains(document.activeElement))
@@ -175,16 +208,60 @@ export function LumiTree(props: TreeProps & HostProps): ReactElement {
       setOpen(node, !expandedKeys.has(optionKey(node.value)))
     }
   }
+  const move = (dragged: string, target: string, zone: TreeDropZone): boolean => {
+    const next = treeMove(items, dragged, target, zone)
+    if (!next)
+      return false
+    if (zone === 'inside') {
+      // Open the new parent so the node is seen where it landed.
+      const parent = rows.find(row => row.key === target)?.node
+      if (parent && !expanded.some(item => optionKey(item) === target))
+        setExpanded([...expanded, parent.value])
+    }
+    onMove?.(next)
+    return true
+  }
+  const endDrag = (): void => {
+    setDragKey(undefined)
+    setDrop(undefined)
+  }
   const changeQuery = (next: string): void => {
     setOwnQuery(next)
     onSearch?.(next)
   }
 
   const onKeyDown = (event: KeyboardEvent<HTMLUListElement>): void => {
-    if (event.altKey || event.ctrlKey || event.metaKey || !focusable)
+    if ((event.target as HTMLElement).closest('button, input, [data-slot=popover-content]'))
+      return
+    if (focusable && actions.keyDown(focusable.node, event))
+      return
+    if (event.key === 'Enter')
+      event.stopPropagation()
+    if (event.ctrlKey || event.metaKey || !focusable)
       return
     const at = rows.findIndex(row => row.key === focusable.key)
     const row = rows[at]!
+    if (event.altKey) {
+      // Alt + arrows move the focused node: up and down among its siblings, left out of its parent, right into the sibling above.
+      if (!movable || row.node.disabled || !event.key.startsWith('Arrow'))
+        return
+      const siblings = rows.filter(item => item.parent === row.parent && item.level === row.level)
+      const position = siblings.findIndex(item => item.key === row.key)
+      const previous = siblings[position - 1]
+      const next = siblings[position + 1]
+      const moved = event.key === 'ArrowUp'
+        ? previous && move(row.key, previous.key, 'before')
+        : event.key === 'ArrowDown'
+          ? next && move(row.key, next.key, 'after')
+          : event.key === 'ArrowLeft'
+            ? row.parent !== undefined && move(row.key, row.parent, 'after')
+            : previous && move(row.key, previous.key, 'inside')
+      if (moved) {
+        event.preventDefault()
+        setFocusKey(row.key)
+      }
+      return
+    }
     const open = expandedKeys.has(row.key)
     const expandable = treeHasChildren(row.node, lazy)
     let target: VisibleRow | undefined
@@ -269,6 +346,53 @@ export function LumiTree(props: TreeProps & HostProps): ReactElement {
           data-selected={selected || undefined}
           data-disabled={node.disabled || undefined}
           data-leaf={!expandable || undefined}
+          data-dragging={dragKey === key || undefined}
+          data-drop={drop?.key === key ? drop.zone : undefined}
+          onContextMenu={event => actions.openMenu(node, event)}
+          draggable={(movable && !node.disabled && !actions.isEditing(node)) || undefined}
+          onDragStart={movable
+            ? (event) => {
+                event.stopPropagation()
+                event.dataTransfer?.setData('text/plain', node.label)
+                if (event.dataTransfer)
+                  event.dataTransfer.effectAllowed = 'move'
+                setDragKey(key)
+              }
+            : undefined}
+          onDragOver={movable
+            ? (event) => {
+                if (dragKey === undefined)
+                  return
+                const zone = dropZone(event, node.droppable !== false)
+                // Only a place the node can go accepts the drop and shows the indicator.
+                if (!treeMove(items, dragKey, key, zone)) {
+                  if (drop?.key === key)
+                    setDrop(undefined)
+                  return
+                }
+                event.preventDefault()
+                if (event.dataTransfer)
+                  event.dataTransfer.dropEffect = 'move'
+                if (drop?.key !== key || drop.zone !== zone)
+                  setDrop({ key, zone })
+              }
+            : undefined}
+          onDragLeave={movable
+            ? (event) => {
+                if (drop?.key === key && !event.currentTarget.contains(event.relatedTarget as Node | null))
+                  setDrop(undefined)
+              }
+            : undefined}
+          onDrop={movable
+            ? (event) => {
+                if (dragKey === undefined)
+                  return
+                event.preventDefault()
+                move(dragKey, key, dropZone(event, node.droppable !== false))
+                endDrag()
+              }
+            : undefined}
+          onDragEnd={movable ? endDrag : undefined}
           onClick={(event) => {
             event.stopPropagation()
             setFocusKey(key)
@@ -295,7 +419,9 @@ export function LumiTree(props: TreeProps & HostProps): ReactElement {
           </span>
           {checkable && <TreeCheckMark state={checkState} disabled={node.disabled || unavailable} />}
           {node.icon && <LumiIcon name={node.icon} className="lumi-tree__icon" />}
-          <span className="lumi-tree__label"><TreeLabel label={node.label} needle={needle} /></span>
+          {actions.isEditing(node) ? actions.renderEditor() : <span className="lumi-tree__label"><TreeLabel label={node.label} needle={needle} /></span>}
+          {node.tag && <span className="lumi-tree__tag">{node.tag}</span>}
+          {!actions.isEditing(node) && actions.renderMore(node)}
         </div>
         {expandable && node.children && mounted.current.has(key) && (
           <div className="lumi-tree__group" data-state={open ? 'open' : 'closed'} inert={!open}>
@@ -313,6 +439,7 @@ export function LumiTree(props: TreeProps & HostProps): ReactElement {
       data-slot="tree"
       data-size={size}
       data-show-line={showLine || undefined}
+      data-draggable={movable || undefined}
       data-disabled={disabled || undefined}
       data-invalid={invalid || undefined}
       data-testid={rest['data-testid']}

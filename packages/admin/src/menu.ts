@@ -1,5 +1,5 @@
 import type { I18nProvider, I18nTranslations, LumiContext } from '@duxweb/lumi/catalog'
-import type { AdminManifest, AdminRoute, TextValue } from './config.js'
+import type { AdminManifest, AdminMenuEntry, AdminRoute, TextValue } from './config.js'
 import { extendI18nProvider, normalizeResource } from '@duxweb/lumi/catalog'
 
 const ABSOLUTE_URL_RE = /^(?:[a-z]+:)?\/\//i
@@ -26,13 +26,13 @@ const enUS = {
   'lumi.admin.include.noHost': 'Include needs an Admin to load pages',
   'lumi.admin.include.cycle': 'Include loop: {path}',
   'lumi.admin.include.depth': 'Includes nest deeper than {max}',
-  'lumi.login.subtitle': 'Sign in to manage your workspace.',
+  'lumi.login.subtitle': 'Sign in to manage your workspace',
   'lumi.login.username': 'Username',
   'lumi.login.password': 'Password',
   'lumi.login.submit': 'Sign in',
   'lumi.login.submitting': 'Signing in...',
   'lumi.login.failed': 'Sign-in failed',
-  'lumi.login.hero': 'Build and operate schema-driven admin applications.',
+  'lumi.login.hero': 'Build and run schema-driven admin apps',
   'lumi.admin.account': 'Account',
   'lumi.admin.assistant': 'Assistant',
   'lumi.admin.authError': 'Session unavailable',
@@ -43,8 +43,8 @@ const enUS = {
   'lumi.admin.loading': 'Loading Admin',
   'lumi.admin.modules': 'Modules',
   'lumi.admin.openTabsMenu': 'Open pages menu',
-  'lumi.admin.permissionNext': 'Ask an administrator for the required permission or choose another page from navigation.',
-  'lumi.admin.permissionReason': 'Your account does not have access to this page.',
+  'lumi.admin.permissionNext': 'Ask an administrator for access or choose another page',
+  'lumi.admin.permissionReason': 'No access to this page',
   'lumi.admin.permissionRequired': 'Permission required',
   'lumi.admin.showAssistant': 'Show assistant',
   'lumi.admin.tabs': 'Open pages',
@@ -54,12 +54,13 @@ const enUS = {
   'lumi.admin.themeSystem': 'System',
   'lumi.assistant.close': 'Close assistant',
   'lumi.assistant.conversation': 'Conversation',
-  'lumi.assistant.emptyDescription': 'Ask about this page, or start from a suggestion below.',
+  'lumi.assistant.emptyDescription': 'Ask about this page or pick a suggestion',
   'lumi.assistant.emptyTitle': 'How can I help?',
   'lumi.assistant.history': 'Conversation history',
   'lumi.assistant.message': 'Message',
+  'lumi.assistant.mentionPages': 'Pages',
   'lumi.assistant.new': 'New conversation',
-  'lumi.assistant.noHistory': 'No earlier conversations.',
+  'lumi.assistant.noHistory': 'No earlier conversations',
   'lumi.assistant.title': 'Assistant',
   'lumi.dashboard.metrics': 'Key metrics',
   'lumi.detail.activity': 'Activity',
@@ -79,15 +80,20 @@ const enUS = {
   'lumi.form.reset': 'Reset',
   'lumi.form.save': 'Save',
   'lumi.form.saveFailed': 'Save failed',
-  'lumi.form.saveFailedReason': 'The changes could not be saved.',
+  'lumi.form.saveFailedReason': 'Changes could not be saved',
   'lumi.form.saved': 'Changes saved',
+  'lumi.form.savedToast': 'Saved',
   'lumi.form.saving': 'Saving…',
   'lumi.form.skip': 'Skip',
   'lumi.form.stepCount': 'Step {current} of {total}',
-  'lumi.list.adjustFilters': 'Adjust the filters and try again.',
-  'lumi.list.adjustOrCreate': 'Adjust the filters or create a new record.',
+  'lumi.list.adjustFilters': 'Adjust the filters and try again',
+  'lumi.list.adjustOrCreate': 'Adjust the filters or create a record',
   'lumi.list.columns': 'Columns',
   'lumi.list.filters': 'Filters',
+  'lumi.export.title': 'Export',
+  'lumi.export.format': 'Format',
+  'lumi.export.confirm': 'Export',
+  'lumi.export.failed': 'Export failed',
   'lumi.list.loadFailed': 'Could not load records',
   'lumi.audit.created': 'created',
   'lumi.audit.updated': 'updated',
@@ -98,9 +104,9 @@ const enUS = {
   'lumi.audit.empty': 'No changes recorded yet',
   'lumi.audit.loadFailed': 'Could not load the history',
   'lumi.audit.label': 'Change history',
-  'lumi.list.noRecords': 'No records match the current view.',
+  'lumi.list.noRecords': 'No matching records',
   'lumi.list.noResults': 'No results',
-  'lumi.list.nothing': 'Nothing to show.',
+  'lumi.list.nothing': 'Nothing to show',
   'lumi.list.pagination': 'Results pagination',
   'lumi.list.progressOf': '{name} progress',
   'lumi.list.results': 'Results',
@@ -112,23 +118,23 @@ const enUS = {
   'lumi.list.totals': 'Summary totals',
   'lumi.login.brandRegion': 'About {title}',
   'lumi.login.passwordPlaceholder': 'Enter your password',
-  'lumi.login.heroTitle': 'Management made simple and efficient.',
-  'lumi.login.heroCopy': 'Data, workflows and permissions in one place, so the team’s everyday work stays clear and organised.',
+  'lumi.login.heroTitle': 'Management made simple',
+  'lumi.login.heroCopy': 'Data, workflows and permissions in one place',
   'lumi.login.feature1Title': 'Everything at a glance',
-  'lumi.login.feature1Copy': 'Key figures and to-dos together on one dashboard.',
+  'lumi.login.feature1Copy': 'Key figures and to-dos on one dashboard',
   'lumi.login.feature2Title': 'Secure access',
-  'lumi.login.feature2Copy': 'Roles and permissions decide what each person can see and do.',
+  'lumi.login.feature2Copy': 'Roles decide what each person can see and do',
   'lumi.login.feature3Title': 'Works your way',
-  'lumi.login.feature3Copy': 'Switch language and light or dark mode at any time.',
+  'lumi.login.feature3Copy': 'Switch language and theme any time',
   'lumi.login.usernamePlaceholder': 'Enter your username',
-  'lumi.login.usernameRequired': 'Enter your username.',
-  'lumi.login.passwordRequired': 'Enter your password.',
-  'lumi.login.invalid': 'Check your username and password and try again.',
+  'lumi.login.usernameRequired': 'Enter your username',
+  'lumi.login.passwordRequired': 'Enter your password',
+  'lumi.login.invalid': 'Check your username and password',
   'lumi.login.showPassword': 'Show password',
   'lumi.login.hidePassword': 'Hide password',
   'lumi.login.remember': 'Remember me',
   'lumi.login.forgot': 'Forgot password?',
-  'lumi.login.forgotHint': 'Ask your administrator to reset your password.',
+  'lumi.login.forgotHint': 'Ask your administrator to reset it',
   'lumi.login.demo': 'Demo account',
   'lumi.login.fillDemo': 'Fill in',
   'lumi.login.fillDemoLabel': 'Fill in the demo account',
@@ -141,46 +147,46 @@ const enUS = {
   'lumi.login.createAccount': 'Create an account',
   'lumi.account.email': 'Email',
   'lumi.account.emailPlaceholder': 'you@company.com',
-  'lumi.account.emailInvalid': 'Enter a valid email address.',
-  'lumi.account.passwordShort': 'Use at least {count} characters.',
+  'lumi.account.emailInvalid': 'Enter a valid email address',
+  'lumi.account.passwordShort': 'At least {count} characters',
   'lumi.account.newPasswordPlaceholder': 'At least {count} characters',
   'lumi.account.backToSignIn': 'Back to sign in',
   'lumi.register.title': 'Create your account',
-  'lumi.register.subtitle': 'It takes a minute; you can change the details later.',
+  'lumi.register.subtitle': 'Details can be changed later',
   'lumi.register.name': 'Name',
   'lumi.register.namePlaceholder': 'Your full name',
-  'lumi.register.nameRequired': 'Enter your name.',
-  'lumi.register.failed': 'The account could not be created.',
+  'lumi.register.nameRequired': 'Enter your name',
+  'lumi.register.failed': 'Account could not be created',
   'lumi.register.failedTitle': 'Sign-up failed',
   'lumi.register.submit': 'Create account',
   'lumi.register.submitting': 'Creating account...',
   'lumi.register.haveAccount': 'Already have an account?',
   'lumi.register.signIn': 'Sign in',
   'lumi.forgot.title': 'Reset your password',
-  'lumi.forgot.subtitle': 'Enter the email of your account and we will send you a link to set a new password.',
+  'lumi.forgot.subtitle': 'We will email you a link to set a new password',
   'lumi.forgot.submit': 'Send reset link',
   'lumi.forgot.submitting': 'Sending...',
-  'lumi.forgot.failed': 'The reset link could not be sent. Try again in a moment.',
+  'lumi.forgot.failed': 'Reset link could not be sent; try again later',
   'lumi.forgot.failedTitle': 'Not sent',
   'lumi.forgot.sentTitle': 'Check your inbox',
-  'lumi.forgot.sentCopy': 'If an account uses {email}, a link to set a new password is on its way. It works once.',
+  'lumi.forgot.sentCopy': 'If {email} has an account, a one-time link is on its way',
   'lumi.forgot.resend': 'Send again',
   'lumi.reset.title': 'Set a new password',
-  'lumi.reset.subtitle': 'Choose a password you do not use anywhere else.',
+  'lumi.reset.subtitle': 'Use a password you do not use elsewhere',
   'lumi.reset.password': 'New password',
   'lumi.reset.confirm': 'Confirm password',
-  'lumi.reset.mismatch': 'The two passwords differ.',
-  'lumi.reset.failed': 'The password could not be changed.',
+  'lumi.reset.mismatch': 'Passwords do not match',
+  'lumi.reset.failed': 'Password could not be changed',
   'lumi.reset.failedTitle': 'Not changed',
   'lumi.reset.submit': 'Save password',
   'lumi.reset.submitting': 'Saving...',
   'lumi.reset.doneTitle': 'Password updated',
-  'lumi.reset.doneCopy': 'Sign in with your new password.',
+  'lumi.reset.doneCopy': 'Sign in with your new password',
   'lumi.reset.missingTitle': 'This link is incomplete',
-  'lumi.reset.missingCopy': 'Open the link from the email again, or ask for a new one.',
+  'lumi.reset.missingCopy': 'Open the email link again or request a new one',
   'lumi.reset.requestNew': 'Send a new link',
   'lumi.page.loadingContent': 'Loading content',
-  'lumi.page.tryRefresh': 'Try refreshing the page.',
+  'lumi.page.tryRefresh': 'Try refreshing the page',
   'lumi.example.result': 'Result',
   'lumi.settings.allSaved': 'All changes saved',
   'lumi.settings.discard': 'Discard',
@@ -222,6 +228,8 @@ const enUS = {
   'lumi.schedule.week': 'Week',
   'lumi.schedule.more': '+{count} more',
   'lumi.schedule.allDay': 'All day',
+  'lumi.heatmap.less': 'Less',
+  'lumi.heatmap.more': 'More',
 } as const
 
 const zhCN: Record<keyof typeof enUS, string> = {
@@ -229,7 +237,7 @@ const zhCN: Record<keyof typeof enUS, string> = {
   'lumi.admin.console': '控制台',
   'lumi.admin.dashboard': '仪表盘',
   'lumi.admin.workspace': '工作台',
-  'lumi.admin.search': '搜索导航...',
+  'lumi.admin.search': '搜索导航…',
   'lumi.admin.noSearchResults': '没有匹配的导航项',
   'lumi.admin.user': '用户',
   'lumi.admin.logout': '退出登录',
@@ -244,14 +252,14 @@ const zhCN: Record<keyof typeof enUS, string> = {
   'lumi.admin.include.noHost': 'Include 需要在 Admin 里才能加载页面',
   'lumi.admin.include.cycle': 'Include 循环引用：{path}',
   'lumi.admin.include.depth': 'Include 嵌套超过 {max} 层',
-  'lumi.login.subtitle': '登录以管理你的工作空间。',
+  'lumi.login.subtitle': '登录管理后台',
   'lumi.login.username': '用户名',
   'lumi.login.password': '密码',
   'lumi.login.submit': '登录',
-  'lumi.login.submitting': '登录中...',
+  'lumi.login.submitting': '登录中…',
   'lumi.login.failed': '登录失败',
-  'lumi.login.hero': '构建并运行 Schema 驱动的中后台应用。',
-  'lumi.admin.account': '账户',
+  'lumi.login.hero': '高效驱动企业级中后台',
+  'lumi.admin.account': '账号',
   'lumi.admin.assistant': '助手',
   'lumi.admin.authError': '会话不可用',
   'lumi.admin.checkingAccess': '正在检查页面权限',
@@ -261,8 +269,8 @@ const zhCN: Record<keyof typeof enUS, string> = {
   'lumi.admin.loading': '正在加载管理后台',
   'lumi.admin.modules': '模块',
   'lumi.admin.openTabsMenu': '打开页面菜单',
-  'lumi.admin.permissionNext': '请联系管理员开通权限，或从导航选择其他页面。',
-  'lumi.admin.permissionReason': '你的账户无权访问此页面。',
+  'lumi.admin.permissionNext': '请联系管理员开通权限，或选择其他页面',
+  'lumi.admin.permissionReason': '无权访问此页面',
   'lumi.admin.permissionRequired': '需要权限',
   'lumi.admin.showAssistant': '显示助手',
   'lumi.admin.tabs': '已打开的页面',
@@ -272,12 +280,13 @@ const zhCN: Record<keyof typeof enUS, string> = {
   'lumi.admin.themeSystem': '跟随系统',
   'lumi.assistant.close': '关闭助手',
   'lumi.assistant.conversation': '对话',
-  'lumi.assistant.emptyDescription': '可以询问当前页面，或从下方建议开始。',
+  'lumi.assistant.emptyDescription': '询问当前页面或从建议开始',
   'lumi.assistant.emptyTitle': '有什么可以帮你？',
   'lumi.assistant.history': '历史对话',
   'lumi.assistant.message': '消息',
+  'lumi.assistant.mentionPages': '功能页面',
   'lumi.assistant.new': '新对话',
-  'lumi.assistant.noHistory': '暂无历史对话。',
+  'lumi.assistant.noHistory': '暂无历史对话',
   'lumi.assistant.title': '助手',
   'lumi.dashboard.metrics': '关键指标',
   'lumi.detail.activity': '动态',
@@ -297,15 +306,20 @@ const zhCN: Record<keyof typeof enUS, string> = {
   'lumi.form.reset': '重置',
   'lumi.form.save': '保存',
   'lumi.form.saveFailed': '保存失败',
-  'lumi.form.saveFailedReason': '更改未能保存。',
+  'lumi.form.saveFailedReason': '更改未能保存',
   'lumi.form.saved': '更改已保存',
+  'lumi.form.savedToast': '保存成功',
   'lumi.form.saving': '保存中…',
   'lumi.form.skip': '跳过',
   'lumi.form.stepCount': '第 {current} 步，共 {total} 步',
-  'lumi.list.adjustFilters': '调整筛选条件后重试。',
-  'lumi.list.adjustOrCreate': '调整筛选条件或新建记录。',
+  'lumi.list.adjustFilters': '调整筛选条件后重试',
+  'lumi.list.adjustOrCreate': '调整筛选条件或新建记录',
   'lumi.list.columns': '列设置',
   'lumi.list.filters': '筛选',
+  'lumi.export.title': '导出',
+  'lumi.export.format': '导出格式',
+  'lumi.export.confirm': '导出',
+  'lumi.export.failed': '导出失败',
   'lumi.list.loadFailed': '记录加载失败',
   'lumi.audit.created': '创建了',
   'lumi.audit.updated': '修改了',
@@ -316,9 +330,9 @@ const zhCN: Record<keyof typeof enUS, string> = {
   'lumi.audit.empty': '还没有变更记录',
   'lumi.audit.loadFailed': '变更记录加载失败',
   'lumi.audit.label': '变更记录',
-  'lumi.list.noRecords': '当前视图没有匹配的记录。',
+  'lumi.list.noRecords': '没有匹配的记录',
   'lumi.list.noResults': '没有结果',
-  'lumi.list.nothing': '暂无内容。',
+  'lumi.list.nothing': '暂无内容',
   'lumi.list.pagination': '结果分页',
   'lumi.list.progressOf': '{name}进度',
   'lumi.list.results': '结果',
@@ -330,23 +344,23 @@ const zhCN: Record<keyof typeof enUS, string> = {
   'lumi.list.totals': '汇总数据',
   'lumi.login.brandRegion': '关于{title}',
   'lumi.login.passwordPlaceholder': '请输入密码',
-  'lumi.login.heroTitle': '让管理更简单、更高效',
-  'lumi.login.heroCopy': '数据、流程与权限集中在一处，团队的日常工作清晰有序。',
+  'lumi.login.heroTitle': '让管理更简单高效',
+  'lumi.login.heroCopy': '数据、流程与权限集中管理',
   'lumi.login.feature1Title': '全局一览',
-  'lumi.login.feature1Copy': '关键数据与待办事项集中在一个仪表盘。',
+  'lumi.login.feature1Copy': '关键数据与待办集中在一个仪表盘',
   'lumi.login.feature2Title': '安全可控',
-  'lumi.login.feature2Copy': '角色与权限决定每个人能看到和操作的内容。',
+  'lumi.login.feature2Copy': '角色决定每个人能看到和操作的内容',
   'lumi.login.feature3Title': '随心切换',
-  'lumi.login.feature3Copy': '随时切换语言与浅色、深色模式。',
+  'lumi.login.feature3Copy': '随时切换语言与深浅色',
   'lumi.login.usernamePlaceholder': '请输入用户名',
-  'lumi.login.usernameRequired': '请输入用户名。',
-  'lumi.login.passwordRequired': '请输入密码。',
-  'lumi.login.invalid': '请检查用户名和密码后重试。',
+  'lumi.login.usernameRequired': '请填写用户名',
+  'lumi.login.passwordRequired': '请填写密码',
+  'lumi.login.invalid': '请检查用户名和密码',
   'lumi.login.showPassword': '显示密码',
   'lumi.login.hidePassword': '隐藏密码',
   'lumi.login.remember': '记住我',
   'lumi.login.forgot': '忘记密码？',
-  'lumi.login.forgotHint': '请联系管理员重置密码。',
+  'lumi.login.forgotHint': '请联系管理员重置密码',
   'lumi.login.demo': '演示账号',
   'lumi.login.fillDemo': '填入',
   'lumi.login.fillDemoLabel': '填入演示账号',
@@ -359,46 +373,46 @@ const zhCN: Record<keyof typeof enUS, string> = {
   'lumi.login.createAccount': '创建账号',
   'lumi.account.email': '邮箱',
   'lumi.account.emailPlaceholder': 'you@company.com',
-  'lumi.account.emailInvalid': '请输入有效的邮箱地址。',
-  'lumi.account.passwordShort': '至少需要 {count} 个字符。',
+  'lumi.account.emailInvalid': '请填写有效的邮箱地址',
+  'lumi.account.passwordShort': '至少 {count} 个字符',
   'lumi.account.newPasswordPlaceholder': '至少 {count} 个字符',
   'lumi.account.backToSignIn': '返回登录',
   'lumi.register.title': '创建账号',
-  'lumi.register.subtitle': '只需一分钟，资料之后可以随时修改。',
+  'lumi.register.subtitle': '资料之后可随时修改',
   'lumi.register.name': '姓名',
   'lumi.register.namePlaceholder': '你的姓名',
-  'lumi.register.nameRequired': '请输入姓名。',
-  'lumi.register.failed': '账号未能创建。',
+  'lumi.register.nameRequired': '请填写姓名',
+  'lumi.register.failed': '创建账号失败',
   'lumi.register.failedTitle': '注册失败',
   'lumi.register.submit': '创建账号',
-  'lumi.register.submitting': '正在创建...',
+  'lumi.register.submitting': '正在创建…',
   'lumi.register.haveAccount': '已有账号？',
   'lumi.register.signIn': '去登录',
   'lumi.forgot.title': '重置密码',
-  'lumi.forgot.subtitle': '输入账号绑定的邮箱，我们会发送一个设置新密码的链接。',
+  'lumi.forgot.subtitle': '我们会向邮箱发送重设密码的链接',
   'lumi.forgot.submit': '发送重置链接',
-  'lumi.forgot.submitting': '发送中...',
-  'lumi.forgot.failed': '重置链接未能发送，请稍后再试。',
+  'lumi.forgot.submitting': '发送中…',
+  'lumi.forgot.failed': '重置链接发送失败，请稍后再试',
   'lumi.forgot.failedTitle': '发送失败',
   'lumi.forgot.sentTitle': '请查收邮件',
-  'lumi.forgot.sentCopy': '如果 {email} 对应一个账号，设置新密码的链接已在路上，该链接只能使用一次。',
+  'lumi.forgot.sentCopy': '若 {email} 已注册，重置链接将发送至该邮箱',
   'lumi.forgot.resend': '重新发送',
   'lumi.reset.title': '设置新密码',
-  'lumi.reset.subtitle': '请使用一个没有在其他地方用过的密码。',
+  'lumi.reset.subtitle': '请设置一个新的安全密码',
   'lumi.reset.password': '新密码',
   'lumi.reset.confirm': '确认密码',
-  'lumi.reset.mismatch': '两次输入的密码不一致。',
-  'lumi.reset.failed': '密码未能修改。',
+  'lumi.reset.mismatch': '两次密码不一致',
+  'lumi.reset.failed': '密码修改失败',
   'lumi.reset.failedTitle': '修改失败',
   'lumi.reset.submit': '保存密码',
-  'lumi.reset.submitting': '保存中...',
+  'lumi.reset.submitting': '保存中…',
   'lumi.reset.doneTitle': '密码已更新',
-  'lumi.reset.doneCopy': '请使用新密码登录。',
+  'lumi.reset.doneCopy': '请使用新密码登录',
   'lumi.reset.missingTitle': '链接不完整',
-  'lumi.reset.missingCopy': '请重新打开邮件中的链接，或申请一个新链接。',
+  'lumi.reset.missingCopy': '请重新打开邮件链接或申请新链接',
   'lumi.reset.requestNew': '发送新链接',
   'lumi.page.loadingContent': '正在加载内容',
-  'lumi.page.tryRefresh': '请尝试刷新页面。',
+  'lumi.page.tryRefresh': '请尝试刷新页面',
   'lumi.example.result': '结果',
   'lumi.settings.allSaved': '所有更改已保存',
   'lumi.settings.discard': '放弃',
@@ -413,7 +427,7 @@ const zhCN: Record<keyof typeof enUS, string> = {
   'lumi.kanban.overLimit': '{count} 张卡片，已超过上限 {limit}',
   'lumi.kanban.empty': '暂无卡片',
   'lumi.kanban.instructions': '按空格键拿起卡片，用方向键移动，再按空格键放下，按 Esc 取消。',
-  'lumi.kanban.picked': '已拿起{card}。',
+  'lumi.kanban.picked': '已选中{card}，可用方向键调整位置',
   'lumi.kanban.position': '{column}，第 {position} 位，共 {total} 位。',
   'lumi.kanban.dropped': '已将{card}移到{column}第 {position} 位。',
   'lumi.kanban.cancelled': '已取消移动，{card}仍在{column}。',
@@ -440,6 +454,8 @@ const zhCN: Record<keyof typeof enUS, string> = {
   'lumi.schedule.week': '周',
   'lumi.schedule.more': '还有 {count} 项',
   'lumi.schedule.allDay': '全天',
+  'lumi.heatmap.less': '少',
+  'lumi.heatmap.more': '多',
 }
 
 export const adminTranslations: I18nTranslations = { 'en-US': enUS, 'zh-CN': zhCN }
@@ -456,17 +472,76 @@ export interface ResolvedAdminRoute {
   access?: AdminRoute['access']
 }
 
-export interface AdminMenuItem {
+interface AdminMenuEntryBase {
   name: string
   label: TextValue
   labelKey?: string
-  path: string
+  /** Text entered per locale; see `resolveAdminLabel`. */
+  labels?: Record<string, string>
+  path?: string
   icon?: string
   resource?: string
   action?: string
   order?: number
   group?: NonNullable<AdminRoute['menu']>['group']
   module?: NonNullable<AdminRoute['menu']>['module']
+}
+
+export interface AdminMenuDirectoryItem extends AdminMenuEntryBase {
+  type: 'directory'
+  children: AdminMenuItem[]
+}
+
+export interface AdminMenuPageItem extends AdminMenuEntryBase {
+  type?: 'page'
+  path: string
+}
+
+/** An address outside the Admin; it opens in a new browser tab unless `target` is `_self`. */
+export interface AdminMenuLinkItem extends AdminMenuEntryBase {
+  type: 'link'
+  href: string
+  target?: '_blank' | '_self'
+}
+
+export type AdminMenuItem = AdminMenuDirectoryItem | AdminMenuPageItem | AdminMenuLinkItem
+
+/** What carries a name to show: a menu item, its group or module, or a route's `menu`. */
+export interface AdminLabelSource {
+  label: TextValue
+  labelKey?: string | undefined
+  labels?: Record<string, string> | undefined
+}
+
+/** Never a message: tells a missing translation from a real one. */
+const UNTRANSLATED = '\u0000'
+
+/**
+ * The text of a menu label in the reader's locale:
+ * 1. `labels[locale]`, the text entered for that language;
+ * 2. the `labelKey` translation, when the messages have one;
+ * 3. `labels['en-US']`, then any other entered text;
+ * 4. `label`.
+ * Empty entries count as missing.
+ */
+export function resolveAdminLabel(
+  source: AdminLabelSource,
+  locale: string,
+  translate: (key: string, params?: Record<string, unknown>, defaultMessage?: string) => string,
+): string {
+  const entered = (value: string | undefined): string | undefined => (value?.trim() ? value : undefined)
+  const labels = source.labels ?? {}
+  const own = entered(Object.hasOwn(labels, locale) ? labels[locale] : undefined)
+  if (own)
+    return own
+  if (source.labelKey) {
+    const translated = translate(source.labelKey, undefined, UNTRANSLATED)
+    if (translated !== UNTRANSLATED)
+      return translated
+  }
+  return entered(Object.hasOwn(labels, 'en-US') ? labels['en-US'] : undefined)
+    ?? Object.values(labels).find(value => entered(value))
+    ?? source.label
 }
 
 export interface AssertAdminRoutesOptions {
@@ -511,27 +586,119 @@ export function flattenAdminRoutes(routes: AdminRoute[], parent = '/', inherited
 
 /** The menu items of a manifest: its routes with a visible `menu`, by `order` and then by position. */
 export function createAdminMenu(manifest: AdminManifest): AdminMenuItem[] {
-  return flattenAdminRoutes(manifest.routes)
-    .filter(({ route }) => route.menu && route.menu.hidden !== true)
-    // A child without its own access is behind its parent's, so its item is
-    // filtered by the same check instead of leading to a refused page.
-    .map(({ route, path, access }, index) => ({
-      item: {
-        name: route.name ?? path,
-        label: route.menu!.label,
-        labelKey: route.menu!.labelKey,
-        path,
-        icon: route.menu!.icon,
-        resource: access?.resource,
-        action: access?.action,
-        group: route.menu!.group,
-        module: route.menu!.module,
-        order: route.menu!.order,
-      },
-      index,
-    }))
-    .sort((left, right) => (left.item.order ?? 100) - (right.item.order ?? 100) || left.index - right.index)
-    .map(({ item }) => item)
+  if (manifest.menu)
+    return sortAdminMenuItems(manifest.menu.map(toAdminMenuItem))
+
+  return (
+    flattenAdminRoutes(manifest.routes)
+      .filter(({ route }) => route.menu && route.menu.hidden !== true)
+      // A child without its own access is behind its parent's, so its item is
+      // filtered by the same check instead of leading to a refused page.
+      .map(({ route, path, access }, index) => ({
+        item: {
+          type: 'page' as const,
+          name: route.name ?? path,
+          label: route.menu!.label,
+          labelKey: route.menu!.labelKey,
+          labels: route.menu!.labels,
+          path,
+          icon: route.menu!.icon,
+          resource: access?.resource,
+          action: access?.action,
+          group: route.menu!.group,
+          module: route.menu!.module,
+          order: route.menu!.order,
+        },
+        index,
+      }))
+      .sort(
+        (left, right) =>
+          (left.item.order ?? 100) - (right.item.order ?? 100)
+          || left.index - right.index,
+      )
+      .map(({ item }) => item)
+  )
+}
+
+function toAdminMenuItem(item: AdminMenuEntry): AdminMenuItem {
+  const base = {
+    name: item.name,
+    label: item.label,
+    labelKey: item.labelKey,
+    labels: item.labels,
+    icon: item.icon,
+    order: item.order,
+    resource: item.access?.resource,
+    action: item.access?.action,
+    group: item.group,
+    module: item.module,
+  }
+  if (item.type === 'directory') {
+    return {
+      ...base,
+      type: item.type,
+      children: item.children.map(toAdminMenuItem),
+    }
+  }
+  if (item.type === 'link')
+    return { ...base, type: item.type, href: item.href, ...(item.target ? { target: item.target } : {}) }
+  // An iframe entry is a page of the Admin: `adminMenuRoutes` supplies its route.
+  return { ...base, type: 'page', path: item.path }
+}
+
+/**
+ * The routes that `iframe` menu entries stand for: each shows its address at
+ * the entry's `path`, guarded by the entry's `access`. An entry whose path a
+ * manifest route already takes adds none and simply opens that route.
+ */
+export function adminMenuRoutes(manifest: AdminManifest): AdminRoute[] {
+  const taken = new Set(flattenAdminRoutes(manifest.routes).map(({ path }) => path))
+  const routes: AdminRoute[] = []
+  const visit = (items: readonly AdminMenuEntry[]): void => {
+    for (const item of items) {
+      if (item.type === 'directory') {
+        visit(item.children)
+      }
+      else if (item.type === 'iframe' && !taken.has(item.path)) {
+        taken.add(item.path)
+        routes.push({
+          name: item.name,
+          path: item.path,
+          page: { iframe: item.iframe },
+          ...(item.access ? { access: item.access } : {}),
+          // Hidden: the menu entry itself is the navigation; this only names the tab and the frame.
+          menu: { label: item.label, ...(item.labelKey ? { labelKey: item.labelKey } : {}), ...(item.labels ? { labels: item.labels } : {}), hidden: true },
+        })
+      }
+    }
+  }
+  visit(manifest.menu ?? [])
+  return routes
+}
+
+/** The manifest with the routes of its `iframe` menu entries added; the same object when it has none. */
+export function withAdminMenuRoutes(manifest: AdminManifest): AdminManifest {
+  const routes = adminMenuRoutes(manifest)
+  return routes.length > 0 ? { ...manifest, routes: [...manifest.routes, ...routes] } : manifest
+}
+
+function sortAdminMenuItems(items: AdminMenuItem[]): AdminMenuItem[] {
+  return items
+    .map(item =>
+      item.type === 'directory'
+        ? { ...item, children: sortAdminMenuItems(item.children) }
+        : item,
+    )
+    .sort((left, right) => (left.order ?? 100) - (right.order ?? 100))
+}
+
+/** Returns every navigable menu page in display order; links to other sites are not pages. */
+export function flattenAdminMenuPages(
+  items: readonly AdminMenuItem[],
+): AdminMenuPageItem[] {
+  return items.flatMap(item =>
+    item.type === 'directory' ? flattenAdminMenuPages(item.children) : item.type === 'link' ? [] : [item],
+  )
 }
 
 /** The menu items the access provider allows; all of them without one. */
@@ -539,17 +706,28 @@ export async function filterAdminMenuByAccess(
   context: Pick<LumiContext, 'accessProvider'>,
   items: AdminMenuItem[],
 ): Promise<AdminMenuItem[]> {
-  if (!context.accessProvider)
-    return items
-
-  const results = await Promise.all(items.map(async (item) => {
-    if (!item.resource)
-      return item
-    const allowed = await context.accessProvider?.can({ resource: normalizeResource(item.resource), action: item.action ?? 'list' })
-    return allowed?.can === false ? undefined : item
-  }))
-
+  const results = await Promise.all(
+    items.map(item => filterAdminMenuItem(context, item)),
+  )
   return results.filter((item): item is AdminMenuItem => Boolean(item))
+}
+
+async function filterAdminMenuItem(
+  context: Pick<LumiContext, 'accessProvider'>,
+  item: AdminMenuItem,
+): Promise<AdminMenuItem | undefined> {
+  if (context.accessProvider && item.resource) {
+    const allowed = await context.accessProvider.can({
+      resource: normalizeResource(item.resource),
+      action: item.action ?? 'list',
+    })
+    if (allowed.can === false)
+      return undefined
+  }
+  if (item.type !== 'directory')
+    return item
+  const children = await filterAdminMenuByAccess(context, item.children)
+  return children.length > 0 ? { ...item, children } : undefined
 }
 
 /** Throws when a manifest route takes a name or a path the Admin or the host already uses. */

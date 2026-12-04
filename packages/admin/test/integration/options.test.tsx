@@ -1,6 +1,9 @@
 // @vitest-environment jsdom
-import type { DataProvider, Filter, GetListParams, GetManyParams } from '@duxweb/lumi'
+import type { DataProvider, Filter, GetListParams, GetManyParams, GetOneParams } from '@duxweb/lumi'
 import type { ReactElement } from 'react'
+import { connectOptions, createLumi, LumiProvider, rowToOption, useSelect } from '@duxweb/lumi'
+import { uiComponentDefinitions } from '@duxweb/lumi-ui/catalog'
+import { optionsSourceSchema } from '@duxweb/lumi/catalog'
 import { createStateStore, defineCatalog } from '@json-render/core'
 import { defineRegistry, JSONUIProvider, Renderer } from '@json-render/react'
 import { schema } from '@json-render/react/schema'
@@ -8,12 +11,8 @@ import { QueryClient } from '@tanstack/react-query'
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, describe, expect, it } from 'vitest'
-import { uiComponentDefinitions } from '../../../ui/src/catalog/index.js'
-import { optionsSourceSchema } from '../../src/catalog'
-import { createLumi } from '../../src/index'
-import { connectOptions, LumiProvider, rowToOption, useSelect } from '../../src/react/index'
 
-globalThis.IS_REACT_ACT_ENVIRONMENT = true
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 
 interface Region { id: number, name: string, parentId: number }
 
@@ -36,17 +35,17 @@ function matches(row: Region, filters: Filter[] = []): boolean {
 
 function createProvider(listCalls: GetListParams[], manyCalls: GetManyParams[] = []): DataProvider {
   return {
-    async getList(params) {
+    async getList(params: GetListParams) {
       listCalls.push(params)
       const all = regions.filter(row => matches(row, params.filters))
       const { page, pageSize } = params.pagination || { page: 1, pageSize: all.length }
       return { data: all.slice((page - 1) * pageSize, page * pageSize), total: all.length }
     },
-    async getMany(params) {
+    async getMany(params: GetManyParams) {
       manyCalls.push(params)
       return { data: regions.filter(row => params.ids.includes(row.id)) }
     },
-    async getOne(params) {
+    async getOne(params: GetOneParams) {
       return { data: regions.find(row => row.id === params.id)! }
     },
     async create() {
@@ -58,7 +57,7 @@ function createProvider(listCalls: GetListParams[], manyCalls: GetManyParams[] =
     async deleteOne() {
       throw new Error('not implemented')
     },
-  }
+  } as unknown as DataProvider
 }
 
 async function settle(check: () => boolean, steps = 60): Promise<void> {

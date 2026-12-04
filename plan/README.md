@@ -175,9 +175,10 @@ P2 必须验收：首次自动加载、筛选驱动列表、跨组件选中联�
 
 ### 5.1 基座模式（免编译，2026-11-06 确认）
 
-业务开发默认不编译。`@duxweb/lumi-admin` 额外产出预构建基座 `dist/base/lumi-admin.js` + `lumi-admin.css`（内含 React、json-render、Lumi、UI、Admin；全量图标与图表引擎为懒加载 chunk），后端或 CDN（如 `cdn.jsdelivr.net/npm/@duxweb/lumi-admin@<版本>/dist/base/`）直接引入。基座不进入包的 import 图，也不加 `exports`。
+业务开发默认不编译。`@duxweb/lumi-admin` 额外产出预构建基座 `dist/base/lumi-admin.js` + `lumi-admin.css`（内含 React、json-render、Lumi、UI、Admin；全量图标与图表引擎为懒加载 chunk），后端或 CDN（如 `cdn.jsdelivr.net/npm/@duxweb/lumi-admin@<版本>/dist/base/`，国内用 `s4.zstatic.net/npm/…`）直接引入。基座不进入包的 import 图，也不加 `exports`。
 
 - **配置**：`adminBaseConfigSchema`（`@duxweb/lumi-admin/catalog`，无框架依赖；`lumi-check --kind config` 与后端可校验）。来源按顺序：`window.LumiAdminConfig`、`<script type="application/json" id="lumi-admin-config">`、基座 script 的 `data-config` URL。根上是 `data`（后端）、`auth`（登录方式）、`access`（权限规则）、`panels`（后台入口），各自可以是一个对象或按 `name` 区分的列表；另有 `theme`、`i18n.translations`、`frameOrigins`、`packKey`、`modules`、`cacheKey`。panel 上有 `manifest`、`pages`、`login`、`menuBadges`、`shellStorageKey` 等。默认由 `data` 生成 `createSimpleDataProvider`，由 `auth` 生成 `createSimpleAuthProvider`（bearer 或 cookie，权限 `resource:action`）。字段说明以文档站「项目配置」为准。
+- **递归菜单**：manifest 根上的可选 `menu` 字段描述 `directory` 与 `page` 的任意层级树；页面节点必须引用 `routes` 中的 path，目录节点不创建路由。提供 `menu` 时用它渲染导航，省略时兼容原来从 route.menu 生成的平面菜单。访问过滤递归执行，并隐藏没有可见子页的目录。
 - **回调**：JSON 表达不了的（自定义 provider、`onEvent`、`handlers`、抽屉）放 `window.LumiAdminSetup`（单个或数组，多个脚本各自 push）或基座之后的脚本调用 `LumiAdmin.use(ext)`，挂载前与 modules 按序合并（config modules → LumiAdminSetup → use）。扩展选项是平的：`dataProviders`、`authProviders`、`accessProviders`（按配置里的名字替换）、`i18nProvider`、`tenantProvider`、`liveProvider`、`auditLogProvider`、`toastProvider`、`notificationProvider`、`validator`、`upload`、`agent`、`env`。
 - **扩展模块**：配置 `modules: [url]`，基座挂载前 `import()`；模块 `default(runtime)` 返回 `{ components, handlers, drawers, providers, … }`。`runtime`（亦在 `window.LumiAdmin.runtime`）提供 `React`、`jsx`、`lumi`、`ui`、`admin`、`jsonRender`、`z`，扩展用同一份 React 与 Lumi 上下文调用 hooks。组件带 zod props，并入 Catalog 后与内置组件同样校验。Spec 仍只含可序列化值与已注册动作。
 - **新增组件**：Lumi 自带组件随基座版本发布，使用方升级 CDN 版本号即可；业务自有组件走扩展模块，无需编译；第三方组件需预构建为使用 `runtime.React` 的 ESM，不得自带 React。

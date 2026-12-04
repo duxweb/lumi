@@ -974,6 +974,55 @@ describe('createAdmin React', () => {
     admin.dispose()
   })
 
+  it('keeps protected-manifest redirects relative to a router basename', async () => {
+    let authenticated = false
+    const manifestLoader = {
+      load: vi.fn().mockResolvedValue(manifest()),
+      invalidate: vi.fn(),
+      peek: vi.fn(),
+    } as LumiJsonLoader<AdminManifest>
+    const context = createLumi({
+      dataProvider,
+      authProvider: {
+        async check() {
+          return { authenticated }
+        },
+        async login() {
+          authenticated = true
+          return { success: true }
+        },
+        async logout() {
+          return { success: true }
+        },
+      },
+    })
+    const admin = createAdmin({
+      context,
+      registry,
+      manifest: '/manifest.json',
+      manifestAuth: 'protected',
+      manifestLoader,
+      basename: '/admin',
+      createRouter: routes => createMemoryRouter(routes, { basename: '/admin', initialEntries: ['/admin/'] }),
+    })
+    await admin.ready()
+
+    const container = document.createElement('div')
+    document.body.append(container)
+    const root = createRoot(container)
+    await act(async () => root.render(<admin.App />))
+    await act(async () => {
+      setInputValue(container.querySelector<HTMLInputElement>('[data-testid="admin-login-username"]')!, 'admin')
+      setInputValue(container.querySelector<HTMLInputElement>('[data-testid="admin-login-password"]')!, 'secret')
+      container.querySelector<HTMLFormElement>('[data-testid="admin-login-form"]')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))
+      await vi.waitFor(() => expect(admin.getRouter()?.state.location.pathname).toBe('/admin'))
+    })
+    expect(manifestLoader.load).toHaveBeenCalledOnce()
+    await act(async () => root.unmount())
+    container.remove()
+    admin.dispose()
+  })
+
   it('removes protected manifest routes when a refreshed session expires', async () => {
     let authenticated = true
     const check = vi.fn(async () => ({

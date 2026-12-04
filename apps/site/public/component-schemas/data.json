@@ -260,7 +260,7 @@
       "type": "Card",
       "props": {
         "title": "Pagination",
-        "description": "Page controls, with an optional page-size menu and total."
+        "description": "A page-size menu that returns to page 1, the compact simple variant, a single page and a disabled strip."
       },
       "children": [
         "fragment-11"
@@ -273,7 +273,9 @@
       },
       "children": [
         "pagination-12",
+        "pagination-12-summary",
         "pagination-13",
+        "pagination-single",
         "pagination-14"
       ]
     },
@@ -286,13 +288,32 @@
         "pageSize": {
           "$bindState": "/pagination-12/pageSize"
         },
-        "total": 32,
+        "total": 128,
         "showTotal": true,
         "pageSizeOptions": [
           10,
           20,
           50
         ]
+      },
+      "children": [],
+      "on": {
+        "pageSizeChange": {
+          "action": "setState",
+          "params": {
+            "statePath": "/pagination-12/page",
+            "value": 1
+          }
+        }
+      }
+    },
+    "pagination-12-summary": {
+      "type": "Text",
+      "props": {
+        "variant": "muted",
+        "text": {
+          "$template": "Page ${/pagination-12/page} · ${/pagination-12/pageSize} rows per page"
+        }
       },
       "children": []
     },
@@ -305,9 +326,37 @@
         "pageSize": {
           "$bindState": "/pagination-13/pageSize"
         },
-        "total": 32
+        "total": 32,
+        "variant": "simple"
       },
       "children": []
+    },
+    "pagination-single": {
+      "type": "Pagination",
+      "props": {
+        "page": {
+          "$bindState": "/pagination-single/page"
+        },
+        "pageSize": {
+          "$bindState": "/pagination-single/pageSize"
+        },
+        "total": 6,
+        "pageSizeOptions": [
+          10,
+          20,
+          50
+        ]
+      },
+      "children": [],
+      "on": {
+        "pageSizeChange": {
+          "action": "setState",
+          "params": {
+            "statePath": "/pagination-single/page",
+            "value": 1
+          }
+        }
+      }
     },
     "pagination-14": {
       "type": "Pagination",
@@ -718,6 +767,10 @@
     },
     "pagination-13": {
       "page": 2,
+      "pageSize": 10
+    },
+    "pagination-single": {
+      "page": 1,
       "pageSize": 10
     },
     "pagination-14": {

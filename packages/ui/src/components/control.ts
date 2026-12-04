@@ -66,5 +66,8 @@ export const FIELD_TRIGGER_CLASS = `${FIELD_SURFACE} ${FIELD_FOCUS} ${FIELD_DISA
 /** Placeholder text on a field trigger stays muted under the pointer and while open. */
 export const FIELD_PLACEHOLDER_CLASS = 'text-muted-foreground hover:text-muted-foreground aria-expanded:text-muted-foreground'
 
+/** What every empty value shows: a short dash, as admin tables conventionally do. */
+export const EMPTY_TEXT = '-'
+
 /** The chosen one of a set of button-like choices: raised, brand edge, soft halo. */
 export const CHOICE_CLASS = 'border-choice-border bg-choice font-medium text-choice-foreground hover:bg-choice hover:text-choice-foreground'

@@ -1,7 +1,8 @@
 import type { ReactElement, ReactNode, RefObject } from 'react'
 import type { PopconfirmProps, PopoverProps } from '../catalog/types-public.js'
-import { Children, useEffect, useId, useRef } from 'react'
+import { Children, useContext, useEffect, useId, useRef, useState } from 'react'
 import { ChevronDownIcon, HelpCircleIcon, WarningIcon } from '../icons.js'
+import { RowActionsContext } from '../internal/row-actions.js'
 import { Popover, PopoverContent, PopoverTrigger } from '../internal/shadcn/popover.js'
 import { cn } from '../internal/utils.js'
 import { LumiButton } from './base.js'
@@ -51,8 +52,10 @@ function useMirroredExpanded(ref: RefObject<HTMLSpanElement | null>, open: boole
   }, [ref, open, popup, name])
 }
 
-function Trigger({ slot, button, open, name, chevron = true, className, testId }: { slot: ReactNode, button: TriggerButton, open: boolean, name?: string | undefined, chevron?: boolean, className?: string | undefined, testId?: string | undefined }): ReactElement {
+function Trigger({ slot, button, open, name, chevron = true, danger = false, className, testId }: { slot: ReactNode, button: TriggerButton, open: boolean, name?: string | undefined, chevron?: boolean, danger?: boolean, className?: string | undefined, testId?: string | undefined }): ReactElement {
   const ref = useRef<HTMLSpanElement>(null)
+  const rowMode = useContext(RowActionsContext)
+  const rowAction = rowMode === 'cell'
   useMirroredExpanded(ref, open, 'dialog', name)
   if (Children.count(slot)) {
     return (
@@ -60,7 +63,8 @@ function Trigger({ slot, button, open, name, chevron = true, className, testId }
         <span
           ref={ref}
           data-slot="popover-trigger"
-          className={cn('inline-flex rounded-control outline-none focus-visible:ring-2 focus-visible:ring-ring/50', className)}
+          // In a row's ⋯ menu the slot is a full-width item; a danger confirm reddens it.
+          className={cn(rowMode === 'menu' ? 'flex w-full' : 'inline-flex', 'rounded-control outline-none focus-visible:ring-2 focus-visible:ring-ring/50', rowMode === 'menu' && danger && `[&>[data-slot=menu-item]]:text-destructive [&>[data-slot=menu-item]:hover]:bg-destructive/10`, className)}
           data-testid={testId}
           onKeyDown={(event) => {
             if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) {
@@ -74,10 +78,12 @@ function Trigger({ slot, button, open, name, chevron = true, className, testId }
       </PopoverTrigger>
     )
   }
-  const iconOnly = (button.shape === 'circle' || button.shape === 'square') && Boolean(button.icon)
+  // A row action follows the table's quiet icon style unless the page says otherwise.
+  const shape = button.shape ?? (rowAction && button.icon ? 'square' : undefined)
+  const iconOnly = (shape === 'circle' || shape === 'square') && Boolean(button.icon)
   return (
     <PopoverTrigger asChild>
-      <LumiButton label={iconOnly ? button.label ?? undefined : undefined} icon={button.icon ?? undefined} appearance={button.appearance ?? 'outline'} size={button.size ?? 'md'} shape={button.shape ?? undefined} className={className} data-testid={testId}>
+      <LumiButton label={iconOnly ? button.label ?? undefined : undefined} icon={button.icon ?? undefined} appearance={button.appearance ?? (rowAction ? 'ghost' : 'outline')} size={button.size ?? (rowAction ? 'sm' : 'md')} shape={shape} className={className} data-testid={testId}>
         {iconOnly
           ? null
           : (
@@ -91,7 +97,7 @@ function Trigger({ slot, button, open, name, chevron = true, className, testId }
   )
 }
 
-const PANEL_CLASS = 'gap-3 max-h-[min(36rem,var(--radix-popover-content-available-height))] overflow-y-auto'
+const PANEL_CLASS = 'gap-3 max-h-[min(36rem,calc(var(--radix-popover-content-available-height,80vh)-0.5rem))] overflow-hidden'
 
 /**
  * A floating panel anchored to a trigger. The trigger is a host slot or a
@@ -101,14 +107,30 @@ const PANEL_CLASS = 'gap-3 max-h-[min(36rem,var(--radix-popover-content-availabl
 export function LumiPopover(props: PopoverProps & HostProps & { trigger?: ReactNode, footer?: ReactNode }): ReactElement {
   const { label, icon, appearance, size, shape, title, description, side, align, width, open, defaultOpen, confirmText, cancelText, tone, onOpenChange, onConfirm, onCancel, trigger, footer, children, className, 'data-testid': testId, 'aria-label': ariaLabel } = props
   const [current, setOpen] = useControllableValue(open ?? undefined, defaultOpen ?? false, onOpenChange)
+  const [contentNode, setContentNode] = useState<HTMLDivElement | null>(null)
   const titleId = useId()
   const descriptionId = useId()
   const hasFooter = Boolean(confirmText || cancelText || Children.count(footer))
+  // Portaled popovers sit outside a Drawer/Dialog's DOM subtree, so react-remove-scroll
+  // on `document` blocks scrolling unless native wheel/touchmove events stop on the panel.
+  useEffect(() => {
+    if (!contentNode)
+      return
+    const stop = (event: Event): void => event.stopPropagation()
+    contentNode.addEventListener('wheel', stop, { passive: true })
+    contentNode.addEventListener('touchmove', stop, { passive: true })
+    return () => {
+      contentNode.removeEventListener('wheel', stop)
+      contentNode.removeEventListener('touchmove', stop)
+    }
+  }, [contentNode])
   return (
     <Popover open={current} onOpenChange={setOpen}>
       <Trigger slot={trigger} button={{ label, icon, appearance, size, shape }} open={current} name={ariaLabel ?? label ?? title ?? undefined} className={className} testId={testId} />
       <PopoverContent
+        ref={setContentNode}
         data-lumi-popover="panel"
+        data-vaul-no-drag=""
         side={side ?? 'bottom'}
         align={align ?? 'center'}
         sideOffset={6}
@@ -119,14 +141,14 @@ export function LumiPopover(props: PopoverProps & HostProps & { trigger?: ReactN
         className={cn(WIDTH[width ?? 'md'], PANEL_CLASS)}
       >
         {(title || description) && (
-          <div data-slot="popover-header" className="flex flex-col gap-1">
+          <div data-slot="popover-header" className="flex shrink-0 flex-col gap-1">
             {title && <h3 id={titleId} className="m-0 text-[length:var(--lumi-fs-title)] leading-snug font-semibold text-popover-foreground">{title}</h3>}
             {description && <p id={descriptionId} className="m-0 text-[length:var(--lumi-fs-meta)] leading-relaxed text-muted-foreground">{description}</p>}
           </div>
         )}
-        {Children.count(children) > 0 && <div data-slot="popover-body" className="flex min-w-0 flex-col gap-2 text-[length:var(--lumi-fs-body)]">{children}</div>}
+        {Children.count(children) > 0 && <div data-slot="popover-body" className="flex min-h-0 min-w-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain text-[length:var(--lumi-fs-body)]">{children}</div>}
         {hasFooter && (
-          <div data-slot="popover-footer" className="flex flex-wrap items-center justify-end gap-2 pt-1">
+          <div data-slot="popover-footer" className="flex shrink-0 flex-wrap items-center justify-end gap-2 pt-1">
             {footer}
             {cancelText && (
               <LumiButton
@@ -185,7 +207,7 @@ export function LumiPopconfirm(props: PopconfirmProps & HostProps): ReactElement
   }
   return (
     <Popover open={current} onOpenChange={change}>
-      <Trigger slot={children} button={{ label, icon, appearance: appearance ?? (tone === 'danger' ? 'danger' : 'outline'), size, shape }} open={current} name={props['aria-label'] ?? label ?? undefined} chevron={false} className={className} testId={testId} />
+      <Trigger slot={children} button={{ label, icon, appearance: appearance ?? (tone === 'danger' ? 'danger' : 'outline'), size, shape }} open={current} name={props['aria-label'] ?? label ?? undefined} chevron={false} danger={tone === 'danger'} className={className} testId={testId} />
       <PopoverContent
         ref={panelRef}
         role="alertdialog"

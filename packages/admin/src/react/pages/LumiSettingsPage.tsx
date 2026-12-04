@@ -1,8 +1,8 @@
 import type { HTMLAttributes, ReactElement, ReactNode, Ref } from 'react'
 import type { LumiPageHeaderProps } from './LumiPage.js'
 import type { LumiPageState } from './state.js'
-import { LumiTabs as Tabs, useUiText } from '@duxweb/lumi-ui'
-import { useCallback, useId, useState } from 'react'
+import { LumiIcon, LumiTabs as Tabs, useUiText } from '@duxweb/lumi-ui'
+import { useCallback, useId, useLayoutEffect, useState } from 'react'
 import { LumiPage, LumiPageHeader } from './LumiPage.js'
 import { SettingsHoldContext } from './settings-guard.js'
 import { useUnsavedChangesGuard } from './useUnsavedChangesGuard.js'
@@ -10,6 +10,8 @@ import { useUnsavedChangesGuard } from './useUnsavedChangesGuard.js'
 export interface LumiSettingsSection {
   value: string
   label: string
+  /** An icon before the label in the section list. */
+  icon?: string
   /** Optional host metadata. Horizontal settings tabs do not render group headings. */
   group?: string
   disabled?: boolean
@@ -45,6 +47,8 @@ export interface LumiSettingsPageProps extends LumiPageHeaderProps {
 export interface LumiSettingsRowProps extends Omit<HTMLAttributes<HTMLElement>, 'children' | 'title'> {
   label: ReactNode
   description?: ReactNode
+  /** An icon name shown in a tile before the heading. */
+  icon?: string
   required?: boolean
   /** Arranges compact controls below the heading. Two columns collapse on narrow screens. */
   columns?: 1 | 2
@@ -58,12 +62,13 @@ export interface LumiSettingsRowProps extends Omit<HTMLAttributes<HTMLElement>, 
 }
 
 /** A settings group owns one card with a heading, fields and optional footer. */
-export function LumiSettingsRow({ label, description, required, columns = 1, actions, status, children, className, ...rest }: LumiSettingsRowProps): ReactElement {
+export function LumiSettingsRow({ label, description, icon, required, columns = 1, actions, status, children, className, ...rest }: LumiSettingsRowProps): ReactElement {
   const titleId = useId()
   return (
     <section {...rest} className={['lumi-settings-row', className].filter(Boolean).join(' ')} aria-labelledby={titleId}>
       <div className="lumi-settings-page__measure lumi-settings-row__inner">
         <header className="lumi-settings-row__copy">
+          {icon && <span className="lumi-settings-row__icon" aria-hidden><LumiIcon name={icon} /></span>}
           <h3 className="lumi-settings-row__label" id={titleId}>
             {label}
             {required && <span data-slot="required-mark" aria-hidden> *</span>}
@@ -103,17 +108,35 @@ export function LumiSettingsPage(props: LumiSettingsPageProps): ReactElement {
     onChange?.(next)
   })
   const actions = header.actions
+  // With room for it the sections are a list down the left (style.css uses the
+  // same 768px), so the arrow keys move up and down it; narrower, a tab bar.
+  // A zero-height probe spans the page's full width in both layouts. It mounts
+  // only once the page has loaded, so measure whichever element is attached.
+  const [top, setTop] = useState<HTMLDivElement | null>(null)
+  const [vertical, setVertical] = useState(false)
+  useLayoutEffect(() => {
+    const element = top
+    if (!element || typeof ResizeObserver === 'undefined')
+      return
+    const measure = (): void => setVertical(element.getBoundingClientRect().width >= 768)
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [top])
   return (
     <SettingsHoldContext.Provider value={hold}>
       <LumiPage className="lumi-settings-page" state={state} ariaLabel={header.title}>
+        <div ref={setTop} className="lumi-settings-page__probe" aria-hidden />
         <div className="lumi-settings-page__measure lumi-settings-page__top">
           <LumiPageHeader title={header.title} description={header.description} meta={header.meta} />
         </div>
         <Tabs
           className="lumi-settings-page__tabs"
+          {...{ orientation: vertical ? 'vertical' : 'horizontal' }}
           aria-label={navLabel}
           value={current}
-          items={sections.map(section => ({ value: section.value, label: section.label, disabled: section.disabled }))}
+          items={sections.map(section => ({ value: section.value, label: section.label, icon: section.icon, description: section.description, disabled: section.disabled }))}
           onChange={select}
         >
           {sections.map((section) => {

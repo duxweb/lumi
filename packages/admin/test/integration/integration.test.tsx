@@ -1,3 +1,18 @@
+import {
+  createLumi,
+  createLumiHandlers,
+  LumiProvider,
+  lumiRegistry,
+  LumiSpecPage,
+  useForm,
+  validateDocument,
+} from '@duxweb/lumi'
+import { uiRegistry } from '@duxweb/lumi-ui'
+import { uiComponentDefinitions } from '@duxweb/lumi-ui/catalog'
+import {
+  lumiActionDefinitions,
+  lumiComponentDefinitions,
+} from '@duxweb/lumi/catalog'
 import { createStateStore, defineCatalog } from '@json-render/core'
 import { JSONUIProvider, Renderer, useStateStore } from '@json-render/react'
 import { schema } from '@json-render/react/schema'
@@ -7,18 +22,6 @@ import { createRoot } from 'react-dom/client'
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
-import { uiComponentDefinitions } from '../../../ui/src/catalog/index.js'
-import { uiRegistry } from '../../../ui/src/react/registry.js'
-import {
-  lumiActionDefinitions,
-  lumiComponentDefinitions,
-} from '../../src/catalog/index.js'
-import {
-  createLumi,
-  createLumiHandlers,
-  validateDocument,
-} from '../../src/index.js'
-import { LumiProvider, lumiRegistry, LumiSpecPage, useForm } from '../../src/react/index.js'
 
 const catalog = defineCatalog(schema, {
   components: { ...uiComponentDefinitions, ...lumiComponentDefinitions },
@@ -200,7 +203,7 @@ describe('native json-render integration', () => {
 
   it('loads a Query on mount and uses the same state for linked display components', async () => {
     const data = provider()
-    const context = createLumi({ dataProvider: data })
+    const context = createLumi({ dataProvider: data as never })
     const registry = { ...uiRegistry, ...lumiRegistry }
     const store = createStateStore({ result: { data: null } })
     const spec = {
@@ -249,7 +252,7 @@ describe('native json-render integration', () => {
     const data = provider()
     let resolve!: (value: any[]) => void
     const context = createLumi({
-      dataProvider: data,
+      dataProvider: data as never,
       validator: {
         validate: () =>
           new Promise((done) => {
@@ -278,7 +281,7 @@ describe('native json-render integration', () => {
   it('preserves native uncontrolled state updates and onStateChange callbacks', async () => {
     const changes = vi.fn()
     const data = provider()
-    const context = createLumi({ dataProvider: data })
+    const context = createLumi({ dataProvider: data as never })
     const spec = {
       root: 'input',
       elements: {
@@ -336,7 +339,7 @@ describe('native json-render integration', () => {
         }),
     ) as any
     const store = createStateStore({ form: { name: 'Native initial value' } })
-    const context = createLumi({ dataProvider: data })
+    const context = createLumi({ dataProvider: data as never })
     const client = new QueryClient()
     let form!: ReturnType<typeof useForm>
     let native!: ReturnType<typeof useStateStore>
@@ -381,7 +384,7 @@ describe('native json-render integration', () => {
     const view = mount(
       <LumiSpecPage
         catalog={catalog}
-        context={createLumi({ dataProvider: provider() })}
+        context={createLumi({ dataProvider: provider() as never })}
         registry={uiRegistry}
         spec={{ root: 'button', elements: { button: { type: 'Button', props: { label: 'Go', appearance: 'glow' }, children: [] } } } as never}
       />,

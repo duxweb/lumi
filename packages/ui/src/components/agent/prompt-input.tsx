@@ -34,17 +34,17 @@ export interface LumiPromptInputProps extends PromptInputProps, HostProps {
 }
 
 const MENU_WIDTH = { width: 'var(--radix-popper-anchor-width)' }
-const SPACE_RE = /\s/
+const ASCII_WORD_RE = /[\w.%+-]/
 const COMMAND_DRAFT_RE = /^\/[\w.-]*$/
 
 function StaticMentionPicker({ mentions, value, onChange }: PromptMentionPickerProps): ReactElement {
   return <LumiAgentMentionPicker types={mentions.types} options={mentions.options} placeholder={mentions.placeholder} value={value} multiple maxHeight={280} onChange={onChange} />
 }
 
-/** Where the @ just typed before `caret` sits, when it starts a word. */
+/** Where the @ just typed before `caret` sits, unless it follows an ASCII email-local character. */
 function typedMention(text: string, caret: number): number | null {
   const at = caret - 1
-  return text[at] === '@' && (at === 0 || SPACE_RE.test(text[at - 1]!)) ? at : null
+  return text[at] === '@' && (at === 0 || !ASCII_WORD_RE.test(text[at - 1]!)) ? at : null
 }
 
 /** The commands matching a box that holds only `/` and part of a name. */
@@ -245,6 +245,23 @@ export function LumiPromptInput(props: LumiPromptInputProps): ReactElement {
   }
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>): void => {
     const composing = event.nativeEvent.isComposing || event.keyCode === 229
+    if (mentionOpen && !composing) {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        typedAt.current = null
+        setMentionOpen(false)
+        return
+      }
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault()
+        document.querySelector<HTMLInputElement>('[data-slot="prompt-mention"] input[role="combobox"]')?.focus()
+        return
+      }
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault()
+        return
+      }
+    }
     if (commandOpen && !composing) {
       if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
         event.preventDefault()

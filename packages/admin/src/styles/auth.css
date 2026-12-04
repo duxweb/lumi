@@ -166,7 +166,7 @@
   gap: var(--lumi-space-2);
   padding: 5px 12px;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--lumi-radius-full);
   color: var(--foreground);
   background: color-mix(in oklab, var(--card) 72%, transparent);
   font-size: var(--lumi-fs-caption);
@@ -456,7 +456,7 @@
 
 .lumi-auth__demo code {
   color: var(--foreground);
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-family: var(--lumi-font-mono);
   font-size: var(--lumi-fs-caption);
 }
 

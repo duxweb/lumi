@@ -10,7 +10,7 @@
  * h1 to h4, so a page scanned by its headings reads in order.
  */
 .lumi-prose {
-  --lumi-prose-fs: calc(var(--lumi-fs-body) * 1.0715);
+  --lumi-prose-fs: var(--lumi-fs-section);
   --lumi-prose-flow: 1.25em;
   --lumi-prose-heading: var(--foreground);
   --lumi-prose-body: color-mix(in oklab, var(--foreground) 78%, var(--muted-foreground));
@@ -24,7 +24,7 @@
 }
 
 .lumi-prose[data-size="sm"] { --lumi-prose-fs: var(--lumi-fs-body); line-height: var(--lumi-leading-copy); }
-.lumi-prose[data-size="lg"] { --lumi-prose-fs: calc(var(--lumi-fs-body) * 1.215); }
+.lumi-prose[data-size="lg"] { --lumi-prose-fs: 1.125rem; }
 
 /* Markdown and Html add one wrapper; the rhythm runs through it. */
 .lumi-prose > :is([data-slot="markdown"], [data-slot="html"]) { display: contents; }
@@ -43,12 +43,12 @@
   scroll-margin-top: var(--lumi-space-4);
 }
 
-.lumi-prose :where(h1) { font-size: 2.125em; font-weight: var(--lumi-font-weight-bold); letter-spacing: -0.024em; line-height: 1.15; }
-.lumi-prose :where(h2) { font-size: 1.55em; font-weight: var(--lumi-font-weight-bold); letter-spacing: -0.018em; line-height: 1.25; }
-.lumi-prose :where(h3) { font-size: 1.22em; line-height: 1.4; }
-.lumi-prose :where(h4, h5, h6) { font-size: 1em; line-height: 1.5; }
+.lumi-prose :where(h1) { font-size: 1.75rem; font-weight: var(--lumi-font-weight-bold); letter-spacing: -0.024em; line-height: 1.15; }
+.lumi-prose :where(h2) { font-size: var(--lumi-fs-page); font-weight: var(--lumi-font-weight-bold); letter-spacing: -0.018em; line-height: 1.25; }
+.lumi-prose :where(h3) { font-size: 1.125rem; line-height: 1.4; }
+.lumi-prose :where(h4, h5, h6) { font-size: var(--lumi-fs-section); line-height: 1.5; }
 /* h5 and h6 are labels: small, set apart by tone rather than size. */
-.lumi-prose :where(h5, h6) { color: var(--lumi-prose-quiet); font-size: 0.875em; letter-spacing: 0.02em; }
+.lumi-prose :where(h5, h6) { color: var(--lumi-prose-quiet); font-size: var(--lumi-fs-body); letter-spacing: 0.02em; }
 .lumi-prose :where(*) + :where(h1) { margin-top: 1.6em; }
 /* A section opens with a full rest above it; its sub-sections with less. */
 .lumi-prose :where(*) + :where(h2) { margin-top: 2.1em; }
@@ -59,7 +59,7 @@
 .lumi-prose :where(strong, b) { color: var(--lumi-prose-heading); font-weight: var(--lumi-font-weight-semibold); }
 
 /* A lead paragraph: the article's opening, larger and quieter than the body. */
-.lumi-prose :where(.lead, [data-lead]) { color: var(--lumi-prose-quiet); font-size: 1.2em; line-height: 1.6; }
+.lumi-prose :where(.lead, [data-lead]) { color: var(--lumi-prose-quiet); font-size: 1.125rem; line-height: 1.6; }
 
 .lumi-prose :where(a) {
   color: var(--lumi-text-info);
@@ -113,8 +113,8 @@
   color: var(--lumi-prose-heading);
   border-radius: var(--lumi-radius-sm);
   background: var(--muted);
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-  font-size: 0.875em;
+  font-family: var(--lumi-font-mono);
+  font-size: var(--lumi-fs-body);
 }
 
 /* Raw `<pre>` from Html; Markdown fences use the CodeBlock instead. */
@@ -124,8 +124,8 @@
   border: 1px solid var(--border);
   border-radius: var(--lumi-radius-control);
   background: var(--muted);
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-  font-size: 0.875em;
+  font-family: var(--lumi-font-mono);
+  font-size: var(--lumi-fs-body);
   line-height: 1.6;
 }
 
@@ -138,20 +138,20 @@
 .lumi-prose :where(figcaption) {
   margin-top: 0.75em;
   color: var(--lumi-prose-quiet);
-  font-size: 0.875em;
+  font-size: var(--lumi-fs-body);
   line-height: var(--lumi-leading-body);
   text-align: center;
 }
 
 /* Tables: a horizontal scroller when wide, hairline rows, numbers aligned. */
-.lumi-prose :where(table) { width: 100%; border-collapse: collapse; font-size: 0.9em; font-variant-numeric: tabular-nums; line-height: var(--lumi-leading-body); }
+.lumi-prose :where(table) { width: 100%; border-collapse: collapse; font-size: var(--lumi-fs-body); font-variant-numeric: tabular-nums; line-height: var(--lumi-leading-body); }
 .lumi-prose :where([data-slot="html"] > table) { display: block; overflow-x: auto; }
 .lumi-prose :where(.lumi-md-table) { max-width: 100%; overflow-x: auto; }
 .lumi-prose :where(th, td) { padding: 0.55em 0.9em; border-bottom: 1px solid var(--border); text-align: start; vertical-align: top; }
 .lumi-prose :where(th) { color: var(--lumi-prose-heading); font-weight: var(--lumi-font-weight-medium); white-space: nowrap; }
 .lumi-prose :where(tr:last-child > td) { border-bottom: 0; }
 .lumi-prose :where(.lumi-md-table) { border: 1px solid var(--border); border-radius: var(--lumi-radius-control); }
-.lumi-prose :where(.lumi-md-table) :where(table) { font-size: 0.9em; }
+.lumi-prose :where(.lumi-md-table) :where(table) { font-size: var(--lumi-fs-body); }
 
 .lumi-prose > :first-child, .lumi-prose > :is([data-slot="markdown"], [data-slot="html"]) > :first-child { margin-top: 0; }
 .lumi-prose > :last-child, .lumi-prose > :is([data-slot="markdown"], [data-slot="html"]) > :last-child { margin-bottom: 0; }

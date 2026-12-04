@@ -7,7 +7,7 @@ import { createStateStore } from '@json-render/core'
 import { JSONUIProvider, Renderer } from '@json-render/react'
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { uiComponentDefinitions } from '../src/catalog/definitions.js'
 import { LumiButton } from '../src/components/base.js'
 import { LumiBreadcrumb } from '../src/components/breadcrumb.js'
@@ -19,12 +19,19 @@ import { uiRegistry } from '../src/react/index.js'
 
 const roots: Array<{ root: ReturnType<typeof createRoot>, host: HTMLElement }> = []
 
+beforeAll(async () => {
+  await import('../src/components/heavy-ui.js')
+})
+
 async function mount(element: ReactNode): Promise<HTMLElement> {
   const host = document.createElement('div')
   document.body.append(host)
   const root = createRoot(host)
   roots.push({ root, host })
   await act(async () => root.render(element))
+  await act(async () => {
+    await Promise.resolve()
+  })
   return host
 }
 
@@ -95,6 +102,30 @@ describe('lumiPopover', () => {
     expect(trigger.getAttribute('aria-expanded')).toBe('true')
   })
 
+  it('scrolls its body independently and stops wheel propagation for overlays', async () => {
+    const bodyWheel = vi.fn()
+    document.body.addEventListener('wheel', bodyWheel)
+    try {
+      await mount(
+        <LumiPopover label="Settings" open title="Parameters">
+          <div style={{ height: '900px' }}>Long content</div>
+        </LumiPopover>,
+      )
+      const content = panel()!
+      const body = content.querySelector<HTMLElement>('[data-slot="popover-body"]')!
+      expect(content.hasAttribute('data-vaul-no-drag')).toBe(true)
+      expect(body.classList.contains('overflow-y-auto')).toBe(true)
+      expect(body.classList.contains('overscroll-contain')).toBe(true)
+      await act(async () => {
+        body.dispatchEvent(new WheelEvent('wheel', { deltaY: 120, bubbles: true, cancelable: true }))
+      })
+      expect(bodyWheel).not.toHaveBeenCalled()
+    }
+    finally {
+      document.body.removeEventListener('wheel', bodyWheel)
+    }
+  })
+
   it('follows a controlled open state', async () => {
     const changes: boolean[] = []
     await mount(<LumiPopover label="Info" open title="Pinned" onOpenChange={value => changes.push(value)} />)
@@ -137,6 +168,11 @@ describe('lumiPopconfirm', () => {
 })
 
 describe('lumiImage and lightbox', () => {
+  // jsdom has no media playback; the viewer pauses players it leaves.
+  beforeEach(() => {
+    vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {})
+  })
+
   it('shimmers while loading and falls back when the image fails', async () => {
     const host = await mount(<LumiImage src="/missing.jpg" alt="Desk" aspectRatio="16/9" />)
     const figure = host.querySelector<HTMLElement>('[data-slot="image"]')!
@@ -152,9 +188,12 @@ describe('lumiImage and lightbox', () => {
     const host = await mount(<LumiImage src="/a.jpg" alt="Desk" caption="Studio desk" preview />)
     const trigger = host.querySelector<HTMLButtonElement>('[data-slot="image-preview-trigger"]')!
     expect(trigger.getAttribute('aria-label')).toBe('Preview Studio desk')
+    trigger.focus()
     await click(trigger)
     expect(document.querySelector('[data-slot="lightbox"]')).not.toBeNull()
     expect(document.querySelector('[data-slot="lightbox-caption"]')?.textContent).toBe('Studio desk')
+    await key(document.querySelector('[data-slot="lightbox"]')!, 'Escape')
+    await vi.waitFor(() => expect(document.activeElement).toBe(trigger))
   })
 
   it('steps, zooms and closes from the keyboard', async () => {
@@ -185,6 +224,103 @@ describe('lumiImage and lightbox', () => {
     const viewer = document.querySelector<HTMLElement>('[data-slot="lightbox"]')!
     await key(viewer, 'ArrowLeft')
     expect(viewer.textContent).toContain('2 / 2')
+  })
+
+  it('treats an item without a type as an image and focuses close on open', async () => {
+    await mount(<LumiLightbox items={[{ url: '/1.jpg', alt: 'One' }]} open />)
+    expect(document.querySelector('[data-slot="lightbox-image"]')).not.toBeNull()
+    expect(document.querySelector('[data-slot="lightbox"]')?.getAttribute('data-kind')).toBe('image')
+    expect(document.activeElement?.getAttribute('data-action')).toBe('close')
+    expect(document.querySelector('[data-action="download"]')).toBeNull()
+  })
+
+  it('plays video and audio with native controls and pauses the old one on switch', async () => {
+    const pause = vi.mocked(HTMLMediaElement.prototype.pause)
+    const items = [{ url: '/clip.mp4', type: 'video' as const, caption: 'Clip' }, { url: '/song.mp3', type: 'audio' as const, alt: 'Song' }, { url: '/3.jpg' }]
+    await mount(<LumiLightbox items={items} open />)
+    const viewer = document.querySelector<HTMLElement>('[data-slot="lightbox"]')!
+    const video = document.querySelector<HTMLVideoElement>('[data-slot="lightbox-video"]')!
+    expect(video.controls).toBe(true)
+    expect(video.hasAttribute('playsinline')).toBe(true)
+    expect(document.querySelector<HTMLButtonElement>('[aria-label="Zoom in"]')!.disabled).toBe(true)
+    // Arrow keys inside the player belong to it.
+    await key(video, 'ArrowRight')
+    expect(viewer.textContent).toContain('1 / 3')
+    await key(viewer, 'ArrowRight')
+    expect(pause).toHaveBeenCalledTimes(1)
+    expect(document.querySelector('[data-slot="lightbox-video"]')).toBeNull()
+    const audio = document.querySelector<HTMLAudioElement>('[data-slot="lightbox-audio"] audio')!
+    expect(audio.controls).toBe(true)
+    expect(audio.getAttribute('aria-label')).toBe('Song')
+    await key(viewer, 'ArrowRight')
+    expect(pause).toHaveBeenCalledTimes(2)
+    expect(document.querySelector('[data-slot="lightbox-image"]')).not.toBeNull()
+  })
+
+  it('offers a download when a video cannot be decoded', async () => {
+    const onDownload = vi.fn()
+    const item = { url: '/clip.mkv', type: 'video' as const }
+    await mount(<LumiLightbox items={[item]} open onDownload={onDownload} />)
+    await act(async () => document.querySelector('[data-slot="lightbox-video"]')!.dispatchEvent(new Event('error')))
+    expect(document.querySelector('[data-slot="lightbox-notice"]')?.textContent).toContain('cannot be played')
+    await click(document.querySelector('[data-slot="lightbox-notice-download"]'))
+    await click(document.querySelector('[data-action="download"]'))
+    expect(onDownload).toHaveBeenCalledTimes(2)
+    expect(onDownload).toHaveBeenCalledWith(item)
+  })
+
+  it('reports a native media failure once per item through onMediaError', async () => {
+    const onMediaError = vi.fn()
+    const items = [{ url: '/broken.jpg', alt: 'Broken' }, { url: '/clip.mkv', type: 'video' as const }, { url: '/song.ogg', type: 'audio' as const }]
+    const host = await mount(<LumiLightbox items={items} open onMediaError={onMediaError} />)
+    const root = roots.find(entry => entry.host === host)!.root
+    const viewer = document.querySelector<HTMLElement>('[data-slot="lightbox"]')!
+    await act(async () => document.querySelector('[data-slot="lightbox-image"]')!.dispatchEvent(new Event('error')))
+    expect(onMediaError).toHaveBeenCalledTimes(1)
+    expect(onMediaError).toHaveBeenLastCalledWith(items[0])
+    // The inline notice still renders, and a host re-render with a new callback and items does not re-fire.
+    expect(document.querySelector('[data-slot="lightbox-notice"]')).not.toBeNull()
+    const next = vi.fn()
+    await act(async () => root.render(<LumiLightbox items={items.map(item => ({ ...item }))} open onMediaError={next} />))
+    expect(onMediaError).toHaveBeenCalledTimes(1)
+    expect(next).not.toHaveBeenCalled()
+    await key(viewer, 'ArrowRight')
+    await act(async () => document.querySelector('[data-slot="lightbox-video"]')!.dispatchEvent(new Event('error')))
+    expect(next).toHaveBeenCalledTimes(1)
+    expect(next).toHaveBeenLastCalledWith(expect.objectContaining({ url: '/clip.mkv' }))
+    await key(viewer, 'ArrowRight')
+    const audio = document.querySelector('[data-slot="lightbox-audio"] audio')!
+    await act(async () => {
+      audio.dispatchEvent(new Event('error'))
+      audio.dispatchEvent(new Event('error'))
+    })
+    expect(next).toHaveBeenCalledTimes(2)
+    expect(next).toHaveBeenLastCalledWith(expect.objectContaining({ url: '/song.ogg' }))
+  })
+
+  it('keeps the inline fallback without onMediaError and does not report an empty url', async () => {
+    const onMediaError = vi.fn()
+    await mount(<LumiLightbox items={[{ url: '' }]} open onMediaError={onMediaError} />)
+    expect(document.querySelector('[data-slot="lightbox-notice"]')).not.toBeNull()
+    expect(onMediaError).not.toHaveBeenCalled()
+    for (const { root, host } of roots.splice(0)) {
+      await act(async () => root.unmount())
+      host.remove()
+    }
+    await mount(<LumiLightbox items={[{ url: '/broken.jpg' }]} open />)
+    await act(async () => document.querySelector('[data-slot="lightbox-image"]')!.dispatchEvent(new Event('error')))
+    expect(document.querySelector('[data-slot="lightbox-notice"]')?.textContent).toContain('Image unavailable')
+    expect(document.querySelector('[data-slot="lightbox"]')).not.toBeNull()
+  })
+
+  it('shows a host fetch loading and then its error without items', async () => {
+    const host = await mount(<LumiLightbox items={[]} open status="loading" />)
+    expect(document.querySelector('[data-slot="lightbox-stage"]')?.getAttribute('data-status')).toBe('loading')
+    expect(document.querySelector('[role="status"]')?.textContent).toContain('Loading')
+    await act(async () => roots.find(entry => entry.host === host)!.root.render(<LumiLightbox items={[]} open status="error" error="Could not fetch the file" />))
+    expect(document.querySelector('[data-slot="lightbox-notice"]')?.textContent).toContain('Could not fetch the file')
+    await act(async () => roots.find(entry => entry.host === host)!.root.render(<LumiLightbox items={[{ url: 'blob:x', type: 'video' }]} open />))
+    expect(document.querySelector('[data-slot="lightbox-video"]')).not.toBeNull()
   })
 
   it('previews an ImageGrid tile while its remove button still removes', async () => {

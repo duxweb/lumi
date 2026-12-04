@@ -1,6 +1,6 @@
 /* Rich option rows: an avatar or thumbnail beside the label and description. */
 [data-slot="option-media"] { display: inline-flex; flex: none; align-items: center; justify-content: center; }
-[data-slot="option-media"] [data-slot="avatar"] { width: 1.5rem; height: 1.5rem; font-size: 0.625rem; }
+[data-slot="option-media"] [data-slot="avatar"] { width: 1.5rem; height: 1.5rem; }
 [data-slot="option-media"][data-kind="image"] { width: 1.75rem; height: 1.75rem; overflow: hidden; border-radius: var(--lumi-radius-sm); background: var(--muted); box-shadow: inset 0 0 0 1px var(--border); }
 [data-slot="option-media"][data-kind="image"] img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .lumi-option-content[data-rich] [data-slot="option-media"] [data-slot="avatar"] { width: 1.75rem; height: 1.75rem; font-size: var(--lumi-fs-caption); }
@@ -26,7 +26,7 @@
 .lumi-panel-search__clear:hover { background: var(--lumi-hover-bg); color: var(--lumi-hover-fg); }
 .lumi-panel-search__clear:focus-visible { outline: 2px solid color-mix(in oklab, var(--ring) 50%, transparent); outline-offset: -2px; }
 .lumi-panel-search__clear svg { width: .875rem; height: .875rem; }
-.lumi-panel-search + .lumi-select-options:not([data-empty]) { padding-top: calc(var(--lumi-menu-padding) * 1.5); }
+.lumi-panel-search + .lumi-select-scroll:not(:has(> [data-empty])) { padding-top: calc(var(--lumi-menu-padding) * 1.5); }
 .lumi-panel-search[data-variant="inset"] { min-height: var(--lumi-control-sm); margin: var(--lumi-space-2) var(--lumi-menu-padding) 0; padding: 0 calc(var(--lumi-space-1) - 1px) 0 calc(var(--lumi-space-2) - 1px); border: 1px solid transparent; border-radius: var(--lumi-radius-control); background: var(--muted); transition: border-color .15s, background-color .15s; }
 .lumi-panel-search[data-variant="inset"]:focus-within { border-color: var(--ring); background: var(--lumi-focus-bg); box-shadow: inset 0 0 0 .5px var(--ring); }
 .lumi-panel-search[data-variant="inset"] .lumi-panel-search__icon { width: .875rem; height: .875rem; }
@@ -39,7 +39,7 @@ mark[data-slot="option-match"] { background: transparent; color: var(--brand); }
 
 /* Paging row at the end of a list. */
 .lumi-select-more { gap: var(--lumi-space-2); min-height: var(--lumi-control-md); font-size: var(--lumi-fs-caption); }
-.lumi-select-options[data-empty] { padding: 0; }
+.lumi-select-scroll:has(> [data-empty]) { padding: 0; }
 
 /* AutoComplete and Mention suggestions: the field keeps focus, so the
    pointer and arrow keys share one active row. */

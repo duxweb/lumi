@@ -6,7 +6,7 @@ import { createStateStore } from '@json-render/core'
 import { JSONUIProvider, Renderer } from '@json-render/react'
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { agentDefinitions, agentMessagePartSchema, agentMessageSchema } from '../src/catalog/agent.js'
 import { uiComponentDefinitions } from '../src/catalog/definitions.js'
 import { LumiAgentPlan } from '../src/components/agent/agent-plan.js'
@@ -26,12 +26,19 @@ import { uiRegistry } from '../src/react/index.js'
 
 const roots: Array<{ root: ReturnType<typeof createRoot>, host: HTMLElement }> = []
 
+beforeAll(async () => {
+  await import('../src/react/agent-registry.js')
+})
+
 async function mount(element: ReactNode): Promise<HTMLElement> {
   const host = document.createElement('div')
   document.body.append(host)
   const root = createRoot(host)
   roots.push({ root, host })
   await act(async () => root.render(element))
+  await act(async () => {
+    await Promise.resolve()
+  })
   return host
 }
 
@@ -204,16 +211,24 @@ describe('chat message', () => {
     const onRegenerate = vi.fn()
     const waiting = await mount(<LumiChatMessage id="w" role="assistant" status="streaming" parts={[]} />)
     expect(waiting.querySelector('[data-slot="thinking"]')?.textContent).toContain('Working')
-    const failed = await mount(<LumiChatMessage id="e" role="assistant" status="error" errorText="Connection lost." parts={[]} onRegenerate={onRegenerate} />)
-    expect(failed.querySelector('[role="alert"]')?.textContent).toContain('Connection lost.')
-    await press(button(failed, 'Try again'))
+    const failed = await mount(<LumiChatMessage id="e" role="assistant" status="error" errorText="Connection lost." createdAt="2026-01-02T03:04:00Z" parts={[]} onRegenerate={onRegenerate} onFeedback={vi.fn()} />)
+    expect(failed.querySelector('[data-slot="alert"][role="alert"]')?.textContent).toContain('Connection lost.')
+    // Retry, copy and the time are the answer's usual toolbar; a failure has nothing to rate.
+    const toolbar = failed.querySelector('[role="toolbar"]') as HTMLElement
+    expect(toolbar.querySelector('time')?.getAttribute('datetime')).toBe('2026-01-02T03:04:00Z')
+    expect(button(toolbar, 'Good response')).toBeUndefined()
+    expect(button(toolbar, 'Copy')).toBeDefined()
+    await press(button(toolbar, 'Regenerate'))
     expect(onRegenerate).toHaveBeenCalledWith('e')
   })
 
-  it('draws a user message as a bubble with its context and files', async () => {
+  it('draws a user message as a bubble with its context and files right-aligned below', async () => {
     const host = await mount(<LumiChatMessage id="u" role="user" parts={[{ type: 'context', items: [{ id: 'o', label: 'Order · 1', kind: 'record' }] }, { type: 'text', text: 'Line one\nLine two **not bold**' }]} />)
-    expect(host.querySelector('[data-role="user"] .lumi-agent-bubble')?.textContent).toBe('Line one\nLine two **not bold**')
-    expect(host.querySelector('[data-slot="context-chip"]')?.textContent).toContain('Order · 1')
+    expect(host.querySelector('[data-role="user"] .lumi-agent-bubble-text')?.textContent).toBe('Line one\nLine two **not bold**')
+    expect(host.querySelector('[data-role="user"] .lumi-agent-bubble .lumi-agent-bubble-tags')).toBeNull()
+    const tags = host.querySelector('[data-role="user"] > .lumi-agent-bubble-tags')
+    expect(tags?.getAttribute('data-align')).toBe('end')
+    expect(tags?.querySelector('[data-slot="context-chip"]')?.textContent).toBe('@Order · 1')
   })
 
   it('reports copy, regenerate and a toggling rating', async () => {
@@ -333,6 +348,28 @@ describe('prompt input', () => {
     await act(() => new Promise(resolve => setTimeout(resolve, 0)))
     await press(button(host, 'Reference a page or record'))
     expect(document.querySelector('[data-slot="prompt-mention"]')).not.toBeNull()
+  })
+
+  it('opens the @ picker after non-ASCII text and keeps @ prefix on chips with icons', async () => {
+    const onContextChange = vi.fn()
+    const mentions = {
+      types: [{ value: 'page', label: 'Pages', icon: 'file' }],
+      options: [{ value: '/ai/assistants', label: '智能体管理', description: 'AI · /ai/assistants', type: 'page' }],
+    }
+    const host = await mount(<LumiPromptInput mentions={mentions} context={[{ id: 'users:1', label: 'Avery', kind: 'record', icon: 'user' }]} onContextChange={onContextChange} />)
+    expect(host.querySelector('[data-slot="context-chip"]')?.textContent).toContain('@Avery')
+    const area = host.querySelector('textarea')!
+    await typeChar(area, '帮我查@', '@')
+    const picker = document.querySelector('[data-slot="prompt-mention"]')!
+    expect(picker).not.toBeNull()
+    expect(picker.querySelector('[role="tablist"]')).not.toBeNull()
+    expect(picker.querySelector('.lumi-agent-mention-hints')).not.toBeNull()
+    expect(document.activeElement).toBe(picker.querySelector('input[role="combobox"]'))
+    await press(picker.querySelector('[role="option"]'))
+    expect(onContextChange).toHaveBeenCalledWith([
+      { id: 'users:1', label: 'Avery', kind: 'record', icon: 'user' },
+      { id: 'page:/ai/assistants', label: '智能体管理', kind: 'page', icon: 'file', description: 'AI · /ai/assistants' },
+    ])
   })
 
   it('cycles the @ picker kinds with Tab inside the composer menu, which Escape closes', async () => {
@@ -684,7 +721,11 @@ describe('chat thread and JSON wiring', () => {
     expect(empty.textContent).toContain('Ask anything')
     const host = await mount(<LumiChatThread messages={[{ id: 'u', role: 'user', parts: [{ type: 'text', text: 'Hi' }] }]} streaming />)
     expect(host.querySelector('ol[aria-label="Conversation"]')?.getAttribute('aria-busy')).toBe('true')
-    expect(host.querySelector('li[data-waiting] [data-slot="thinking"]')).not.toBeNull()
+    expect(host.querySelector('li[data-waiting] .lumi-agent-lead .lumi-agent-message-avatar')).not.toBeNull()
+    expect(host.querySelector('li[data-waiting] .lumi-agent-lead [data-slot="thinking"]')).not.toBeNull()
+    const withProcess = await mount(<LumiChatThread messages={[answer]} />)
+    expect(withProcess.querySelector('.lumi-agent-activity-bar .lumi-agent-message-avatar')).not.toBeNull()
+    expect(withProcess.querySelector('.lumi-agent-activity-bar [data-slot="activity-toggle"]')).not.toBeNull()
   })
 
   it('offers a jump to the latest message once the reader scrolls up', async () => {
@@ -842,5 +883,22 @@ describe('chat thread and JSON wiring', () => {
     expect(store.get('/status')).toBe('rejected')
     await press(button(local!, 'Approve'))
     expect(local!.getAttribute('data-status')).toBe('approved')
+  })
+
+  it('stops activity timer and settles running tool rows when a message has status error', async () => {
+    const host = await mount(
+      <LumiChatMessage
+        id="err-msg"
+        role="assistant"
+        status="error"
+        errorText="failed to load from checkpoint"
+        parts={[
+          { type: 'tool-call', toolCallId: 'c1', toolName: 'admin.api.write', status: 'running' },
+        ]}
+      />,
+    )
+    const activity = host.querySelector('[data-slot="agent-activity"]')!
+    expect(activity.getAttribute('data-state')).toBe('error')
+    expect(host.querySelector('[data-slot="activity-toggle"]')?.textContent).not.toContain('Processing')
   })
 })

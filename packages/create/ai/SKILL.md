@@ -55,6 +55,17 @@ If the app needs something the Catalog lacks, stop and add it to `src/catalog.mj
 - Forms: save with `submitForm` (`resource`, `valuesPath`, optional `id`). It awaits business validation, keeps field errors and saves once. Do not chain a validation step and a `create` instead.
 - JSON only: no functions, no expressions in strings, no component instances. If logic does not fit an action, it belongs in a registered action, not in the page.
 
+### Admin page rules
+
+- **Create and edit open over the list.** Use a modal (`openDrawer` with `mode: "modal"`) for up to about 5 short fields. Use a drawer (`mode: "drawer"`) for larger forms or any form with a textarea. Only long content such as an article or a product gets its own page. Close the layer with `closeDrawer` in `on.saved`.
+- **Fields go inside `FormPage`, `SettingsForm` or `FormSection`.** They own spacing, labels and errors, so never add gaps or wrappers between fields.
+- **Form controls always use default (`md`) size and full (`100%`) width.** Never use `size="sm"` or compact toolbar filter widgets inside forms, modals or drawers; segmented controls (`LumiSegmented`) inside modals/drawers must use `fullWidth`. Multi-level/hierarchical choices (menu groups, departments, categories, folders, regions) must use `Cascader` (`ui.LumiCascader`, with `changeOnSelect` when non-leaf groups are selectable) backed by tree `{ value, label, children }` options — never flatten paths with `" / "` in `Select`.
+- **Settings use one `SettingsPage`** with a tab per group, and `SettingsForm` cards inside.
+- **Never write bare `<p>` / `<div>` empty-state text — always use Lumi empty components.** Standalone page empty states use `EmptyState` (`admin.LumiEmptyState`) with `surface="dashed"` (empty collections) or `surface="card"` (status/recoverable errors); empty states inside an already-framed card, inspector, or popover use `ui.LumiEmpty` with `surface="plain"` (`size="sm"` for cards/inspectors, `size="xs"` for popovers). Keep one concise title + optional single-line reason, and pass CTAs via `actions`.
+- **Prefer `Repeater` (`ui.LumiRepeater`) over raw JSON textareas for key-value or structured list fields.** Delete uses `Popconfirm`.
+- **The shell is monochrome.** Colour marks status only. Static info cards use neutral surfaces (`var(--lumi-surface-subtle)` / `var(--card)` + `var(--border)`); active/selected/drop brand surfaces consume `--lumi-brand-tint`, `--lumi-brand-tint-strong`, and `--lumi-brand-border` (never hand-written `color-mix(... var(--brand) ...)`). Use one solid button per view, no nested cards, and theme tokens instead of literal colours or spacing.
+- **Translate all user-facing text** with `{ "$t": "key" }`.
+
 ## 3. Validate every page you changed
 
 Validation uses the same Catalog as the app, so a valid page is one the app can render.

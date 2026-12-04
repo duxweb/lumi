@@ -1,10 +1,14 @@
 import type { DragEvent, KeyboardEvent, ReactElement, ReactNode, RefObject } from 'react'
 import type { RepeaterColumn, RepeaterProps, RepeaterRowProps, RepeaterSummary } from '../catalog/types-public.js'
+import type { FixedPin, FixedSide } from '../internal/fixed-columns.js'
 import type { ErrorDisplay } from './field-error.js'
 import { Children, createContext, useContext, useEffect, useId, useRef, useState } from 'react'
 import { AddIcon, CopyIcon, DragHandleIcon, TrashIcon, useOutlineIcon } from '../icons.js'
+import { moveRow } from '../internal/array-move.js'
+import { fixedCellProps, fixedSide, orderFixedColumns, pinCells, useFixedColumns } from '../internal/fixed-columns.js'
 import { Button } from '../internal/shadcn/button.js'
 import { cn } from '../internal/utils.js'
+import { EMPTY_TEXT } from './control.js'
 import { LumiEmpty } from './empty.js'
 import { LumiFieldErrorTip } from './field-error.js'
 import { LumiTooltip } from './interactive.js'
@@ -49,13 +53,7 @@ export function remapRowErrors(errors: Errors, name: string, next: (index: numbe
   return result
 }
 
-/** Moves one row, returning a new array. */
-export function moveRow<T>(rows: readonly T[], from: number, to: number): T[] {
-  const next = [...rows]
-  const [row] = next.splice(from, 1)
-  next.splice(Math.max(0, Math.min(next.length, to)), 0, row!)
-  return next
-}
+export { moveRow }
 
 function numeric(value: unknown): number | undefined {
   const parsed = typeof value === 'number' ? value : typeof value === 'string' && value.trim() !== '' ? Number(value) : Number.NaN
@@ -95,7 +93,7 @@ export function summarize(rows: readonly Row[], column: RepeaterColumn, op: Repe
 
 function formatFigure(value: number | undefined, column: Pick<RepeaterColumn, 'precision' | 'prefix' | 'suffix'>): string {
   if (value === undefined)
-    return '—'
+    return EMPTY_TEXT
   // Intl refuses a digit count outside 0–20.
   const digits = column.precision === undefined ? undefined : Math.min(20, Math.max(0, Math.trunc(column.precision)))
   const text = new Intl.NumberFormat(undefined, digits === undefined ? { maximumFractionDigits: 2 } : { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value)
@@ -108,9 +106,50 @@ function rowId(): string {
   return `row-${Date.now().toString(36)}-${rowSeq}`
 }
 
+/** Where focus goes after a row is added or removed from the keyboard. */
+type PendingFocus = { index: number, target: 'cell' | 'remove' } | undefined
+
+/** The table's display: columns in order (left-pinned first, right-pinned last) and each cell's pin. */
+interface TablePlan {
+  order: number[]
+  lead: FixedPin | undefined
+  /** By column index. */
+  pins: Array<FixedPin | undefined>
+  actions: FixedPin | undefined
+  /** Changes when any pin does. */
+  key: string
+}
+
+/** Lays the table out: the lead column sticks with the left-pinned columns, the actions column always sticks to the end. */
+export function planTable(columns: readonly RepeaterColumn[], actions: boolean, lead = true): TablePlan {
+  const order = orderFixedColumns(columns)
+  const leadSide: FixedSide | undefined = lead && columns.some(column => column.fixed === 'left') ? 'start' : undefined
+  const sides = [...(lead ? [leadSide] : []), ...order.map(index => fixedSide(columns[index]!.fixed)), ...(actions ? ['end' as const] : [])]
+  const cells = pinCells(sides)
+  const offset = lead ? 1 : 0
+  const pins: Array<FixedPin | undefined> = []
+  order.forEach((index, at) => {
+    pins[index] = cells[at + offset]
+  })
+  return {
+    order,
+    lead: lead ? cells[0] : undefined,
+    pins,
+    actions: actions ? cells.at(-1) : undefined,
+    key: `${order.join(',')}|${sides.join(',')}|${lead ? 1 : 0}`,
+  }
+}
+
 interface RepeaterContextValue {
   layout: 'table' | 'card'
   columns: RepeaterColumn[]
+  plan: TablePlan
+  /** The table has a leading column: drag handles, and the add button in its header. */
+  lead: boolean
+  /** The table has an actions column: row tools, or the add button when there is no lead column. */
+  actions: boolean
+  pendingFocus: RefObject<PendingFocus>
+  addButton: RefObject<HTMLButtonElement | null>
   rows: Row[]
   count: number
   locked: boolean
@@ -216,9 +255,23 @@ export function LumiRepeater(props: RepeaterProps & RepeaterHostProps & HostProp
   const [drag, setDrag] = useState<RepeaterContextValue['drag']>({})
   const [announcement, setAnnouncement] = useState('')
   const focusHandle = useRef<number | undefined>(undefined)
+  const pendingFocus = useRef<PendingFocus>(undefined)
+  const rootRef = useRef<HTMLDivElement>(null)
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const addButton = useRef<HTMLButtonElement>(null)
   const locked = Boolean(disabled || readonly)
+  const canDrag = sortable && !locked
   const canAdd = !locked && addable && (max === undefined || rows.length < max)
   const canRemove = !locked && removable && rows.length > min
+  const hasRowTools = !locked && rows.length > 0 && (canRemove || (duplicable && canAdd))
+  // `disabled` keeps the add button in view, greyed; `readonly` drops it.
+  const showAdd = addable && !readonly
+  const addInLead = showAdd && (canDrag || (sortable && !hasRowTools))
+  const lead = canDrag || addInLead
+  const actions = hasRowTools || (showAdd && !addInLead)
+  const plan = planTable(columns, layout === 'table' && actions, layout === 'table' && lead)
+  useFixedColumns(scrollRef, `${layout}|${plan.key}`, layout === 'table')
+  const focusInside = (): boolean => Boolean(rootRef.current?.contains(document.activeElement))
   const errorId = useId()
   const previous = useRef(rows)
   const structural = useRef(false)
@@ -252,12 +305,27 @@ export function LumiRepeater(props: RepeaterProps & RepeaterHostProps & HostProp
   }
   const withKey = (row: Row): Row => rowKey ? { ...row, [rowKey]: rowId() } : row
   const add = (): void => {
-    if (canAdd)
-      rewrite([...rows, withKey(structuredClone(newRow ?? {}) as Row)])
+    if (!canAdd)
+      return
+    if (focusInside())
+      pendingFocus.current = { index: rows.length, target: 'cell' }
+    rewrite([...rows, withKey(structuredClone(newRow ?? {}) as Row)])
   }
+  // The last row removed from the keyboard hands focus back to the add button.
+  useEffect(() => {
+    if (pendingFocus.current && !rows.length) {
+      pendingFocus.current = undefined
+      addButton.current?.focus()
+    }
+  })
   const context: RepeaterContextValue = {
     layout,
     columns,
+    plan,
+    lead,
+    actions,
+    pendingFocus,
+    addButton,
     rows,
     count: rows.length,
     locked,
@@ -285,8 +353,11 @@ export function LumiRepeater(props: RepeaterProps & RepeaterHostProps & HostProp
     },
     focusHandle,
     remove: (index) => {
-      if (canRemove)
-        rewrite(rows.filter((_, itemIndex) => itemIndex !== index), current => current === index ? undefined : current > index ? current - 1 : current)
+      if (!canRemove)
+        return
+      if (focusInside())
+        pendingFocus.current = { index: Math.min(index, rows.length - 2), target: 'remove' }
+      rewrite(rows.filter((_, itemIndex) => itemIndex !== index), current => current === index ? undefined : current > index ? current - 1 : current)
     },
     duplicate: (index) => {
       if (!canAdd || !rows[index])
@@ -304,10 +375,19 @@ export function LumiRepeater(props: RepeaterProps & RepeaterHostProps & HostProp
         return entry ? formatFigure(summarize(rows, column, entry.op), entry.op === 'count' ? {} : column) : undefined
       })
     : undefined
+  const addHeaderButton = showAdd && (
+    <LumiTooltip content={addLabel}>
+      <Button ref={addButton} type="button" variant="ghost" size="icon-xs" data-slot="repeater-add" aria-label={addLabel} disabled={!canAdd} onClick={add}>
+        <AddIcon />
+      </Button>
+    </LumiTooltip>
+  )
+  // The table adds from its lead (or actions) header; cards add from the footer.
+  const footerAdd = layout !== 'table' && showAdd
   const footer = (
     <div data-slot="repeater-footer">
-      {addable && !readonly && (
-        <Button type="button" variant="outline" size="sm" disabled={!canAdd} onClick={add}>
+      {footerAdd && (
+        <Button ref={addButton} type="button" variant="dashed" size="sm" className={max === undefined ? 'w-full' : undefined} disabled={!canAdd} onClick={add}>
           <AddIcon data-icon="inline-start" />
           {addLabel}
         </Button>
@@ -319,6 +399,7 @@ export function LumiRepeater(props: RepeaterProps & RepeaterHostProps & HostProp
   return (
     <RepeaterContext.Provider value={context}>
       <div
+        ref={rootRef}
         id={props.id}
         className={cn('min-w-0', className)}
         role="group"
@@ -332,42 +413,53 @@ export function LumiRepeater(props: RepeaterProps & RepeaterHostProps & HostProp
       >
         {layout === 'table'
           ? (
-              <div data-slot="repeater-scroll">
+              <div ref={scrollRef} data-slot="repeater-scroll">
                 <table data-slot="repeater-table">
                   <thead>
                     <tr>
-                      <th data-slot="repeater-lead" scope="col"><span className="sr-only">{t('lumi.repeater.row', 'Row {index}', { index: '#' })}</span></th>
-                      {columns.map((column) => {
+                      {lead && (
+                        <th data-slot="repeater-lead" scope="col" {...fixedCellProps(plan.lead)}>
+                          <span className="sr-only">{t('lumi.repeater.row', 'Row {index}', { index: '#' })}</span>
+                          {addInLead && addHeaderButton}
+                        </th>
+                      )}
+                      {plan.order.map((index) => {
+                        const column = columns[index]!
                         const action = locked ? undefined : columnActions?.[column.key]
                         return (
-                          <th key={column.key} scope="col" data-align={column.align ?? (column.compute ? 'end' : undefined)} data-has-action={action ? true : undefined} style={column.width === undefined ? undefined : { width: typeof column.width === 'number' ? `${column.width}px` : column.width }}>
+                          <th key={column.key} scope="col" data-align={column.align ?? (column.compute ? 'end' : undefined)} data-has-action={action ? true : undefined} {...fixedCellProps(plan.pins[index], column.width === undefined ? undefined : { width: typeof column.width === 'number' ? `${column.width}px` : column.width })}>
                             {column.label}
                             {column.required && <span data-slot="repeater-required" aria-hidden> *</span>}
                             {action && <ColumnAction action={action} announce={setAnnouncement} />}
                           </th>
                         )
                       })}
-                      {!locked && <th data-slot="repeater-actions" scope="col"><span className="sr-only">{t('lumi.repeater.actions', 'Actions')}</span></th>}
+                      {actions && (
+                        <th data-slot="repeater-actions" scope="col" {...fixedCellProps(plan.actions)}>
+                          <span className="sr-only">{t('lumi.repeater.actions', 'Actions')}</span>
+                          {!addInLead && addHeaderButton}
+                        </th>
+                      )}
                     </tr>
                   </thead>
                   <tbody>
                     {children}
                     {!rows.length && (
                       <tr data-slot="repeater-empty-row">
-                        <td colSpan={columns.length + (locked ? 1 : 2)}><LumiEmpty size="sm" title={emptyText} /></td>
+                        <td colSpan={columns.length + (lead ? 1 : 0) + (actions ? 1 : 0)}><LumiEmpty size="sm" title={emptyText} /></td>
                       </tr>
                     )}
                   </tbody>
                   {summaryCells && rows.length > 0 && (
                     <tfoot>
                       <tr>
-                        <td data-slot="repeater-lead" />
-                        {summaryCells.map((cell, index) => (
-                          <td key={columns[index]!.key} data-align={columns[index]!.align ?? 'end'}>
-                            {cell ?? (index === 0 ? <span data-slot="repeater-summary-label">{summaryLabel}</span> : null)}
+                        {lead && <td data-slot="repeater-lead" {...fixedCellProps(plan.lead)} />}
+                        {plan.order.map((index, at) => (
+                          <td key={columns[index]!.key} data-align={columns[index]!.align ?? 'end'} {...fixedCellProps(plan.pins[index])}>
+                            {summaryCells[index] ?? (at === 0 ? <span data-slot="repeater-summary-label">{summaryLabel}</span> : null)}
                           </td>
                         ))}
-                        {!locked && <td />}
+                        {actions && <td data-slot="repeater-actions" {...fixedCellProps(plan.actions)} />}
                       </tr>
                     </tfoot>
                   )}
@@ -377,7 +469,7 @@ export function LumiRepeater(props: RepeaterProps & RepeaterHostProps & HostProp
           : (
               <div data-slot="repeater-cards">
                 {children}
-                {!rows.length && <div data-slot="repeater-empty"><LumiEmpty size="sm" title={emptyText} /></div>}
+                {!rows.length && <div data-slot="repeater-empty"><LumiEmpty size="xs" surface="plain" title={emptyText} /></div>}
                 {summaryCells && rows.length > 0 && (
                   <dl data-slot="repeater-summary">
                     <dt>{summaryLabel}</dt>
@@ -395,7 +487,7 @@ export function LumiRepeater(props: RepeaterProps & RepeaterHostProps & HostProp
             )}
         {listError && <p id={errorId} role="alert" data-slot="repeater-error">{listError}</p>}
         {!locked && <span role="status" aria-live="polite" className="sr-only" data-slot="repeater-announcer">{announcement}</span>}
-        {(addable && !readonly) || max !== undefined ? footer : null}
+        {footerAdd || max !== undefined ? footer : null}
       </div>
     </RepeaterContext.Provider>
   )
@@ -419,6 +511,8 @@ function RowTools({ index, compact }: { index: number, compact?: boolean }): Rea
   )
 }
 
+const FIRST_CONTROL = ':is([data-slot="repeater-cell"], [data-slot="repeater-field"]) :is(input:not([type="hidden"]), textarea, select, button, [tabindex]:not([tabindex="-1"])):not(:disabled)'
+
 /**
  * One row of a `LumiRepeater`. Inside JSON it is the template under the
  * Repeater's native `repeat`, and the registry passes the repeat index.
@@ -428,10 +522,19 @@ export function LumiRepeaterRow({ index, children, className }: RepeaterRowProps
   const context = useContext(RepeaterContext)
   const tipId = useId()
   const handleRef = useRef<HTMLButtonElement>(null)
+  const rowRef = useRef<HTMLElement>(null)
   useEffect(() => {
     if (context?.focusHandle.current === index) {
       context.focusHandle.current = undefined
       handleRef.current?.focus()
+    }
+    const pending = context?.pendingFocus.current
+    if (context && pending?.index === index && rowRef.current) {
+      context.pendingFocus.current = undefined
+      const control = rowRef.current.querySelector<HTMLElement>(FIRST_CONTROL)
+      const remove = rowRef.current.querySelector<HTMLElement>('[data-slot="repeater-remove"]')
+      const target = pending.target === 'remove' ? remove ?? context.addButton.current ?? control : control
+      target?.focus()
     }
   })
   // Outside a Repeater (an isolated docs preview) there are no columns to lay the cells into.
@@ -515,7 +618,7 @@ export function LumiRepeaterRow({ index, children, className }: RepeaterRowProps
 
   if (layout === 'card') {
     return (
-      <section className={cn(className)} data-slot="repeater-card" aria-label={context.label(index)} data-invalid={rowError ? true : undefined} {...dragProps}>
+      <section ref={rowRef} className={cn(className)} data-slot="repeater-card" aria-label={context.label(index)} data-invalid={rowError ? true : undefined} {...dragProps}>
         <header data-slot="repeater-card-header">
           {handle}
           <span data-slot="repeater-card-title">{context.label(index)}</span>
@@ -542,27 +645,29 @@ export function LumiRepeaterRow({ index, children, className }: RepeaterRowProps
 
   return (
     <>
-      <tr className={cn(className)} data-slot="repeater-row" data-invalid={rowError ? true : undefined} {...dragProps}>
-        <td data-slot="repeater-lead">
-          <span data-slot="repeater-lead-inner">
-            {handle}
-            <span data-slot="repeater-index">{index + 1}</span>
-          </span>
-        </td>
-        {columns.map((column, columnIndex) => {
+      <tr ref={rowRef as RefObject<HTMLTableRowElement>} className={cn(className)} data-slot="repeater-row" data-invalid={rowError ? true : undefined} {...dragProps}>
+        {context.lead && (
+          <td data-slot="repeater-lead" {...fixedCellProps(context.plan.lead)}>
+            <span data-slot="repeater-lead-inner">
+              {handle}
+            </span>
+          </td>
+        )}
+        {context.plan.order.map((columnIndex) => {
+          const column = columns[columnIndex]!
           const error = context.cellError(index, column.key)
           return (
-            <td key={column.key} data-slot="repeater-cell" data-align={column.align ?? (column.compute ? 'end' : undefined)} data-invalid={error ? true : undefined}>
+            <td key={column.key} data-slot="repeater-cell" data-align={column.align ?? (column.compute ? 'end' : undefined)} data-invalid={error ? true : undefined} {...fixedCellProps(context.plan.pins[columnIndex])}>
               {cell(column, columnIndex)}
             </td>
           )
         })}
-        {!context.locked && <td data-slot="repeater-actions"><RowTools index={index} compact /></td>}
+        {context.actions && <td data-slot="repeater-actions" {...fixedCellProps(context.plan.actions)}><RowTools index={index} compact /></td>}
       </tr>
       {rowError && (
         <tr data-slot="repeater-row-error-row">
-          <td />
-          <td colSpan={columns.length + 1}><p role="alert" data-slot="repeater-row-error">{rowError}</p></td>
+          {context.lead && <td />}
+          <td colSpan={columns.length + (context.actions ? 1 : 0)}><p role="alert" data-slot="repeater-row-error">{rowError}</p></td>
         </tr>
       )}
     </>

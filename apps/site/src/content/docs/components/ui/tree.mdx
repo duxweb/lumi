@@ -63,6 +63,8 @@ description: "可展开、折叠的层级列表。"
 | `searchable` | 顶部显示搜索框，高亮匹配并展开其祖先节点。 | `boolean` | `false` |
 | `searchPlaceholder` | 搜索框的提示文字。 | `string` |  |
 | `showLine` | 显示层级引导线。 | `boolean` | `true` |
+| `draggable` | 允许拖动节点：放到另一个节点的上沿或下沿是排在它前后，放到中间是成为它的最后一个子节点（节点写了 `droppable: false` 时不接收子节点）。不能放到自己或自己的下级里。每次放下触发 `move`；只读、禁用或搜索时不能拖。键盘用 Alt + 方向键移动当前节点。 | `boolean` | `false` |
+| `moved` | 最近一次拖动的结果 `{ id, parentId, beforeId }`：`id` 是被拖动的节点值，`parentId` 是新的父节点（根级为 `null`），`beforeId` 是它排在哪个兄弟节点之前（排在末尾为 `null`）。绑定后 `move` 的动作用 `{ "$state": "/路径" }` 读整个对象。写成 `{ "$bindState": "/路径" }` 即与页面状态双向绑定。 字段：`id`、`parentId`、`beforeId` | `object` |  |
 | `loading` | 为 true 时显示加载状态，并暂停交互。 | `boolean` | `false` |
 | `empty` | 没有数据时显示的文字。 | `string` |  |
 | `size` | 尺寸：`sm` 紧凑，`md` 标准，`lg` 宽松。 | `"sm" \| "md"` | `"md"` |
@@ -82,5 +84,5 @@ description: "可展开、折叠的层级列表。"
 
 ## 事件与插槽
 
-- 事件：`change`、`expandedChange`
+- 事件：`change`、`expandedChange`、`move`
 - 插槽：无

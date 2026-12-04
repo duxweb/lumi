@@ -1,14 +1,15 @@
 import type { KeyboardEvent, ReactElement, ReactNode } from 'react'
 import type { CascaderOption, CascaderProps, OptionValue } from '../catalog/types-public.js'
-import { useMemo, useState } from 'react'
-import { CheckIcon, ChevronDownIcon, ChevronRightIcon, SearchIcon, SearchRemoveIcon, XIcon } from '../icons.js'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { CheckIcon, ChevronDownIcon, ChevronRightIcon, SearchRemoveIcon, XIcon } from '../icons.js'
 import { Button } from '../internal/shadcn/button.js'
-import { Input } from '../internal/shadcn/input.js'
 import { Popover, PopoverContent, PopoverTrigger } from '../internal/shadcn/popover.js'
 import { Spinner } from '../internal/shadcn/spinner.js'
 import { cn } from '../internal/utils.js'
 import { CONTROL_HEIGHT, FIELD_PLACEHOLDER_CLASS, FIELD_TRIGGER_CLASS, OPTION_CLASS, optionKey, useControllableValue } from './control.js'
 import { LumiEmpty } from './empty.js'
+import { useFieldPlaceholder } from './field-placeholder.js'
+import { PanelSearch } from './panel-search.js'
 import { useUiText } from './text.js'
 import { treeHasChildren, treeNeedsLoad } from './tree-utils.js'
 
@@ -57,7 +58,8 @@ function leafPaths(options: readonly CascaderOption[], trail: CascaderOption[] =
  * Hierarchical choice: one column per level, opened by pointing at a parent.
  * The value is the path of option values from the root, e.g. `['cn', 'zj', 'hz']`.
  */
-export function LumiCascader(props: CascaderProps & HostProps): ReactElement {
+export function LumiCascader(given: CascaderProps & HostProps): ReactElement {
+  const props = useFieldPlaceholder(given, 'select')
   const { t } = useUiText()
   const { options: inputOptions, value, defaultValue = [], onChange, onLoadChildren, loading = false, changeOnSelect = false, searchable = false, clearable = false, separator = ' / ', placeholder = t('lumi.select.placeholder', 'Select…'), size = 'md', appearance = 'outline', name, disabled, readonly, invalid, ariaLabel, className, id, ...rest } = props
   // Bound lists are `null` while their data loads.
@@ -69,6 +71,20 @@ export function LumiCascader(props: CascaderProps & HostProps): ReactElement {
   const [active, setActive] = useState<OptionValue[]>([])
   const [query, setQuery] = useState('')
   const [pending, setPending] = useState<ReadonlySet<string>>(() => new Set())
+  const panel = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const node = panel.current
+    if (!open || !node)
+      return
+    const stop = (event: Event): void => event.stopPropagation()
+    node.addEventListener('wheel', stop, { passive: true })
+    node.addEventListener('touchmove', stop, { passive: true })
+    return () => {
+      node.removeEventListener('wheel', stop)
+      node.removeEventListener('touchmove', stop)
+    }
+  }, [open])
   const chosen = cascaderPathOptions(options, selected)
   const text = chosen.length ? chosen.map(option => option.label).join(separator) : undefined
   const trail = cascaderPathOptions(options, active)
@@ -132,6 +148,7 @@ export function LumiCascader(props: CascaderProps & HostProps): ReactElement {
 
   return (
     <Popover
+      modal
       open={open}
       onOpenChange={(next) => {
         setOpen(next)
@@ -167,12 +184,9 @@ export function LumiCascader(props: CascaderProps & HostProps): ReactElement {
           </Button>
         )}
       </div>
-      <PopoverContent align="start" className="w-auto max-w-[calc(100vw-1rem)] gap-0 p-0" data-slot="cascader-panel">
+      <PopoverContent ref={panel} align="start" data-vaul-no-drag="" className="w-auto max-w-[calc(100vw-1rem)] gap-0 p-0" data-slot="cascader-panel">
         {searchable && (
-          <div className="relative border-b border-border p-(--lumi-menu-padding)">
-            <SearchIcon className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-            <Input className="h-control-md border-0 bg-transparent pl-8 shadow-none focus-visible:ring-0" value={query} placeholder={t('lumi.select.search', 'Search…')} aria-label={t('lumi.select.searchOf', '{name} search', { name: listName })} onChange={event => setQuery(event.target.value)} />
-          </div>
+          <PanelSearch value={query} aria-label={t('lumi.select.searchOf', '{name} search', { name: listName })} onValueChange={setQuery} />
         )}
         {query.trim()
           ? (

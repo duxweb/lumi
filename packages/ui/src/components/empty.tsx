@@ -7,6 +7,7 @@ import { cn } from '../internal/utils.js'
 import { useUiText } from './text.js'
 
 type EmptySize = NonNullable<EmptyProps['size']>
+type EmptySurface = NonNullable<EmptyProps['surface']>
 type EmptyTone = NonNullable<EmptyProps['tone']>
 
 interface HostProps {
@@ -42,12 +43,12 @@ const HEADER: Record<EmptySize, string | undefined> = {
 const TITLE: Record<EmptySize, string | undefined> = {
   xs: 'text-(length:--lumi-fs-label) font-normal text-muted-foreground',
   sm: undefined,
-  md: 'text-(length:--lumi-fs-section) leading-6 font-semibold',
+  md: 'text-(length:--lumi-fs-section) leading-6 font-medium',
 }
 const MEDIA: Record<EmptySize, string | undefined> = {
   xs: 'mb-0 [&_svg:not([class*=\'size-\'])]:size-4',
   sm: undefined,
-  md: 'mb-3 size-12 [&_svg:not([class*=\'size-\'])]:size-6',
+  md: 'mb-2.5 size-11 [&_svg:not([class*=\'size-\'])]:size-5',
 }
 // The tint sits behind the glyph; the glyph itself takes the text-safe tier.
 const TINT: Record<EmptyTone, string> = {
@@ -73,14 +74,15 @@ const GLYPH: Record<EmptyTone, string> = {
  */
 export function LumiEmpty(props: LumiEmptyProps): ReactElement {
   const { t } = useUiText()
-  const { title, description, icon, tone: toneProp, size: sizeProp, headingLevel, className, children, ...rest } = props
+  const { title, description, icon, tone: toneProp, size: sizeProp, surface: surfaceProp, headingLevel, className, children, ...rest } = props
   const size = sizeProp ?? 'sm'
+  const surface: EmptySurface = surfaceProp ?? 'plain'
   const tone = toneProp ?? 'neutral'
   const glyph = typeof icon === 'string' || icon == null
     ? <LumiIcon name={icon ?? 'inbox'} fallback={<InboxIcon aria-hidden focusable="false" />} />
     : icon
   return (
-    <Empty {...rest} data-size={size} data-tone={tone} className={cn(ROOT[size], className)}>
+    <Empty {...rest} data-size={size} data-surface={surface} data-tone={tone} className={cn(ROOT[size], className)}>
       <EmptyHeader className={HEADER[size]}>
         <EmptyMedia aria-hidden variant={size === 'xs' ? 'default' : 'icon'} className={cn(MEDIA[size], size === 'xs' ? GLYPH[tone] : TINT[tone])}>
           {glyph}
@@ -93,7 +95,7 @@ export function LumiEmpty(props: LumiEmptyProps): ReactElement {
           {title ?? t('lumi.empty.title', 'No data')}
         </EmptyTitle>
         {description !== undefined && description !== null && description !== '' && (
-          <EmptyDescription className={size === 'xs' ? 'basis-full text-(length:--lumi-fs-caption)' : undefined}>{description}</EmptyDescription>
+          <EmptyDescription className={size === 'xs' ? 'basis-full text-(length:--lumi-fs-caption)' : size === 'md' ? 'max-w-md' : undefined}>{description}</EmptyDescription>
         )}
       </EmptyHeader>
       {Children.count(children) > 0 && <EmptyContent>{children}</EmptyContent>}

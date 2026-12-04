@@ -1,6 +1,6 @@
 import type { KeyboardEvent, ReactElement, ReactNode } from 'react'
 import type { AgentContextItem, AgentMentionOption, AgentMentionPickerProps } from '../../catalog/types-public.js'
-import { createContext, useContext, useEffect, useId, useMemo, useRef, useState } from 'react'
+import { createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { CheckIcon } from '../../icons.js'
 import { cn } from '../../internal/utils.js'
 import { useLoadMore } from '../load-more.js'
@@ -25,7 +25,7 @@ export function mentionItem(option: AgentMentionOption, type: { value: string, i
   return {
     id: kind ? `${kind}:${option.value}` : String(option.value),
     label: option.label,
-    kind: 'record',
+    kind: kind === 'page' ? 'page' : 'record',
     ...(type?.icon ? { icon: type.icon } : {}),
     ...(option.description ? { description: option.description } : {}),
   }
@@ -64,6 +64,7 @@ export function LumiAgentMentionPicker(props: LumiAgentMentionPickerProps): Reac
   const [ownQuery, setOwnQuery] = useState('')
   const [active, setActive] = useState(0)
   const list = useRef<HTMLUListElement>(null)
+  const searchInput = useRef<HTMLInputElement>(null)
   const listId = useId()
   const type = typeProp ?? ownType ?? types[0]?.value
   const query = queryProp ?? ownQuery
@@ -72,10 +73,15 @@ export function LumiAgentMentionPicker(props: LumiAgentMentionPickerProps): Reac
     () => (remote ? options : options.filter(option => (!type || !option.type || option.type === type) && matches(option, query))),
     [remote, options, type, query],
   )
+  const activeIndex = shown.length ? Math.min(active, shown.length - 1) : 0
   const picked = new Set(value.map(item => item.id))
   const loader = useLoadMore(list, { length: shown.length, resetKey: `${type}:${query}`, hasMore: Boolean(hasMore), busy: Boolean(loading || loadingMore), onLoadMore: () => onLoadMore?.() })
 
   useEffect(() => setActive(0), [type, query])
+  useLayoutEffect(() => {
+    if (inMenu)
+      searchInput.current?.focus()
+  }, [inMenu])
 
   const setType = (next: string): void => {
     setOwnType(next)
@@ -98,13 +104,13 @@ export function LumiAgentMentionPicker(props: LumiAgentMentionPickerProps): Reac
       return
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault()
-      const next = shown.length ? (active + (event.key === 'ArrowDown' ? 1 : -1) + shown.length) % shown.length : 0
+      const next = shown.length ? (activeIndex + (event.key === 'ArrowDown' ? 1 : -1) + shown.length) % shown.length : 0
       setActive(next)
       document.getElementById(optionId(next))?.scrollIntoView({ block: 'nearest' })
     }
-    else if (event.key === 'Enter' && shown[active]) {
+    else if (event.key === 'Enter' && shown[activeIndex]) {
       event.preventDefault()
-      pick(shown[active])
+      pick(shown[activeIndex])
     }
     else if (types.length > 1 && event.target instanceof HTMLInputElement && !event.altKey && !event.metaKey && !event.ctrlKey) {
       // Left/Right step through the kinds once the caret sits at that edge of
@@ -131,6 +137,7 @@ export function LumiAgentMentionPicker(props: LumiAgentMentionPickerProps): Reac
   return (
     <div {...rest} className={cn('lumi-agent-mention', className)} data-slot="agent-mention-picker" onKeyDown={onKeyDown}>
       <PanelSearch
+        inputRef={searchInput}
         variant="inset"
         value={query}
         onValueChange={setQuery}
@@ -140,9 +147,9 @@ export function LumiAgentMentionPicker(props: LumiAgentMentionPickerProps): Reac
         role="combobox"
         aria-expanded
         aria-controls={listId}
-        aria-activedescendant={shown[active] ? optionId(active) : undefined}
+        aria-activedescendant={shown[activeIndex] ? optionId(activeIndex) : undefined}
       />
-      {types.length > 1 && (
+      {types.length > 0 && (
         <div className="lumi-agent-mention-tabs" role="tablist" aria-label={t('lumi.agent.mentionTypes', 'Kinds')}>
           {types.map(entry => (
             <button key={entry.value} type="button" role="tab" tabIndex={-1} aria-selected={entry.value === type} className="lumi-agent-mention-tab" onClick={() => setType(entry.value)}>
@@ -175,7 +182,7 @@ export function LumiAgentMentionPicker(props: LumiAgentMentionPickerProps): Reac
               id={optionId(index)}
               role="option"
               aria-selected={on}
-              data-active={index === active || undefined}
+              data-active={index === activeIndex || undefined}
               className="lumi-agent-mention-option"
               onMouseMove={() => setActive(index)}
               onMouseDown={event => event.preventDefault()}
@@ -200,6 +207,28 @@ export function LumiAgentMentionPicker(props: LumiAgentMentionPickerProps): Reac
         <p className="lumi-agent-mention-empty" role="status">
           {emptyText ?? (query ? t('lumi.agent.mentionNone', 'Nothing matches “{query}”', { query }) : t('lumi.agent.mentionEmpty', 'Nothing to reference yet'))}
         </p>
+      )}
+      {inMenu && (
+        <div className="lumi-agent-mention-hints" aria-hidden>
+          <span className="lumi-agent-mention-hint">
+            <kbd>↑↓</kbd>
+            {t('lumi.agent.mentionHintNavigate', 'Select')}
+          </span>
+          <span className="lumi-agent-mention-hint">
+            <kbd>↵</kbd>
+            {t('lumi.agent.mentionHintPick', 'Pick')}
+          </span>
+          {types.length > 1 && (
+            <span className="lumi-agent-mention-hint">
+              <kbd>Tab</kbd>
+              {t('lumi.agent.mentionHintSwitch', 'Switch')}
+            </span>
+          )}
+          <span className="lumi-agent-mention-hint">
+            <kbd>Esc</kbd>
+            {t('lumi.agent.mentionHintClose', 'Close')}
+          </span>
+        </div>
       )}
       {children}
     </div>

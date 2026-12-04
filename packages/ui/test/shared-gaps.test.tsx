@@ -8,7 +8,7 @@ import { JSONUIProvider, Renderer } from '@json-render/react'
 import { act, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { uiComponentDefinitions } from '../src/catalog/definitions.js'
 import { LumiButton } from '../src/components/base.js'
 import { LumiTagsInput } from '../src/components/controls.js'
@@ -21,12 +21,19 @@ import { uiRegistry } from '../src/react/index.js'
 
 const roots: Array<{ root: ReturnType<typeof createRoot>, host: HTMLElement }> = []
 
+beforeAll(async () => {
+  await import('../src/components/heavy-ui.js')
+})
+
 async function mount(element: ReactNode): Promise<HTMLElement> {
   const host = document.createElement('div')
   document.body.append(host)
   const root = createRoot(host)
   roots.push({ root, host })
   await act(async () => root.render(element))
+  await act(async () => {
+    await Promise.resolve()
+  })
   return host
 }
 
@@ -87,7 +94,7 @@ describe('lumiBadge brand tone', () => {
 
   it('holds 4.5:1 for soft text at every brand hue in light and dark', () => {
     const css = readFileSync(resolve(import.meta.dirname, '../src/style.css'), 'utf8')
-    const rule = css.match(/\[data-slot="badge"\]\[data-tone="brand"\] \{([^}]*)\}/)![1]!
+    const rule = css.match(/:is\(\[data-slot="badge"\], \[data-slot="tag"\]\)\[data-tone="brand"\] \{([^}]*)\}/)![1]!
     expect(rule).toContain('--lumi-ui-current-tone: var(--lumi-ui-tone-brand)')
     expect(rule).toContain('--lumi-ui-current-tone-foreground: var(--lumi-ui-tone-brand-foreground)')
     expect(rule).toContain('--lumi-ui-tone-text-l: var(--lumi-ui-tone-brand-text-l)')
@@ -113,7 +120,7 @@ describe('badge appearances', () => {
     const solid = css.match(/\[data-theme="dark"\] :is\(\[data-slot="badge"\], \[data-slot="tag"\]\)\[data-appearance="solid"\] \{\s*background: oklch\(from var\(--lumi-ui-current-tone\) ([\d.]+) min\(c, var\(--lumi-ui-tone-text-c\)\) h\);/)
     expect(solid).not.toBeNull()
     const fillL = Number(solid![1])
-    const chromas = Array.from(css.matchAll(/\[data-slot="badge"\]\[data-tone="\w+"\][^{]*\{[^}]*--lumi-ui-tone-text-c: ([\d.]+)/g), match => Number(match[1]))
+    const chromas = Array.from(css.matchAll(/:is\(\[data-slot="badge"[^\n]*\)\[data-tone="\w+"\][^{]*\{[^}]*--lumi-ui-tone-text-c: ([\d.]+)/g), match => Number(match[1]))
     expect(chromas.length).toBeGreaterThanOrEqual(7)
     for (const chroma of chromas) {
       for (let hue = 0; hue < 360; hue += 2)

@@ -68,7 +68,7 @@ export function readStoredLocale(storageBase: string, allowed: readonly string[]
  * Saves the colour mode into the Shell's preferences entry, keeping the fields
  * the Shell stores beside it.
  */
-export function writeStoredColorMode(storageBase: string, colorMode: ThemeMode): void {
+function writeStoredColorMode(storageBase: string, colorMode: ThemeMode): void {
   const key = `${storageBase}:preferences`
   try {
     const raw = localStorage.getItem(key)

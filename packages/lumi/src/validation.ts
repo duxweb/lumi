@@ -6,6 +6,7 @@ import type {
 } from '@json-render/core'
 import { ActionBindingSchema, validateSpec } from '@json-render/core'
 import { z } from 'zod'
+import { canDirective, checkSpecAccess } from './core/can-directive.js'
 import { translateDirective } from './core/translate-directive.js'
 
 interface TranslationTable { [key: string]: string | TranslationTable }
@@ -143,8 +144,8 @@ export function validateDocument(
   } = {},
 ): DocumentValidation {
   ensureZodMessages()
-  // `$t` is always available: every Lumi provider resolves it.
-  const directives = [translateDirective, ...(options.directives ?? [])]
+  // `$t` and `$can` are always available: every Lumi provider resolves them.
+  const directives = [translateDirective, canDirective, ...(options.directives ?? [])]
   const issues: DocumentIssue[] = []
   const add = (
     code: string,
@@ -217,6 +218,12 @@ export function validateDocument(
   inspect(document, '')
   if (issues.length)
     return { valid: false, issues }
+  // Upstream checks `visible` itself and knows no directives: each `$can`
+  // there is checked here and stands as `true` for the rest of the pass.
+  const access = checkSpecAccess(document)
+  document = access.document
+  for (const issue of access.issues)
+    add('invalid_can', issue.path, issue.message, 'Write { "$can": "resource.action" } or { "$can": { "resource", "action" } }, with an optional "not".')
   if (
     !object(document)
     || typeof document.root !== 'string'

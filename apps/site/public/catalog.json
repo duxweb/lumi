@@ -1028,6 +1028,21 @@
               }
             ]
           },
+          "surface": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "plain",
+                  "dashed",
+                  "card"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "className": {
             "type": "string"
           },
@@ -1077,6 +1092,14 @@
           "name": "size",
           "type": "{\"anyOf\":[{\"type\":\"string\",\"enum\":[\"xs\",\"sm\",\"md\"]},{\"type\":\"null\"}]}",
           "typeLabel": "\"xs\" | \"sm\" | \"md\" | null",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "surface",
+          "type": "{\"anyOf\":[{\"type\":\"string\",\"enum\":[\"plain\",\"dashed\",\"card\"]},{\"type\":\"null\"}]}",
+          "typeLabel": "\"plain\" | \"dashed\" | \"card\" | null",
           "fields": [],
           "description": "",
           "required": false
@@ -6073,6 +6096,9 @@
           "defaultValue": {
             "type": "string"
           },
+          "color": {
+            "type": "string"
+          },
           "placeholder": {
             "type": "string"
           },
@@ -6208,6 +6234,14 @@
           "required": false
         },
         {
+          "name": "color",
+          "type": "{\"type\":\"string\"}",
+          "typeLabel": "string",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
           "name": "placeholder",
           "type": "{\"type\":\"string\"}",
           "typeLabel": "string",
@@ -6235,6 +6269,240 @@
           "name": "appearance",
           "type": "{\"anyOf\":[{\"type\":\"string\",\"const\":\"outline\"},{\"type\":\"string\",\"const\":\"filled\"}]}",
           "typeLabel": "\"outline\" | \"filled\"",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "name",
+          "type": "{\"type\":\"string\"}",
+          "typeLabel": "string",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "disabled",
+          "type": "{\"type\":\"boolean\"}",
+          "typeLabel": "boolean",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "readonly",
+          "type": "{\"type\":\"boolean\"}",
+          "typeLabel": "boolean",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "invalid",
+          "type": "{\"type\":\"boolean\"}",
+          "typeLabel": "boolean",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "error",
+          "type": "{\"type\":\"string\"}",
+          "typeLabel": "string",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "ariaLabel",
+          "type": "{\"type\":\"string\"}",
+          "typeLabel": "string",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "checks",
+          "type": "{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"type\":{\"type\":\"string\"},\"args\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"number\"},{\"type\":\"boolean\"},{\"type\":\"null\"},{\"type\":\"object\",\"properties\":{\"$state\":{\"type\":\"string\"}},\"required\":[\"$state\"],\"additionalProperties\":false}]}},\"message\":{\"type\":\"string\"}},\"required\":[\"type\",\"message\"],\"additionalProperties\":false}}",
+          "typeLabel": "object[]",
+          "fields": [
+            {
+              "name": "type",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "args",
+              "type": "object",
+              "required": false
+            },
+            {
+              "name": "message",
+              "type": "string",
+              "required": true
+            }
+          ],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "{\"type\":\"string\"}",
+          "typeLabel": "string",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "data-testid",
+          "type": "{\"type\":\"string\"}",
+          "typeLabel": "string",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "aria-label",
+          "type": "{\"type\":\"string\"}",
+          "typeLabel": "string",
+          "fields": [],
+          "description": "",
+          "required": false
+        }
+      ]
+    },
+    {
+      "type": "AvatarPicker",
+      "category": "ui",
+      "description": "A form field for a person's avatar: the current avatar and a row of round drawn avatars to pick from, ending in a round refresh button that draws another row. It does not upload images. The value is the JSON string Avatar `src` reads; empty shows the avatar drawn from `seed`.",
+      "slots": [],
+      "events": [
+        "change"
+      ],
+      "jsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "defaultValue": {
+            "type": "string"
+          },
+          "seed": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "disabled": {
+            "type": "boolean"
+          },
+          "readonly": {
+            "type": "boolean"
+          },
+          "invalid": {
+            "type": "boolean"
+          },
+          "error": {
+            "type": "string"
+          },
+          "ariaLabel": {
+            "type": "string"
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "args": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "$state": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "$state"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  }
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "message"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "className": {
+            "type": "string"
+          },
+          "data-testid": {
+            "type": "string"
+          },
+          "aria-label": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "props": [
+        {
+          "name": "value",
+          "type": "{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}]}",
+          "typeLabel": "string | null",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "defaultValue",
+          "type": "{\"type\":\"string\"}",
+          "typeLabel": "string",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "seed",
+          "type": "{\"type\":\"string\"}",
+          "typeLabel": "string",
           "fields": [],
           "description": "",
           "required": false
@@ -6591,6 +6859,9 @@
                     "imageField": {
                       "type": "string"
                     },
+                    "childrenField": {
+                      "type": "string"
+                    },
                     "searchField": {
                       "type": "string"
                     },
@@ -6866,7 +7137,7 @@
         },
         {
           "name": "mentions",
-          "type": "{\"type\":\"object\",\"properties\":{\"types\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"icon\":{\"type\":\"string\"}},\"required\":[\"value\",\"label\"],\"additionalProperties\":false}},\"options\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"value\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"number\"}]},\"label\":{\"type\":\"string\"},\"description\":{\"type\":\"string\"},\"avatar\":{\"type\":\"string\"},\"image\":{\"type\":\"string\"},\"type\":{\"type\":\"string\"}},\"required\":[\"value\",\"label\"],\"additionalProperties\":false}},\"placeholder\":{\"type\":\"string\"},\"sources\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"type\":\"object\",\"properties\":{\"resource\":{\"type\":\"string\",\"minLength\":1},\"dataProviderName\":{\"type\":\"string\"},\"meta\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{}},\"filters\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"operator\":{\"type\":\"string\",\"enum\":[\"eq\",\"ne\",\"lt\",\"lte\",\"gt\",\"gte\",\"like\",\"nlike\",\"in\",\"nin\",\"between\",\"null\",\"nnull\"]},\"value\":{}},\"required\":[\"field\",\"operator\",\"value\"],\"additionalProperties\":false}},\"labelField\":{\"type\":\"string\"},\"valueField\":{\"type\":\"string\"},\"descriptionField\":{\"type\":\"string\"},\"avatarField\":{\"type\":\"string\"},\"imageField\":{\"type\":\"string\"},\"searchField\":{\"type\":\"string\"},\"pageSize\":{\"type\":\"integer\",\"exclusiveMinimum\":0,\"maximum\":9007199254740991},\"dependsOn\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"type\":\"string\",\"pattern\":\"^\\\\/.*\"}},\"clearOnDependencyChange\":{\"type\":\"boolean\"}},\"required\":[\"resource\"],\"additionalProperties\":false}}},\"additionalProperties\":false}",
+          "type": "{\"type\":\"object\",\"properties\":{\"types\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"icon\":{\"type\":\"string\"}},\"required\":[\"value\",\"label\"],\"additionalProperties\":false}},\"options\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"value\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"number\"}]},\"label\":{\"type\":\"string\"},\"description\":{\"type\":\"string\"},\"avatar\":{\"type\":\"string\"},\"image\":{\"type\":\"string\"},\"type\":{\"type\":\"string\"}},\"required\":[\"value\",\"label\"],\"additionalProperties\":false}},\"placeholder\":{\"type\":\"string\"},\"sources\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"type\":\"object\",\"properties\":{\"resource\":{\"type\":\"string\",\"minLength\":1},\"dataProviderName\":{\"type\":\"string\"},\"meta\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{}},\"filters\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"operator\":{\"type\":\"string\",\"enum\":[\"eq\",\"ne\",\"lt\",\"lte\",\"gt\",\"gte\",\"like\",\"nlike\",\"in\",\"nin\",\"between\",\"null\",\"nnull\"]},\"value\":{}},\"required\":[\"field\",\"operator\",\"value\"],\"additionalProperties\":false}},\"labelField\":{\"type\":\"string\"},\"valueField\":{\"type\":\"string\"},\"descriptionField\":{\"type\":\"string\"},\"avatarField\":{\"type\":\"string\"},\"imageField\":{\"type\":\"string\"},\"childrenField\":{\"type\":\"string\"},\"searchField\":{\"type\":\"string\"},\"pageSize\":{\"type\":\"integer\",\"exclusiveMinimum\":0,\"maximum\":9007199254740991},\"dependsOn\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"type\":\"string\",\"pattern\":\"^\\\\/.*\"}},\"clearOnDependencyChange\":{\"type\":\"boolean\"}},\"required\":[\"resource\"],\"additionalProperties\":false}}},\"additionalProperties\":false}",
           "typeLabel": "object",
           "fields": [
             {
@@ -7758,6 +8029,9 @@
           "errorText": {
             "type": "string"
           },
+          "createdAt": {
+            "type": "string"
+          },
           "feedback": {
             "anyOf": [
               {
@@ -7897,6 +8171,14 @@
         },
         {
           "name": "errorText",
+          "type": "{\"type\":\"string\"}",
+          "typeLabel": "string",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "createdAt",
           "type": "{\"type\":\"string\"}",
           "typeLabel": "string",
           "fields": [],
@@ -9830,6 +10112,9 @@
                 "imageField": {
                   "type": "string"
                 },
+                "childrenField": {
+                  "type": "string"
+                },
                 "searchField": {
                   "type": "string"
                 },
@@ -10070,7 +10355,7 @@
         },
         {
           "name": "sources",
-          "type": "{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"type\":\"object\",\"properties\":{\"resource\":{\"type\":\"string\",\"minLength\":1},\"dataProviderName\":{\"type\":\"string\"},\"meta\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{}},\"filters\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"operator\":{\"type\":\"string\",\"enum\":[\"eq\",\"ne\",\"lt\",\"lte\",\"gt\",\"gte\",\"like\",\"nlike\",\"in\",\"nin\",\"between\",\"null\",\"nnull\"]},\"value\":{}},\"required\":[\"field\",\"operator\",\"value\"],\"additionalProperties\":false}},\"labelField\":{\"type\":\"string\"},\"valueField\":{\"type\":\"string\"},\"descriptionField\":{\"type\":\"string\"},\"avatarField\":{\"type\":\"string\"},\"imageField\":{\"type\":\"string\"},\"searchField\":{\"type\":\"string\"},\"pageSize\":{\"type\":\"integer\",\"exclusiveMinimum\":0,\"maximum\":9007199254740991},\"dependsOn\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"type\":\"string\",\"pattern\":\"^\\\\/.*\"}},\"clearOnDependencyChange\":{\"type\":\"boolean\"}},\"required\":[\"resource\"],\"additionalProperties\":false}}",
+          "type": "{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"type\":\"object\",\"properties\":{\"resource\":{\"type\":\"string\",\"minLength\":1},\"dataProviderName\":{\"type\":\"string\"},\"meta\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{}},\"filters\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"operator\":{\"type\":\"string\",\"enum\":[\"eq\",\"ne\",\"lt\",\"lte\",\"gt\",\"gte\",\"like\",\"nlike\",\"in\",\"nin\",\"between\",\"null\",\"nnull\"]},\"value\":{}},\"required\":[\"field\",\"operator\",\"value\"],\"additionalProperties\":false}},\"labelField\":{\"type\":\"string\"},\"valueField\":{\"type\":\"string\"},\"descriptionField\":{\"type\":\"string\"},\"avatarField\":{\"type\":\"string\"},\"imageField\":{\"type\":\"string\"},\"childrenField\":{\"type\":\"string\"},\"searchField\":{\"type\":\"string\"},\"pageSize\":{\"type\":\"integer\",\"exclusiveMinimum\":0,\"maximum\":9007199254740991},\"dependsOn\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"type\":\"string\",\"pattern\":\"^\\\\/.*\"}},\"clearOnDependencyChange\":{\"type\":\"boolean\"}},\"required\":[\"resource\"],\"additionalProperties\":false}}",
           "typeLabel": "object",
           "fields": [],
           "description": "",
@@ -13157,99 +13442,129 @@
             "type": "string"
           },
           "source": {
-            "type": "object",
-            "properties": {
-              "resource": {
-                "type": "string",
-                "minLength": 1
-              },
-              "dataProviderName": {
-                "type": "string"
-              },
-              "meta": {
+            "anyOf": [
+              {
                 "type": "object",
-                "propertyNames": {
-                  "type": "string"
-                },
-                "additionalProperties": {}
-              },
-              "filters": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "field": {
+                "properties": {
+                  "resource": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "dataProviderName": {
+                    "type": "string"
+                  },
+                  "meta": {
+                    "type": "object",
+                    "propertyNames": {
                       "type": "string"
                     },
-                    "operator": {
-                      "type": "string",
-                      "enum": [
-                        "eq",
-                        "ne",
-                        "lt",
-                        "lte",
-                        "gt",
-                        "gte",
-                        "like",
-                        "nlike",
-                        "in",
-                        "nin",
-                        "between",
-                        "null",
-                        "nnull"
-                      ]
-                    },
-                    "value": {}
+                    "additionalProperties": {}
                   },
-                  "required": [
-                    "field",
-                    "operator",
-                    "value"
-                  ],
-                  "additionalProperties": false
-                }
-              },
-              "labelField": {
-                "type": "string"
-              },
-              "valueField": {
-                "type": "string"
-              },
-              "descriptionField": {
-                "type": "string"
-              },
-              "avatarField": {
-                "type": "string"
-              },
-              "imageField": {
-                "type": "string"
-              },
-              "searchField": {
-                "type": "string"
-              },
-              "pageSize": {
-                "type": "integer",
-                "exclusiveMinimum": 0,
-                "maximum": 9007199254740991
-              },
-              "dependsOn": {
-                "type": "object",
-                "propertyNames": {
-                  "type": "string"
+                  "filters": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "field": {
+                          "type": "string"
+                        },
+                        "operator": {
+                          "type": "string",
+                          "enum": [
+                            "eq",
+                            "ne",
+                            "lt",
+                            "lte",
+                            "gt",
+                            "gte",
+                            "like",
+                            "nlike",
+                            "in",
+                            "nin",
+                            "between",
+                            "null",
+                            "nnull"
+                          ]
+                        },
+                        "value": {}
+                      },
+                      "required": [
+                        "field",
+                        "operator",
+                        "value"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "labelField": {
+                    "type": "string"
+                  },
+                  "valueField": {
+                    "type": "string"
+                  },
+                  "descriptionField": {
+                    "type": "string"
+                  },
+                  "avatarField": {
+                    "type": "string"
+                  },
+                  "imageField": {
+                    "type": "string"
+                  },
+                  "childrenField": {
+                    "type": "string"
+                  },
+                  "searchField": {
+                    "type": "string"
+                  },
+                  "pageSize": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "dependsOn": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "type": "string",
+                      "pattern": "^\\/.*"
+                    }
+                  },
+                  "clearOnDependencyChange": {
+                    "type": "boolean"
+                  }
                 },
-                "additionalProperties": {
-                  "type": "string",
-                  "pattern": "^\\/.*"
-                }
+                "required": [
+                  "resource"
+                ],
+                "additionalProperties": false
               },
-              "clearOnDependencyChange": {
-                "type": "boolean"
+              {
+                "type": "object",
+                "properties": {
+                  "dictionary": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "dataProviderName": {
+                    "type": "string"
+                  },
+                  "valueType": {
+                    "type": "string",
+                    "enum": [
+                      "string",
+                      "number"
+                    ]
+                  }
+                },
+                "required": [
+                  "dictionary"
+                ],
+                "additionalProperties": false
               }
-            },
-            "required": [
-              "resource"
-            ],
-            "additionalProperties": false
+            ]
           }
         },
         "additionalProperties": false
@@ -13511,7 +13826,7 @@
         },
         {
           "name": "source",
-          "type": "{\"type\":\"object\",\"properties\":{\"resource\":{\"type\":\"string\",\"minLength\":1},\"dataProviderName\":{\"type\":\"string\"},\"meta\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{}},\"filters\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"operator\":{\"type\":\"string\",\"enum\":[\"eq\",\"ne\",\"lt\",\"lte\",\"gt\",\"gte\",\"like\",\"nlike\",\"in\",\"nin\",\"between\",\"null\",\"nnull\"]},\"value\":{}},\"required\":[\"field\",\"operator\",\"value\"],\"additionalProperties\":false}},\"labelField\":{\"type\":\"string\"},\"valueField\":{\"type\":\"string\"},\"descriptionField\":{\"type\":\"string\"},\"avatarField\":{\"type\":\"string\"},\"imageField\":{\"type\":\"string\"},\"searchField\":{\"type\":\"string\"},\"pageSize\":{\"type\":\"integer\",\"exclusiveMinimum\":0,\"maximum\":9007199254740991},\"dependsOn\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"type\":\"string\",\"pattern\":\"^\\\\/.*\"}},\"clearOnDependencyChange\":{\"type\":\"boolean\"}},\"required\":[\"resource\"],\"additionalProperties\":false}",
+          "type": "{\"anyOf\":[{\"type\":\"object\",\"properties\":{\"resource\":{\"type\":\"string\",\"minLength\":1},\"dataProviderName\":{\"type\":\"string\"},\"meta\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{}},\"filters\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"operator\":{\"type\":\"string\",\"enum\":[\"eq\",\"ne\",\"lt\",\"lte\",\"gt\",\"gte\",\"like\",\"nlike\",\"in\",\"nin\",\"between\",\"null\",\"nnull\"]},\"value\":{}},\"required\":[\"field\",\"operator\",\"value\"],\"additionalProperties\":false}},\"labelField\":{\"type\":\"string\"},\"valueField\":{\"type\":\"string\"},\"descriptionField\":{\"type\":\"string\"},\"avatarField\":{\"type\":\"string\"},\"imageField\":{\"type\":\"string\"},\"childrenField\":{\"type\":\"string\"},\"searchField\":{\"type\":\"string\"},\"pageSize\":{\"type\":\"integer\",\"exclusiveMinimum\":0,\"maximum\":9007199254740991},\"dependsOn\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"type\":\"string\",\"pattern\":\"^\\\\/.*\"}},\"clearOnDependencyChange\":{\"type\":\"boolean\"}},\"required\":[\"resource\"],\"additionalProperties\":false},{\"type\":\"object\",\"properties\":{\"dictionary\":{\"type\":\"string\",\"minLength\":1},\"dataProviderName\":{\"type\":\"string\"},\"valueType\":{\"type\":\"string\",\"enum\":[\"string\",\"number\"]}},\"required\":[\"dictionary\"],\"additionalProperties\":false}]}",
           "typeLabel": "object",
           "fields": [
             {
@@ -13556,6 +13871,11 @@
             },
             {
               "name": "imageField",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "childrenField",
               "type": "string",
               "required": false
             },
@@ -13848,99 +14168,129 @@
             "type": "string"
           },
           "source": {
-            "type": "object",
-            "properties": {
-              "resource": {
-                "type": "string",
-                "minLength": 1
-              },
-              "dataProviderName": {
-                "type": "string"
-              },
-              "meta": {
+            "anyOf": [
+              {
                 "type": "object",
-                "propertyNames": {
-                  "type": "string"
-                },
-                "additionalProperties": {}
-              },
-              "filters": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "field": {
+                "properties": {
+                  "resource": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "dataProviderName": {
+                    "type": "string"
+                  },
+                  "meta": {
+                    "type": "object",
+                    "propertyNames": {
                       "type": "string"
                     },
-                    "operator": {
-                      "type": "string",
-                      "enum": [
-                        "eq",
-                        "ne",
-                        "lt",
-                        "lte",
-                        "gt",
-                        "gte",
-                        "like",
-                        "nlike",
-                        "in",
-                        "nin",
-                        "between",
-                        "null",
-                        "nnull"
-                      ]
-                    },
-                    "value": {}
+                    "additionalProperties": {}
                   },
-                  "required": [
-                    "field",
-                    "operator",
-                    "value"
-                  ],
-                  "additionalProperties": false
-                }
-              },
-              "labelField": {
-                "type": "string"
-              },
-              "valueField": {
-                "type": "string"
-              },
-              "descriptionField": {
-                "type": "string"
-              },
-              "avatarField": {
-                "type": "string"
-              },
-              "imageField": {
-                "type": "string"
-              },
-              "searchField": {
-                "type": "string"
-              },
-              "pageSize": {
-                "type": "integer",
-                "exclusiveMinimum": 0,
-                "maximum": 9007199254740991
-              },
-              "dependsOn": {
-                "type": "object",
-                "propertyNames": {
-                  "type": "string"
+                  "filters": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "field": {
+                          "type": "string"
+                        },
+                        "operator": {
+                          "type": "string",
+                          "enum": [
+                            "eq",
+                            "ne",
+                            "lt",
+                            "lte",
+                            "gt",
+                            "gte",
+                            "like",
+                            "nlike",
+                            "in",
+                            "nin",
+                            "between",
+                            "null",
+                            "nnull"
+                          ]
+                        },
+                        "value": {}
+                      },
+                      "required": [
+                        "field",
+                        "operator",
+                        "value"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "labelField": {
+                    "type": "string"
+                  },
+                  "valueField": {
+                    "type": "string"
+                  },
+                  "descriptionField": {
+                    "type": "string"
+                  },
+                  "avatarField": {
+                    "type": "string"
+                  },
+                  "imageField": {
+                    "type": "string"
+                  },
+                  "childrenField": {
+                    "type": "string"
+                  },
+                  "searchField": {
+                    "type": "string"
+                  },
+                  "pageSize": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "dependsOn": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "type": "string",
+                      "pattern": "^\\/.*"
+                    }
+                  },
+                  "clearOnDependencyChange": {
+                    "type": "boolean"
+                  }
                 },
-                "additionalProperties": {
-                  "type": "string",
-                  "pattern": "^\\/.*"
-                }
+                "required": [
+                  "resource"
+                ],
+                "additionalProperties": false
               },
-              "clearOnDependencyChange": {
-                "type": "boolean"
+              {
+                "type": "object",
+                "properties": {
+                  "dictionary": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "dataProviderName": {
+                    "type": "string"
+                  },
+                  "valueType": {
+                    "type": "string",
+                    "enum": [
+                      "string",
+                      "number"
+                    ]
+                  }
+                },
+                "required": [
+                  "dictionary"
+                ],
+                "additionalProperties": false
               }
-            },
-            "required": [
-              "resource"
-            ],
-            "additionalProperties": false
+            ]
           }
         },
         "additionalProperties": false
@@ -14202,7 +14552,7 @@
         },
         {
           "name": "source",
-          "type": "{\"type\":\"object\",\"properties\":{\"resource\":{\"type\":\"string\",\"minLength\":1},\"dataProviderName\":{\"type\":\"string\"},\"meta\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{}},\"filters\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"operator\":{\"type\":\"string\",\"enum\":[\"eq\",\"ne\",\"lt\",\"lte\",\"gt\",\"gte\",\"like\",\"nlike\",\"in\",\"nin\",\"between\",\"null\",\"nnull\"]},\"value\":{}},\"required\":[\"field\",\"operator\",\"value\"],\"additionalProperties\":false}},\"labelField\":{\"type\":\"string\"},\"valueField\":{\"type\":\"string\"},\"descriptionField\":{\"type\":\"string\"},\"avatarField\":{\"type\":\"string\"},\"imageField\":{\"type\":\"string\"},\"searchField\":{\"type\":\"string\"},\"pageSize\":{\"type\":\"integer\",\"exclusiveMinimum\":0,\"maximum\":9007199254740991},\"dependsOn\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"type\":\"string\",\"pattern\":\"^\\\\/.*\"}},\"clearOnDependencyChange\":{\"type\":\"boolean\"}},\"required\":[\"resource\"],\"additionalProperties\":false}",
+          "type": "{\"anyOf\":[{\"type\":\"object\",\"properties\":{\"resource\":{\"type\":\"string\",\"minLength\":1},\"dataProviderName\":{\"type\":\"string\"},\"meta\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{}},\"filters\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"operator\":{\"type\":\"string\",\"enum\":[\"eq\",\"ne\",\"lt\",\"lte\",\"gt\",\"gte\",\"like\",\"nlike\",\"in\",\"nin\",\"between\",\"null\",\"nnull\"]},\"value\":{}},\"required\":[\"field\",\"operator\",\"value\"],\"additionalProperties\":false}},\"labelField\":{\"type\":\"string\"},\"valueField\":{\"type\":\"string\"},\"descriptionField\":{\"type\":\"string\"},\"avatarField\":{\"type\":\"string\"},\"imageField\":{\"type\":\"string\"},\"childrenField\":{\"type\":\"string\"},\"searchField\":{\"type\":\"string\"},\"pageSize\":{\"type\":\"integer\",\"exclusiveMinimum\":0,\"maximum\":9007199254740991},\"dependsOn\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"type\":\"string\",\"pattern\":\"^\\\\/.*\"}},\"clearOnDependencyChange\":{\"type\":\"boolean\"}},\"required\":[\"resource\"],\"additionalProperties\":false},{\"type\":\"object\",\"properties\":{\"dictionary\":{\"type\":\"string\",\"minLength\":1},\"dataProviderName\":{\"type\":\"string\"},\"valueType\":{\"type\":\"string\",\"enum\":[\"string\",\"number\"]}},\"required\":[\"dictionary\"],\"additionalProperties\":false}]}",
           "typeLabel": "object",
           "fields": [
             {
@@ -14247,6 +14597,11 @@
             },
             {
               "name": "imageField",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "childrenField",
               "type": "string",
               "required": false
             },
@@ -14659,11 +15014,31 @@
           },
           "aria-label": {
             "type": "string"
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "dictionary": {
+                "type": "string",
+                "minLength": 1
+              },
+              "dataProviderName": {
+                "type": "string"
+              },
+              "valueType": {
+                "type": "string",
+                "enum": [
+                  "string",
+                  "number"
+                ]
+              }
+            },
+            "required": [
+              "dictionary"
+            ],
+            "additionalProperties": false
           }
         },
-        "required": [
-          "options"
-        ],
         "additionalProperties": false
       },
       "props": [
@@ -14710,7 +15085,7 @@
             }
           ],
           "description": "",
-          "required": true
+          "required": false
         },
         {
           "name": "direction",
@@ -14805,6 +15180,30 @@
           "type": "{\"type\":\"string\"}",
           "typeLabel": "string",
           "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "source",
+          "type": "{\"type\":\"object\",\"properties\":{\"dictionary\":{\"type\":\"string\",\"minLength\":1},\"dataProviderName\":{\"type\":\"string\"},\"valueType\":{\"type\":\"string\",\"enum\":[\"string\",\"number\"]}},\"required\":[\"dictionary\"],\"additionalProperties\":false}",
+          "typeLabel": "object",
+          "fields": [
+            {
+              "name": "dictionary",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "dataProviderName",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "valueType",
+              "type": "\"string\" | \"number\"",
+              "required": false
+            }
+          ],
           "description": "",
           "required": false
         }
@@ -14971,11 +15370,31 @@
           },
           "aria-label": {
             "type": "string"
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "dictionary": {
+                "type": "string",
+                "minLength": 1
+              },
+              "dataProviderName": {
+                "type": "string"
+              },
+              "valueType": {
+                "type": "string",
+                "enum": [
+                  "string",
+                  "number"
+                ]
+              }
+            },
+            "required": [
+              "dictionary"
+            ],
+            "additionalProperties": false
           }
         },
-        "required": [
-          "options"
-        ],
         "additionalProperties": false
       },
       "props": [
@@ -15022,7 +15441,7 @@
             }
           ],
           "description": "",
-          "required": true
+          "required": false
         },
         {
           "name": "direction",
@@ -15117,6 +15536,30 @@
           "type": "{\"type\":\"string\"}",
           "typeLabel": "string",
           "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "source",
+          "type": "{\"type\":\"object\",\"properties\":{\"dictionary\":{\"type\":\"string\",\"minLength\":1},\"dataProviderName\":{\"type\":\"string\"},\"valueType\":{\"type\":\"string\",\"enum\":[\"string\",\"number\"]}},\"required\":[\"dictionary\"],\"additionalProperties\":false}",
+          "typeLabel": "object",
+          "fields": [
+            {
+              "name": "dictionary",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "dataProviderName",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "valueType",
+              "type": "\"string\" | \"number\"",
+              "required": false
+            }
+          ],
           "description": "",
           "required": false
         }
@@ -15381,6 +15824,9 @@
               }
             ]
           },
+          "clearable": {
+            "type": "boolean"
+          },
           "placeholder": {
             "type": "string"
           },
@@ -15529,6 +15975,14 @@
           "name": "captionLayout",
           "type": "{\"anyOf\":[{\"type\":\"string\",\"const\":\"panel\"},{\"type\":\"string\",\"const\":\"label\"}]}",
           "typeLabel": "\"panel\" | \"label\"",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "clearable",
+          "type": "{\"type\":\"boolean\"}",
+          "typeLabel": "boolean",
           "fields": [],
           "description": "",
           "required": false
@@ -15943,7 +16397,13 @@
               "icon": {
                 "type": "string"
               },
+              "tag": {
+                "type": "string"
+              },
               "isLeaf": {
+                "type": "boolean"
+              },
+              "droppable": {
                 "type": "boolean"
               },
               "children": {
@@ -16253,6 +16713,9 @@
           "seconds": {
             "type": "boolean"
           },
+          "clearable": {
+            "type": "boolean"
+          },
           "placeholder": {
             "type": "string"
           },
@@ -16407,6 +16870,14 @@
         },
         {
           "name": "seconds",
+          "type": "{\"type\":\"boolean\"}",
+          "typeLabel": "boolean",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "clearable",
           "type": "{\"type\":\"boolean\"}",
           "typeLabel": "boolean",
           "fields": [],
@@ -16530,7 +17001,7 @@
     {
       "type": "DateTimePicker",
       "category": "ui",
-      "description": "Date and time as a local `yyyy-MM-ddTHH:mm` string, the `datetime-local` format. A calendar beside time columns; `min`/`max` bound the days. The month caption switches to month and year grids; `captionLayout: \"label\"` keeps it plain.",
+      "description": "Date and time as a local `yyyy-MM-ddTHH:mm` string, or a UTC ISO instant with `valueFormat: \"iso\"`. A calendar beside time columns; `min`/`max` bound the days. The month caption switches to month and year grids; `captionLayout: \"label\"` keeps it plain.",
       "slots": [],
       "events": [
         "change"
@@ -16551,6 +17022,13 @@
           },
           "defaultValue": {
             "type": "string"
+          },
+          "valueFormat": {
+            "type": "string",
+            "enum": [
+              "local",
+              "iso"
+            ]
           },
           "min": {
             "type": "string"
@@ -16577,6 +17055,9 @@
                 "const": "label"
               }
             ]
+          },
+          "clearable": {
+            "type": "boolean"
           },
           "placeholder": {
             "type": "string"
@@ -16707,6 +17188,14 @@
           "required": false
         },
         {
+          "name": "valueFormat",
+          "type": "{\"type\":\"string\",\"enum\":[\"local\",\"iso\"]}",
+          "typeLabel": "\"local\" | \"iso\"",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
           "name": "min",
           "type": "{\"type\":\"string\"}",
           "typeLabel": "string",
@@ -16742,6 +17231,14 @@
           "name": "captionLayout",
           "type": "{\"anyOf\":[{\"type\":\"string\",\"const\":\"panel\"},{\"type\":\"string\",\"const\":\"label\"}]}",
           "typeLabel": "\"panel\" | \"label\"",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "clearable",
+          "type": "{\"type\":\"boolean\"}",
+          "typeLabel": "boolean",
           "fields": [],
           "description": "",
           "required": false
@@ -16936,6 +17433,9 @@
               }
             ]
           },
+          "clearable": {
+            "type": "boolean"
+          },
           "placeholder": {
             "type": "string"
           },
@@ -17111,6 +17611,14 @@
           "name": "captionLayout",
           "type": "{\"anyOf\":[{\"type\":\"string\",\"const\":\"panel\"},{\"type\":\"string\",\"const\":\"label\"}]}",
           "typeLabel": "\"panel\" | \"label\"",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "clearable",
+          "type": "{\"type\":\"boolean\"}",
+          "typeLabel": "boolean",
           "fields": [],
           "description": "",
           "required": false
@@ -17365,7 +17873,7 @@
     {
       "type": "FormField",
       "category": "ui",
-      "description": "One labelled field: chooses a control from `fieldType` or `widget`, and shows help and errors.",
+      "description": "One labelled field: chooses a control from `fieldType` or `widget`, passes its input `type` to the control, and shows help and errors.",
       "slots": [
         "default"
       ],
@@ -17453,6 +17961,9 @@
                 "const": "custom"
               }
             ]
+          },
+          "type": {
+            "type": "string"
           },
           "widget": {
             "anyOf": [
@@ -17589,9 +18100,6 @@
           },
           "clearable": {
             "type": "boolean"
-          },
-          "type": {
-            "type": "string"
           },
           "mask": {
             "type": "string"
@@ -17835,6 +18343,14 @@
           "required": false
         },
         {
+          "name": "type",
+          "type": "{\"type\":\"string\"}",
+          "typeLabel": "string",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
           "name": "widget",
           "type": "{\"anyOf\":[{\"type\":\"string\",\"const\":\"Input\"},{\"type\":\"string\",\"const\":\"Textarea\"},{\"type\":\"string\",\"const\":\"NumberInput\"},{\"type\":\"string\",\"const\":\"Select\"},{\"type\":\"string\",\"const\":\"MultiSelect\"},{\"type\":\"string\",\"const\":\"Checkbox\"},{\"type\":\"string\",\"const\":\"CheckboxGroup\"},{\"type\":\"string\",\"const\":\"RadioGroup\"},{\"type\":\"string\",\"const\":\"Switch\"},{\"type\":\"string\",\"const\":\"DatePicker\"},{\"type\":\"string\",\"const\":\"TimePicker\"},{\"type\":\"string\",\"const\":\"DateTimePicker\"},{\"type\":\"string\",\"const\":\"DateRangePicker\"},{\"type\":\"string\",\"const\":\"Cascader\"},{\"type\":\"string\",\"const\":\"Upload\"},{\"type\":\"string\",\"const\":\"TagsInput\"}]}",
           "typeLabel": "\"Input\" | \"Textarea\" | \"NumberInput\" | \"Select\" | \"MultiSelect\" | \"Checkbox\" | \"CheckboxGroup\" | \"RadioGroup\" | \"Switch\" | \"DatePicker\" | \"TimePicker\" | \"DateTimePicker\" | \"DateRangePicker\" | \"Cascader\" | \"Upload\" | \"TagsInput\"",
@@ -17944,14 +18460,6 @@
           "name": "clearable",
           "type": "{\"type\":\"boolean\"}",
           "typeLabel": "boolean",
-          "fields": [],
-          "description": "",
-          "required": false
-        },
-        {
-          "name": "type",
-          "type": "{\"type\":\"string\"}",
-          "typeLabel": "string",
           "fields": [],
           "description": "",
           "required": false
@@ -18185,7 +18693,7 @@
     {
       "type": "Table",
       "category": "ui",
-      "description": "Rows and columns with sorting, selection and cell kinds such as badge, tags and currency. `rowActions` elements render in each row of the `kind: \"actions\"` column with their own `on`; props read the row via `$item`, params via the bound `activeRow`. Otherwise the column's `actions` menu emits `rowAction`. `highlightField` tints rows whose field is truthy. While rows are selected, `bulkActions` show a selection bar; `bulkAction` binds the pressed value to `activeAction`.",
+      "description": "Rows and columns with sorting, selection and cell kinds such as badge, tags and currency. With `tree`, a row's `children` array (`childrenField`) shows as nested rows under it, opened and closed from the first column, with connecting lines; paging counts top-level rows only. `rowActions` elements render in each row of the `kind: \"actions\"` column with their own `on`; props read the row via `$item`, params via the bound `activeRow`. Otherwise the column's `actions` menu emits `rowAction`. `highlightField` tints rows whose field is truthy. While rows are selected, `bulkActions` show a selection bar; `bulkAction` binds the pressed value to `activeAction`.",
       "slots": [
         "rowActions"
       ],
@@ -18194,7 +18702,8 @@
         "rowClick",
         "rowAction",
         "selectionChange",
-        "bulkAction"
+        "bulkAction",
+        "expandedChange"
       ],
       "jsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -18279,9 +18788,70 @@
                     },
                     {
                       "type": "string",
+                      "const": "switch"
+                    },
+                    {
+                      "type": "string",
                       "const": "actions"
                     }
                   ]
+                },
+                "hidden": {
+                  "type": "boolean"
+                },
+                "editable": {
+                  "type": "boolean"
+                },
+                "editor": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "const": "text"
+                    },
+                    {
+                      "type": "string",
+                      "const": "number"
+                    },
+                    {
+                      "type": "string",
+                      "const": "select"
+                    }
+                  ]
+                },
+                "lockedField": {
+                  "type": "string"
+                },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "label",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "dictionary": {
+                  "type": "string"
                 },
                 "valueMap": {
                   "type": "object",
@@ -18336,8 +18906,17 @@
                 "imageField": {
                   "type": "string"
                 },
+                "iconField": {
+                  "type": "string"
+                },
+                "colorField": {
+                  "type": "string"
+                },
                 "labelField": {
                   "type": "string"
+                },
+                "avatar": {
+                  "type": "boolean"
                 },
                 "initials": {
                   "type": "boolean"
@@ -18347,6 +18926,18 @@
                 },
                 "wrap": {
                   "type": "boolean"
+                },
+                "fixed": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "const": "left"
+                    },
+                    {
+                      "type": "string",
+                      "const": "right"
+                    }
+                  ]
                 },
                 "currency": {
                   "type": "string"
@@ -18510,6 +19101,30 @@
           "highlightField": {
             "type": "string"
           },
+          "tree": {
+            "type": "boolean"
+          },
+          "childrenField": {
+            "type": "string"
+          },
+          "defaultExpandDepth": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "expandedKeys": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                }
+              ]
+            }
+          },
           "loading": {
             "type": "boolean"
           },
@@ -18622,7 +19237,7 @@
         },
         {
           "name": "columns",
-          "type": "{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"width\":{\"type\":\"string\"},\"sortable\":{\"type\":\"boolean\"},\"align\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"left\"},{\"type\":\"string\",\"const\":\"right\"},{\"type\":\"string\",\"const\":\"center\"}]},\"kind\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"text\"},{\"type\":\"string\",\"const\":\"date\"},{\"type\":\"string\",\"const\":\"datetime\"},{\"type\":\"string\",\"const\":\"code\"},{\"type\":\"string\",\"const\":\"badge\"},{\"type\":\"string\",\"const\":\"tags\"},{\"type\":\"string\",\"const\":\"entity\"},{\"type\":\"string\",\"const\":\"currency\"},{\"type\":\"string\",\"const\":\"actions\"}]},\"valueMap\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"type\":\"string\"}},\"toneMap\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"danger\"},{\"type\":\"string\",\"const\":\"neutral\"},{\"type\":\"string\",\"const\":\"primary\"},{\"type\":\"string\",\"const\":\"success\"},{\"type\":\"string\",\"const\":\"warning\"},{\"type\":\"string\",\"const\":\"info\"},{\"type\":\"string\",\"const\":\"brand\"}]}},\"descriptionField\":{\"type\":\"string\"},\"imageField\":{\"type\":\"string\"},\"labelField\":{\"type\":\"string\"},\"initials\":{\"type\":\"boolean\"},\"truncate\":{\"type\":\"boolean\"},\"wrap\":{\"type\":\"boolean\"},\"currency\":{\"type\":\"string\"},\"actions\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"icon\":{\"type\":\"string\"},\"tone\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"danger\"},{\"type\":\"string\",\"const\":\"neutral\"},{\"type\":\"string\",\"const\":\"primary\"},{\"type\":\"string\",\"const\":\"success\"},{\"type\":\"string\",\"const\":\"warning\"},{\"type\":\"string\",\"const\":\"info\"}]},\"disabled\":{\"type\":\"boolean\"}},\"required\":[\"value\",\"label\"],\"additionalProperties\":false}}},\"required\":[\"field\"],\"additionalProperties\":false}}",
+          "type": "{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"width\":{\"type\":\"string\"},\"sortable\":{\"type\":\"boolean\"},\"align\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"left\"},{\"type\":\"string\",\"const\":\"right\"},{\"type\":\"string\",\"const\":\"center\"}]},\"kind\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"text\"},{\"type\":\"string\",\"const\":\"date\"},{\"type\":\"string\",\"const\":\"datetime\"},{\"type\":\"string\",\"const\":\"code\"},{\"type\":\"string\",\"const\":\"badge\"},{\"type\":\"string\",\"const\":\"tags\"},{\"type\":\"string\",\"const\":\"entity\"},{\"type\":\"string\",\"const\":\"currency\"},{\"type\":\"string\",\"const\":\"switch\"},{\"type\":\"string\",\"const\":\"actions\"}]},\"hidden\":{\"type\":\"boolean\"},\"editable\":{\"type\":\"boolean\"},\"editor\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"text\"},{\"type\":\"string\",\"const\":\"number\"},{\"type\":\"string\",\"const\":\"select\"}]},\"lockedField\":{\"type\":\"string\"},\"options\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"label\":{\"type\":\"string\"},\"value\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"number\"},{\"type\":\"boolean\"}]}},\"required\":[\"label\",\"value\"],\"additionalProperties\":false}},\"dictionary\":{\"type\":\"string\"},\"valueMap\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"type\":\"string\"}},\"toneMap\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"danger\"},{\"type\":\"string\",\"const\":\"neutral\"},{\"type\":\"string\",\"const\":\"primary\"},{\"type\":\"string\",\"const\":\"success\"},{\"type\":\"string\",\"const\":\"warning\"},{\"type\":\"string\",\"const\":\"info\"},{\"type\":\"string\",\"const\":\"brand\"}]}},\"descriptionField\":{\"type\":\"string\"},\"imageField\":{\"type\":\"string\"},\"iconField\":{\"type\":\"string\"},\"colorField\":{\"type\":\"string\"},\"labelField\":{\"type\":\"string\"},\"avatar\":{\"type\":\"boolean\"},\"initials\":{\"type\":\"boolean\"},\"truncate\":{\"type\":\"boolean\"},\"wrap\":{\"type\":\"boolean\"},\"fixed\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"left\"},{\"type\":\"string\",\"const\":\"right\"}]},\"currency\":{\"type\":\"string\"},\"actions\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"icon\":{\"type\":\"string\"},\"tone\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"danger\"},{\"type\":\"string\",\"const\":\"neutral\"},{\"type\":\"string\",\"const\":\"primary\"},{\"type\":\"string\",\"const\":\"success\"},{\"type\":\"string\",\"const\":\"warning\"},{\"type\":\"string\",\"const\":\"info\"}]},\"disabled\":{\"type\":\"boolean\"}},\"required\":[\"value\",\"label\"],\"additionalProperties\":false}}},\"required\":[\"field\"],\"additionalProperties\":false}}",
           "typeLabel": "object[]",
           "fields": [
             {
@@ -18652,7 +19267,37 @@
             },
             {
               "name": "kind",
-              "type": "\"text\" | \"date\" | \"datetime\" | \"code\" | \"badge\" | \"tags\" | \"entity\" | \"currency\" | \"actions\"",
+              "type": "\"text\" | \"date\" | \"datetime\" | \"code\" | \"badge\" | \"tags\" | \"entity\" | \"currency\" | \"switch\" | \"actions\"",
+              "required": false
+            },
+            {
+              "name": "hidden",
+              "type": "boolean",
+              "required": false
+            },
+            {
+              "name": "editable",
+              "type": "boolean",
+              "required": false
+            },
+            {
+              "name": "editor",
+              "type": "\"text\" | \"number\" | \"select\"",
+              "required": false
+            },
+            {
+              "name": "lockedField",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "options",
+              "type": "object[]",
+              "required": false
+            },
+            {
+              "name": "dictionary",
+              "type": "string",
               "required": false
             },
             {
@@ -18676,8 +19321,23 @@
               "required": false
             },
             {
+              "name": "iconField",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "colorField",
+              "type": "string",
+              "required": false
+            },
+            {
               "name": "labelField",
               "type": "string",
+              "required": false
+            },
+            {
+              "name": "avatar",
+              "type": "boolean",
               "required": false
             },
             {
@@ -18693,6 +19353,11 @@
             {
               "name": "wrap",
               "type": "boolean",
+              "required": false
+            },
+            {
+              "name": "fixed",
+              "type": "\"left\" | \"right\"",
               "required": false
             },
             {
@@ -18790,6 +19455,38 @@
           "name": "highlightField",
           "type": "{\"type\":\"string\"}",
           "typeLabel": "string",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "tree",
+          "type": "{\"type\":\"boolean\"}",
+          "typeLabel": "boolean",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "childrenField",
+          "type": "{\"type\":\"string\"}",
+          "typeLabel": "string",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "defaultExpandDepth",
+          "type": "{\"type\":\"integer\",\"minimum\":0,\"maximum\":9007199254740991}",
+          "typeLabel": "integer",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "expandedKeys",
+          "type": "{\"type\":\"array\",\"items\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"number\"}]}}",
+          "typeLabel": "(string | number)[]",
           "fields": [],
           "description": "",
           "required": false
@@ -19508,6 +20205,10 @@
               {
                 "type": "string",
                 "const": "lg"
+              },
+              {
+                "type": "string",
+                "const": "xl"
               }
             ]
           },
@@ -19569,8 +20270,8 @@
         },
         {
           "name": "size",
-          "type": "{\"anyOf\":[{\"type\":\"string\",\"const\":\"sm\"},{\"type\":\"string\",\"const\":\"md\"},{\"type\":\"string\",\"const\":\"lg\"}]}",
-          "typeLabel": "\"sm\" | \"md\" | \"lg\"",
+          "type": "{\"anyOf\":[{\"type\":\"string\",\"const\":\"sm\"},{\"type\":\"string\",\"const\":\"md\"},{\"type\":\"string\",\"const\":\"lg\"},{\"type\":\"string\",\"const\":\"xl\"}]}",
+          "typeLabel": "\"sm\" | \"md\" | \"lg\" | \"xl\"",
           "fields": [],
           "description": "",
           "required": false
@@ -19751,6 +20452,13 @@
           "defaultValue": {
             "type": "string"
           },
+          "variant": {
+            "type": "string",
+            "enum": [
+              "default",
+              "line"
+            ]
+          },
           "items": {
             "type": "array",
             "items": {
@@ -19764,6 +20472,12 @@
                 },
                 "disabled": {
                   "type": "boolean"
+                },
+                "icon": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
                 },
                 "content": {
                   "type": "string"
@@ -19809,8 +20523,16 @@
           "required": false
         },
         {
+          "name": "variant",
+          "type": "{\"type\":\"string\",\"enum\":[\"default\",\"line\"]}",
+          "typeLabel": "\"default\" | \"line\"",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
           "name": "items",
-          "type": "{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"label\":{\"type\":\"string\"},\"value\":{\"type\":\"string\"},\"disabled\":{\"type\":\"boolean\"},\"content\":{\"type\":\"string\"}},\"required\":[\"label\",\"value\"],\"additionalProperties\":false}}",
+          "type": "{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"label\":{\"type\":\"string\"},\"value\":{\"type\":\"string\"},\"disabled\":{\"type\":\"boolean\"},\"icon\":{\"type\":\"string\"},\"description\":{\"type\":\"string\"},\"content\":{\"type\":\"string\"}},\"required\":[\"label\",\"value\"],\"additionalProperties\":false}}",
           "typeLabel": "object[]",
           "fields": [
             {
@@ -19826,6 +20548,16 @@
             {
               "name": "disabled",
               "type": "boolean",
+              "required": false
+            },
+            {
+              "name": "icon",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "description",
+              "type": "string",
               "required": false
             },
             {
@@ -21982,7 +22714,7 @@
     {
       "type": "Lightbox",
       "category": "ui",
-      "description": "A full-screen image viewer with zoom (buttons, wheel, double-click; drag to pan), previous/next, a counter and a caption. Keyboard: Escape closes, ←/→ step, +/− zoom, 0 resets. Bind `open` and `index` ({ \"$bindState\": \"/path\" }) and open it from a Button action; `change` fires when the image changes. Image and ImageGrid open it themselves.",
+      "description": "A full-screen media viewer. Images fit the screen and zoom (buttons, wheel, double-click; drag to pan); items with `type: \"video\"` or `\"audio\"` play with the native controls, and stop when the viewer moves on or closes. Previous/next, a counter, a caption, and a floating bar of zoom, reset, optional `download` and close. Keyboard: Escape closes, ←/→ step, +/− zoom, 0 resets. `status: \"loading\"` or `\"error\"` (with `error`) shows a host that is still fetching the media. Bind `open` and `index` ({ \"$bindState\": \"/path\" }) and open it from a Button action; `change` fires when the item changes. Image and ImageGrid open it themselves.",
       "slots": [],
       "events": [
         "openChange",
@@ -22014,6 +22746,21 @@
                   "anyOf": [
                     {
                       "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "type": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "image",
+                        "video",
+                        "audio"
+                      ]
                     },
                     {
                       "type": "null"
@@ -22059,6 +22806,40 @@
               }
             ]
           },
+          "download": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "loading",
+                  "error"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "className": {
             "type": "string"
           },
@@ -22077,7 +22858,7 @@
       "props": [
         {
           "name": "items",
-          "type": "{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"url\":{\"type\":\"string\"},\"alt\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}]},\"caption\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}]}},\"required\":[\"url\"],\"additionalProperties\":false}}",
+          "type": "{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"url\":{\"type\":\"string\"},\"alt\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}]},\"caption\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}]},\"type\":{\"anyOf\":[{\"type\":\"string\",\"enum\":[\"image\",\"video\",\"audio\"]},{\"type\":\"null\"}]}},\"required\":[\"url\"],\"additionalProperties\":false}}",
           "typeLabel": "object[]",
           "fields": [
             {
@@ -22093,6 +22874,11 @@
             {
               "name": "caption",
               "type": "string | null",
+              "required": false
+            },
+            {
+              "name": "type",
+              "type": "\"image\" | \"video\" | \"audio\" | null",
               "required": false
             }
           ],
@@ -22119,6 +22905,30 @@
           "name": "loop",
           "type": "{\"anyOf\":[{\"type\":\"boolean\"},{\"type\":\"null\"}]}",
           "typeLabel": "boolean | null",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "download",
+          "type": "{\"anyOf\":[{\"type\":\"boolean\"},{\"type\":\"null\"}]}",
+          "typeLabel": "boolean | null",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "status",
+          "type": "{\"anyOf\":[{\"type\":\"string\",\"enum\":[\"loading\",\"error\"]},{\"type\":\"null\"}]}",
+          "typeLabel": "\"loading\" | \"error\" | null",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "error",
+          "type": "{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}]}",
+          "typeLabel": "string | null",
           "fields": [],
           "description": "",
           "required": false
@@ -23539,7 +24349,7 @@
     {
       "type": "Avatar",
       "category": "ui",
-      "description": "A person or account: image or initials on a tint picked from the name, with no outline. `sm`/`md`/`lg` match the control heights; `xl` leads a profile header. `showName` adds the name and an optional description beside it.",
+      "description": "A person or account, with no outline. `src` is an image URL or the JSON a drawn avatar is stored as (AvatarPicker writes it); without it a drawn face is generated from `name`, the same one every time. `sm`/`md`/`lg` match the control heights; `xl` leads a profile header. `showName` adds the name and an optional description beside it.",
       "slots": [],
       "events": [],
       "jsonSchema": {
@@ -24769,6 +25579,50 @@
                     },
                     "primary": {
                       "type": "boolean"
+                    },
+                    "source": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "resource": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "labelField": {
+                              "type": "string"
+                            },
+                            "valueField": {
+                              "type": "string"
+                            },
+                            "childrenField": {
+                              "type": "string"
+                            },
+                            "pageSize": {
+                              "type": "integer",
+                              "exclusiveMinimum": 0,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "resource"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "dictionary": {
+                              "type": "string",
+                              "minLength": 1
+                            }
+                          },
+                          "required": [
+                            "dictionary"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -24917,7 +25771,7 @@
       "props": [
         {
           "name": "schema",
-          "type": "{\"type\":\"object\",\"properties\":{\"fields\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"widget\":{\"type\":\"string\",\"enum\":[\"chips\",\"select\",\"cascader\",\"dateRange\",\"numberRange\",\"search\",\"tags\"]},\"options\":{\"type\":\"array\",\"items\":{\"$ref\":\"#/$defs/__schema0\"}},\"presets\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"label\":{\"type\":\"string\"},\"value\":{\"anyOf\":[{\"type\":\"array\",\"prefixItems\":[{\"type\":\"string\"},{\"type\":\"string\"}]},{\"type\":\"array\",\"prefixItems\":[{\"type\":\"number\"},{\"type\":\"number\"}]}]}},\"required\":[\"label\",\"value\"],\"additionalProperties\":false}},\"placeholder\":{\"type\":\"string\"},\"primary\":{\"type\":\"boolean\"}},\"required\":[\"field\",\"label\",\"widget\"],\"additionalProperties\":false}},\"presets\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"count\":{\"type\":\"number\"},\"conditions\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"op\":{\"type\":\"string\",\"enum\":[\"eq\",\"in\",\"contains\",\"gte\",\"lte\",\"between\"]},\"value\":{}},\"required\":[\"field\",\"op\",\"value\"],\"additionalProperties\":false}}},\"required\":[\"name\",\"label\",\"conditions\"],\"additionalProperties\":false}}},\"required\":[\"fields\"],\"additionalProperties\":false}",
+          "type": "{\"type\":\"object\",\"properties\":{\"fields\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"widget\":{\"type\":\"string\",\"enum\":[\"chips\",\"select\",\"cascader\",\"dateRange\",\"numberRange\",\"search\",\"tags\"]},\"options\":{\"type\":\"array\",\"items\":{\"$ref\":\"#/$defs/__schema0\"}},\"presets\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"label\":{\"type\":\"string\"},\"value\":{\"anyOf\":[{\"type\":\"array\",\"prefixItems\":[{\"type\":\"string\"},{\"type\":\"string\"}]},{\"type\":\"array\",\"prefixItems\":[{\"type\":\"number\"},{\"type\":\"number\"}]}]}},\"required\":[\"label\",\"value\"],\"additionalProperties\":false}},\"placeholder\":{\"type\":\"string\"},\"primary\":{\"type\":\"boolean\"},\"source\":{\"anyOf\":[{\"type\":\"object\",\"properties\":{\"resource\":{\"type\":\"string\",\"minLength\":1},\"labelField\":{\"type\":\"string\"},\"valueField\":{\"type\":\"string\"},\"childrenField\":{\"type\":\"string\"},\"pageSize\":{\"type\":\"integer\",\"exclusiveMinimum\":0,\"maximum\":9007199254740991}},\"required\":[\"resource\"],\"additionalProperties\":false},{\"type\":\"object\",\"properties\":{\"dictionary\":{\"type\":\"string\",\"minLength\":1}},\"required\":[\"dictionary\"],\"additionalProperties\":false}]}},\"required\":[\"field\",\"label\",\"widget\"],\"additionalProperties\":false}},\"presets\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"count\":{\"type\":\"number\"},\"conditions\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"op\":{\"type\":\"string\",\"enum\":[\"eq\",\"in\",\"contains\",\"gte\",\"lte\",\"between\"]},\"value\":{}},\"required\":[\"field\",\"op\",\"value\"],\"additionalProperties\":false}}},\"required\":[\"name\",\"label\",\"conditions\"],\"additionalProperties\":false}}},\"required\":[\"fields\"],\"additionalProperties\":false}",
           "typeLabel": "object",
           "fields": [
             {
@@ -25719,6 +26573,9 @@
               "imageField": {
                 "type": "string"
               },
+              "childrenField": {
+                "type": "string"
+              },
               "searchField": {
                 "type": "string"
               },
@@ -25935,7 +26792,7 @@
         },
         {
           "name": "source",
-          "type": "{\"type\":\"object\",\"properties\":{\"resource\":{\"type\":\"string\",\"minLength\":1},\"dataProviderName\":{\"type\":\"string\"},\"meta\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{}},\"filters\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"operator\":{\"type\":\"string\",\"enum\":[\"eq\",\"ne\",\"lt\",\"lte\",\"gt\",\"gte\",\"like\",\"nlike\",\"in\",\"nin\",\"between\",\"null\",\"nnull\"]},\"value\":{}},\"required\":[\"field\",\"operator\",\"value\"],\"additionalProperties\":false}},\"labelField\":{\"type\":\"string\"},\"valueField\":{\"type\":\"string\"},\"descriptionField\":{\"type\":\"string\"},\"avatarField\":{\"type\":\"string\"},\"imageField\":{\"type\":\"string\"},\"searchField\":{\"type\":\"string\"},\"pageSize\":{\"type\":\"integer\",\"exclusiveMinimum\":0,\"maximum\":9007199254740991},\"dependsOn\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"type\":\"string\",\"pattern\":\"^\\\\/.*\"}},\"clearOnDependencyChange\":{\"type\":\"boolean\"}},\"required\":[\"resource\"],\"additionalProperties\":false}",
+          "type": "{\"type\":\"object\",\"properties\":{\"resource\":{\"type\":\"string\",\"minLength\":1},\"dataProviderName\":{\"type\":\"string\"},\"meta\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{}},\"filters\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"operator\":{\"type\":\"string\",\"enum\":[\"eq\",\"ne\",\"lt\",\"lte\",\"gt\",\"gte\",\"like\",\"nlike\",\"in\",\"nin\",\"between\",\"null\",\"nnull\"]},\"value\":{}},\"required\":[\"field\",\"operator\",\"value\"],\"additionalProperties\":false}},\"labelField\":{\"type\":\"string\"},\"valueField\":{\"type\":\"string\"},\"descriptionField\":{\"type\":\"string\"},\"avatarField\":{\"type\":\"string\"},\"imageField\":{\"type\":\"string\"},\"childrenField\":{\"type\":\"string\"},\"searchField\":{\"type\":\"string\"},\"pageSize\":{\"type\":\"integer\",\"exclusiveMinimum\":0,\"maximum\":9007199254740991},\"dependsOn\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"type\":\"string\",\"pattern\":\"^\\\\/.*\"}},\"clearOnDependencyChange\":{\"type\":\"boolean\"}},\"required\":[\"resource\"],\"additionalProperties\":false}",
           "typeLabel": "object",
           "fields": [
             {
@@ -25980,6 +26837,11 @@
             },
             {
               "name": "imageField",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "childrenField",
               "type": "string",
               "required": false
             },
@@ -26259,6 +27121,9 @@
               "imageField": {
                 "type": "string"
               },
+              "childrenField": {
+                "type": "string"
+              },
               "searchField": {
                 "type": "string"
               },
@@ -26491,7 +27356,7 @@
         },
         {
           "name": "source",
-          "type": "{\"type\":\"object\",\"properties\":{\"resource\":{\"type\":\"string\",\"minLength\":1},\"dataProviderName\":{\"type\":\"string\"},\"meta\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{}},\"filters\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"operator\":{\"type\":\"string\",\"enum\":[\"eq\",\"ne\",\"lt\",\"lte\",\"gt\",\"gte\",\"like\",\"nlike\",\"in\",\"nin\",\"between\",\"null\",\"nnull\"]},\"value\":{}},\"required\":[\"field\",\"operator\",\"value\"],\"additionalProperties\":false}},\"labelField\":{\"type\":\"string\"},\"valueField\":{\"type\":\"string\"},\"descriptionField\":{\"type\":\"string\"},\"avatarField\":{\"type\":\"string\"},\"imageField\":{\"type\":\"string\"},\"searchField\":{\"type\":\"string\"},\"pageSize\":{\"type\":\"integer\",\"exclusiveMinimum\":0,\"maximum\":9007199254740991},\"dependsOn\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"type\":\"string\",\"pattern\":\"^\\\\/.*\"}},\"clearOnDependencyChange\":{\"type\":\"boolean\"}},\"required\":[\"resource\"],\"additionalProperties\":false}",
+          "type": "{\"type\":\"object\",\"properties\":{\"resource\":{\"type\":\"string\",\"minLength\":1},\"dataProviderName\":{\"type\":\"string\"},\"meta\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{}},\"filters\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"operator\":{\"type\":\"string\",\"enum\":[\"eq\",\"ne\",\"lt\",\"lte\",\"gt\",\"gte\",\"like\",\"nlike\",\"in\",\"nin\",\"between\",\"null\",\"nnull\"]},\"value\":{}},\"required\":[\"field\",\"operator\",\"value\"],\"additionalProperties\":false}},\"labelField\":{\"type\":\"string\"},\"valueField\":{\"type\":\"string\"},\"descriptionField\":{\"type\":\"string\"},\"avatarField\":{\"type\":\"string\"},\"imageField\":{\"type\":\"string\"},\"childrenField\":{\"type\":\"string\"},\"searchField\":{\"type\":\"string\"},\"pageSize\":{\"type\":\"integer\",\"exclusiveMinimum\":0,\"maximum\":9007199254740991},\"dependsOn\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"type\":\"string\",\"pattern\":\"^\\\\/.*\"}},\"clearOnDependencyChange\":{\"type\":\"boolean\"}},\"required\":[\"resource\"],\"additionalProperties\":false}",
           "typeLabel": "object",
           "fields": [
             {
@@ -26536,6 +27401,11 @@
             },
             {
               "name": "imageField",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "childrenField",
               "type": "string",
               "required": false
             },
@@ -26859,6 +27729,9 @@
               "imageField": {
                 "type": "string"
               },
+              "childrenField": {
+                "type": "string"
+              },
               "searchField": {
                 "type": "string"
               },
@@ -27130,7 +28003,7 @@
         },
         {
           "name": "source",
-          "type": "{\"type\":\"object\",\"properties\":{\"resource\":{\"type\":\"string\",\"minLength\":1},\"dataProviderName\":{\"type\":\"string\"},\"meta\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{}},\"filters\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"operator\":{\"type\":\"string\",\"enum\":[\"eq\",\"ne\",\"lt\",\"lte\",\"gt\",\"gte\",\"like\",\"nlike\",\"in\",\"nin\",\"between\",\"null\",\"nnull\"]},\"value\":{}},\"required\":[\"field\",\"operator\",\"value\"],\"additionalProperties\":false}},\"labelField\":{\"type\":\"string\"},\"valueField\":{\"type\":\"string\"},\"descriptionField\":{\"type\":\"string\"},\"avatarField\":{\"type\":\"string\"},\"imageField\":{\"type\":\"string\"},\"searchField\":{\"type\":\"string\"},\"pageSize\":{\"type\":\"integer\",\"exclusiveMinimum\":0,\"maximum\":9007199254740991},\"dependsOn\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"type\":\"string\",\"pattern\":\"^\\\\/.*\"}},\"clearOnDependencyChange\":{\"type\":\"boolean\"}},\"required\":[\"resource\"],\"additionalProperties\":false}",
+          "type": "{\"type\":\"object\",\"properties\":{\"resource\":{\"type\":\"string\",\"minLength\":1},\"dataProviderName\":{\"type\":\"string\"},\"meta\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{}},\"filters\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"operator\":{\"type\":\"string\",\"enum\":[\"eq\",\"ne\",\"lt\",\"lte\",\"gt\",\"gte\",\"like\",\"nlike\",\"in\",\"nin\",\"between\",\"null\",\"nnull\"]},\"value\":{}},\"required\":[\"field\",\"operator\",\"value\"],\"additionalProperties\":false}},\"labelField\":{\"type\":\"string\"},\"valueField\":{\"type\":\"string\"},\"descriptionField\":{\"type\":\"string\"},\"avatarField\":{\"type\":\"string\"},\"imageField\":{\"type\":\"string\"},\"childrenField\":{\"type\":\"string\"},\"searchField\":{\"type\":\"string\"},\"pageSize\":{\"type\":\"integer\",\"exclusiveMinimum\":0,\"maximum\":9007199254740991},\"dependsOn\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"type\":\"string\",\"pattern\":\"^\\\\/.*\"}},\"clearOnDependencyChange\":{\"type\":\"boolean\"}},\"required\":[\"resource\"],\"additionalProperties\":false}",
           "typeLabel": "object",
           "fields": [
             {
@@ -27175,6 +28048,11 @@
             },
             {
               "name": "imageField",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "childrenField",
               "type": "string",
               "required": false
             },
@@ -27800,6 +28678,13 @@
                     "inline",
                     "tooltip"
                   ]
+                },
+                "fixed": {
+                  "type": "string",
+                  "enum": [
+                    "left",
+                    "right"
+                  ]
                 }
               },
               "required": [
@@ -27938,7 +28823,7 @@
         },
         {
           "name": "columns",
-          "type": "{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"key\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"width\":{\"anyOf\":[{\"type\":\"number\"},{\"type\":\"string\"}]},\"align\":{\"type\":\"string\",\"enum\":[\"start\",\"center\",\"end\"]},\"required\":{\"type\":\"boolean\"},\"span\":{\"anyOf\":[{\"type\":\"number\",\"const\":1},{\"type\":\"number\",\"const\":2}]},\"compute\":{\"type\":\"object\",\"properties\":{\"op\":{\"type\":\"string\",\"enum\":[\"product\",\"sum\"]},\"fields\":{\"minItems\":1,\"type\":\"array\",\"items\":{\"type\":\"string\"}}},\"required\":[\"op\",\"fields\"],\"additionalProperties\":false},\"precision\":{\"type\":\"integer\",\"minimum\":0,\"maximum\":10},\"prefix\":{\"type\":\"string\"},\"suffix\":{\"type\":\"string\"},\"errorDisplay\":{\"type\":\"string\",\"enum\":[\"inline\",\"tooltip\"]}},\"required\":[\"key\",\"label\"],\"additionalProperties\":false}}",
+          "type": "{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"key\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"width\":{\"anyOf\":[{\"type\":\"number\"},{\"type\":\"string\"}]},\"align\":{\"type\":\"string\",\"enum\":[\"start\",\"center\",\"end\"]},\"required\":{\"type\":\"boolean\"},\"span\":{\"anyOf\":[{\"type\":\"number\",\"const\":1},{\"type\":\"number\",\"const\":2}]},\"compute\":{\"type\":\"object\",\"properties\":{\"op\":{\"type\":\"string\",\"enum\":[\"product\",\"sum\"]},\"fields\":{\"minItems\":1,\"type\":\"array\",\"items\":{\"type\":\"string\"}}},\"required\":[\"op\",\"fields\"],\"additionalProperties\":false},\"precision\":{\"type\":\"integer\",\"minimum\":0,\"maximum\":10},\"prefix\":{\"type\":\"string\"},\"suffix\":{\"type\":\"string\"},\"errorDisplay\":{\"type\":\"string\",\"enum\":[\"inline\",\"tooltip\"]},\"fixed\":{\"type\":\"string\",\"enum\":[\"left\",\"right\"]}},\"required\":[\"key\",\"label\"],\"additionalProperties\":false}}",
           "typeLabel": "object[]",
           "fields": [
             {
@@ -27994,6 +28879,11 @@
             {
               "name": "errorDisplay",
               "type": "\"inline\" | \"tooltip\"",
+              "required": false
+            },
+            {
+              "name": "fixed",
+              "type": "\"left\" | \"right\"",
               "required": false
             }
           ],
@@ -28654,11 +29544,12 @@
     {
       "type": "Tree",
       "category": "ui",
-      "description": "Hierarchical list that expands and collapses. `selectionMode` picks one or several nodes; `checkable` adds tri-state checkboxes and binds the checked values (`checkStrategy`: every node, leaves only or topmost parents). `searchable` filters by label, highlights matches and opens their ancestors. Nodes without `children` load on demand when the host connects a source. Bind `expandedValue` to keep the open nodes in state.",
+      "description": "Hierarchical list that expands and collapses. `selectionMode` picks one or several nodes; `checkable` adds tri-state checkboxes and binds the checked values (`checkStrategy`: every node, leaves only or topmost parents). `searchable` filters by label, highlights matches and opens their ancestors. Nodes without `children` load on demand when the host connects a source. Bind `expandedValue` to keep the open nodes in state. `draggable` nodes drop before, after or inside others (not inside `droppable: false`), emitting `move`; bind `moved` for `{ id, parentId, beforeId }`.",
       "slots": [],
       "events": [
         "change",
-        "expandedChange"
+        "expandedChange",
+        "move"
       ],
       "jsonSchema": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -28804,6 +29695,73 @@
           },
           "showLine": {
             "type": "boolean"
+          },
+          "draggable": {
+            "type": "boolean"
+          },
+          "moved": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  }
+                ]
+              },
+              "parentId": {
+                "anyOf": [
+                  {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "beforeId": {
+                "anyOf": [
+                  {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "parentId",
+              "beforeId"
+            ],
+            "additionalProperties": false
           },
           "loading": {
             "type": "boolean"
@@ -29023,7 +29981,13 @@
               "icon": {
                 "type": "string"
               },
+              "tag": {
+                "type": "string"
+              },
               "isLeaf": {
+                "type": "boolean"
+              },
+              "droppable": {
                 "type": "boolean"
               },
               "children": {
@@ -29135,6 +30099,38 @@
           "type": "{\"type\":\"boolean\"}",
           "typeLabel": "boolean",
           "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "draggable",
+          "type": "{\"type\":\"boolean\"}",
+          "typeLabel": "boolean",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "moved",
+          "type": "{\"type\":\"object\",\"properties\":{\"id\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"number\"},{\"type\":\"boolean\"}]},\"parentId\":{\"anyOf\":[{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"number\"},{\"type\":\"boolean\"}]},{\"type\":\"null\"}]},\"beforeId\":{\"anyOf\":[{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"number\"},{\"type\":\"boolean\"}]},{\"type\":\"null\"}]}},\"required\":[\"id\",\"parentId\",\"beforeId\"],\"additionalProperties\":false}",
+          "typeLabel": "object",
+          "fields": [
+            {
+              "name": "id",
+              "type": "string | number | boolean",
+              "required": true
+            },
+            {
+              "name": "parentId",
+              "type": "string | number | boolean | null",
+              "required": true
+            },
+            {
+              "name": "beforeId",
+              "type": "string | number | boolean | null",
+              "required": true
+            }
+          ],
           "description": "",
           "required": false
         },
@@ -29671,7 +30667,13 @@
               "icon": {
                 "type": "string"
               },
+              "tag": {
+                "type": "string"
+              },
               "isLeaf": {
+                "type": "boolean"
+              },
+              "droppable": {
                 "type": "boolean"
               },
               "children": {
@@ -30279,7 +31281,13 @@
               "icon": {
                 "type": "string"
               },
+              "tag": {
+                "type": "string"
+              },
               "isLeaf": {
+                "type": "boolean"
+              },
+              "droppable": {
                 "type": "boolean"
               },
               "children": {
@@ -30505,6 +31513,262 @@
               "required": false
             }
           ],
+          "description": "",
+          "required": false
+        }
+      ]
+    },
+    {
+      "type": "InlineEdit",
+      "category": "ui",
+      "description": "Click-to-edit inline value that keeps its resting button in flow so switching to edit mode never shifts layout. Uses Input, NumberInput or Select by default, or wraps any custom child control.",
+      "slots": [
+        "default"
+      ],
+      "events": [
+        "change",
+        "save"
+      ],
+      "jsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "display": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "text",
+              "number",
+              "select"
+            ]
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "value": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "boolean"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "label",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "placeholder": {
+            "type": "string"
+          },
+          "min": {
+            "type": "number"
+          },
+          "max": {
+            "type": "number"
+          },
+          "step": {
+            "type": "number"
+          },
+          "precision": {
+            "type": "number"
+          },
+          "align": {
+            "type": "string",
+            "enum": [
+              "start",
+              "end"
+            ]
+          },
+          "disabled": {
+            "type": "boolean"
+          },
+          "readonly": {
+            "type": "boolean"
+          },
+          "ariaLabel": {
+            "type": "string"
+          },
+          "className": {
+            "type": "string"
+          },
+          "data-testid": {
+            "type": "string"
+          },
+          "aria-label": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "props": [
+        {
+          "name": "value",
+          "type": "{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"number\"},{\"type\":\"boolean\"},{\"type\":\"null\"}]}",
+          "typeLabel": "string | number | boolean | null",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "display",
+          "type": "{\"type\":\"string\"}",
+          "typeLabel": "string",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "type",
+          "type": "{\"type\":\"string\",\"enum\":[\"text\",\"number\",\"select\"]}",
+          "typeLabel": "\"text\" | \"number\" | \"select\"",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "options",
+          "type": "{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"label\":{\"type\":\"string\"},\"value\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"number\"},{\"type\":\"boolean\"}]}},\"required\":[\"label\",\"value\"],\"additionalProperties\":false}}",
+          "typeLabel": "object[]",
+          "fields": [
+            {
+              "name": "label",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "value",
+              "type": "string | number | boolean",
+              "required": true
+            }
+          ],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "placeholder",
+          "type": "{\"type\":\"string\"}",
+          "typeLabel": "string",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "min",
+          "type": "{\"type\":\"number\"}",
+          "typeLabel": "number",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "max",
+          "type": "{\"type\":\"number\"}",
+          "typeLabel": "number",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "step",
+          "type": "{\"type\":\"number\"}",
+          "typeLabel": "number",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "precision",
+          "type": "{\"type\":\"number\"}",
+          "typeLabel": "number",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "align",
+          "type": "{\"type\":\"string\",\"enum\":[\"start\",\"end\"]}",
+          "typeLabel": "\"start\" | \"end\"",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "disabled",
+          "type": "{\"type\":\"boolean\"}",
+          "typeLabel": "boolean",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "readonly",
+          "type": "{\"type\":\"boolean\"}",
+          "typeLabel": "boolean",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "ariaLabel",
+          "type": "{\"type\":\"string\"}",
+          "typeLabel": "string",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "className",
+          "type": "{\"type\":\"string\"}",
+          "typeLabel": "string",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "data-testid",
+          "type": "{\"type\":\"string\"}",
+          "typeLabel": "string",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "aria-label",
+          "type": "{\"type\":\"string\"}",
+          "typeLabel": "string",
+          "fields": [],
           "description": "",
           "required": false
         }
@@ -31350,6 +32614,9 @@
                 "label": {
                   "type": "string"
                 },
+                "icon": {
+                  "type": "string"
+                },
                 "title": {
                   "type": "string"
                 },
@@ -31361,6 +32628,16 @@
                 },
                 "content": {
                   "type": "string"
+                },
+                "layout": {
+                  "type": "string",
+                  "enum": [
+                    "content",
+                    "rows"
+                  ]
+                },
+                "showHeader": {
+                  "type": "boolean"
                 }
               },
               "required": [
@@ -31444,7 +32721,7 @@
         },
         {
           "name": "sections",
-          "type": "{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"title\":{\"type\":\"string\"},\"description\":{\"type\":\"string\"},\"disabled\":{\"type\":\"boolean\"},\"content\":{\"type\":\"string\"}},\"required\":[\"value\",\"label\"],\"additionalProperties\":false}}",
+          "type": "{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"icon\":{\"type\":\"string\"},\"title\":{\"type\":\"string\"},\"description\":{\"type\":\"string\"},\"disabled\":{\"type\":\"boolean\"},\"content\":{\"type\":\"string\"},\"layout\":{\"type\":\"string\",\"enum\":[\"content\",\"rows\"]},\"showHeader\":{\"type\":\"boolean\"}},\"required\":[\"value\",\"label\"],\"additionalProperties\":false}}",
           "typeLabel": "object[]",
           "fields": [
             {
@@ -31456,6 +32733,11 @@
               "name": "label",
               "type": "string",
               "required": true
+            },
+            {
+              "name": "icon",
+              "type": "string",
+              "required": false
             },
             {
               "name": "title",
@@ -31475,6 +32757,16 @@
             {
               "name": "content",
               "type": "string",
+              "required": false
+            },
+            {
+              "name": "layout",
+              "type": "\"content\" | \"rows\"",
+              "required": false
+            },
+            {
+              "name": "showHeader",
+              "type": "boolean",
               "required": false
             }
           ],
@@ -31539,6 +32831,9 @@
             "type": "string"
           },
           "description": {
+            "type": "string"
+          },
+          "icon": {
             "type": "string"
           },
           "id": {
@@ -31634,6 +32929,14 @@
         },
         {
           "name": "description",
+          "type": "{\"type\":\"string\"}",
+          "typeLabel": "string",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "icon",
           "type": "{\"type\":\"string\"}",
           "typeLabel": "string",
           "fields": [],
@@ -31805,9 +33108,70 @@
                     },
                     {
                       "type": "string",
+                      "const": "switch"
+                    },
+                    {
+                      "type": "string",
                       "const": "actions"
                     }
                   ]
+                },
+                "hidden": {
+                  "type": "boolean"
+                },
+                "editable": {
+                  "type": "boolean"
+                },
+                "editor": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "const": "text"
+                    },
+                    {
+                      "type": "string",
+                      "const": "number"
+                    },
+                    {
+                      "type": "string",
+                      "const": "select"
+                    }
+                  ]
+                },
+                "lockedField": {
+                  "type": "string"
+                },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "label",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "dictionary": {
+                  "type": "string"
                 },
                 "valueMap": {
                   "type": "object",
@@ -31862,8 +33226,17 @@
                 "imageField": {
                   "type": "string"
                 },
+                "iconField": {
+                  "type": "string"
+                },
+                "colorField": {
+                  "type": "string"
+                },
                 "labelField": {
                   "type": "string"
+                },
+                "avatar": {
+                  "type": "boolean"
                 },
                 "initials": {
                   "type": "boolean"
@@ -31873,6 +33246,18 @@
                 },
                 "wrap": {
                   "type": "boolean"
+                },
+                "fixed": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "const": "left"
+                    },
+                    {
+                      "type": "string",
+                      "const": "right"
+                    }
+                  ]
                 },
                 "currency": {
                   "type": "string"
@@ -32035,6 +33420,30 @@
           },
           "highlightField": {
             "type": "string"
+          },
+          "tree": {
+            "type": "boolean"
+          },
+          "childrenField": {
+            "type": "string"
+          },
+          "defaultExpandDepth": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "expandedKeys": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                }
+              ]
+            }
           },
           "loading": {
             "type": "boolean"
@@ -32205,7 +33614,7 @@
         },
         {
           "name": "columns",
-          "type": "{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"width\":{\"type\":\"string\"},\"sortable\":{\"type\":\"boolean\"},\"align\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"left\"},{\"type\":\"string\",\"const\":\"right\"},{\"type\":\"string\",\"const\":\"center\"}]},\"kind\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"text\"},{\"type\":\"string\",\"const\":\"date\"},{\"type\":\"string\",\"const\":\"datetime\"},{\"type\":\"string\",\"const\":\"code\"},{\"type\":\"string\",\"const\":\"badge\"},{\"type\":\"string\",\"const\":\"tags\"},{\"type\":\"string\",\"const\":\"entity\"},{\"type\":\"string\",\"const\":\"currency\"},{\"type\":\"string\",\"const\":\"actions\"}]},\"valueMap\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"type\":\"string\"}},\"toneMap\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"danger\"},{\"type\":\"string\",\"const\":\"neutral\"},{\"type\":\"string\",\"const\":\"primary\"},{\"type\":\"string\",\"const\":\"success\"},{\"type\":\"string\",\"const\":\"warning\"},{\"type\":\"string\",\"const\":\"info\"},{\"type\":\"string\",\"const\":\"brand\"}]}},\"descriptionField\":{\"type\":\"string\"},\"imageField\":{\"type\":\"string\"},\"labelField\":{\"type\":\"string\"},\"initials\":{\"type\":\"boolean\"},\"truncate\":{\"type\":\"boolean\"},\"wrap\":{\"type\":\"boolean\"},\"currency\":{\"type\":\"string\"},\"actions\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"icon\":{\"type\":\"string\"},\"tone\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"danger\"},{\"type\":\"string\",\"const\":\"neutral\"},{\"type\":\"string\",\"const\":\"primary\"},{\"type\":\"string\",\"const\":\"success\"},{\"type\":\"string\",\"const\":\"warning\"},{\"type\":\"string\",\"const\":\"info\"}]},\"disabled\":{\"type\":\"boolean\"}},\"required\":[\"value\",\"label\"],\"additionalProperties\":false}}},\"required\":[\"field\"],\"additionalProperties\":false}}",
+          "type": "{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"width\":{\"type\":\"string\"},\"sortable\":{\"type\":\"boolean\"},\"align\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"left\"},{\"type\":\"string\",\"const\":\"right\"},{\"type\":\"string\",\"const\":\"center\"}]},\"kind\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"text\"},{\"type\":\"string\",\"const\":\"date\"},{\"type\":\"string\",\"const\":\"datetime\"},{\"type\":\"string\",\"const\":\"code\"},{\"type\":\"string\",\"const\":\"badge\"},{\"type\":\"string\",\"const\":\"tags\"},{\"type\":\"string\",\"const\":\"entity\"},{\"type\":\"string\",\"const\":\"currency\"},{\"type\":\"string\",\"const\":\"switch\"},{\"type\":\"string\",\"const\":\"actions\"}]},\"hidden\":{\"type\":\"boolean\"},\"editable\":{\"type\":\"boolean\"},\"editor\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"text\"},{\"type\":\"string\",\"const\":\"number\"},{\"type\":\"string\",\"const\":\"select\"}]},\"lockedField\":{\"type\":\"string\"},\"options\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"label\":{\"type\":\"string\"},\"value\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"number\"},{\"type\":\"boolean\"}]}},\"required\":[\"label\",\"value\"],\"additionalProperties\":false}},\"dictionary\":{\"type\":\"string\"},\"valueMap\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"type\":\"string\"}},\"toneMap\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"danger\"},{\"type\":\"string\",\"const\":\"neutral\"},{\"type\":\"string\",\"const\":\"primary\"},{\"type\":\"string\",\"const\":\"success\"},{\"type\":\"string\",\"const\":\"warning\"},{\"type\":\"string\",\"const\":\"info\"},{\"type\":\"string\",\"const\":\"brand\"}]}},\"descriptionField\":{\"type\":\"string\"},\"imageField\":{\"type\":\"string\"},\"iconField\":{\"type\":\"string\"},\"colorField\":{\"type\":\"string\"},\"labelField\":{\"type\":\"string\"},\"avatar\":{\"type\":\"boolean\"},\"initials\":{\"type\":\"boolean\"},\"truncate\":{\"type\":\"boolean\"},\"wrap\":{\"type\":\"boolean\"},\"fixed\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"left\"},{\"type\":\"string\",\"const\":\"right\"}]},\"currency\":{\"type\":\"string\"},\"actions\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"icon\":{\"type\":\"string\"},\"tone\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"danger\"},{\"type\":\"string\",\"const\":\"neutral\"},{\"type\":\"string\",\"const\":\"primary\"},{\"type\":\"string\",\"const\":\"success\"},{\"type\":\"string\",\"const\":\"warning\"},{\"type\":\"string\",\"const\":\"info\"}]},\"disabled\":{\"type\":\"boolean\"}},\"required\":[\"value\",\"label\"],\"additionalProperties\":false}}},\"required\":[\"field\"],\"additionalProperties\":false}}",
           "typeLabel": "object[]",
           "fields": [
             {
@@ -32235,7 +33644,37 @@
             },
             {
               "name": "kind",
-              "type": "\"text\" | \"date\" | \"datetime\" | \"code\" | \"badge\" | \"tags\" | \"entity\" | \"currency\" | \"actions\"",
+              "type": "\"text\" | \"date\" | \"datetime\" | \"code\" | \"badge\" | \"tags\" | \"entity\" | \"currency\" | \"switch\" | \"actions\"",
+              "required": false
+            },
+            {
+              "name": "hidden",
+              "type": "boolean",
+              "required": false
+            },
+            {
+              "name": "editable",
+              "type": "boolean",
+              "required": false
+            },
+            {
+              "name": "editor",
+              "type": "\"text\" | \"number\" | \"select\"",
+              "required": false
+            },
+            {
+              "name": "lockedField",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "options",
+              "type": "object[]",
+              "required": false
+            },
+            {
+              "name": "dictionary",
+              "type": "string",
               "required": false
             },
             {
@@ -32259,8 +33698,23 @@
               "required": false
             },
             {
+              "name": "iconField",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "colorField",
+              "type": "string",
+              "required": false
+            },
+            {
               "name": "labelField",
               "type": "string",
+              "required": false
+            },
+            {
+              "name": "avatar",
+              "type": "boolean",
               "required": false
             },
             {
@@ -32276,6 +33730,11 @@
             {
               "name": "wrap",
               "type": "boolean",
+              "required": false
+            },
+            {
+              "name": "fixed",
+              "type": "\"left\" | \"right\"",
               "required": false
             },
             {
@@ -32373,6 +33832,38 @@
           "name": "highlightField",
           "type": "{\"type\":\"string\"}",
           "typeLabel": "string",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "tree",
+          "type": "{\"type\":\"boolean\"}",
+          "typeLabel": "boolean",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "childrenField",
+          "type": "{\"type\":\"string\"}",
+          "typeLabel": "string",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "defaultExpandDepth",
+          "type": "{\"type\":\"integer\",\"minimum\":0,\"maximum\":9007199254740991}",
+          "typeLabel": "integer",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "expandedKeys",
+          "type": "{\"type\":\"array\",\"items\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"number\"}]}}",
+          "typeLabel": "(string | number)[]",
           "fields": [],
           "description": "",
           "required": false
@@ -32672,6 +34163,50 @@
                     },
                     "primary": {
                       "type": "boolean"
+                    },
+                    "source": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "resource": {
+                              "type": "string",
+                              "minLength": 1
+                            },
+                            "labelField": {
+                              "type": "string"
+                            },
+                            "valueField": {
+                              "type": "string"
+                            },
+                            "childrenField": {
+                              "type": "string"
+                            },
+                            "pageSize": {
+                              "type": "integer",
+                              "exclusiveMinimum": 0,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "resource"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "dictionary": {
+                              "type": "string",
+                              "minLength": 1
+                            }
+                          },
+                          "required": [
+                            "dictionary"
+                          ],
+                          "additionalProperties": false
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -32826,7 +34361,7 @@
       "props": [
         {
           "name": "schema",
-          "type": "{\"type\":\"object\",\"properties\":{\"fields\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"widget\":{\"type\":\"string\",\"enum\":[\"chips\",\"select\",\"cascader\",\"dateRange\",\"numberRange\",\"search\",\"tags\"]},\"options\":{\"type\":\"array\",\"items\":{\"$ref\":\"#/$defs/__schema0\"}},\"presets\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"label\":{\"type\":\"string\"},\"value\":{\"anyOf\":[{\"type\":\"array\",\"prefixItems\":[{\"type\":\"string\"},{\"type\":\"string\"}]},{\"type\":\"array\",\"prefixItems\":[{\"type\":\"number\"},{\"type\":\"number\"}]}]}},\"required\":[\"label\",\"value\"],\"additionalProperties\":false}},\"placeholder\":{\"type\":\"string\"},\"primary\":{\"type\":\"boolean\"}},\"required\":[\"field\",\"label\",\"widget\"],\"additionalProperties\":false}},\"presets\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"count\":{\"type\":\"number\"},\"conditions\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"op\":{\"type\":\"string\",\"enum\":[\"eq\",\"in\",\"contains\",\"gte\",\"lte\",\"between\"]},\"value\":{}},\"required\":[\"field\",\"op\",\"value\"],\"additionalProperties\":false}}},\"required\":[\"name\",\"label\",\"conditions\"],\"additionalProperties\":false}}},\"required\":[\"fields\"],\"additionalProperties\":false}",
+          "type": "{\"type\":\"object\",\"properties\":{\"fields\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"widget\":{\"type\":\"string\",\"enum\":[\"chips\",\"select\",\"cascader\",\"dateRange\",\"numberRange\",\"search\",\"tags\"]},\"options\":{\"type\":\"array\",\"items\":{\"$ref\":\"#/$defs/__schema0\"}},\"presets\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"label\":{\"type\":\"string\"},\"value\":{\"anyOf\":[{\"type\":\"array\",\"prefixItems\":[{\"type\":\"string\"},{\"type\":\"string\"}]},{\"type\":\"array\",\"prefixItems\":[{\"type\":\"number\"},{\"type\":\"number\"}]}]}},\"required\":[\"label\",\"value\"],\"additionalProperties\":false}},\"placeholder\":{\"type\":\"string\"},\"primary\":{\"type\":\"boolean\"},\"source\":{\"anyOf\":[{\"type\":\"object\",\"properties\":{\"resource\":{\"type\":\"string\",\"minLength\":1},\"labelField\":{\"type\":\"string\"},\"valueField\":{\"type\":\"string\"},\"childrenField\":{\"type\":\"string\"},\"pageSize\":{\"type\":\"integer\",\"exclusiveMinimum\":0,\"maximum\":9007199254740991}},\"required\":[\"resource\"],\"additionalProperties\":false},{\"type\":\"object\",\"properties\":{\"dictionary\":{\"type\":\"string\",\"minLength\":1}},\"required\":[\"dictionary\"],\"additionalProperties\":false}]}},\"required\":[\"field\",\"label\",\"widget\"],\"additionalProperties\":false}},\"presets\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"count\":{\"type\":\"number\"},\"conditions\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"op\":{\"type\":\"string\",\"enum\":[\"eq\",\"in\",\"contains\",\"gte\",\"lte\",\"between\"]},\"value\":{}},\"required\":[\"field\",\"op\",\"value\"],\"additionalProperties\":false}}},\"required\":[\"name\",\"label\",\"conditions\"],\"additionalProperties\":false}}},\"required\":[\"fields\"],\"additionalProperties\":false}",
           "typeLabel": "object",
           "fields": [
             {
@@ -32956,6 +34491,14 @@
           },
           "compact": {
             "type": "boolean"
+          },
+          "surface": {
+            "type": "string",
+            "enum": [
+              "plain",
+              "dashed",
+              "card"
+            ]
           }
         },
         "required": [
@@ -33019,6 +34562,14 @@
           "name": "compact",
           "type": "{\"type\":\"boolean\"}",
           "typeLabel": "boolean",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "surface",
+          "type": "{\"type\":\"string\",\"enum\":[\"plain\",\"dashed\",\"card\"]}",
+          "typeLabel": "\"plain\" | \"dashed\" | \"card\"",
           "fields": [],
           "description": "",
           "required": false
@@ -33654,6 +35205,9 @@
                     "imageField": {
                       "type": "string"
                     },
+                    "childrenField": {
+                      "type": "string"
+                    },
                     "searchField": {
                       "type": "string"
                     },
@@ -33816,7 +35370,7 @@
         },
         {
           "name": "mentions",
-          "type": "{\"type\":\"object\",\"properties\":{\"types\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"icon\":{\"type\":\"string\"}},\"required\":[\"value\",\"label\"],\"additionalProperties\":false}},\"options\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"value\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"number\"}]},\"label\":{\"type\":\"string\"},\"description\":{\"type\":\"string\"},\"avatar\":{\"type\":\"string\"},\"image\":{\"type\":\"string\"},\"type\":{\"type\":\"string\"}},\"required\":[\"value\",\"label\"],\"additionalProperties\":false}},\"placeholder\":{\"type\":\"string\"},\"sources\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"type\":\"object\",\"properties\":{\"resource\":{\"type\":\"string\",\"minLength\":1},\"dataProviderName\":{\"type\":\"string\"},\"meta\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{}},\"filters\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"operator\":{\"type\":\"string\",\"enum\":[\"eq\",\"ne\",\"lt\",\"lte\",\"gt\",\"gte\",\"like\",\"nlike\",\"in\",\"nin\",\"between\",\"null\",\"nnull\"]},\"value\":{}},\"required\":[\"field\",\"operator\",\"value\"],\"additionalProperties\":false}},\"labelField\":{\"type\":\"string\"},\"valueField\":{\"type\":\"string\"},\"descriptionField\":{\"type\":\"string\"},\"avatarField\":{\"type\":\"string\"},\"imageField\":{\"type\":\"string\"},\"searchField\":{\"type\":\"string\"},\"pageSize\":{\"type\":\"integer\",\"exclusiveMinimum\":0,\"maximum\":9007199254740991},\"dependsOn\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"type\":\"string\",\"pattern\":\"^\\\\/.*\"}},\"clearOnDependencyChange\":{\"type\":\"boolean\"}},\"required\":[\"resource\"],\"additionalProperties\":false}}},\"additionalProperties\":false}",
+          "type": "{\"type\":\"object\",\"properties\":{\"types\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"icon\":{\"type\":\"string\"}},\"required\":[\"value\",\"label\"],\"additionalProperties\":false}},\"options\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"value\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"number\"}]},\"label\":{\"type\":\"string\"},\"description\":{\"type\":\"string\"},\"avatar\":{\"type\":\"string\"},\"image\":{\"type\":\"string\"},\"type\":{\"type\":\"string\"}},\"required\":[\"value\",\"label\"],\"additionalProperties\":false}},\"placeholder\":{\"type\":\"string\"},\"sources\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"type\":\"object\",\"properties\":{\"resource\":{\"type\":\"string\",\"minLength\":1},\"dataProviderName\":{\"type\":\"string\"},\"meta\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{}},\"filters\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"operator\":{\"type\":\"string\",\"enum\":[\"eq\",\"ne\",\"lt\",\"lte\",\"gt\",\"gte\",\"like\",\"nlike\",\"in\",\"nin\",\"between\",\"null\",\"nnull\"]},\"value\":{}},\"required\":[\"field\",\"operator\",\"value\"],\"additionalProperties\":false}},\"labelField\":{\"type\":\"string\"},\"valueField\":{\"type\":\"string\"},\"descriptionField\":{\"type\":\"string\"},\"avatarField\":{\"type\":\"string\"},\"imageField\":{\"type\":\"string\"},\"childrenField\":{\"type\":\"string\"},\"searchField\":{\"type\":\"string\"},\"pageSize\":{\"type\":\"integer\",\"exclusiveMinimum\":0,\"maximum\":9007199254740991},\"dependsOn\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"type\":\"string\",\"pattern\":\"^\\\\/.*\"}},\"clearOnDependencyChange\":{\"type\":\"boolean\"}},\"required\":[\"resource\"],\"additionalProperties\":false}}},\"additionalProperties\":false}",
           "typeLabel": "object",
           "fields": [
             {
@@ -33890,7 +35444,7 @@
     {
       "type": "ListPage",
       "category": "connected",
-      "description": "Data-backed Admin list with pagination and sorting in the native page Store. `actions` holds page controls; `toolbar` sits between the header and the results, for a FilterBar whose bound value the `filters` of the list read; `rowActions` works as on Table. With `syncWithLocation` page, page size and sort also live in the address query (`page`, `pageSize`, `sort=field:asc`), so reloads, shared links and back/forward restore them. `bulkActions` show a selection bar over the results; `bulkAction` binds the pressed value to `activeAction` beside the bound `selectedKeys`.",
+      "description": "Data-backed Admin list with pagination and sorting in the native page Store. `actions` holds page controls; `toolbar` sits between the header and the results, for a FilterBar whose bound value the `filters` of the list read; `rowActions` works as on Table. The footer offers `pageSizeOptions`; choosing a size reloads the first page with the same filters. With `syncWithLocation` page, page size and sort also live in the address query (`page`, `pageSize`, `sort=field:asc`), so reloads, shared links and back/forward restore them. `bulkActions` show a selection bar over the results; `bulkAction` binds the pressed value to `activeAction` beside the bound `selectedKeys`. The search box sends its text as the `keyword` filter unless `search` is `false`; `views` are tabs that each add filters, and `filterFields` sit beside the search box, or behind a Filters toggle when there are many or `filterLayout` is `panel`. A `switch` column or an `editable` one saves a changed value with an update of that one field.",
       "slots": [
         "actions",
         "toolbar",
@@ -34091,9 +35645,70 @@
                     },
                     {
                       "type": "string",
+                      "const": "switch"
+                    },
+                    {
+                      "type": "string",
                       "const": "actions"
                     }
                   ]
+                },
+                "hidden": {
+                  "type": "boolean"
+                },
+                "editable": {
+                  "type": "boolean"
+                },
+                "editor": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "const": "text"
+                    },
+                    {
+                      "type": "string",
+                      "const": "number"
+                    },
+                    {
+                      "type": "string",
+                      "const": "select"
+                    }
+                  ]
+                },
+                "lockedField": {
+                  "type": "string"
+                },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "label",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "dictionary": {
+                  "type": "string"
                 },
                 "valueMap": {
                   "type": "object",
@@ -34148,8 +35763,17 @@
                 "imageField": {
                   "type": "string"
                 },
+                "iconField": {
+                  "type": "string"
+                },
+                "colorField": {
+                  "type": "string"
+                },
                 "labelField": {
                   "type": "string"
+                },
+                "avatar": {
+                  "type": "boolean"
                 },
                 "initials": {
                   "type": "boolean"
@@ -34159,6 +35783,18 @@
                 },
                 "wrap": {
                   "type": "boolean"
+                },
+                "fixed": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "const": "left"
+                    },
+                    {
+                      "type": "string",
+                      "const": "right"
+                    }
+                  ]
                 },
                 "currency": {
                   "type": "string"
@@ -34226,9 +35862,37 @@
           "rowKey": {
             "type": "string"
           },
+          "tree": {
+            "type": "boolean"
+          },
+          "childrenField": {
+            "type": "string"
+          },
+          "defaultExpandDepth": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
           "pageSize": {
             "type": "number",
             "exclusiveMinimum": 0
+          },
+          "pageSizeOptions": {
+            "anyOf": [
+              {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                }
+              },
+              {
+                "type": "boolean",
+                "const": false
+              }
+            ]
           },
           "syncWithLocation": {
             "anyOf": [
@@ -34275,6 +35939,217 @@
               ],
               "additionalProperties": false
             }
+          },
+          "views": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "filters": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "field": {
+                        "type": "string"
+                      },
+                      "operator": {
+                        "type": "string",
+                        "enum": [
+                          "eq",
+                          "ne",
+                          "lt",
+                          "lte",
+                          "gt",
+                          "gte",
+                          "like",
+                          "nlike",
+                          "in",
+                          "nin",
+                          "between",
+                          "null",
+                          "nnull"
+                        ]
+                      },
+                      "value": {}
+                    },
+                    "required": [
+                      "field",
+                      "operator",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "name",
+                "label"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "filterFields": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "widget": {
+                  "type": "string",
+                  "enum": [
+                    "chips",
+                    "select",
+                    "cascader",
+                    "dateRange",
+                    "numberRange",
+                    "search",
+                    "tags"
+                  ]
+                },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/__schema0"
+                  }
+                },
+                "presets": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "anyOf": [
+                          {
+                            "type": "array",
+                            "prefixItems": [
+                              {
+                                "type": "string"
+                              },
+                              {
+                                "type": "string"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "array",
+                            "prefixItems": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "number"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "label",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "placeholder": {
+                  "type": "string"
+                },
+                "primary": {
+                  "type": "boolean"
+                },
+                "source": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "resource": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "labelField": {
+                          "type": "string"
+                        },
+                        "valueField": {
+                          "type": "string"
+                        },
+                        "childrenField": {
+                          "type": "string"
+                        },
+                        "pageSize": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "maximum": 9007199254740991
+                        }
+                      },
+                      "required": [
+                        "resource"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "dictionary": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "required": [
+                        "dictionary"
+                      ],
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "field",
+                "label",
+                "widget"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "filterLayout": {
+            "type": "string",
+            "enum": [
+              "inline",
+              "panel"
+            ]
+          },
+          "search": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "field": {
+                    "type": "string"
+                  },
+                  "placeholder": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            ]
           },
           "selectedKeys": {
             "type": "array",
@@ -34362,7 +36237,44 @@
           "statePath",
           "columns"
         ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "$defs": {
+          "__schema0": {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "value": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  }
+                ]
+              },
+              "disabled": {
+                "type": "boolean"
+              },
+              "children": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/__schema0"
+                }
+              }
+            },
+            "required": [
+              "label",
+              "value"
+            ],
+            "additionalProperties": false
+          }
+        }
       },
       "props": [
         {
@@ -34454,7 +36366,7 @@
         },
         {
           "name": "columns",
-          "type": "{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"width\":{\"type\":\"string\"},\"sortable\":{\"type\":\"boolean\"},\"align\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"left\"},{\"type\":\"string\",\"const\":\"right\"},{\"type\":\"string\",\"const\":\"center\"}]},\"kind\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"text\"},{\"type\":\"string\",\"const\":\"date\"},{\"type\":\"string\",\"const\":\"datetime\"},{\"type\":\"string\",\"const\":\"code\"},{\"type\":\"string\",\"const\":\"badge\"},{\"type\":\"string\",\"const\":\"tags\"},{\"type\":\"string\",\"const\":\"entity\"},{\"type\":\"string\",\"const\":\"currency\"},{\"type\":\"string\",\"const\":\"actions\"}]},\"valueMap\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"type\":\"string\"}},\"toneMap\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"danger\"},{\"type\":\"string\",\"const\":\"neutral\"},{\"type\":\"string\",\"const\":\"primary\"},{\"type\":\"string\",\"const\":\"success\"},{\"type\":\"string\",\"const\":\"warning\"},{\"type\":\"string\",\"const\":\"info\"},{\"type\":\"string\",\"const\":\"brand\"}]}},\"descriptionField\":{\"type\":\"string\"},\"imageField\":{\"type\":\"string\"},\"labelField\":{\"type\":\"string\"},\"initials\":{\"type\":\"boolean\"},\"truncate\":{\"type\":\"boolean\"},\"wrap\":{\"type\":\"boolean\"},\"currency\":{\"type\":\"string\"},\"actions\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"icon\":{\"type\":\"string\"},\"tone\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"danger\"},{\"type\":\"string\",\"const\":\"neutral\"},{\"type\":\"string\",\"const\":\"primary\"},{\"type\":\"string\",\"const\":\"success\"},{\"type\":\"string\",\"const\":\"warning\"},{\"type\":\"string\",\"const\":\"info\"}]},\"disabled\":{\"type\":\"boolean\"}},\"required\":[\"value\",\"label\"],\"additionalProperties\":false}}},\"required\":[\"field\"],\"additionalProperties\":false}}",
+          "type": "{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"width\":{\"type\":\"string\"},\"sortable\":{\"type\":\"boolean\"},\"align\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"left\"},{\"type\":\"string\",\"const\":\"right\"},{\"type\":\"string\",\"const\":\"center\"}]},\"kind\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"text\"},{\"type\":\"string\",\"const\":\"date\"},{\"type\":\"string\",\"const\":\"datetime\"},{\"type\":\"string\",\"const\":\"code\"},{\"type\":\"string\",\"const\":\"badge\"},{\"type\":\"string\",\"const\":\"tags\"},{\"type\":\"string\",\"const\":\"entity\"},{\"type\":\"string\",\"const\":\"currency\"},{\"type\":\"string\",\"const\":\"switch\"},{\"type\":\"string\",\"const\":\"actions\"}]},\"hidden\":{\"type\":\"boolean\"},\"editable\":{\"type\":\"boolean\"},\"editor\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"text\"},{\"type\":\"string\",\"const\":\"number\"},{\"type\":\"string\",\"const\":\"select\"}]},\"lockedField\":{\"type\":\"string\"},\"options\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"label\":{\"type\":\"string\"},\"value\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"number\"},{\"type\":\"boolean\"}]}},\"required\":[\"label\",\"value\"],\"additionalProperties\":false}},\"dictionary\":{\"type\":\"string\"},\"valueMap\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"type\":\"string\"}},\"toneMap\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"danger\"},{\"type\":\"string\",\"const\":\"neutral\"},{\"type\":\"string\",\"const\":\"primary\"},{\"type\":\"string\",\"const\":\"success\"},{\"type\":\"string\",\"const\":\"warning\"},{\"type\":\"string\",\"const\":\"info\"},{\"type\":\"string\",\"const\":\"brand\"}]}},\"descriptionField\":{\"type\":\"string\"},\"imageField\":{\"type\":\"string\"},\"iconField\":{\"type\":\"string\"},\"colorField\":{\"type\":\"string\"},\"labelField\":{\"type\":\"string\"},\"avatar\":{\"type\":\"boolean\"},\"initials\":{\"type\":\"boolean\"},\"truncate\":{\"type\":\"boolean\"},\"wrap\":{\"type\":\"boolean\"},\"fixed\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"left\"},{\"type\":\"string\",\"const\":\"right\"}]},\"currency\":{\"type\":\"string\"},\"actions\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"icon\":{\"type\":\"string\"},\"tone\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"danger\"},{\"type\":\"string\",\"const\":\"neutral\"},{\"type\":\"string\",\"const\":\"primary\"},{\"type\":\"string\",\"const\":\"success\"},{\"type\":\"string\",\"const\":\"warning\"},{\"type\":\"string\",\"const\":\"info\"}]},\"disabled\":{\"type\":\"boolean\"}},\"required\":[\"value\",\"label\"],\"additionalProperties\":false}}},\"required\":[\"field\"],\"additionalProperties\":false}}",
           "typeLabel": "object[]",
           "fields": [
             {
@@ -34484,7 +36396,37 @@
             },
             {
               "name": "kind",
-              "type": "\"text\" | \"date\" | \"datetime\" | \"code\" | \"badge\" | \"tags\" | \"entity\" | \"currency\" | \"actions\"",
+              "type": "\"text\" | \"date\" | \"datetime\" | \"code\" | \"badge\" | \"tags\" | \"entity\" | \"currency\" | \"switch\" | \"actions\"",
+              "required": false
+            },
+            {
+              "name": "hidden",
+              "type": "boolean",
+              "required": false
+            },
+            {
+              "name": "editable",
+              "type": "boolean",
+              "required": false
+            },
+            {
+              "name": "editor",
+              "type": "\"text\" | \"number\" | \"select\"",
+              "required": false
+            },
+            {
+              "name": "lockedField",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "options",
+              "type": "object[]",
+              "required": false
+            },
+            {
+              "name": "dictionary",
+              "type": "string",
               "required": false
             },
             {
@@ -34508,8 +36450,23 @@
               "required": false
             },
             {
+              "name": "iconField",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "colorField",
+              "type": "string",
+              "required": false
+            },
+            {
               "name": "labelField",
               "type": "string",
+              "required": false
+            },
+            {
+              "name": "avatar",
+              "type": "boolean",
               "required": false
             },
             {
@@ -34525,6 +36482,11 @@
             {
               "name": "wrap",
               "type": "boolean",
+              "required": false
+            },
+            {
+              "name": "fixed",
+              "type": "\"left\" | \"right\"",
               "required": false
             },
             {
@@ -34550,9 +36512,41 @@
           "required": false
         },
         {
+          "name": "tree",
+          "type": "{\"type\":\"boolean\"}",
+          "typeLabel": "boolean",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "childrenField",
+          "type": "{\"type\":\"string\"}",
+          "typeLabel": "string",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "defaultExpandDepth",
+          "type": "{\"type\":\"integer\",\"minimum\":0,\"maximum\":9007199254740991}",
+          "typeLabel": "integer",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
           "name": "pageSize",
           "type": "{\"type\":\"number\",\"exclusiveMinimum\":0}",
           "typeLabel": "number",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "pageSizeOptions",
+          "type": "{\"anyOf\":[{\"minItems\":1,\"type\":\"array\",\"items\":{\"type\":\"integer\",\"exclusiveMinimum\":0,\"maximum\":9007199254740991}},{\"type\":\"boolean\",\"const\":false}]}",
+          "typeLabel": "integer[] | false",
           "fields": [],
           "description": "",
           "required": false
@@ -34584,6 +36578,106 @@
               "name": "value",
               "type": "unknown",
               "required": true
+            }
+          ],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "views",
+          "type": "{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"name\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"filters\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"operator\":{\"type\":\"string\",\"enum\":[\"eq\",\"ne\",\"lt\",\"lte\",\"gt\",\"gte\",\"like\",\"nlike\",\"in\",\"nin\",\"between\",\"null\",\"nnull\"]},\"value\":{}},\"required\":[\"field\",\"operator\",\"value\"],\"additionalProperties\":false}}},\"required\":[\"name\",\"label\"],\"additionalProperties\":false}}",
+          "typeLabel": "object[]",
+          "fields": [
+            {
+              "name": "name",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "filters",
+              "type": "object[]",
+              "required": false
+            }
+          ],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "filterFields",
+          "type": "{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"widget\":{\"type\":\"string\",\"enum\":[\"chips\",\"select\",\"cascader\",\"dateRange\",\"numberRange\",\"search\",\"tags\"]},\"options\":{\"type\":\"array\",\"items\":{\"$ref\":\"#/$defs/__schema0\"}},\"presets\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"label\":{\"type\":\"string\"},\"value\":{\"anyOf\":[{\"type\":\"array\",\"prefixItems\":[{\"type\":\"string\"},{\"type\":\"string\"}]},{\"type\":\"array\",\"prefixItems\":[{\"type\":\"number\"},{\"type\":\"number\"}]}]}},\"required\":[\"label\",\"value\"],\"additionalProperties\":false}},\"placeholder\":{\"type\":\"string\"},\"primary\":{\"type\":\"boolean\"},\"source\":{\"anyOf\":[{\"type\":\"object\",\"properties\":{\"resource\":{\"type\":\"string\",\"minLength\":1},\"labelField\":{\"type\":\"string\"},\"valueField\":{\"type\":\"string\"},\"childrenField\":{\"type\":\"string\"},\"pageSize\":{\"type\":\"integer\",\"exclusiveMinimum\":0,\"maximum\":9007199254740991}},\"required\":[\"resource\"],\"additionalProperties\":false},{\"type\":\"object\",\"properties\":{\"dictionary\":{\"type\":\"string\",\"minLength\":1}},\"required\":[\"dictionary\"],\"additionalProperties\":false}]}},\"required\":[\"field\",\"label\",\"widget\"],\"additionalProperties\":false}}",
+          "typeLabel": "object[]",
+          "fields": [
+            {
+              "name": "field",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "widget",
+              "type": "\"chips\" | \"select\" | \"cascader\" | \"dateRange\" | \"numberRange\" | \"search\" | \"tags\"",
+              "required": true
+            },
+            {
+              "name": "options",
+              "type": "object[]",
+              "required": false
+            },
+            {
+              "name": "presets",
+              "type": "object[]",
+              "required": false
+            },
+            {
+              "name": "placeholder",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "primary",
+              "type": "boolean",
+              "required": false
+            },
+            {
+              "name": "source",
+              "type": "object",
+              "required": false
+            }
+          ],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "filterLayout",
+          "type": "{\"type\":\"string\",\"enum\":[\"inline\",\"panel\"]}",
+          "typeLabel": "\"inline\" | \"panel\"",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "search",
+          "type": "{\"anyOf\":[{\"type\":\"boolean\"},{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"placeholder\":{\"type\":\"string\"}},\"additionalProperties\":false}]}",
+          "typeLabel": "boolean | object",
+          "fields": [
+            {
+              "name": "field",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "placeholder",
+              "type": "string",
+              "required": false
             }
           ],
           "description": "",
@@ -34660,7 +36754,7 @@
     {
       "type": "FormPage",
       "category": "connected",
-      "description": "Admin form with business validation, dirty guards and one native value path.",
+      "description": "Admin form with business validation, dirty guards and one native value path. `resultPath` stores the successful response in page state before `saved`, for a result view such as a one-time credential. A save raises a success toast (`savedToast` replaces its text, `false` silences it) and a failed save a danger toast, so a page adds no feedback of its own.",
       "slots": [
         "default",
         "aside",
@@ -34805,9 +36899,24 @@
             },
             "additionalProperties": {}
           },
+          "resultPath": {
+            "type": "string",
+            "pattern": "^\\/.*"
+          },
           "rules": {},
           "saveLabel": {
             "type": "string"
+          },
+          "savedToast": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "boolean",
+                "const": false
+              }
+            ]
           },
           "layout": {
             "type": "string",
@@ -34929,6 +37038,14 @@
           "required": false
         },
         {
+          "name": "resultPath",
+          "type": "{\"type\":\"string\",\"pattern\":\"^\\\\/.*\"}",
+          "typeLabel": "string",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
           "name": "rules",
           "type": "{}",
           "typeLabel": "unknown",
@@ -34940,6 +37057,14 @@
           "name": "saveLabel",
           "type": "{\"type\":\"string\"}",
           "typeLabel": "string",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "savedToast",
+          "type": "{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"boolean\",\"const\":false}]}",
+          "typeLabel": "string | false",
           "fields": [],
           "description": "",
           "required": false
@@ -35438,6 +37563,183 @@
       ]
     },
     {
+      "type": "Heatmap",
+      "category": "connected",
+      "description": "Density grid for calendar activity or weekday-by-hour distributions, mapped onto five tone levels.",
+      "slots": [],
+      "events": [],
+      "jsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "cells": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "row": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "col": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "value": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "row",
+                "col",
+                "value"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "ariaLabel": {
+            "type": "string"
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "primary",
+              "brand",
+              "success",
+              "info",
+              "warning"
+            ]
+          },
+          "fit": {
+            "type": "string",
+            "enum": [
+              "none",
+              "window",
+              "bucket"
+            ]
+          },
+          "caption": {
+            "type": "string"
+          },
+          "showLegend": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "rows",
+          "columns",
+          "cells",
+          "ariaLabel"
+        ],
+        "additionalProperties": false
+      },
+      "props": [
+        {
+          "name": "rows",
+          "type": "{\"type\":\"array\",\"items\":{\"type\":\"string\"}}",
+          "typeLabel": "string[]",
+          "fields": [],
+          "description": "",
+          "required": true
+        },
+        {
+          "name": "columns",
+          "type": "{\"type\":\"array\",\"items\":{\"type\":\"string\"}}",
+          "typeLabel": "string[]",
+          "fields": [],
+          "description": "",
+          "required": true
+        },
+        {
+          "name": "cells",
+          "type": "{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"row\":{\"type\":\"integer\",\"minimum\":0,\"maximum\":9007199254740991},\"col\":{\"type\":\"integer\",\"minimum\":0,\"maximum\":9007199254740991},\"value\":{\"type\":\"number\",\"minimum\":0},\"label\":{\"type\":\"string\"}},\"required\":[\"row\",\"col\",\"value\"],\"additionalProperties\":false}}",
+          "typeLabel": "object[]",
+          "fields": [
+            {
+              "name": "row",
+              "type": "integer",
+              "required": true
+            },
+            {
+              "name": "col",
+              "type": "integer",
+              "required": true
+            },
+            {
+              "name": "value",
+              "type": "number",
+              "required": true
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": false
+            }
+          ],
+          "description": "",
+          "required": true
+        },
+        {
+          "name": "ariaLabel",
+          "type": "{\"type\":\"string\"}",
+          "typeLabel": "string",
+          "fields": [],
+          "description": "",
+          "required": true
+        },
+        {
+          "name": "tone",
+          "type": "{\"type\":\"string\",\"enum\":[\"primary\",\"brand\",\"success\",\"info\",\"warning\"]}",
+          "typeLabel": "\"primary\" | \"brand\" | \"success\" | \"info\" | \"warning\"",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "fit",
+          "type": "{\"type\":\"string\",\"enum\":[\"none\",\"window\",\"bucket\"]}",
+          "typeLabel": "\"none\" | \"window\" | \"bucket\"",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "caption",
+          "type": "{\"type\":\"string\"}",
+          "typeLabel": "string",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "showLegend",
+          "type": "{\"type\":\"boolean\"}",
+          "typeLabel": "boolean",
+          "fields": [],
+          "description": "",
+          "required": false
+        }
+      ]
+    },
+    {
       "type": "BarChart",
       "category": "connected",
       "description": "Column chart for a handful of categories or days, on dashed gridlines with a value axis and a hover reading. The `highlight` column (the peak by default) is drawn in the full tone and the rest in a tint; `showValues` prints each reading above its column.",
@@ -35920,7 +38222,7 @@
     {
       "type": "RecordList",
       "category": "connected",
-      "description": "Compact record rows for a feed, drawer or dashboard side panel: identity, status and a figure, with metadata below. `checked` adds a leading checkbox (a to-do list); `progress` adds a bar under the title. Bind `items` to Query data; use Table for sortable or paginated records.",
+      "description": "Compact record rows for a feed, drawer or dashboard side panel. API rows may provide titleKey/titleParams and status.labelKey instead of translated strings; timestamp is formatted in the active locale. `checked` adds a leading checkbox; `progress` adds a bar. Use Table for sortable or paginated records.",
       "slots": [],
       "events": [],
       "jsonSchema": {
@@ -35938,6 +38240,16 @@
                 "title": {
                   "type": "string"
                 },
+                "titleKey": {
+                  "type": "string"
+                },
+                "titleParams": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {}
+                },
                 "description": {
                   "type": "string"
                 },
@@ -35945,6 +38257,9 @@
                   "type": "object",
                   "properties": {
                     "label": {
+                      "type": "string"
+                    },
+                    "labelKey": {
                       "type": "string"
                     },
                     "tone": {
@@ -35959,15 +38274,15 @@
                       ]
                     }
                   },
-                  "required": [
-                    "label"
-                  ],
                   "additionalProperties": false
                 },
                 "value": {
                   "type": "string"
                 },
                 "meta": {
+                  "type": "string"
+                },
+                "timestamp": {
                   "type": "string"
                 },
                 "checked": {
@@ -36000,8 +38315,7 @@
                 }
               },
               "required": [
-                "key",
-                "title"
+                "key"
               ],
               "additionalProperties": false
             }
@@ -36027,7 +38341,7 @@
       "props": [
         {
           "name": "items",
-          "type": "{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"key\":{\"type\":\"string\"},\"title\":{\"type\":\"string\"},\"description\":{\"type\":\"string\"},\"status\":{\"type\":\"object\",\"properties\":{\"label\":{\"type\":\"string\"},\"tone\":{\"type\":\"string\",\"enum\":[\"neutral\",\"primary\",\"success\",\"warning\",\"danger\",\"info\"]}},\"required\":[\"label\"],\"additionalProperties\":false},\"value\":{\"type\":\"string\"},\"meta\":{\"type\":\"string\"},\"checked\":{\"type\":\"boolean\"},\"progress\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"number\"},\"max\":{\"type\":\"number\"},\"tone\":{\"type\":\"string\",\"enum\":[\"default\",\"brand\",\"success\",\"warning\",\"danger\"]}},\"required\":[\"value\"],\"additionalProperties\":false}},\"required\":[\"key\",\"title\"],\"additionalProperties\":false}}",
+          "type": "{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"key\":{\"type\":\"string\"},\"title\":{\"type\":\"string\"},\"titleKey\":{\"type\":\"string\"},\"titleParams\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{}},\"description\":{\"type\":\"string\"},\"status\":{\"type\":\"object\",\"properties\":{\"label\":{\"type\":\"string\"},\"labelKey\":{\"type\":\"string\"},\"tone\":{\"type\":\"string\",\"enum\":[\"neutral\",\"primary\",\"success\",\"warning\",\"danger\",\"info\"]}},\"additionalProperties\":false},\"value\":{\"type\":\"string\"},\"meta\":{\"type\":\"string\"},\"timestamp\":{\"type\":\"string\"},\"checked\":{\"type\":\"boolean\"},\"progress\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"number\"},\"max\":{\"type\":\"number\"},\"tone\":{\"type\":\"string\",\"enum\":[\"default\",\"brand\",\"success\",\"warning\",\"danger\"]}},\"required\":[\"value\"],\"additionalProperties\":false}},\"required\":[\"key\"],\"additionalProperties\":false}}",
           "typeLabel": "object[]",
           "fields": [
             {
@@ -36038,7 +38352,17 @@
             {
               "name": "title",
               "type": "string",
-              "required": true
+              "required": false
+            },
+            {
+              "name": "titleKey",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "titleParams",
+              "type": "object",
+              "required": false
             },
             {
               "name": "description",
@@ -36057,6 +38381,11 @@
             },
             {
               "name": "meta",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "timestamp",
               "type": "string",
               "required": false
             },
@@ -37934,7 +40263,13 @@
               "icon": {
                 "type": "string"
               },
+              "tag": {
+                "type": "string"
+              },
               "isLeaf": {
+                "type": "boolean"
+              },
+              "droppable": {
                 "type": "boolean"
               },
               "children": {
@@ -38478,9 +40813,70 @@
                     },
                     {
                       "type": "string",
+                      "const": "switch"
+                    },
+                    {
+                      "type": "string",
                       "const": "actions"
                     }
                   ]
+                },
+                "hidden": {
+                  "type": "boolean"
+                },
+                "editable": {
+                  "type": "boolean"
+                },
+                "editor": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "const": "text"
+                    },
+                    {
+                      "type": "string",
+                      "const": "number"
+                    },
+                    {
+                      "type": "string",
+                      "const": "select"
+                    }
+                  ]
+                },
+                "lockedField": {
+                  "type": "string"
+                },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "label": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "boolean"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "label",
+                      "value"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "dictionary": {
+                  "type": "string"
                 },
                 "valueMap": {
                   "type": "object",
@@ -38535,8 +40931,17 @@
                 "imageField": {
                   "type": "string"
                 },
+                "iconField": {
+                  "type": "string"
+                },
+                "colorField": {
+                  "type": "string"
+                },
                 "labelField": {
                   "type": "string"
+                },
+                "avatar": {
+                  "type": "boolean"
                 },
                 "initials": {
                   "type": "boolean"
@@ -38546,6 +40951,18 @@
                 },
                 "wrap": {
                   "type": "boolean"
+                },
+                "fixed": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "const": "left"
+                    },
+                    {
+                      "type": "string",
+                      "const": "right"
+                    }
+                  ]
                 },
                 "currency": {
                   "type": "string"
@@ -38785,7 +41202,7 @@
         },
         {
           "name": "columns",
-          "type": "{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"width\":{\"type\":\"string\"},\"sortable\":{\"type\":\"boolean\"},\"align\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"left\"},{\"type\":\"string\",\"const\":\"right\"},{\"type\":\"string\",\"const\":\"center\"}]},\"kind\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"text\"},{\"type\":\"string\",\"const\":\"date\"},{\"type\":\"string\",\"const\":\"datetime\"},{\"type\":\"string\",\"const\":\"code\"},{\"type\":\"string\",\"const\":\"badge\"},{\"type\":\"string\",\"const\":\"tags\"},{\"type\":\"string\",\"const\":\"entity\"},{\"type\":\"string\",\"const\":\"currency\"},{\"type\":\"string\",\"const\":\"actions\"}]},\"valueMap\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"type\":\"string\"}},\"toneMap\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"danger\"},{\"type\":\"string\",\"const\":\"neutral\"},{\"type\":\"string\",\"const\":\"primary\"},{\"type\":\"string\",\"const\":\"success\"},{\"type\":\"string\",\"const\":\"warning\"},{\"type\":\"string\",\"const\":\"info\"},{\"type\":\"string\",\"const\":\"brand\"}]}},\"descriptionField\":{\"type\":\"string\"},\"imageField\":{\"type\":\"string\"},\"labelField\":{\"type\":\"string\"},\"initials\":{\"type\":\"boolean\"},\"truncate\":{\"type\":\"boolean\"},\"wrap\":{\"type\":\"boolean\"},\"currency\":{\"type\":\"string\"},\"actions\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"icon\":{\"type\":\"string\"},\"tone\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"danger\"},{\"type\":\"string\",\"const\":\"neutral\"},{\"type\":\"string\",\"const\":\"primary\"},{\"type\":\"string\",\"const\":\"success\"},{\"type\":\"string\",\"const\":\"warning\"},{\"type\":\"string\",\"const\":\"info\"}]},\"disabled\":{\"type\":\"boolean\"}},\"required\":[\"value\",\"label\"],\"additionalProperties\":false}}},\"required\":[\"field\"],\"additionalProperties\":false}}",
+          "type": "{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"width\":{\"type\":\"string\"},\"sortable\":{\"type\":\"boolean\"},\"align\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"left\"},{\"type\":\"string\",\"const\":\"right\"},{\"type\":\"string\",\"const\":\"center\"}]},\"kind\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"text\"},{\"type\":\"string\",\"const\":\"date\"},{\"type\":\"string\",\"const\":\"datetime\"},{\"type\":\"string\",\"const\":\"code\"},{\"type\":\"string\",\"const\":\"badge\"},{\"type\":\"string\",\"const\":\"tags\"},{\"type\":\"string\",\"const\":\"entity\"},{\"type\":\"string\",\"const\":\"currency\"},{\"type\":\"string\",\"const\":\"switch\"},{\"type\":\"string\",\"const\":\"actions\"}]},\"hidden\":{\"type\":\"boolean\"},\"editable\":{\"type\":\"boolean\"},\"editor\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"text\"},{\"type\":\"string\",\"const\":\"number\"},{\"type\":\"string\",\"const\":\"select\"}]},\"lockedField\":{\"type\":\"string\"},\"options\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"label\":{\"type\":\"string\"},\"value\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"number\"},{\"type\":\"boolean\"}]}},\"required\":[\"label\",\"value\"],\"additionalProperties\":false}},\"dictionary\":{\"type\":\"string\"},\"valueMap\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"type\":\"string\"}},\"toneMap\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"danger\"},{\"type\":\"string\",\"const\":\"neutral\"},{\"type\":\"string\",\"const\":\"primary\"},{\"type\":\"string\",\"const\":\"success\"},{\"type\":\"string\",\"const\":\"warning\"},{\"type\":\"string\",\"const\":\"info\"},{\"type\":\"string\",\"const\":\"brand\"}]}},\"descriptionField\":{\"type\":\"string\"},\"imageField\":{\"type\":\"string\"},\"iconField\":{\"type\":\"string\"},\"colorField\":{\"type\":\"string\"},\"labelField\":{\"type\":\"string\"},\"avatar\":{\"type\":\"boolean\"},\"initials\":{\"type\":\"boolean\"},\"truncate\":{\"type\":\"boolean\"},\"wrap\":{\"type\":\"boolean\"},\"fixed\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"left\"},{\"type\":\"string\",\"const\":\"right\"}]},\"currency\":{\"type\":\"string\"},\"actions\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"icon\":{\"type\":\"string\"},\"tone\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"danger\"},{\"type\":\"string\",\"const\":\"neutral\"},{\"type\":\"string\",\"const\":\"primary\"},{\"type\":\"string\",\"const\":\"success\"},{\"type\":\"string\",\"const\":\"warning\"},{\"type\":\"string\",\"const\":\"info\"}]},\"disabled\":{\"type\":\"boolean\"}},\"required\":[\"value\",\"label\"],\"additionalProperties\":false}}},\"required\":[\"field\"],\"additionalProperties\":false}}",
           "typeLabel": "object[]",
           "fields": [
             {
@@ -38815,7 +41232,37 @@
             },
             {
               "name": "kind",
-              "type": "\"text\" | \"date\" | \"datetime\" | \"code\" | \"badge\" | \"tags\" | \"entity\" | \"currency\" | \"actions\"",
+              "type": "\"text\" | \"date\" | \"datetime\" | \"code\" | \"badge\" | \"tags\" | \"entity\" | \"currency\" | \"switch\" | \"actions\"",
+              "required": false
+            },
+            {
+              "name": "hidden",
+              "type": "boolean",
+              "required": false
+            },
+            {
+              "name": "editable",
+              "type": "boolean",
+              "required": false
+            },
+            {
+              "name": "editor",
+              "type": "\"text\" | \"number\" | \"select\"",
+              "required": false
+            },
+            {
+              "name": "lockedField",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "options",
+              "type": "object[]",
+              "required": false
+            },
+            {
+              "name": "dictionary",
+              "type": "string",
               "required": false
             },
             {
@@ -38839,8 +41286,23 @@
               "required": false
             },
             {
+              "name": "iconField",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "colorField",
+              "type": "string",
+              "required": false
+            },
+            {
               "name": "labelField",
               "type": "string",
+              "required": false
+            },
+            {
+              "name": "avatar",
+              "type": "boolean",
               "required": false
             },
             {
@@ -38856,6 +41318,11 @@
             {
               "name": "wrap",
               "type": "boolean",
+              "required": false
+            },
+            {
+              "name": "fixed",
+              "type": "\"left\" | \"right\"",
               "required": false
             },
             {
@@ -39031,6 +41498,9 @@
                 },
                 "value": {
                   "type": "number"
+                },
+                "series": {
+                  "type": "string"
                 }
               },
               "required": [
@@ -39112,7 +41582,7 @@
         },
         {
           "name": "points",
-          "type": "{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"label\":{\"type\":\"string\"},\"value\":{\"type\":\"number\"}},\"required\":[\"label\",\"value\"],\"additionalProperties\":false}}",
+          "type": "{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"label\":{\"type\":\"string\"},\"value\":{\"type\":\"number\"},\"series\":{\"type\":\"string\"}},\"required\":[\"label\",\"value\"],\"additionalProperties\":false}}",
           "typeLabel": "object[]",
           "fields": [
             {
@@ -39124,6 +41594,11 @@
               "name": "value",
               "type": "number",
               "required": true
+            },
+            {
+              "name": "series",
+              "type": "string",
+              "required": false
             }
           ],
           "description": "",
@@ -39227,6 +41702,7 @@
     "closeDrawer"
   ],
   "bindings": [
+    "useAccess",
     "useAgentApprovalMode",
     "useAgentChat",
     "useAuditLogList",
@@ -39242,6 +41718,8 @@
     "useDelete",
     "useDeleteMany",
     "useDialog",
+    "useDictionaries",
+    "useDictionary",
     "useDrawer",
     "useExport",
     "useForgotPassword",
@@ -39273,9 +41751,11 @@
     "useParsedLocation",
     "usePermissions",
     "usePublish",
+    "useRefreshDictionary",
     "useRegister",
     "useResourceLive",
     "useSelect",
+    "useSpecAccess",
     "useSubscription",
     "useTable",
     "useTenant",

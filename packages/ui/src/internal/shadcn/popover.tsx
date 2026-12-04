@@ -4,6 +4,7 @@ import { Popover as PopoverPrimitive } from 'radix-ui'
 import * as React from 'react'
 
 import { POPOVER_LAYER } from '../layers.js'
+import { RowActionsContext } from '../row-actions.js'
 import { cn } from '../utils.js'
 
 function Popover({
@@ -23,6 +24,7 @@ function PopoverContent({
   align = 'center',
   sideOffset = 4,
   style,
+  children,
   ...props
 }: React.ComponentProps<typeof PopoverPrimitive.Content>): React.ReactElement | null {
   return (
@@ -37,7 +39,9 @@ function PopoverContent({
           className,
         )}
         {...props}
-      />
+      >
+        <RowActionsContext.Provider value={false}>{children}</RowActionsContext.Provider>
+      </PopoverPrimitive.Content>
     </PopoverPrimitive.Portal>
   )
 }

@@ -1,0 +1,54 @@
+---
+title: "AvatarPicker"
+description: "头像选择器：从一组生成的抽象头像中选取一个，或换一批重选；值为写入 Avatar 的 JSON 字符串。"
+---
+
+<ComponentPreview name="AvatarPicker" />
+
+头像选择器：从一组生成的抽象头像中选取一个，或换一批重选；值为写入 `Avatar` 的 JSON 字符串。
+
+## 示例
+
+```json
+{
+  "root": "avatarpicker-1",
+  "elements": {
+    "avatarpicker-1": {
+      "type": "AvatarPicker",
+      "props": {
+        "seed": "Ada Lovelace",
+        "ariaLabel": "Profile avatar",
+        "value": { "$bindState": "/avatarpicker-1/value" }
+      },
+      "children": []
+    }
+  },
+  "state": { "avatarpicker-1": { "value": "" } }
+}
+```
+
+## 参数
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `value` | 当前值。写成 `{ "$bindState": "/路径" }` 即与页面状态双向绑定。 | `string \| null` |  |
+| `defaultValue` | 初始值，只在没有绑定 `value` 时生效。 | `string` |  |
+| `seed` | 未选头像或清空时用于生成默认头像的文本种子，例如用户名或名称。 | `string` |  |
+| `name` | 字段名，表单提交时作为这个值的键。 | `string` |  |
+| `disabled` | 禁用，不可操作。 | `boolean` | `false` |
+| `readonly` | 只读：可以查看和复制，不能修改。 | `boolean` | `false` |
+| `invalid` | 标记为校验未通过，显示错误样式。通常由 FormField 自动设置。 | `boolean` | `false` |
+| `error` | 错误提示文字，显示在控件下方。 | `string` |  |
+| `ariaLabel` | 给读屏软件的名称。没有可见标签时必须填写。 | `string` |  |
+
+通用参数：
+
+- `checks`：json-render 原生校验规则，如 `{ "type": "required", "message": "请填写" }`，提交或失焦时执行。
+- `className`：附加的 CSS 类名，只在宿主自定义样式时使用。
+- `data-testid`：测试定位用的标识，不影响显示。
+- `aria-label`：原生 aria-label，等同于 `ariaLabel`。
+
+## 事件与插槽
+
+- 事件：`change`
+- 插槽：无

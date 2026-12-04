@@ -54,7 +54,7 @@ description: "两个列表——可选和已选——各带搜索、全选和计
 | `readonly` | 只读：可以查看和复制，不能修改。 | `boolean` | `false` |
 | `invalid` | 标记为校验未通过，显示错误样式。通常由 FormField 自动设置。 | `boolean` | `false` |
 | `ariaLabel` | 给读屏软件的名称。没有可见标签时必须填写。 | `string` |  |
-| `source` | 从远程资源读取选项（Lumi Admin），如 `{ "resource": "members", "labelField": "name", "searchField": "name", "dependsOn": { "parentId": "/form/province" } }`：支持远程搜索、滚动加载、按 ID 回显已选值和联动。设置后忽略静态 `options`。 字段：`resource`、`dataProviderName?`、`meta?`、`filters?`、`labelField?`、`valueField?`、`descriptionField?`、`avatarField?`、`imageField?`、`searchField?`、`pageSize?`、`dependsOn?`、`clearOnDependencyChange?` | `object` |  |
+| `source` | 从远程资源读取选项（Lumi Admin），如 `{ "resource": "members", "labelField": "name", "searchField": "name", "dependsOn": { "parentId": "/form/province" } }`：支持远程搜索、滚动加载、按 ID 回显已选值和联动。设置后忽略静态 `options`。 字段：`resource`、`dataProviderName?`、`meta?`、`filters?`、`labelField?`、`valueField?`、`descriptionField?`、`avatarField?`、`imageField?`、`childrenField?`、`searchField?`、`pageSize?`、`dependsOn?`、`clearOnDependencyChange?` | `object` |  |
 
 通用参数：
 

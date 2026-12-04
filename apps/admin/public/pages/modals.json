@@ -228,9 +228,6 @@
         "title": {
           "$t": "Publish changes"
         },
-        "description": {
-          "$t": "Customers see the new prices right away"
-        },
         "confirmText": {
           "$t": "Publish"
         },
@@ -278,9 +275,6 @@
       "props": {
         "title": {
           "$t": "Import products"
-        },
-        "description": {
-          "$t": "3 of 128 rows shown. Rows without a price are skipped"
         },
         "size": "lg",
         "confirmText": {

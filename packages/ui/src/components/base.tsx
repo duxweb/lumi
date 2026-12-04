@@ -1,13 +1,15 @@
 import type { ComponentType, CSSProperties, ReactElement, ReactNode } from 'react'
 import type { ButtonProps, CardProps, FragmentProps, GridProps, HeadingProps, ProgressProps, SeparatorProps, StackProps, Tab, TabsProps } from '../catalog/types-public.js'
-import { Children, Fragment } from 'react'
+import { Children, Fragment, useContext } from 'react'
 import { useOutlineIcon } from '../icons.js'
+import { ROW_MENU_DANGER_CLASS, ROW_MENU_ITEM_CLASS, RowActionsContext } from '../internal/row-actions.js'
 import { Button } from '../internal/shadcn/button.js'
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from '../internal/shadcn/card.js'
 import { Separator } from '../internal/shadcn/separator.js'
 import { Spinner } from '../internal/shadcn/spinner.js'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../internal/shadcn/tabs.js'
 import { cn } from '../internal/utils.js'
+import { OPTION_CLASS } from './control.js'
 import { LumiSegmentBar } from './segments.js'
 
 interface HostProps { 'className'?: string, 'children'?: ReactNode, 'data-testid'?: string, 'aria-label'?: string }
@@ -17,12 +19,14 @@ const appearanceMap = {
   brand: 'brand',
   soft: 'secondary',
   outline: 'outline',
+  dashed: 'dashed',
   ghost: 'ghost',
   link: 'link',
   danger: 'destructive',
 } as const
 
 const sizeMap = { sm: 'sm', md: 'default', lg: 'lg' } as const
+const iconSizeMap = { sm: 'icon-sm', md: 'icon', lg: 'icon-lg' } as const
 
 /**
  * Grouping with no surface of its own. A bare React Fragment cannot carry the
@@ -147,12 +151,17 @@ export function LumiHeading(props: HeadingProps & HostProps): ReactElement {
 }
 
 export function LumiButton(props: ButtonProps & HostProps): ReactElement {
-  const { appearance = 'solid', size = 'md', shape = 'default', loading, icon, iconPosition = 'left', block, href, label, children, disabled, onClick, type = 'button', ...rest } = props
+  // In a table's row-action cell, buttons default to quiet icon controls.
+  const rowMode = useContext(RowActionsContext)
+  const rowAction = rowMode === 'cell'
+  const { appearance = rowAction ? 'ghost' : 'solid', size = rowAction ? 'sm' : 'md', shape = rowAction && props.icon ? 'square' : 'default', loading, icon, iconPosition = 'left', block, href, label, children, disabled, onClick, type = 'button', ...rest } = props
   const Icon = useOutlineIcon(icon)
   const unavailable = Boolean(disabled || loading)
   // Circle and square buttons hold one icon; the label names it for assistive
   // technology instead of spilling out of the fixed square.
-  const iconOnly = (shape === 'circle' || shape === 'square') && Boolean(Icon)
+  // A named icon that is still loading leaves the square empty rather than
+  // letting the label spill into it.
+  const iconOnly = (shape === 'circle' || shape === 'square') && Boolean(icon)
   const iconLabel = iconOnly && typeof label === 'string' && !rest['aria-label'] ? { 'aria-label': label, 'title': label } : {}
   // The spinner takes the leading icon's place, so a loading button keeps its width.
   const leadingIcon = Icon && !loading && (iconOnly || iconPosition === 'left')
@@ -165,6 +174,24 @@ export function LumiButton(props: ButtonProps & HostProps): ReactElement {
       {trailingIcon && <Icon aria-hidden data-icon="inline-end" />}
     </>
   )
+  // In a row's ⋯ menu every button is a menu item, icon and label.
+  if (rowMode === 'menu') {
+    const itemClass = cn(OPTION_CLASS, ROW_MENU_ITEM_CLASS, appearance === 'danger' && ROW_MENU_DANGER_CLASS, props.className)
+    const item = (
+      <>
+        {loading ? <Spinner data-icon="inline-start" /> : Icon && <Icon aria-hidden data-icon="inline-start" />}
+        {label ?? children}
+      </>
+    )
+    if (href) {
+      return (
+        <a {...rest} href={unavailable ? undefined : href} aria-disabled={unavailable || undefined} className={itemClass} data-slot="menu-item" onClick={unavailable ? undefined : () => onClick?.()}>
+          {item}
+        </a>
+      )
+    }
+    return <button {...rest} type={type} className={itemClass} disabled={unavailable} data-slot="menu-item" onClick={onClick}>{item}</button>
+  }
   const className = [props.className, block ? 'w-full' : undefined, shape === 'pill' ? 'rounded-full' : undefined].filter(Boolean).join(' ')
   if (href) {
     return (
@@ -191,7 +218,7 @@ export function LumiButton(props: ButtonProps & HostProps): ReactElement {
       </Button>
     )
   }
-  return <Button {...rest} {...iconLabel} type={type} className={className} variant={appearanceMap[appearance]} size={shape === 'circle' || shape === 'square' ? 'icon' : sizeMap[size]} disabled={unavailable} data-lumi-control-size={size} data-lumi-shape={shape} onClick={onClick}>{content}</Button>
+  return <Button {...rest} {...iconLabel} type={type} className={className} variant={appearanceMap[appearance]} size={shape === 'circle' || shape === 'square' ? iconSizeMap[size] : sizeMap[size]} disabled={unavailable} data-lumi-control-size={size} data-lumi-shape={shape} onClick={onClick}>{content}</Button>
 }
 
 /**
@@ -239,13 +266,32 @@ export function LumiCard(props: CardProps & CardSlots & HostProps): ReactElement
   )
 }
 
+function TabIcon({ name }: { name: string }): ReactElement | null {
+  const Icon = useOutlineIcon(name)
+  return Icon ? <Icon aria-hidden data-icon="inline-start" /> : null
+}
+
 export function LumiTabs(props: TabsProps & HostProps): ReactElement {
-  const { value, defaultValue, onChange, items, children, 'aria-label': ariaLabel, ...rest } = props
+  const { value, defaultValue, variant = 'default', onChange, items, children, 'aria-label': ariaLabel, ...rest } = props
   const initial = defaultValue ?? items.find(item => !item.disabled)?.value
   const childArray = Children.toArray(children)
   return (
     <Tabs {...rest} value={value} defaultValue={initial} onValueChange={onChange}>
-      <TabsList aria-label={ariaLabel}>{items.map(item => <TabsTrigger key={item.value} value={item.value} disabled={item.disabled}>{item.label}</TabsTrigger>)}</TabsList>
+      <TabsList variant={variant} aria-label={ariaLabel}>
+        {items.map(item => (
+          <TabsTrigger key={item.value} value={item.value} disabled={item.disabled}>
+            {item.icon && <TabIcon name={item.icon} />}
+            {item.description
+              ? (
+                  <span data-slot="tabs-trigger-text">
+                    <span data-slot="tabs-trigger-label">{item.label}</span>
+                    <span data-slot="tabs-trigger-description">{item.description}</span>
+                  </span>
+                )
+              : item.label}
+          </TabsTrigger>
+        ))}
+      </TabsList>
       {items.map((item: Tab, index) => <TabsContent key={item.value} value={item.value}>{item.content ?? childArray?.[index]}</TabsContent>)}
     </Tabs>
   )

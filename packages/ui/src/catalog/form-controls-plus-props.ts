@@ -53,3 +53,7 @@ export type SignaturePadProps = z.input<Definitions['SignaturePad']['props']> & 
 export type IconPickerProps = z.input<Definitions['IconPicker']['props']> & {
   onChange?: ((value: string) => void) | undefined
 }
+
+export type AvatarPickerProps = z.input<Definitions['AvatarPicker']['props']> & {
+  onChange?: ((value: string | null) => void) | undefined
+}

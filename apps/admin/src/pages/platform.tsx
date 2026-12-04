@@ -6,6 +6,7 @@ import { LumiBadge as Badge, LumiButton as Button, LumiCard as Card, LumiDescrip
 import { useState } from 'react'
 import { statsSpec, uploadSpec } from '../json-specs.js'
 import { perLocale } from '../shared.js'
+import { FilePickerShowcase } from './file-picker-demo.js'
 import { SpecPreview } from './json.js'
 
 // Upload and access showcase. Composed only from public Lumi components.
@@ -21,6 +22,7 @@ export function AdminUploadRoute(): ReactElement {
         actions={<Button label={t('Reset example')} appearance="outline" onClick={() => setRevision(value => value + 1)} />}
       />
       <SpecPreview spec={uploadSpec} revision={revision} />
+      <FilePickerShowcase key={revision} />
     </LumiPage>
   )
 }

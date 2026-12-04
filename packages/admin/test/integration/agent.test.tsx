@@ -1,4 +1,17 @@
 import type { StateStore } from '@json-render/core'
+import {
+  createHttpClient,
+  createLumi,
+  createSimpleDataProvider,
+  formatAgentStream,
+  LumiProvider,
+  lumiRegistry,
+  useAgentChat,
+  validateDocument,
+} from '@duxweb/lumi'
+import { uiRegistry } from '@duxweb/lumi-ui'
+import { uiComponentDefinitions } from '@duxweb/lumi-ui/catalog'
+import { lumiActionDefinitions, lumiComponentDefinitions } from '@duxweb/lumi/catalog'
 import { createStateStore, defineCatalog } from '@json-render/core'
 import { Renderer } from '@json-render/react'
 import { schema } from '@json-render/react/schema'
@@ -6,14 +19,10 @@ import { QueryClient } from '@tanstack/react-query'
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 // @vitest-environment jsdom
+import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { uiComponentDefinitions } from '../../../ui/src/catalog/index.js'
-import { uiRegistry } from '../../../ui/src/react/registry.js'
-import { lumiActionDefinitions, lumiComponentDefinitions } from '../../src/catalog/index.js'
-import { createHttpClient, createSimpleDataProvider } from '../../src/core/index.js'
-import { createLumi, formatAgentStream, validateDocument } from '../../src/index.js'
-import { useAgentChat } from '../../src/react/agent.js'
-import { LumiProvider, lumiRegistry } from '../../src/react/index.js'
+import { LumiAdminShellProvider } from '../../src/react/components/ShellContext.js'
+import { LumiAgentPanelInner } from '../../src/react/pages/LumiAgentPanelInner.js'
 
 const catalog = defineCatalog(schema, {
   components: { ...uiComponentDefinitions, ...lumiComponentDefinitions },
@@ -154,6 +163,137 @@ it('agent endpoint should join a relative API root exactly once', async () => {
   }
   finally {
     await act(async () => root.unmount())
+    client.clear()
+  }
+})
+
+it('opens the latest session by default and stays empty after clicking New', async () => {
+  const getList = vi.fn().mockResolvedValue({
+    data: [
+      { id: 'latest-1', title: 'Most recent chat' },
+      { id: 'older-2', title: 'Older chat' },
+    ],
+    total: 2,
+  })
+  const getOne = vi.fn().mockResolvedValue({
+    data: {
+      id: 'latest-1',
+      title: 'Most recent chat',
+      messages: [
+        { id: 'u1', role: 'user', parts: [{ type: 'text', text: 'Previous question' }] },
+        { id: 'a1', role: 'assistant', parts: [{ type: 'text', text: 'Previous answer' }] },
+      ],
+    },
+  })
+  const context = createLumi({
+    dataProvider: {
+      getList,
+      getOne,
+      create: vi.fn(),
+      update: vi.fn(),
+      deleteOne: vi.fn(),
+    },
+  })
+  const client = new QueryClient()
+
+  const container = document.createElement('div')
+  document.body.appendChild(container)
+  const root = createRoot(container)
+  roots.push(root)
+  try {
+    await act(async () => {
+      root.render(
+        <MemoryRouter initialEntries={['/ai/assistants']}>
+          <LumiProvider context={context} queryClient={client} registry={registry}>
+            <LumiAdminShellProvider app={{ id: 'test', title: 'Admin' }} menu={[]} context={context}>
+              <LumiAgentPanelInner endpoint="/api/admin/ai/chat" />
+            </LumiAdminShellProvider>
+          </LumiProvider>
+        </MemoryRouter>,
+      )
+    })
+    await act(async () => {
+      await new Promise(resolve => setTimeout(resolve, 20))
+    })
+    expect(getOne).toHaveBeenCalledWith(expect.objectContaining({ resource: 'agent-sessions', id: 'latest-1' }))
+    expect(container.textContent).toContain('Previous answer')
+    // Current page is rendered as an @tag chip in the composer, without a separate top viewing bar.
+    expect(container.querySelector('[data-slot="context-viewing"]')).toBeNull()
+    expect(container.querySelector('[data-slot="prompt-input"] [data-slot="context-chip"]')?.textContent).toContain('@Admin')
+
+    const newBtn = container.querySelector<HTMLButtonElement>('button[aria-label="New conversation"]')!
+    expect(newBtn).toBeTruthy()
+    await act(async () => {
+      newBtn.click()
+      await new Promise(resolve => setTimeout(resolve, 20))
+    })
+    expect(container.textContent).not.toContain('Previous answer')
+    expect(getOne).toHaveBeenCalledTimes(1)
+  }
+  finally {
+    container.remove()
+    client.clear()
+  }
+})
+
+it('populates the @ mention picker with admin menu pages and merges extra mention tabs', async () => {
+  const context = createLumi({
+    dataProvider: {
+      getList: vi.fn().mockResolvedValue({ data: [], total: 0 }),
+      getOne: vi.fn(),
+      create: vi.fn(),
+      update: vi.fn(),
+      deleteOne: vi.fn(),
+    },
+  })
+  const client = new QueryClient()
+  const container = document.createElement('div')
+  document.body.appendChild(container)
+  const root = createRoot(container)
+  roots.push(root)
+  try {
+    await act(async () => {
+      root.render(
+        <MemoryRouter initialEntries={['/ai/assistants']}>
+          <LumiProvider context={context} queryClient={client} registry={registry}>
+            <LumiAdminShellProvider
+              app={{ id: 'test', title: 'Admin' }}
+              menu={[
+                { type: 'page', name: 'ai.assistants', label: 'Assistants', path: '/ai/assistants' },
+                { type: 'page', name: 'system.settings', label: 'Settings', path: '/system/settings' },
+              ]}
+              context={context}
+            >
+              <LumiAgentPanelInner
+                endpoint="/api/admin/ai/chat"
+                mentions={{
+                  types: [{ value: 'users', label: 'Users' }],
+                  options: [{ value: 42, label: 'Alice', type: 'users' }],
+                }}
+              />
+            </LumiAdminShellProvider>
+          </LumiProvider>
+        </MemoryRouter>,
+      )
+    })
+    await act(async () => {
+      await new Promise(resolve => setTimeout(resolve, 20))
+    })
+    const mentionBtn = container.querySelector<HTMLButtonElement>('button[aria-label="Reference a page or record"]')
+    expect(mentionBtn).toBeTruthy()
+    await act(async () => {
+      mentionBtn!.click()
+      await new Promise(resolve => setTimeout(resolve, 20))
+    })
+    const picker = document.querySelector('[data-slot="prompt-mention"]')
+    expect(picker).toBeTruthy()
+    const tabs = Array.from(picker!.querySelectorAll('[role="tab"]')).map(el => el.textContent)
+    expect(tabs).toEqual(['Pages', 'Users'])
+    const options = Array.from(picker!.querySelectorAll('[role="option"]')).map(el => el.textContent)
+    expect(options.some(text => text?.includes('Settings'))).toBe(true)
+  }
+  finally {
+    container.remove()
     client.clear()
   }
 })

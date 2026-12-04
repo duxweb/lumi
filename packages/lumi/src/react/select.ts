@@ -33,6 +33,8 @@ export interface UseSelectOptions {
   avatarField?: string
   /** A field holding the option's picture. */
   imageField?: string
+  /** A field holding nested child rows on a tree resource; flattened in depth-first order. */
+  childrenField?: string
   /** The field a search filters with `like`; without it there is no server search. */
   searchField?: string
   /** Fields of `deps` whose values filter the options with `eq`, e.g. the city list by `province`. */
@@ -142,7 +144,7 @@ export function useSelect(input: UseSelectOptions): UseSelectResult {
   const known = useRef({ target: '', options: new Map<string, Option>() })
   const enabled = options.enabled ?? true
   const deps = options.deps ?? internalDeps
-  const { labelField, valueField, descriptionField, avatarField, imageField } = source
+  const { labelField, valueField, descriptionField, avatarField, imageField, childrenField } = source
   const lumi = useLumi()
   // Labels learnt for one tenant or session are not another's.
   const target = `${lumi.tenantProvider?.get() ?? ''}:${sessionVersion(lumi)}:${source.dataProviderName ?? ''}:${source.resource}:${valueField ?? 'id'}`
@@ -170,16 +172,27 @@ export function useSelect(input: UseSelectOptions): UseSelectResult {
   const listOptions = useMemo(() => {
     const fields = { labelField, valueField, descriptionField, avatarField, imageField }
     const byValue = new Map<string, Option>()
-    for (const page of list.data?.pages ?? []) {
-      for (const row of page.data) {
+    const seen = new Set<unknown>()
+    const visit = (rows: readonly Record<string, unknown>[]): void => {
+      for (const row of rows) {
+        if (seen.has(row))
+          continue
+        seen.add(row)
         const option = rowToOption(row, fields)
         byValue.set(String(option.value), option)
+        if (childrenField) {
+          const children = row[childrenField]
+          if (Array.isArray(children) && children.length > 0)
+            visit(children as Record<string, unknown>[])
+        }
       }
     }
+    for (const page of list.data?.pages ?? [])
+      visit(page.data)
     for (const [key, option] of byValue)
       known.current.options.set(key, option)
     return [...byValue.values()]
-  }, [list.data, labelField, valueField, descriptionField, avatarField, imageField])
+  }, [list.data, labelField, valueField, descriptionField, avatarField, imageField, childrenField])
 
   // Only ids with no known label are fetched, so picking a loaded row costs no request.
   const ids = selectedIds(options.selected)

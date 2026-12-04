@@ -1,0 +1,98 @@
+/*
+ * FilePicker: the library modal and its form entry. The default chrome is a
+ * toolbar (upload, kind dropdown, search capped at 16rem, close) over a 1px
+ * rule, then a folder tree beside the current folder's tiles, each scrolling on
+ * its own above a fixed footer. Without folders the tiles take the full width.
+ * The headless chrome is a bare frame the content slot lays out itself.
+ */
+
+/* Headless dialogs hand the whole surface to the body: one track, no bands. */
+[data-slot="dialog-content"][data-chrome="headless"] { grid-template-rows: minmax(0, 1fr); width: var(--lumi-ui-dialog-max); }
+.lumi-dialog-headless { display: flex; min-height: 0; flex-direction: column; overflow: hidden; border-radius: inherit; }
+.lumi-dialog-headless > .lumi-file-picker__frame { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+.lumi-file-picker__frame { --lumi-file-picker-rule: color-mix(in oklab, var(--border) 70%, transparent); display: flex; min-width: 0; flex-direction: column; }
+.lumi-file-picker__toolbar { display: flex; flex: none; align-items: flex-start; gap: var(--lumi-space-2); padding: var(--lumi-space-3) var(--lumi-surface-padding); border-bottom: 1px solid var(--lumi-file-picker-rule); background: var(--popover); }
+.lumi-file-picker__controls { display: flex; min-width: 0; flex: 1; flex-wrap: wrap; align-items: center; gap: var(--lumi-space-2); }
+.lumi-file-picker__controls > .lumi-panel-search.lumi-file-picker__search { min-width: 0; flex: 1 1 10rem; max-width: 16rem; margin: 0; }
+.lumi-file-picker__kind { width: 9rem; max-width: 100%; flex: none; }
+.lumi-file-picker__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--lumi-space-2); }
+.lumi-file-picker__close { margin-inline-start: auto; flex: none; }
+.lumi-file-picker__frame > [data-slot="dialog-footer"] { flex: none; }
+/* The panes share a fixed track the dialog's max height can shrink, so neither pane's content resizes the dialog. */
+.lumi-file-picker__main { display: flex; min-height: 0; flex: 1 1 32rem; flex-direction: column; }
+.lumi-file-picker__main[data-layout="split"] { display: grid; grid-template-columns: minmax(12rem, 15rem) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+.lumi-file-picker__scroller { min-height: 0; flex: 1 1 auto; }
+.lumi-file-picker__body { min-height: 15rem; padding: var(--lumi-space-3) var(--lumi-surface-padding) var(--lumi-surface-padding); }
+.lumi-file-picker__aside { display: flex; min-width: 0; min-height: 0; flex-direction: column; border-inline-end: 1px solid var(--lumi-file-picker-rule); }
+.lumi-file-picker__aside-scroll { min-height: 0; flex: 1 1 auto; }
+.lumi-file-picker__tree { padding: var(--lumi-space-2); }
+.lumi-file-picker__aside .lumi-tree__status { justify-content: flex-start; padding-inline: var(--lumi-space-2); }
+/* Below 40rem the tree folds into a disclosure that names the current folder. */
+.lumi-file-picker__tree-toggle { display: none; }
+.lumi-file-picker__tree-current { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lumi-file-picker__tree-toggle > svg { width: 1rem; height: 1rem; flex: none; color: var(--muted-foreground); }
+.lumi-file-picker__tree-toggle > svg:last-child { width: .875rem; height: .875rem; margin-inline-start: auto; transition: transform 150ms ease; }
+.lumi-file-picker__tree-toggle > svg[data-open] { transform: rotate(90deg); }
+.lumi-file-picker__count { color: var(--muted-foreground); font-size: var(--lumi-fs-label); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Headless hosts: the kind dropdown over the same folder tree. */
+.lumi-file-picker__navigation { display: flex; min-width: 0; flex-direction: column; gap: var(--lumi-space-2); }
+.lumi-file-picker__navigation > .lumi-file-picker__tree { padding: 0; }
+
+.lumi-file-picker__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: var(--lumi-space-3); outline: none; }
+.lumi-file-picker__tile { position: relative; display: flex; min-width: 0; flex-direction: column; gap: 2px; padding: .375rem; border: 1px solid var(--border); border-radius: var(--lumi-radius-control); background: var(--popover); cursor: pointer; user-select: none; transition: border-color .12s, background-color .12s, box-shadow .12s; }
+.lumi-file-picker__tile:hover { border-color: color-mix(in oklab, var(--foreground) 22%, var(--border)); background: var(--lumi-hover-bg); }
+.lumi-file-picker__tile:focus-visible { outline: 2px solid color-mix(in oklab, var(--ring) 60%, transparent); outline-offset: 1px; }
+/* Selection reads from the tint and the check; the border stays neutral so the focus ring is the only outline. */
+.lumi-file-picker__tile[data-state="selected"] { background: var(--lumi-selected-bg); }
+.lumi-file-picker__tile[aria-disabled="true"] { cursor: not-allowed; }
+.lumi-file-picker__tile[aria-disabled="true"]:not([data-status]) { opacity: .5; }
+.lumi-file-picker__tile[data-status="error"] { border-color: color-mix(in oklab, var(--destructive) 45%, var(--border)); }
+
+.lumi-file-picker__media { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; border-radius: calc(var(--lumi-radius-control) - 2px); background: var(--muted); }
+.lumi-file-picker__thumb { display: block; width: 100%; height: 100%; object-fit: cover; }
+.lumi-file-picker__thumb[data-glyph] { display: grid; place-items: center; color: var(--muted-foreground); background: var(--muted); }
+.lumi-file-picker__thumb[data-glyph] svg { width: 1.75rem; height: 1.75rem; }
+.lumi-file-picker__check { position: absolute; top: .375rem; right: .375rem; display: grid; place-items: center; width: 1.25rem; height: 1.25rem; border: 1.5px solid var(--lumi-media-fg); border-radius: var(--lumi-radius-full); background: oklch(0 0 0 / .28); color: transparent; box-shadow: 0 1px 2px oklch(0 0 0 / .25); transition: background-color .12s, border-color .12s; }
+.lumi-file-picker__check svg { width: .75rem; height: .75rem; }
+.lumi-file-picker__tile[data-state="selected"] .lumi-file-picker__check { border-color: var(--brand, var(--primary)); background: var(--brand, var(--primary)); color: var(--brand-foreground, var(--primary-foreground)); }
+.lumi-file-picker__tile[data-status] .lumi-file-picker__check { display: none; }
+.lumi-file-picker__overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--lumi-space-1); padding: var(--lumi-space-2); background: color-mix(in oklab, var(--popover) 78%, transparent); color: var(--foreground); font-size: var(--lumi-fs-label); font-variant-numeric: tabular-nums; text-align: center; }
+.lumi-file-picker__overlay[data-tone="danger"] { color: var(--lumi-text-danger, var(--destructive)); }
+.lumi-file-picker__overlay svg { width: 1.125rem; height: 1.125rem; }
+.lumi-file-picker__name { overflow: hidden; margin-top: var(--lumi-space-1); padding-inline: 2px; font-size: var(--lumi-fs-control); line-height: 1.35; text-overflow: ellipsis; white-space: nowrap; }
+.lumi-file-picker__meta { padding-inline: 2px; color: var(--muted-foreground); font-size: var(--lumi-fs-label); line-height: 1.35; font-variant-numeric: tabular-nums; }
+.lumi-file-picker__tile[data-status="error"] .lumi-file-picker__meta { color: var(--lumi-text-danger, var(--destructive)); }
+.lumi-file-picker__dismiss { position: absolute; top: .375rem; right: .375rem; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: var(--lumi-radius-item); background: var(--popover); color: var(--muted-foreground); box-shadow: 0 0 0 1px var(--border); cursor: pointer; }
+.lumi-file-picker__dismiss:hover { color: var(--foreground); }
+.lumi-file-picker__dismiss:focus-visible { outline: 2px solid color-mix(in oklab, var(--ring) 60%, transparent); outline-offset: 1px; }
+.lumi-file-picker__dismiss svg { width: .875rem; height: .875rem; }
+
+/* The form entry: chosen files as compact rows, then the entry button. */
+.lumi-file-picker-field { display: flex; min-width: 0; flex-direction: column; gap: var(--lumi-space-2); }
+.lumi-file-picker-field__list { display: grid; gap: .375rem; margin: 0; padding: 0; list-style: none; }
+.lumi-file-picker-field__item { display: flex; min-width: 0; align-items: center; gap: var(--lumi-space-2); padding: .375rem .375rem .375rem var(--lumi-space-2); border: 1px solid var(--border); border-radius: var(--lumi-radius-control); }
+.lumi-file-picker-field__thumb { flex: none; width: 2.25rem; height: 2.25rem; border-radius: calc(var(--lumi-radius-control) - 2px); overflow: hidden; }
+.lumi-file-picker-field__thumb[data-glyph] svg { width: 1.125rem; height: 1.125rem; }
+.lumi-file-picker-field__text { display: flex; min-width: 0; flex: 1; flex-direction: column; }
+.lumi-file-picker-field__name { overflow: hidden; font-size: var(--lumi-fs-control); text-overflow: ellipsis; white-space: nowrap; }
+.lumi-file-picker-field__meta { color: var(--muted-foreground); font-size: var(--lumi-fs-label); font-variant-numeric: tabular-nums; }
+.lumi-file-picker-field__entry { display: flex; flex-wrap: wrap; align-items: center; gap: var(--lumi-space-2) var(--lumi-space-3); }
+.lumi-file-picker-field__hint { color: var(--muted-foreground); font-size: var(--lumi-fs-caption); font-variant-numeric: tabular-nums; }
+.lumi-file-picker-field[data-invalid] .lumi-file-picker-field__item { border-color: var(--destructive); }
+.lumi-file-picker-field[data-disabled] .lumi-file-picker-field__item { opacity: .6; }
+
+@media (max-width: 40rem) {
+  .lumi-file-picker__grid { grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); gap: var(--lumi-space-2); }
+  .lumi-file-picker__controls > .lumi-panel-search.lumi-file-picker__search { flex-basis: 100%; }
+  .lumi-file-picker__kind { flex: 1 1 7rem; max-width: 9rem; }
+  .lumi-file-picker__main[data-layout="split"] { display: flex; flex-direction: column; }
+  .lumi-file-picker__tree-toggle { display: flex; flex: none; justify-content: flex-start; gap: var(--lumi-space-2); margin: var(--lumi-space-2) var(--lumi-surface-padding) 0; padding-inline: var(--lumi-space-2); }
+  .lumi-file-picker__aside { display: none; max-height: 14rem; flex: none; margin: var(--lumi-space-1) var(--lumi-surface-padding) 0; border: 1px solid var(--lumi-file-picker-rule); border-radius: var(--lumi-radius-control); }
+  .lumi-file-picker__aside[data-open] { display: flex; }
+  .lumi-file-picker__tree { padding: var(--lumi-space-1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lumi-file-picker__tile, .lumi-file-picker__check, .lumi-file-picker__tree-toggle > svg { transition: none; }
+}

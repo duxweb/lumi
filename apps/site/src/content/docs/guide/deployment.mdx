@@ -1,9 +1,9 @@
 ---
 title: "部署"
-description: "Lumi 后台的部署方式：静态文件加后端接口，前端地址回退、子路径、跨域、版本固定和缓存。"
+description: "Lumi 后台的部署方式：静态文件加后端接口，前端地址回退、子路径、跨域、CDN 选择（含国内）、版本固定和自托管。"
 ---
 
-部署的东西只有两类：静态文件（`index.html` 和各个 JSON），以及后端接口。前端脚本来自 CDN，不用构建。
+部署的东西只有两类：静态文件（`index.html` 和各个 JSON），以及后端接口。前端脚本来自 CDN 或你自己的服务器，不用构建。
 
 ## 地址回退
 
@@ -36,16 +36,50 @@ cookie 模式（`auth.mode: "cookie"`）下请求带 `credentials: 'include'`，
 
 页面、菜单、主题都是 JSON，后端可以从数据库生成，改完刷新就生效。只有新增自定义组件时才需要改[扩展模块](/guide/extend-components/)。
 
-## 固定版本
+## 选择 CDN
 
-CDN 地址里写具体版本号，如 `@duxweb/lumi-admin@0.1.0`，升级时改这一处。也可以把 `dist/base` 目录拷到自己的服务器上，不依赖外部 CDN：
+预构建的脚本和样式在 npm 包 `@duxweb/lumi-admin` 的 `dist/base` 目录里，任何能按路径读取 npm 包文件的 CDN 都能用。下面几个地址内容相同，只是域名不同，样式表和脚本要用同一个：
+
+| CDN | 地址前缀 | 适合 |
+| --- | --- | --- |
+| jsDelivr | `https://cdn.jsdelivr.net/npm/@duxweb/lumi-admin@0.1/dist/base/` | 海外用户 |
+| Zstatic | `https://s4.zstatic.net/npm/@duxweb/lumi-admin@0.1/dist/base/` | 国内用户 |
+| unpkg | `https://unpkg.com/@duxweb/lumi-admin@0.1/dist/base/` | jsDelivr 的备用 |
+
+国内用 Zstatic 时，把 `index.html` 里的两处地址换掉即可：
+
+```html
+<!-- 样式表：换成 Zstatic 的地址 -->
+<link
+  rel="stylesheet"
+  href="https://s4.zstatic.net/npm/@duxweb/lumi-admin@0.1/dist/base/lumi-admin.css"
+/>
+<!-- 脚本：同样换成 Zstatic，data-config 不变 -->
+<script
+  type="module"
+  src="https://s4.zstatic.net/npm/@duxweb/lumi-admin@0.1/dist/base/lumi-admin.js"
+  data-config="/config.json"
+></script>
+```
+
+脚本运行时还会从同一目录按需加载图标、图表等 `chunks/` 文件，它们自动跟随脚本所在的地址，不用另外配置。
+
+npmmirror（淘宝镜像）只对白名单里的包开放文件访问，不能直接当 CDN 用；它适合下面的自托管方式。
+
+## 固定版本与自托管
+
+CDN 地址里的 `@0.1` 会跟随 0.1.x 的补丁版本。要完全固定，写具体版本号，如 `@duxweb/lumi-admin@0.1.0`，升级时改这一处。
+
+内网、离线环境，或者不想依赖外部 CDN 时，把 `dist/base` 目录放到自己的服务器上。国内下载可以走 npmmirror：
 
 ```sh
-# 下载这个版本的包
-npm pack @duxweb/lumi-admin@0.1.0
+# 下载这个版本的包（国内用 npmmirror，海外可以去掉 --registry）
+npm pack @duxweb/lumi-admin@0.1.0 --registry=https://registry.npmmirror.com
 # 只解出预构建的脚本和样式：package/dist/base
 tar -xzf duxweb-lumi-admin-0.1.0.tgz package/dist/base
 ```
+
+把 `package/dist/base` 整个目录（包括 `chunks/`）拷到静态目录，比如 `public/lumi/`，`index.html` 里改成 `/lumi/lumi-admin.css` 和 `/lumi/lumi-admin.js`。
 
 ## 上线前
 

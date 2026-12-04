@@ -72,12 +72,12 @@ export function LumiAuthLayout(props: LumiAuthLayoutProps): ReactElement {
   const ids = useId()
   const heroId = `${ids}-hero`
   const title = props.title ?? t('lumi.admin.title', 'Lumi Admin')
-  const heroTitle = props.heroTitle ?? t('lumi.login.heroTitle', 'Management made simple and efficient.')
+  const heroTitle = props.heroTitle ?? t('lumi.login.heroTitle', 'Management made simple')
   const highlight = props.heroHighlight ?? (props.heroTitle === undefined ? t('lumi.login.heroHighlight', 'simple and efficient') : undefined)
   const features = props.features ?? [
-    { icon: 'layout-dashboard', title: t('lumi.login.feature1Title', 'Everything at a glance'), description: t('lumi.login.feature1Copy', 'Key figures and to-dos together on one dashboard.') },
-    { icon: 'shield', title: t('lumi.login.feature2Title', 'Secure access'), description: t('lumi.login.feature2Copy', 'Roles and permissions decide what each person can see and do.') },
-    { icon: 'languages', title: t('lumi.login.feature3Title', 'Works your way'), description: t('lumi.login.feature3Copy', 'Switch language and light or dark mode at any time.') },
+    { icon: 'layout-dashboard', title: t('lumi.login.feature1Title', 'Everything at a glance'), description: t('lumi.login.feature1Copy', 'Key figures and to-dos on one dashboard') },
+    { icon: 'shield', title: t('lumi.login.feature2Title', 'Secure access'), description: t('lumi.login.feature2Copy', 'Roles decide what each person can see and do') },
+    { icon: 'languages', title: t('lumi.login.feature3Title', 'Works your way'), description: t('lumi.login.feature3Copy', 'Switch language and theme any time') },
   ]
   const copyright = props.copyright ?? `© ${new Date().getFullYear()} ${title}`
   const showLocales = (props.locales?.length ?? 0) > 1
@@ -121,7 +121,7 @@ export function LumiAuthLayout(props: LumiAuthLayoutProps): ReactElement {
         <aside className="lumi-auth__hero" aria-labelledby={heroId}>
           {props.badge ? <span className="lumi-auth__badge">{props.badge}</span> : null}
           <h2 id={heroId}><Highlighted text={heroTitle} phrase={highlight} /></h2>
-          <p className="lumi-auth__lead">{props.heroDescription ?? t('lumi.login.heroCopy', 'Data, workflows and permissions in one place, so the team’s everyday work stays clear and organised.')}</p>
+          <p className="lumi-auth__lead">{props.heroDescription ?? t('lumi.login.heroCopy', 'Data, workflows and permissions in one place')}</p>
           {features.length > 0
             ? (
                 <ul className="lumi-auth__features" aria-label={t('lumi.login.features', 'Features')}>

@@ -58,6 +58,8 @@ Load the bundled script and stylesheet from your backend's HTML page:
 ></script>
 ```
 
+In mainland China, replace `https://cdn.jsdelivr.net/npm/` with `https://s4.zstatic.net/npm/` ([Zstatic](https://s4.zstatic.net)) in both URLs. For intranet or offline deployments, download the package (through npmmirror if needed) and serve `dist/base` yourself; see the [deployment guide](https://duxweb.github.io/lumi/guide/deployment/).
+
 `config.json` connects the backend and manifest. The manifest defines menus and routes; routes load page Specs from JSON files or endpoints. The base includes React and the Lumi packages, so this path needs no Node.js installation or frontend build.
 
 Follow the [complete quick start](https://duxweb.github.io/lumi/guide/getting-started/) for the four files and login endpoints. See the [backend contract](https://duxweb.github.io/lumi/guide/backend/) to connect your data API, and the [base example](./examples/base-admin/) for extension modules.

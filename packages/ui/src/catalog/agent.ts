@@ -399,6 +399,8 @@ export const agentDefinitions = {
         parts: z.array(agentMessagePartSchema),
         status: z.enum(['streaming', 'done', 'error']).optional(),
         errorText: z.string().optional(),
+        /** When the message was written, ISO 8601; shown at the end of its actions. */
+        createdAt: z.string().optional(),
         feedback: z.enum(['up', 'down']).nullable().optional(),
         suggestions: z.array(agentSuggestionSchema).optional(),
         /** Message actions under an assistant answer; defaults to all three. Use `[]` for none. */

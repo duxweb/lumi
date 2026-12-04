@@ -42,6 +42,20 @@ export const filterFieldSchema = z.strictObject({
   presets: z.array(filterDatePresetSchema).optional(),
   placeholder: z.string().optional(),
   primary: z.boolean().optional(),
+  /**
+   * Loads `options` from a resource, e.g. roles as `{ resource: 'roles', labelField: 'name' }`,
+   * or from a dictionary by code, e.g. `{ dictionary: 'crm.customer_source' }`; a host with data access resolves it.
+   */
+  source: z.union([
+    z.strictObject({
+      resource: z.string().min(1),
+      labelField: z.string().optional(),
+      valueField: z.string().optional(),
+      childrenField: z.string().optional(),
+      pageSize: z.number().int().positive().optional(),
+    }),
+    z.strictObject({ dictionary: z.string().min(1) }),
+  ]).optional(),
 })
 export type FilterFieldDef = z.infer<typeof filterFieldSchema>
 export const namedFilterPresetSchema = z.strictObject({ name: z.string(), label: z.string(), count: z.number().optional(), conditions: z.array(z.strictObject({ field: z.string(), op: z.enum(FILTER_OPERATORS), value: z.unknown() })) })

@@ -10,6 +10,7 @@
 
 /** `ask` waits for the reader before anything that changes data; `auto` acts at once. */
 import type { AgentChatContextItem } from './merge.js'
+import { record } from '../record.js'
 
 export type AgentApprovalMode = 'ask' | 'auto'
 
@@ -174,10 +175,6 @@ const MAX_ITEMS = 10
 const MAX_TEXT = 300
 const MAX_DEPTH = 6
 
-function record(value: unknown): Record<string, unknown> | undefined {
-  return typeof value === 'object' && value !== null && !Array.isArray(value) ? value as Record<string, unknown> : undefined
-}
-
 function storage(): { getItem: (key: string) => string | null, setItem: (key: string, value: string) => void } | undefined {
   try {
     return (globalThis as { localStorage?: { getItem: (key: string) => string | null, setItem: (key: string, value: string) => void } }).localStorage
@@ -282,8 +279,15 @@ export function describeAgentElements(spec: AgentPageSpec, translate?: AgentBrid
       if (typeof path === 'string')
         bind[name] = path
     }
-    if (typeof props.statePath === 'string' && props.statePath.startsWith('/'))
+    if (typeof props.statePath === 'string' && props.statePath.startsWith('/')) {
       bind.statePath = props.statePath
+      if (Array.isArray(props.filterFields) && props.filterFields.length)
+        bind.filters = `${props.statePath}/filters`
+      if (Array.isArray(props.views) && props.views.length)
+        bind.view = `${props.statePath}/view`
+      if (element.type === 'ListPage' && props.search !== false)
+        bind.keyword = `${props.statePath}/keyword`
+    }
     const all = Object.keys(element.on ?? {})
     const light = (event: string): boolean => {
       const actions = eventActions(spec, id, event)
@@ -313,6 +317,38 @@ export function describeAgentElements(spec: AgentPageSpec, translate?: AgentBrid
         const entry = record(field)
         return typeof entry?.field === 'string' ? [{ field: entry.field, label: text(entry.label), widget: entry.widget }] : []
       })
+    }
+    if (Array.isArray(props.filterFields) && props.filterFields.length) {
+      info.filterFields = props.filterFields.flatMap((field) => {
+        const entry = record(field)
+        if (typeof entry?.field !== 'string')
+          return []
+        const source = record(entry.source)
+        const options = Array.isArray(entry.options)
+          ? entry.options.flatMap((option) => {
+              const item = record(option)
+              return item && 'value' in item ? [{ value: item.value, label: text(item.label) ?? String(item.value) }] : []
+            })
+          : undefined
+        return [{
+          field: entry.field,
+          ...(text(entry.label) ? { label: text(entry.label) } : {}),
+          ...(typeof entry.widget === 'string' ? { widget: entry.widget } : {}),
+          ...(typeof source?.resource === 'string' ? { resource: source.resource } : {}),
+          ...(typeof source?.dictionary === 'string' ? { dictionary: source.dictionary } : {}),
+          ...(options?.length ? { options } : {}),
+        }]
+      })
+    }
+    if (Array.isArray(props.views) && props.views.length) {
+      info.views = props.views.flatMap((view) => {
+        const entry = record(view)
+        return typeof entry?.name === 'string' ? [{ name: entry.name, ...(text(entry.label) ? { label: text(entry.label) } : {}) }] : []
+      })
+    }
+    if (element.type === 'ListPage' && props.search !== false) {
+      const searchObj = record(props.search)
+      info.searchField = typeof searchObj?.field === 'string' ? searchObj.field : 'keyword'
     }
     elements.push({
       id,

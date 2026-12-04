@@ -32,6 +32,9 @@ catalog:
   '@codemirror/state': ^6.7.6
   '@codemirror/streamparser': ^6.0.0
   '@codemirror/view': ^6.43.15
+  '@dnd-kit/core': ^6.3.1
+  '@dnd-kit/sortable': ^10.0.0
+  '@dnd-kit/utilities': ^3.2.2
   '@hugeicons/core-free-icons': ^4.3.0
   '@hugeicons/react': ^1.1.10
   '@inquirer/prompts': ^8.5.2
@@ -60,6 +63,7 @@ catalog:
   ajv: ^8.20.0
   ajv-formats: ^3.0.1
   astro: ^7.0.7
+  boring-avatars: ^2.0.4
   class-variance-authority: ^0.7.1
   clsx: ^2.1.1
   commander: ^15.0.0
@@ -68,6 +72,9 @@ catalog:
   eslint: ^10.2.0
   jsdom: ^29.1.1
   kolorist: ^1.8.0
+  open-bot-avatar: 0.2.0
+  overlayscrollbars: ^2.17.1
+  overlayscrollbars-react: ^0.5.8
   prettier: ^3.9.5
   publint: ^0.3.17
   radix-ui: ^1.6.7

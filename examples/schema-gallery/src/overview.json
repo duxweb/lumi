@@ -3352,6 +3352,35 @@
       }
     },
     {
+      "name": "Heatmap",
+      "package": "@duxweb/lumi-admin",
+      "category": "display",
+      "description": "Density grid for calendar activity or weekday-by-hour distributions",
+      "href": "/ui/stats",
+      "scale": 0.85,
+      "spec": {
+        "root": "heatmap",
+        "elements": {
+          "heatmap": {
+            "type": "Heatmap",
+            "props": {
+              "ariaLabel": "Weekly activity",
+              "rows": ["Mon", "Tue", "Wed"],
+              "columns": ["00", "06", "12", "18"],
+              "cells": [
+                { "row": 0, "col": 0, "value": 1 },
+                { "row": 0, "col": 1, "value": 4 },
+                { "row": 0, "col": 2, "value": 9 },
+                { "row": 1, "col": 2, "value": 6 },
+                { "row": 2, "col": 3, "value": 12 }
+              ]
+            },
+            "children": []
+          }
+        }
+      }
+    },
+    {
       "name": "MatrixChart",
       "package": "@duxweb/lumi-admin",
       "category": "display",
@@ -5162,6 +5191,46 @@
             "type": "Icon",
             "props": {
               "name": "settings"
+            },
+            "children": []
+          }
+        }
+      }
+    },
+    {
+      "name": "AvatarPicker",
+      "package": "@duxweb/lumi-ui",
+      "category": "elements",
+      "description": "Picks a generated avatar from a row of choices or draws a new set",
+      "href": "/forms/controls-plus#avatar-picker",
+      "spec": {
+        "root": "picker",
+        "elements": {
+          "picker": {
+            "type": "AvatarPicker",
+            "props": {
+              "seed": "Ada Lovelace",
+              "ariaLabel": "Profile avatar"
+            },
+            "children": []
+          }
+        }
+      }
+    },
+    {
+      "name": "InlineEdit",
+      "package": "@duxweb/lumi-ui",
+      "category": "elements",
+      "description": "Click-to-edit value overlaying text, number, select, or custom controls without shifting layout",
+      "href": "/forms/elements",
+      "spec": {
+        "root": "inline",
+        "elements": {
+          "inline": {
+            "type": "InlineEdit",
+            "props": {
+              "value": "Headquarters",
+              "ariaLabel": "Department name"
             },
             "children": []
           }

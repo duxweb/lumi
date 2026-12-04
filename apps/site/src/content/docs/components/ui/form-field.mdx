@@ -35,6 +35,7 @@ description: "一个带标签的字段：根据 fieldType 或 widget 选择控�
 | `name`（必填） | 字段名，表单提交时作为这个值的键。 | `string` |  |
 | `label` | 字段标签。 | `string` |  |
 | `fieldType` | 数据类型。不填 `widget` 时据此选控件：`date` 用日期选择，`enum` 用下拉，`boolean` 用开关。 | `"string" \| "number" \| "boolean" \| "text" \| "date" \| "datetime" \| "time" \| "dateRange" \| "enum" \| "enumMulti" \| "relation" \| "relationMulti" \| "file" \| "richtext" \| "json" \| "color" \| "custom"` | `"string"` |
+| `type` | 传给 Input 的原生输入类型，如 `email`。 | `string` |  |
 | `widget` | 指定控件，覆盖按 `fieldType` 自动选的那个。 | `"Input" \| "Textarea" \| "NumberInput" \| "Select" \| "MultiSelect" \| "Checkbox" \| "CheckboxGroup" \| "RadioGroup" \| "Switch" \| "DatePicker" \| "TimePicker" \| "DateTimePicker" \| "DateRangePicker" \| "Cascader" \| "Upload" \| "TagsInput"` |  |
 | `required` | 显示必填标记，并在提交时检查非空。 | `boolean` | `false` |
 | `error` | 错误提示文字，显示在控件下方。 | `string` |  |
@@ -46,7 +47,6 @@ description: "一个带标签的字段：根据 fieldType 或 widget 选择控�
 | `multiple` | 允许选择多个。 | `boolean` | `false` |
 | `filterable` | 在下拉面板里显示搜索框，按标签过滤选项。 | `boolean` | `false` |
 | `clearable` | 有值时显示清除按钮。 | `boolean` | `false` |
-| `type` | 传给 Input 的原生输入类型，如 `email`。 | `string` |  |
 | `mask` | `Input` 控件的输入格式，同 Input 的 `mask`。 | `string` |  |
 | `unmask` | 配合 `mask`，值只保留用户输入的字符。 | `boolean` | `false` |
 | `loading` | 为 true 时显示加载状态，并暂停交互。 | `boolean` | `false` |

@@ -6,10 +6,13 @@ import type { LumiJsonLoader, LumiLoadOptions } from '../loader.js'
 import type { LumiProviderProps } from './context.js'
 import { createDirectiveRegistry, createStateStore, resolveActionParam } from '@json-render/core'
 import { Renderer, useActions, useStateStore } from '@json-render/react'
+import { useQueryClient } from '@tanstack/react-query'
 import { createContext, useContext, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { createCanDirective, resolveSpecAccess } from '../core/can-directive.js'
 import { withPageTranslations } from '../core/providers/i18n.js'
 import { createTranslateDirective } from '../core/translate-directive.js'
 import { createSpecLoader, LumiLoadError } from '../loader.js'
+import { useAccessCheck } from './access.js'
 import { LumiProvider, useLumi } from './context.js'
 
 const LumiSpecContext = createContext<Spec | undefined>(undefined)
@@ -25,6 +28,20 @@ export function LumiSpecSource({ spec, children }: PropsWithChildren<{ spec: Spe
  */
 export function useLumiSpec(): Spec | undefined {
   return useContext(LumiSpecContext)
+}
+
+/**
+ * The Spec with each `$can` in an element's `visible` answered for the
+ * signed-in reader, to hand to the native `Renderer`; LumiSpecPage does this
+ * for the pages it loads. It is the same object while no answer changes.
+ */
+export function useSpecAccess(spec: Spec): Spec {
+  const can = useAccessCheck(useLumi(), useQueryClient())
+  return useMemo(() => resolveSpecAccess(spec, can), [spec, can])
+}
+
+function AccessRenderer({ spec, registry }: Pick<Parameters<typeof Renderer>[0], 'registry'> & { spec: Spec }): ReactElement {
+  return <Renderer spec={useSpecAccess(spec)} registry={registry} />
 }
 
 const FLASH_MS = 2400
@@ -59,8 +76,9 @@ function AgentPage({ spec, title }: { spec: Spec, title?: string | undefined }):
   const id = useId()
   const { getSnapshot, set } = useStateStore()
   const { execute } = useActions()
-  const latest = useRef({ getSnapshot, set, execute })
-  latest.current = { getSnapshot, set, execute }
+  const can = useAccessCheck(lumi, useQueryClient())
+  const latest = useRef({ getSnapshot, set, execute, can })
+  latest.current = { getSnapshot, set, execute, can }
   const bridge = lumi.agentBridge
   const i18n = lumi.i18nProvider
   useEffect(() => bridge?.registerPage({
@@ -70,8 +88,11 @@ function AgentPage({ spec, title }: { spec: Spec, title?: string | undefined }):
     getState: () => latest.current.getSnapshot(),
     setState: (path, value) => latest.current.set(path, value),
     async trigger(element, event) {
-      // `$t` in parameters resolves as the renderer resolves it, against the live locale.
-      const directives = createDirectiveRegistry([createTranslateDirective((key, params, fallback) => i18n?.translate(key, params, fallback) ?? fallback ?? key)])
+      // `$t` and `$can` in parameters resolve as the renderer resolves them, against the live locale and session.
+      const directives = createDirectiveRegistry([
+        createTranslateDirective((key, params, fallback) => i18n?.translate(key, params, fallback) ?? fallback ?? key),
+        createCanDirective(params => latest.current.can(params)),
+      ])
       const binding = spec.elements[element]?.on?.[event]
       for (const entry of (Array.isArray(binding) ? binding : binding ? [binding] : []) as ActionBinding[]) {
         // Parameters resolve against the state as it is when the event fires, as the renderer does.
@@ -239,7 +260,7 @@ function SpecContent({
     <LumiSpecSource spec={spec}>
       <LumiProvider {...provider} context={context} store={provider.store ?? store}>
         {agent && <AgentPage spec={spec} title={agentTitle} />}
-        <Renderer spec={spec} registry={provider.registry} />
+        <AccessRenderer spec={spec} registry={provider.registry} />
       </LumiProvider>
     </LumiSpecSource>
   )

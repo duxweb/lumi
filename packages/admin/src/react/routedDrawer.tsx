@@ -352,6 +352,28 @@ export function useAdminDrawerOptional(): AdminDrawerController | null {
   return useContext(AdminDrawerContext)
 }
 
+/** Whether this content renders inside a drawer or modal layer opened with `openDrawer`. */
+export function useInAdminDrawerLayer(): boolean {
+  return useContext(AdminDrawerChromeSetContext) !== null
+}
+
+/**
+ * Like `useAdminDrawerChrome`, but a no-op outside a layer or when `chrome` is
+ * null, so a page usable both full-screen and in a layer can call it always.
+ */
+export function useAdminDrawerChromeOptional(chrome: AdminDrawerChrome | null): void {
+  const setChrome = useContext(AdminDrawerChromeSetContext)
+  const chromeRef = useRef(chrome)
+  chromeRef.current = chrome
+  const revision = chrome?.revision
+  useLayoutEffect(() => {
+    if (!setChrome || revision === undefined)
+      return
+    setChrome(chromeRef.current ?? undefined)
+    return () => setChrome(undefined)
+  }, [revision, setChrome])
+}
+
 /** Lets a routed drawer's content set its title and footer. */
 export function useAdminDrawerChrome(chrome: AdminDrawerChrome): void {
   const setChrome = useContext(AdminDrawerChromeSetContext)

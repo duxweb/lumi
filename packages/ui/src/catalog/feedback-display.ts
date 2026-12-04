@@ -80,6 +80,8 @@ export const feedbackDisplayDefinitions = {
         tone: z.enum(['neutral', 'info', 'success', 'warning', 'danger']).nullish(),
         /** `sm` inside a table, card or panel; `md` for a whole page or region; `xs` one quiet line for dropdowns and narrow columns. */
         size: z.enum(['xs', 'sm', 'md']).nullish(),
+        /** `plain` inside an existing table, card or panel; `dashed` for an empty slot awaiting creation; `card` for a standalone page or section status. */
+        surface: z.enum(['plain', 'dashed', 'card']).nullish(),
       })
       .extend(host),
     slots: ['default'],

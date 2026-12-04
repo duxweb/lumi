@@ -42,7 +42,7 @@ useForm<T extends Record<string, any> = Record<string, any>>(input: UseFormOptio
 | `reset` | `(next?: Partial<T> \| undefined) => void` | 是 | Returns to the initial values, or to `next`. |
 | `setValue` | `(name: string \| keyof T, value: unknown) => void` | 是 | Sets one field; `name` may be a dotted path such as `items.0.sku`. |
 | `setValues` | `(next: T \| ((current: T) => T)) => void` | 是 | Replaces every value, or derives them from the current ones. |
-| `submit` | `() => Promise<SingleResult<T>>` | 是 | Validates, then saves; rejects when validation fails or the server refuses, with the errors already in `errors`. |
+| `submit` | `(options?: FormValidateOptions) => Promise<SingleResult<T>>` | 是 | Validates, then saves all fields or only `fields`; rejects when validation fails or the server refuses, with the errors already in `errors`. |
 | `validate` | `(options?: FormValidateOptions) => Promise<FormValidationIssue[]>` | 是 | Validates all fields, or only `fields`, without saving; a wizard calls it on "Next". |
 | `values` | `T` | 是 | The current values. |
 | `valuesPath` | `string` | 是 | The page state path the values live at. |

@@ -103,6 +103,11 @@ describe('shadcn renderer adapter', () => {
     )).not.toThrow()
   })
 
+  it('forwards input type through FormField for secrets', () => {
+    const html = renderToStaticMarkup(<LumiFormField name="password" label="Password" type="password" />)
+    expect(html).toMatch(/<input[^>]*type="password"/)
+  })
+
   it('leaves Form validation to field checks instead of browser constraint bubbles', () => {
     expect(renderToStaticMarkup(<LumiForm><LumiFormField name="title" label="Title" required /></LumiForm>)).toMatch(/<form[^>]*novalidate/i)
   })
@@ -126,6 +131,26 @@ describe('shadcn renderer adapter', () => {
     expect(values).toEqual(['Ada'])
     await act(async () => root.unmount())
     container.remove()
+  })
+
+  it('toggles password visibility with the built-in eye button unless revealable is false', async () => {
+    const { container, root } = await mount(<LumiInput type="password" value="sk-secret" ariaLabel="API key" />)
+    const input = container.querySelector<HTMLInputElement>('input')!
+    const toggle = container.querySelector<HTMLButtonElement>('[data-slot="lumi-input-reveal"]')!
+    expect(input.type).toBe('password')
+    expect(toggle.getAttribute('aria-pressed')).toBe('false')
+    await act(async () => toggle.click())
+    expect(input.type).toBe('text')
+    expect(toggle.getAttribute('aria-pressed')).toBe('true')
+    await act(async () => toggle.click())
+    expect(input.type).toBe('password')
+    await act(async () => root.unmount())
+    container.remove()
+
+    const hidden = await mount(<LumiInput type="password" revealable={false} value="sk-secret" ariaLabel="Password" />)
+    expect(hidden.container.querySelector('[data-slot="lumi-input-reveal"]')).toBeNull()
+    await act(async () => hidden.root.unmount())
+    hidden.container.remove()
   })
 
   it('preserves NumberInput uncontrolled defaults, applies precision, and gates textarea auto-resize', async () => {
@@ -324,6 +349,37 @@ describe('shadcn renderer adapter', () => {
     container.remove()
   })
 
+  it('renders card-style switches and regular-weight form field labels', async () => {
+    const changes = vi.fn()
+    const { container, root } = await mount(
+      <LumiForm>
+        <LumiFormField label="Report name">
+          <LumiInput defaultValue="Sales" />
+        </LumiFormField>
+        <LumiSwitch
+          variant="card"
+          icon="check"
+          label="Publish to menu"
+          description="Show in navigation"
+          defaultValue={false}
+          onChange={changes}
+        />
+      </LumiForm>,
+    )
+    const fieldLabel = container.querySelector('[data-slot="field-label"]')!
+    expect(fieldLabel.className).toContain('font-normal')
+    expect(fieldLabel.className).not.toContain('font-medium')
+    const card = container.querySelector<HTMLLabelElement>('label[data-slot="choice-card"]')!
+    expect(card.getAttribute('data-state')).toBe('unchecked')
+    expect(card.textContent).toContain('Publish to menu')
+    expect(card.textContent).toContain('Show in navigation')
+    await act(async () => card.click())
+    expect(changes).toHaveBeenCalledWith(true)
+    expect(card.getAttribute('data-state')).toBe('checked')
+    await act(async () => root.unmount())
+    container.remove()
+  })
+
   it('merges edited uncontrolled form fields over default values on submit', async () => {
     const submitted: Array<Record<string, unknown>> = []
     const { container, root } = await mount(
@@ -469,6 +525,22 @@ describe('shadcn renderer adapter', () => {
     container.remove()
   })
 
+  it('renders tinted icon tiles for entity columns with iconField and colorField', async () => {
+    const { container, root } = await mount(
+      <LumiTable
+        rows={[{ id: 1, name: 'Helper', description: 'Answers questions', icon: 'robotic', color: '#3b82f6' }]}
+        columns={[{ field: 'name', label: 'Name', kind: 'entity', descriptionField: 'description', iconField: 'icon', colorField: 'color' }]}
+      />,
+    )
+    const tile = container.querySelector<HTMLElement>('[data-slot="table-entity-icon"]')!
+    expect(tile).not.toBeNull()
+    expect(tile.style.color).toBe('rgb(59, 130, 246)')
+    expect(tile.style.backgroundColor).toContain('color-mix')
+    expect(container.querySelector('[data-slot="table-entity-name"]')?.textContent).toBe('Helper')
+    await act(async () => root.unmount())
+    container.remove()
+  })
+
   it('keeps sorting and column order controlled by the neutral table contract', async () => {
     const sorts: Array<Array<{ field: string, order: 'asc' | 'desc' }>> = []
     const rows = [{ id: 7, name: 'Ada', status: 'Active' }]
@@ -527,7 +599,7 @@ describe('shadcn renderer adapter', () => {
     const list = renderToStaticMarkup(<LumiDescriptionList items={[{ label: 'Placed', value: '2026-08-10' }, { label: 'Note', value: null }]} />)
     expect(list).toContain('<dt')
     expect(list).toContain('2026-08-10')
-    expect(list).toContain('—')
+    expect(list).toContain('>-<')
     const { container, root } = await mount(
       <LumiTable
         rows={[{ id: 1, item: 'Keyboard' }]}
@@ -658,6 +730,31 @@ describe('shadcn renderer adapter', () => {
     await submit()
     expect(onPageChange).toHaveBeenCalledWith(12)
     expect(document.querySelector('[data-slot="pagination-jump"]')).toBeNull()
+    await act(async () => root.unmount())
+    container.remove()
+  })
+
+  it('keeps a compact position that opens the jump box for narrow strips', async () => {
+    const onPageChange = vi.fn()
+    const { container, root } = await mount(<LumiPagination page={7} pageSize={10} total={130} onPageChange={onPageChange} />)
+    const compact = container.querySelector('[data-slot="pagination-item"][data-compact]')!
+    expect(container.querySelectorAll('[data-slot="pagination-item"][data-range]')).toHaveLength(7)
+    const position = compact.querySelector<HTMLButtonElement>('button[data-slot="pagination-position"]')!
+    expect(position.textContent).toBe('7 / 13')
+    expect(position.disabled).toBe(false)
+    await act(async () => position.click())
+    const field = document.querySelector<HTMLInputElement>('[data-slot="pagination-jump"] input')!
+    expect(document.activeElement).toBe(field)
+    await act(async () => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(field, '11')
+      field.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    await act(async () => field.form!.requestSubmit())
+    expect(onPageChange).toHaveBeenCalledWith(11)
+
+    // A single page has nowhere to jump.
+    await act(async () => root.render(<LumiPagination page={1} pageSize={10} total={4} onPageChange={onPageChange} />))
+    expect(container.querySelector<HTMLButtonElement>('button[data-slot="pagination-position"]')!.disabled).toBe(true)
     await act(async () => root.unmount())
     container.remove()
   })
@@ -957,7 +1054,7 @@ describe('shadcn renderer adapter', () => {
     // hairlines are translucent white. The ramp is seeded from zinc; primary
     // stays the neutral main action while brand carries emphasis and focus.
     expect(css).toMatch(/--card:\s*white;/)
-    expect(css).toContain('--border: oklch(1 0 0 / 10%)')
+    expect(css).toContain('--border: oklch(1 0 0 / 7%)')
     expect(css).toContain('var(--lumi-theme-neutral, oklch(0.552 0.016 285.938))')
     expect(css).toMatch(/--primary: var\(--lumi-theme-primary, color-mix\(in oklab, var\(--lumi-theme-neutral/)
     expect(css).toContain('--brand: var(--lumi-theme-brand, #2d5bff)')
@@ -976,8 +1073,7 @@ describe('shadcn renderer adapter', () => {
     expect(renderToStaticMarkup(<LumiAlert tone="danger" title="Failed" />)).toContain('role="alert"')
     const css = readFileSync(resolve(import.meta.dirname, '../src/style.css'), 'utf8')
     for (const tone of ['neutral', 'primary', 'success', 'warning', 'danger', 'info'])
-      expect(css).toContain(`[data-slot="badge"][data-tone="${tone}"]`)
-    expect(css).toContain('[data-slot="button"][data-tone="warning"]')
+      expect(css).toContain(`:is([data-slot="badge"], [data-slot="tag"], [data-slot="alert"], [data-slot="button"])[data-tone="${tone}"]`)
     expect(css).toContain('@media (pointer: coarse)')
     expect(css).toContain('min-height: var(--lumi-control-touch)')
     expect(css).toContain('@media (prefers-reduced-motion: reduce)')
@@ -1005,9 +1101,10 @@ describe('shadcn renderer adapter', () => {
     )
     const content = document.body.querySelector<HTMLElement>('[data-slot="dialog-content"]')!
     const bands = Array.from(content.children).map(child => child.getAttribute('data-slot'))
-    expect(bands.slice(0, 3)).toEqual(['dialog-header', 'lumi-overlay-body', 'dialog-footer'])
+    // The body band is a scroll area whose scrolling element is the overlay body.
+    expect(bands.slice(0, 3)).toEqual(['dialog-header', 'scroll-area', 'dialog-footer'])
     const body = content.querySelector<HTMLElement>('[data-slot="lumi-overlay-body"]')!
-    expect(body.className).toContain('overflow-y-auto')
+    expect(body.parentElement?.getAttribute('data-slot')).toBe('scroll-area')
     const footer = content.querySelector<HTMLElement>('[data-slot="dialog-footer"]')!
     // The primary commit stays last, so it lands rightmost once the footer justifies to the end.
     expect(Array.from(footer.querySelectorAll('button')).map(button => button.textContent)).toEqual(['Cancel', 'Save'])
@@ -1019,14 +1116,16 @@ describe('shadcn renderer adapter', () => {
       <LumiDrawer open title="Filters" footerEnd={<button type="button">Apply</button>}>Drawer body</LumiDrawer>,
     )
     const drawerContent = document.body.querySelector<HTMLElement>('[data-slot="drawer-content"]')!
-    expect(drawerContent.querySelector('[data-slot="lumi-overlay-body"]')?.className).toContain('flex-1')
+    expect(drawerContent.querySelector('[data-slot="lumi-overlay-body"]')?.parentElement?.className).toContain('flex-1')
     expect(drawerContent.querySelector('[data-slot="drawer-footer"]')?.textContent).toBe('Apply')
     await act(async () => drawer.root.unmount())
     drawer.container.remove()
 
     const css = readFileSync(resolve(import.meta.dirname, '../src/style.css'), 'utf8')
+    const tokens = readFileSync(resolve(import.meta.dirname, '../src/tokens.css'), 'utf8')
     expect(css).toContain('grid-template-rows: auto minmax(0, 1fr) auto;')
-    expect(css).toContain('oklch(0 0 0 / 0.5)')
+    expect(css).toContain('var(--lumi-scrim-backdrop)')
+    expect(tokens).toContain('--lumi-scrim-backdrop: oklch(0 0 0 / 0.5)')
     expect(css).toContain('[data-slot="dialog-footer"]')
     expect(css).toContain('padding: var(--lumi-surface-band) var(--lumi-surface-padding);')
     // sm / md / lg drawers are 384 / 480 / 720 px.
@@ -1117,9 +1216,9 @@ describe('shadcn renderer adapter', () => {
     // Width follows the content between three quarters of the ceiling and the
     // ceiling; a confirmation without a size tops out at 448px.
     expect(css).toContain('width: max-content;')
-    expect(css).toContain('min-width: min(var(--lumi-ui-dialog-max, 28rem) * 0.75, 100% - 2rem);')
+    expect(css).toContain('min-width: min(max(var(--lumi-ui-dialog-min, 24rem), var(--lumi-ui-dialog-max, 28rem) * 0.75), 100% - 2rem);')
     expect(css).toContain('max-width: min(var(--lumi-ui-dialog-max, 28rem), 100% - 2rem);')
-    for (const [size, ceiling] of [['sm', '24rem'], ['md', '32rem'], ['lg', '42rem'], ['xl', '56rem']])
+    for (const [size, ceiling] of [['sm', '26rem'], ['md', '34rem'], ['lg', '42rem'], ['xl', '56rem']])
       expect(css).toContain(`[data-slot="dialog-content"][data-size="${size}"] { --lumi-ui-dialog-max: ${ceiling}; }`)
   })
 

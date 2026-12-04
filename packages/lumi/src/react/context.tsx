@@ -7,9 +7,7 @@ import { registerActionObserver } from '@json-render/core'
 import { JSONUIProvider, useActions, useStateStore } from '@json-render/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useInsertionEffect,
   useMemo,
@@ -19,10 +17,14 @@ import {
 } from 'react'
 import { lumiActionDefinitions } from '../catalog/index.js'
 import { createLumiHandlers } from '../core/actions.js'
+import { createCanDirective } from '../core/can-directive.js'
 import { toastError } from '../core/feedback.js'
 import { createTranslateDirective } from '../core/translate-directive.js'
+import { useAccessCheck } from './access.js'
 import { browserTransferHost } from './browser-files.js'
 import { useDataProviderName } from './data-scope.js'
+import { useLocaleRefresh } from './locale.js'
+import { LumiContextReact, useLumi } from './lumi-context.js'
 import { subscribeToProvider } from './subscribe.js'
 import { useTenantReset } from './tenant.js'
 
@@ -31,8 +33,7 @@ const SCOPED_ACTIONS = new Set(Object.entries(lumiActionDefinitions)
   .filter(([, definition]) => 'dataProviderName' in ((definition.params as { shape?: object }).shape ?? {}))
   .map(([name]) => name))
 
-/** The React context carrying the `LumiContext`; read it with `useLumi`. */
-export const LumiContextReact = createContext<LumiContext | null>(null)
+export { LumiContextReact, useLumi }
 export interface LumiServicesProviderProps extends PropsWithChildren {
   context: LumiContext
   queryClient?: QueryClient
@@ -50,6 +51,7 @@ export function LumiServicesProvider({
     <QueryClientProvider client={client}>
       <LumiContextReact.Provider value={context}>
         <TenantReset client={client} />
+        <LocaleRefresh client={client} />
         {children}
       </LumiContextReact.Provider>
     </QueryClientProvider>
@@ -61,7 +63,7 @@ export interface LumiProviderProps extends JSONUIProviderProps {
   queryClient?: QueryClient
 }
 
-/** The native json-render provider plus Lumi: registers the data actions and the `$t` directive, supplies the query client and reports failed actions. */
+/** The native json-render provider plus Lumi: registers the data actions and the `$t` and `$can` directives, supplies the query client and reports failed actions. */
 export function LumiProvider({
   context,
   queryClient,
@@ -157,13 +159,16 @@ export function LumiProvider({
   const i18n = context.i18nProvider
   const subscribe = useCallback((listener: () => void) => subscribeToProvider(i18n, listener), [i18n])
   const locale = useSyncExternalStore(subscribe, () => i18n?.getLocale() ?? '', () => i18n?.getLocale() ?? '')
+  // `$can` reads the access cache; a new check function on each answer does the same for permissions.
+  const can = useAccessCheck(context, client)
   const directives = useMemo(() => {
     const translate = createTranslateDirective((key, params, fallback) =>
       i18n?.translate(key, params, fallback) ?? fallback ?? key)
     const supplied = native.directives ?? []
-    return supplied.some(directive => directive.name === '$t') ? supplied : [translate, ...supplied]
+    const named = (name: string): boolean => supplied.some(directive => directive.name === name)
+    return [...(named('$t') ? [] : [translate]), ...(named('$can') ? [] : [createCanDirective(can)]), ...supplied]
     // The locale is the reason to rebuild: the translator reads it live.
-  }, [i18n, locale, native.directives])
+  }, [i18n, locale, can, native.directives])
   return (
     <LumiServicesProvider context={context} queryClient={client}>
       <JSONUIProvider {...native} handlers={stableHandlers} directives={directives}>
@@ -179,15 +184,10 @@ function TenantReset({ client }: { client: QueryClient }): null {
   return null
 }
 
-/** The `LumiContext` of the nearest Lumi provider: the data providers, the request client and every other service. */
-export function useLumi(): LumiContext {
-  const context = useContext(LumiContextReact)
-  if (!context) {
-    throw new Error(
-      '[lumi] Data services require LumiServicesProvider or LumiProvider.',
-    )
-  }
-  return context
+/** Refetches data in the new language once the locale changes; see useLocaleRefresh. */
+function LocaleRefresh({ client }: { client: QueryClient }): null {
+  useLocaleRefresh(client)
+  return null
 }
 
 function StateBridge({

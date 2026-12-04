@@ -3,7 +3,7 @@ title: "@duxweb/lumi API"
 description: "@duxweb/lumi 的全部公开方法、类型、参数和返回值。"
 ---
 
-Native json-render integration and data services. 入口：`@duxweb/lumi`、`@duxweb/lumi/catalog`、`@duxweb/lumi/validation-json-schema`。共 529 个公开符号，由 TypeScript 入口自动生成。
+Native json-render integration and data services. 入口：`@duxweb/lumi`、`@duxweb/lumi/catalog`、`@duxweb/lumi/validation-json-schema`。共 562 个公开符号，由 TypeScript 入口自动生成。
 
 ## 函数
 
@@ -185,6 +185,100 @@ buildQueryString(query: Record<string, unknown> | Array<[string, unknown]> | und
 
 返回 `string`。
 
+### canParams
+
+The `{ resource, action }` a `$can` target asks the access provider about.
+
+```typescript
+canParams(target: CanTarget | CanParams): CanParams
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `target` | `string \| { resource: string; action: string; params?: Record<string, unknown> \| undefined; } \| CanParams` | 是 |  |
+
+返回 `CanParams`。
+
+返回结构：
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `action` | `string` | 是 | The action, e.g. `list`, `show`, `create`, `edit`, `delete`, or a name of the app's own. |
+| `params` | `Record<string, unknown> \| undefined` | 否 | Extra conditions for a check on one record, e.g. `{ id: 12 }`. |
+| `resource` | `string` | 是 | The resource asked about, e.g. `orders` or `system/users`. |
+
+### canParams
+
+导入路径：`@duxweb/lumi/catalog`
+
+The `{ resource, action }` a `$can` target asks the access provider about.
+
+```typescript
+canParams(target: CanTarget | CanParams): CanParams
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `target` | `string \| { resource: string; action: string; params?: Record<string, unknown> \| undefined; } \| CanParams` | 是 |  |
+
+返回 `CanParams`。
+
+返回结构：
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `action` | `string` | 是 | The action, e.g. `list`, `show`, `create`, `edit`, `delete`, or a name of the app's own. |
+| `params` | `Record<string, unknown> \| undefined` | 否 | Extra conditions for a check on one record, e.g. `{ id: 12 }`. |
+| `resource` | `string` | 是 | The resource asked about, e.g. `orders` or `system/users`. |
+
+### checkSpecAccess
+
+For validation: the document with each `$can` in `visible` replaced by
+`true`, which upstream's own checks accept, and the checks that are not
+well formed.
+
+```typescript
+checkSpecAccess<T>(document: T): { document: T; issues: CanExpressionIssue[]; }
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `document` | `T` | 是 |  |
+
+返回 `{ document: T; issues: CanExpressionIssue[]; }`。
+
+返回结构：
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `document` | `T` | 是 |  |
+| `issues` | `CanExpressionIssue[]` | 是 |  |
+
+### checkSpecAccess
+
+导入路径：`@duxweb/lumi/catalog`
+
+For validation: the document with each `$can` in `visible` replaced by
+`true`, which upstream's own checks accept, and the checks that are not
+well formed.
+
+```typescript
+checkSpecAccess<T>(document: T): { document: T; issues: CanExpressionIssue[]; }
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `document` | `T` | 是 |  |
+
+返回 `{ document: T; issues: CanExpressionIssue[]; }`。
+
+返回结构：
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `document` | `T` | 是 |  |
+| `issues` | `CanExpressionIssue[]` | 是 |  |
+
 ### compactAgentState
 
 The page state, short enough to send with every message.
@@ -284,6 +378,7 @@ connectTree(Component: ComponentType<any>, config?: ConnectTreeConfig): (context
 | --- | --- | --- | --- |
 | `expanded` | `boolean \| undefined` | 否 | Also binds `expandedValue`, emitting `expandedChange` (Tree). |
 | `itemsProp` | `"options" \| "items" \| undefined` | 否 | The host prop that takes the nodes: `items` (Tree, TreeSelect) or `options` (Cascader, CascaderPanel). |
+| `move` | `boolean \| undefined` | 否 | Also binds `moved`, emitting `move` when a node is dragged to a new place (Tree). |
 
 返回 `(context: BaseComponentProps) => ReactElement`。
 
@@ -425,6 +520,36 @@ createAgentSession(options: AgentChatSessionOptions): AgentChatSession
 | `skip` | `(questionId: string) => Promise<boolean>` | 是 |  |
 | `stop` | `() => void` | 是 |  |
 | `subscribe` | `(listener: () => void) => () => void` | 是 |  |
+
+### createCanDirective
+
+The `$can` directive for prop values, bound to a check; the Lumi provider binds the access provider's answers.
+
+```typescript
+createCanDirective(check: CanCheck): DirectiveDefinition<typeof canExpressionSchema>
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `check` | `CanCheck` | 是 |  |
+
+返回 `DirectiveDefinition<z.ZodObject<{ $can: z.ZodUnion<readonly [z.ZodString, z.ZodObject<{ resource: z.ZodString; action: z.ZodString; params: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnknown>>; }, z.core.$strict>]>; not: z.ZodOptional<...>; }, z.core.$strict>>`。
+
+### createCanDirective
+
+导入路径：`@duxweb/lumi/catalog`
+
+The `$can` directive for prop values, bound to a check; the Lumi provider binds the access provider's answers.
+
+```typescript
+createCanDirective(check: CanCheck): DirectiveDefinition<typeof canExpressionSchema>
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `check` | `CanCheck` | 是 |  |
+
+返回 `DirectiveDefinition<z.ZodObject<{ $can: z.ZodUnion<readonly [z.ZodString, z.ZodObject<{ resource: z.ZodString; action: z.ZodString; params: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnknown>>; }, z.core.$strict>]>; not: z.ZodOptional<...>; }, z.core.$strict>>`。
 
 ### createDataAuditLogProvider
 
@@ -746,6 +871,7 @@ createLumi(config?: LumiConfig): LumiContext
 | `auditLogProvider` | `AuditLogProvider \| undefined` | 否 | Records each accepted write and lists the record history; optional. |
 | `authProvider` | `AuthProvider \| undefined` | 否 | The app's one sign-in session; it also signs every request `http` sends. |
 | `dataProvider` | `DataProvider \| Record<string, DataProvider> \| undefined` | 否 | Pass one for a single data source; pass \{ default: ..., other: ... \} for multiple |
+| `dictionaries` | `DictionaryConfig \| undefined` | 否 | Where dictionary options are read; see `dictionarySourceSchema`. |
 | `env` | `Record<string, string \| number \| boolean \| null> \| undefined` | 否 |  |
 | `http` | `HttpClient \| undefined` | 否 | The client uploads and the agent send through when their data provider has none. Defaults to one signed by `authProvider` that sends the locale and tenant; data providers built on it share those credentials. |
 | `i18nProvider` | `I18nProvider \| undefined` | 否 | 翻译、切换语言和格式化。 |
@@ -1330,6 +1456,27 @@ describeAgentElements(spec: AgentPageSpec, translate?: AgentBridgeOptions["trans
 | `root` | `string` | 是 |  |
 
 返回 `AgentUiElement[]`。
+
+### dictionaryResource
+
+The resource a dictionary's entries are read from.
+
+```typescript
+dictionaryResource(lumi: Pick<LumiContext, "config">, code: string): string
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `lumi` | `Pick<LumiContext, "config">` | 是 |  |
+| `code` | `string` | 是 |  |
+
+`lumi` 的字段：
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `config` | `Readonly<LumiConfig>` | 是 | The config `createLumi` was given. |
+
+返回 `string`。
 
 ### downloadExport
 
@@ -1927,114 +2074,6 @@ formatAgentStream(chunks: Iterable<AgentChunk>): string
 
 返回 `string`。
 
-### formatCurrencyValue
-
-Formats an amount in the configured currency, first dividing `minor` units by the currency's precision.
-
-```typescript
-formatCurrencyValue(value: number, config: I18nFormatConfig, locale: string, options?: Intl.NumberFormatOptions): string
-```
-
-| 参数 | 类型 | 必填 | 说明 |
-| --- | --- | --- | --- |
-| `value` | `number` | 是 |  |
-| `config` | `I18nFormatConfig` | 是 | 创建 Lumi 上下文时使用的 Provider 与运行环境配置。 |
-| `locale` | `string` | 是 |  |
-| `options` | `Intl.NumberFormatOptions \| undefined` | 否 |  |
-
-`config` 的字段：
-
-| 名称 | 类型 | 必填 | 说明 |
-| --- | --- | --- | --- |
-| `currency` | `string` | 是 | ISO 4217 code of the amounts, e.g. `CNY`. |
-| `currencyUnit` | `"major" \| "minor"` | 是 | `major` when amounts are in the main unit (yuan), `minor` when in the smallest (fen). |
-| `dateTimeInput` | `"iso-utc"` | 是 | The form datetimes arrive in: ISO 8601 UTC strings. |
-| `timeZone` | `string` | 是 | IANA zone times are shown in, e.g. `Asia/Shanghai`. |
-
-返回 `string`。
-
-### formatCurrencyValue
-
-导入路径：`@duxweb/lumi/catalog`
-
-Formats an amount in the configured currency, first dividing `minor` units by the currency's precision.
-
-```typescript
-formatCurrencyValue(value: number, config: I18nFormatConfig, locale: string, options?: Intl.NumberFormatOptions): string
-```
-
-| 参数 | 类型 | 必填 | 说明 |
-| --- | --- | --- | --- |
-| `value` | `number` | 是 |  |
-| `config` | `I18nFormatConfig` | 是 | 创建 Lumi 上下文时使用的 Provider 与运行环境配置。 |
-| `locale` | `string` | 是 |  |
-| `options` | `Intl.NumberFormatOptions \| undefined` | 否 |  |
-
-`config` 的字段：
-
-| 名称 | 类型 | 必填 | 说明 |
-| --- | --- | --- | --- |
-| `currency` | `string` | 是 | ISO 4217 code of the amounts, e.g. `CNY`. |
-| `currencyUnit` | `"major" \| "minor"` | 是 | `major` when amounts are in the main unit (yuan), `minor` when in the smallest (fen). |
-| `dateTimeInput` | `"iso-utc"` | 是 | The form datetimes arrive in: ISO 8601 UTC strings. |
-| `timeZone` | `string` | 是 | IANA zone times are shown in, e.g. `Asia/Shanghai`. |
-
-返回 `string`。
-
-### formatDateTimeValue
-
-Formats an ISO 8601 UTC string in the configured time zone; throws for any other input.
-
-```typescript
-formatDateTimeValue(value: string, config: I18nFormatConfig, locale: string, options?: Intl.DateTimeFormatOptions): string
-```
-
-| 参数 | 类型 | 必填 | 说明 |
-| --- | --- | --- | --- |
-| `value` | `string` | 是 |  |
-| `config` | `I18nFormatConfig` | 是 | 创建 Lumi 上下文时使用的 Provider 与运行环境配置。 |
-| `locale` | `string` | 是 |  |
-| `options` | `Intl.DateTimeFormatOptions \| undefined` | 否 |  |
-
-`config` 的字段：
-
-| 名称 | 类型 | 必填 | 说明 |
-| --- | --- | --- | --- |
-| `currency` | `string` | 是 | ISO 4217 code of the amounts, e.g. `CNY`. |
-| `currencyUnit` | `"major" \| "minor"` | 是 | `major` when amounts are in the main unit (yuan), `minor` when in the smallest (fen). |
-| `dateTimeInput` | `"iso-utc"` | 是 | The form datetimes arrive in: ISO 8601 UTC strings. |
-| `timeZone` | `string` | 是 | IANA zone times are shown in, e.g. `Asia/Shanghai`. |
-
-返回 `string`。
-
-### formatDateTimeValue
-
-导入路径：`@duxweb/lumi/catalog`
-
-Formats an ISO 8601 UTC string in the configured time zone; throws for any other input.
-
-```typescript
-formatDateTimeValue(value: string, config: I18nFormatConfig, locale: string, options?: Intl.DateTimeFormatOptions): string
-```
-
-| 参数 | 类型 | 必填 | 说明 |
-| --- | --- | --- | --- |
-| `value` | `string` | 是 |  |
-| `config` | `I18nFormatConfig` | 是 | 创建 Lumi 上下文时使用的 Provider 与运行环境配置。 |
-| `locale` | `string` | 是 |  |
-| `options` | `Intl.DateTimeFormatOptions \| undefined` | 否 |  |
-
-`config` 的字段：
-
-| 名称 | 类型 | 必填 | 说明 |
-| --- | --- | --- | --- |
-| `currency` | `string` | 是 | ISO 4217 code of the amounts, e.g. `CNY`. |
-| `currencyUnit` | `"major" \| "minor"` | 是 | `major` when amounts are in the main unit (yuan), `minor` when in the smallest (fen). |
-| `dateTimeInput` | `"iso-utc"` | 是 | The form datetimes arrive in: ISO 8601 UTC strings. |
-| `timeZone` | `string` | 是 | IANA zone times are shown in, e.g. `Asia/Shanghai`. |
-
-返回 `string`。
-
 ### formatIssue
 
 One validation issue with its message translated (`lumi.validation.{code}`) and its placeholders filled.
@@ -2349,6 +2388,22 @@ isAbsoluteUrl(url: string): boolean
 
 返回 `boolean`。
 
+### isDictionarySource
+
+导入路径：`@duxweb/lumi/catalog`
+
+Whether a `source` names a dictionary rather than a resource.
+
+```typescript
+isDictionarySource(source: unknown): source is DictionarySource
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `source` | `unknown` | 是 |  |
+
+返回 `boolean`。
+
 ### isOneQueryKeyForIds
 
 Whether a key is the record query of one of `ids`, comparing ids as text.
@@ -2613,7 +2668,7 @@ LumiOverlayProvider({ controller, children }: { controller: OverlayController; c
 
 ### LumiProvider
 
-The native json-render provider plus Lumi: registers the data actions and the `$t` directive, supplies the query client and reports failed actions.
+The native json-render provider plus Lumi: registers the data actions and the `$t` and `$can` directives, supplies the query client and reports failed actions.
 
 ```typescript
 LumiProvider({ context, queryClient, ...native }: LumiProviderProps): ReactElement
@@ -3225,6 +3280,21 @@ replaceFieldErrors(current: readonly FormValidationIssue[], next: readonly FormV
 
 返回 `FormValidationIssue[]`。
 
+### resetIdentityQueries
+
+Clears mounted data synchronously, then refetches it when requested.
+
+```typescript
+resetIdentityQueries(client: QueryClient, refetch?: boolean): Promise<void>
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `client` | `QueryClient` | 是 |  |
+| `refetch` | `boolean` | 否 |  |
+
+返回 `Promise<void>`。
+
 ### resetSessionQueries
 
 Cancels and drops every Lumi query after a session change, then fetches the mounted ones again, or only empties them with `refetch: false`.
@@ -3298,6 +3368,42 @@ resolveDataTarget(context: LumiContext, target: DataTarget): ResolvedDataTarget
 | `dataProvider` | `DataProvider` | 是 | 一个 DataProvider，或以名称索引的多个 DataProvider。 |
 | `dataProviderName` | `string \| undefined` | 否 | 多数据源名称；省略时使用 default。 |
 | `resource` | `string` | 是 | 交给 DataProvider 解释的数据目标，如 `orders`。 |
+
+### resolveSpecAccess
+
+The Spec with every `$can` in an element's `visible` answered by `check`,
+ready for the native renderer. The same object comes back when no element
+asks, so a memo keyed by it stays put.
+
+```typescript
+resolveSpecAccess<T>(spec: T, check: CanCheck): T
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `spec` | `T` | 是 |  |
+| `check` | `CanCheck` | 是 |  |
+
+返回 `T`。
+
+### resolveSpecAccess
+
+导入路径：`@duxweb/lumi/catalog`
+
+The Spec with every `$can` in an element's `visible` answered by `check`,
+ready for the native renderer. The same object comes back when no element
+asks, so a memo keyed by it stays put.
+
+```typescript
+resolveSpecAccess<T>(spec: T, check: CanCheck): T
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `spec` | `T` | 是 |  |
+| `check` | `CanCheck` | 是 |  |
+
+返回 `T`。
 
 ### resolveUploadHeaders
 
@@ -3884,6 +3990,18 @@ uploadImport(context: LumiContext, client: QueryClient | undefined, file: File, 
 | `total` | `number` | 是 |  |
 | `uploaded` | `number \| undefined` | 否 | A backend import (`url`): percent of the file sent so far; the counts arrive with the answer. |
 
+### useAccess
+
+`can('system.role.delete')` or `can({ resource, action })`: whether the
+reader may, answered at once like `$can` in a page. It is false until the
+access provider has answered, and the component renders again when it has.
+
+```typescript
+useAccess(): (permission: CanTarget | CanParams) => boolean
+```
+
+返回 `(permission: CanTarget | CanParams) => boolean`。
+
 ### useAgentApprovalMode
 
 The approval mode every agent conversation shares: `ask` waits for the
@@ -4223,6 +4341,64 @@ useDialog(): { confirm: (options: DialogOptions) => Promise<boolean>; alert: (op
 | `confirm` | `(options: DialogOptions) => Promise<boolean>` | 是 |  |
 | `prompt` | `(options: DialogOptions) => Promise<unknown>` | 是 |  |
 
+### useDictionaries
+
+Reads several dictionaries at once, e.g. one per table column; each code is fetched once and shared.
+
+```typescript
+useDictionaries(codes: readonly string[], options?: { dataProviderName?: string; }): { get: (code: string) => DictionaryOption[] | undefined; loading: boolean; }
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `codes` | `readonly string[]` | 是 |  |
+| `options` | `{ dataProviderName?: string; }` | 否 |  |
+
+`options` 的字段：
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `dataProviderName` | `string \| undefined` | 否 | 多数据源名称；省略时使用 default。 |
+
+返回 `{ get: (code: string) => DictionaryOption[] | undefined; loading: boolean; }`。
+
+返回结构：
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `get` | `(code: string) => DictionaryOption[] \| undefined` | 是 |  |
+| `loading` | `boolean` | 是 |  |
+
+### useDictionary
+
+One dictionary's entries for a form, a cell or a JS page, e.g. `useDictionary('crm.customer_source')`.
+
+```typescript
+useDictionary(code: string | undefined, options?: { dataProviderName?: string; }): UseDictionaryResult
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `code` | `string \| undefined` | 是 |  |
+| `options` | `{ dataProviderName?: string; }` | 否 |  |
+
+`options` 的字段：
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `dataProviderName` | `string \| undefined` | 否 | 多数据源名称；省略时使用 default。 |
+
+返回 `UseDictionaryResult`。
+
+返回结构：
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `error` | `Error \| null` | 是 |  |
+| `find` | `(value: unknown) => DictionaryOption \| undefined` | 是 | The entry with this value, compared as text. |
+| `loading` | `boolean` | 是 |  |
+| `options` | `DictionaryOption[]` | 是 | Every entry in order, disabled ones included. |
+
 ### useDrawer
 
 Opens a drawer with content rendered by `render`, from the side `placement` names.
@@ -4331,7 +4507,7 @@ useForm<T extends Record<string, any> = Record<string, any>>(input: UseFormOptio
 | `reset` | `(next?: Partial<T> \| undefined) => void` | 是 | Returns to the initial values, or to `next`. |
 | `setValue` | `(name: string \| keyof T, value: unknown) => void` | 是 | Sets one field; `name` may be a dotted path such as `items.0.sku`. |
 | `setValues` | `(next: T \| ((current: T) => T)) => void` | 是 | Replaces every value, or derives them from the current ones. |
-| `submit` | `() => Promise<SingleResult<T>>` | 是 | Validates, then saves; rejects when validation fails or the server refuses, with the errors already in `errors`. |
+| `submit` | `(options?: FormValidateOptions) => Promise<SingleResult<T>>` | 是 | Validates, then saves all fields or only `fields`; rejects when validation fails or the server refuses, with the errors already in `errors`. |
 | `validate` | `(options?: FormValidateOptions) => Promise<FormValidationIssue[]>` | 是 | Validates all fields, or only `fields`, without saving; a wizard calls it on "Next". |
 | `values` | `T` | 是 | The current values. |
 | `valuesPath` | `string` | 是 | The page state path the values live at. |
@@ -4777,6 +4953,16 @@ usePublish(): (event: LiveEvent) => Promise<void>
 
 返回 `(event: LiveEvent) => Promise<void>`。
 
+### useRefreshDictionary
+
+Re-reads a dictionary everywhere it is shown, after its entries changed.
+
+```typescript
+useRefreshDictionary(): (code: string) => Promise<void>
+```
+
+返回 `(code: string) => Promise<void>`。
+
 ### useRegister
 
 Creates an account through `authProvider.register`; when the provider signs it in, cached session data resets as after `login`.
@@ -4838,6 +5024,7 @@ useSelect(input: UseSelectOptions): UseSelectResult
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `avatarField` | `string \| undefined` | 否 | A field holding the option's avatar image. |
+| `childrenField` | `string \| undefined` | 否 | A field holding nested child rows on a tree resource; flattened in depth-first order. |
 | `dataProviderName` | `string \| undefined` | 否 | 多数据源名称；省略时使用 default。 |
 | `debounce` | `number \| undefined` | 否 | Milliseconds a typed keyword waits before it is searched; 300 by default. |
 | `dependsOn` | `string[] \| undefined` | 否 | Fields of `deps` whose values filter the options with `eq`, e.g. the city list by `province`. |
@@ -4871,6 +5058,22 @@ useSelect(input: UseSelectOptions): UseSelectResult
 | `selectedOptions` | `Option[]` | 是 | The rows behind `selected`, fetched by id when they are not among the loaded pages. |
 | `setDeps` | `(values: Record<string, unknown>) => void` | 是 | Replaces the dependency values, reloading the options. |
 | `total` | `number \| undefined` | 是 | How many options match the search, when the server says. |
+
+### useSpecAccess
+
+The Spec with each `$can` in an element's `visible` answered for the
+signed-in reader, to hand to the native `Renderer`; LumiSpecPage does this
+for the pages it loads. It is the same object while no answer changes.
+
+```typescript
+useSpecAccess(spec: Spec): Spec
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `spec` | `Spec` | 是 |  |
+
+返回 `Spec`。
 
 ### useSubscription
 
@@ -4935,7 +5138,7 @@ useTable<T = any>(input: UseTableOptions): UseTableReturn<T>
 | `query` | `UseQueryResult<GetListResult<T>, Error>` | 是 | The `useList` result behind the rows, for loading and error states. |
 | `rows` | `T[]` | 是 | The records of the current page. |
 | `setPage` | `Dispatch<SetStateAction<number>>` | 是 | Moves to another page. |
-| `setPageSize` | `Dispatch<SetStateAction<number>>` | 是 | Changes the page size. |
+| `setPageSize` | `Dispatch<SetStateAction<number>>` | 是 | Changes the page size and returns to the first page, in one request. |
 | `setSorters` | `Dispatch<SetStateAction<Sorter[]>>` | 是 | Changes the sort. |
 | `sorters` | `Sorter[]` | 是 | The current sort, one entry per column. |
 | `total` | `number` | 是 | How many records match, across all pages. |
@@ -5311,6 +5514,22 @@ validateForm(validator: Validator, rules: ValidationRules, values: Record<string
 | `translate` | `(key: string, params?: Record<string, unknown>, defaultMessage?: string) => string` | 是 | The text for `key` in the current locale, with `{name}` placeholders filled from `params`; `defaultMessage`, else the key, when there is none. |
 
 返回 `Promise<FormValidationIssue[]>`。
+
+### withDictionaryOptions
+
+Wrap a native registry entry whose element takes `options` (a select, a
+radio or checkbox group) so `"source": { "dictionary": "<code>" }` fills
+them from that dictionary. Any other `source` reaches the entry unchanged.
+
+```typescript
+withDictionaryOptions(Entry: ComponentType<BaseComponentProps>): (context: BaseComponentProps) => ReactElement
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `Entry` | `ComponentType<BaseComponentProps<Record<string, unknown>>>` | 是 |  |
+
+返回 `(context: BaseComponentProps) => ReactElement`。
 
 ### withPageTranslations
 
@@ -5806,6 +6025,70 @@ const browserTransferHost: TransferHost
 const canAccessPropsSchema: z.ZodObject<{ resource: z.ZodString; action: z.ZodString; params: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnknown>>; resultPath: z.ZodOptional<z.ZodString>; }, z.core.$strict>
 ```
 
+### canDirective
+
+The directive as validation knows it, where every check passes.
+
+```typescript
+const canDirective: DirectiveDefinition<z.ZodType<unknown, unknown, z.core.$ZodTypeInternals<unknown, unknown>>>
+```
+
+### canDirective
+
+导入路径：`@duxweb/lumi/catalog`
+
+The directive as validation knows it, where every check passes.
+
+```typescript
+const canDirective: DirectiveDefinition<z.ZodType<unknown, unknown, z.core.$ZodTypeInternals<unknown, unknown>>>
+```
+
+### canExpressionSchema
+
+`{ "$can": "system.role.delete" }` is true when the access provider allows
+the reader that permission, and false while it is being asked or without a
+session. The name splits at its last `.` or `:` into the resource and the
+action (a name without one is a resource with no action, as a backend that
+names permissions after routes splits them);
+`{ "$can": { "resource": "system/role", "action": "delete" } }` names them
+apart. `not: true` inverts the answer, e.g. for `disabled`.
+
+It stands in an element's `visible` (alone or inside `$and` / `$or`) and as
+a prop value. Without an access provider every check passes, like `useCan`.
+
+```typescript
+const canExpressionSchema: z.ZodObject<{ $can: z.ZodUnion<readonly [z.ZodString, z.ZodObject<{ resource: z.ZodString; action: z.ZodString; params: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnknown>>; }, z.core.$strict>]>; not: z.ZodOptional<...>; }, z.core.$strict>
+```
+
+### canExpressionSchema
+
+导入路径：`@duxweb/lumi/catalog`
+
+`{ "$can": "system.role.delete" }` is true when the access provider allows
+the reader that permission, and false while it is being asked or without a
+session. The name splits at its last `.` or `:` into the resource and the
+action (a name without one is a resource with no action, as a backend that
+names permissions after routes splits them);
+`{ "$can": { "resource": "system/role", "action": "delete" } }` names them
+apart. `not: true` inverts the answer, e.g. for `disabled`.
+
+It stands in an element's `visible` (alone or inside `$and` / `$or`) and as
+a prop value. Without an access provider every check passes, like `useCan`.
+
+```typescript
+const canExpressionSchema: z.ZodObject<{ $can: z.ZodUnion<readonly [z.ZodString, z.ZodObject<{ resource: z.ZodString; action: z.ZodString; params: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnknown>>; }, z.core.$strict>]>; not: z.ZodOptional<...>; }, z.core.$strict>
+```
+
+### choiceSourceSchema
+
+导入路径：`@duxweb/lumi/catalog`
+
+A choice control's `source`: a resource, or a dictionary by code.
+
+```typescript
+const choiceSourceSchema: z.ZodUnion<readonly [z.ZodObject<{ resource: z.ZodString; dataProviderName: z.ZodOptional<z.ZodString>; meta: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnknown>>; filters: z.ZodOptional<z.ZodArray<z.ZodObject<{ ...; }, z.core.$strip>>>; ... 9 more ...; clearOnDependencyChange: z.ZodOptional<...>; }, z.core.$strict...
+```
+
 ### closeNoticeParamsSchema
 
 导入路径：`@duxweb/lumi/catalog`
@@ -5862,10 +6145,24 @@ const DEFAULT_UNDOABLE_TIMEOUT: 5000
 const defaultValidator: Validator
 ```
 
+### dictionarySourceSchema
+
+导入路径：`@duxweb/lumi/catalog`
+
+Options from a dictionary the backend keeps by code, e.g.
+`{ "dictionary": "crm.customer_source" }`: every entry, its label in the
+reader's language and its tone. Disabled entries are left out of the
+choices but still name a value a record already has. `valueType: "number"`
+matches values stored as numbers.
+
+```typescript
+const dictionarySourceSchema: z.ZodObject<{ dictionary: z.ZodString; dataProviderName: z.ZodOptional<z.ZodString>; valueType: z.ZodOptional<z.ZodEnum<{ string: "string"; number: "number"; }>>; }, z.core.$strict>
+```
+
 ### enUS
 
 ```typescript
-const enUS: { readonly 'lumi.common.all': "All"; readonly 'lumi.common.cancel': "Cancel"; readonly 'lumi.common.confirm': "Confirm"; readonly 'lumi.common.loading': "Loading..."; readonly 'lumi.common.noData': "No data"; ... 483 more ...; readonly 'lumi.agent.conversation': "Conversation"; }
+const enUS: { readonly 'lumi.common.all': "All"; readonly 'lumi.common.cancel': "Cancel"; readonly 'lumi.common.save': "Save"; readonly 'lumi.common.delete': "Delete"; readonly 'lumi.common.confirm': "Confirm"; ... 551 more ...; readonly 'lumi.agent.conversation': "Conversation"; }
 ```
 
 ### exportListParamsSchema
@@ -5972,7 +6269,7 @@ to the JSON Pointer of the state value it follows, e.g. a city list
 filtered by `{ "parentId": "/form/province" }`.
 
 ```typescript
-const optionsSourceSchema: z.ZodObject<{ resource: z.ZodString; dataProviderName: z.ZodOptional<z.ZodString>; meta: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnknown>>; filters: z.ZodOptional<z.ZodArray<z.ZodObject<{ field: z.ZodString; operator: z.ZodEnum<...>; value: z.ZodUnknown; }, z.core.$strip>>>; ... 8 more ...; clearOnDependencyChan...
+const optionsSourceSchema: z.ZodObject<{ resource: z.ZodString; dataProviderName: z.ZodOptional<z.ZodString>; meta: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnknown>>; filters: z.ZodOptional<z.ZodArray<z.ZodObject<{ field: z.ZodString; operator: z.ZodEnum<...>; value: z.ZodUnknown; }, z.core.$strip>>>; ... 9 more ...; clearOnDependencyChan...
 ```
 
 ### pageTranslationsSchema
@@ -6022,7 +6319,7 @@ const requestParamsSchema: z.ZodObject<{ url: z.ZodString; method: z.ZodOptional
 导入路径：`@duxweb/lumi/catalog`
 
 ```typescript
-const submitFormParamsSchema: z.ZodObject<{ resource: z.ZodString; dataProviderName: z.ZodOptional<z.ZodString>; meta: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnknown>>; id: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber]>>; ... 5 more ...; successState: z.ZodOptional<...>; }, z.core.$strict>
+const submitFormParamsSchema: z.ZodObject<{ resource: z.ZodString; dataProviderName: z.ZodOptional<z.ZodString>; meta: z.ZodOptional<z.ZodRecord<z.ZodString, z.ZodUnknown>>; id: z.ZodOptional<z.ZodUnion<readonly [z.ZodString, z.ZodNumber]>>; ... 6 more ...; successState: z.ZodOptional<...>; }, z.core.$strict>
 ```
 
 ### toastParamsSchema
@@ -6125,7 +6422,7 @@ const writeParamsSchema: z.ZodObject<{ resource: z.ZodString; dataProviderName: 
 ### zhCN
 
 ```typescript
-const zhCN: Record<"lumi.common.all" | "lumi.common.cancel" | "lumi.common.confirm" | "lumi.common.loading" | "lumi.common.noData" | "lumi.common.yes" | "lumi.common.no" | "lumi.common.remove" | ... 480 more ... | "lumi.agent.conversation", string>
+const zhCN: Record<"lumi.common.all" | "lumi.common.cancel" | "lumi.common.save" | "lumi.common.delete" | "lumi.common.confirm" | "lumi.common.loading" | "lumi.common.noData" | "lumi.common.yes" | ... 548 more ... | "lumi.agent.conversation", string>
 ```
 
 ## 接口
@@ -6697,6 +6994,30 @@ interface BaseDataOptions
 | `dataProviderName` | `string \| undefined` | 否 | 多数据源名称；省略时使用 default。 |
 | `meta` | `Meta \| undefined` | 否 | 原样传给 DataProvider 的扩展数据。 |
 
+### CanExpressionIssue
+
+```typescript
+interface CanExpressionIssue
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `message` | `string` | 是 |  |
+| `path` | `string` | 是 | JSON Pointer of the element's `visible`. |
+
+### CanExpressionIssue
+
+导入路径：`@duxweb/lumi/catalog`
+
+```typescript
+interface CanExpressionIssue
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `message` | `string` | 是 |  |
+| `path` | `string` | 是 | JSON Pointer of the element's `visible`. |
+
 ### CanParams
 
 ```typescript
@@ -6831,6 +7152,7 @@ interface ConnectTreeConfig
 | --- | --- | --- | --- |
 | `expanded` | `boolean \| undefined` | 否 | Also binds `expandedValue`, emitting `expandedChange` (Tree). |
 | `itemsProp` | `"options" \| "items" \| undefined` | 否 | The host prop that takes the nodes: `items` (Tree, TreeSelect) or `options` (Cascader, CascaderPanel). |
+| `move` | `boolean \| undefined` | 否 | Also binds `moved`, emitting `move` when a node is dragged to a new place (Tree). |
 
 ### CreateI18nProviderOptions
 
@@ -7041,6 +7363,31 @@ interface DialogOptions
 | `render` | `(() => ReactNode) \| undefined` | 否 | Content under the message, e.g. the field of a prompt. |
 | `title` | `string` | 是 | The question or statement. |
 | `tone` | `"success" \| "warning" \| "danger" \| "info" \| "neutral" \| "primary" \| undefined` | 否 |  |
+
+### DictionaryConfig
+
+```typescript
+interface DictionaryConfig
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `resource` | `string \| undefined` | 否 | The resource that lists one dictionary's entries as `{ value, label, tone, disabled }` rows, with `{code}` in place of its code; `dictionaries/{code}` by default. |
+
+### DictionaryOption
+
+One entry of a dictionary, as choices and cells use it.
+
+```typescript
+interface DictionaryOption
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `disabled` | `boolean` | 是 | Not offered as a choice; a record that has it still shows its label. |
+| `label` | `string` | 是 |  |
+| `tone` | `DictionaryTone` | 是 |  |
+| `value` | `string` | 是 |  |
 
 ### DocumentIssue
 
@@ -7665,6 +8012,7 @@ interface LumiConfig
 | `auditLogProvider` | `AuditLogProvider \| undefined` | 否 | Records each accepted write and lists the record history; optional. |
 | `authProvider` | `AuthProvider \| undefined` | 否 | The app's one sign-in session; it also signs every request `http` sends. |
 | `dataProvider` | `DataProvider \| Record<string, DataProvider> \| undefined` | 否 | Pass one for a single data source; pass \{ default: ..., other: ... \} for multiple |
+| `dictionaries` | `DictionaryConfig \| undefined` | 否 | Where dictionary options are read; see `dictionarySourceSchema`. |
 | `env` | `Record<string, string \| number \| boolean \| null> \| undefined` | 否 |  |
 | `http` | `HttpClient \| undefined` | 否 | The client uploads and the agent send through when their data provider has none. Defaults to one signed by `authProvider` that sends the locale and tenant; data providers built on it share those credentials. |
 | `i18nProvider` | `I18nProvider \| undefined` | 否 | 翻译、切换语言和格式化。 |
@@ -8741,6 +9089,19 @@ interface UseCustomOptions
 | `sorters` | `Sorter[] \| undefined` | 否 | 排序条件数组。 |
 | `url` | `string` | 是 | The endpoint, relative to the API root. |
 
+### UseDictionaryResult
+
+```typescript
+interface UseDictionaryResult
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `error` | `Error \| null` | 是 |  |
+| `find` | `(value: unknown) => DictionaryOption \| undefined` | 是 | The entry with this value, compared as text. |
+| `loading` | `boolean` | 是 |  |
+| `options` | `DictionaryOption[]` | 是 | Every entry in order, disabled ones included. |
+
 ### UseExportOptions
 
 ```typescript
@@ -8811,7 +9172,7 @@ interface UseFormReturn
 | `reset` | `(next?: Partial<T>) => void` | 是 | Returns to the initial values, or to `next`. |
 | `setValue` | `(name: keyof T \| string, value: unknown) => void` | 是 | Sets one field; `name` may be a dotted path such as `items.0.sku`. |
 | `setValues` | `(next: T \| ((current: T) => T)) => void` | 是 | Replaces every value, or derives them from the current ones. |
-| `submit` | `() => Promise<SingleResult<T>>` | 是 | Validates, then saves; rejects when validation fails or the server refuses, with the errors already in `errors`. |
+| `submit` | `(options?: FormValidateOptions) => Promise<SingleResult<T>>` | 是 | Validates, then saves all fields or only `fields`; rejects when validation fails or the server refuses, with the errors already in `errors`. |
 | `validate` | `(options?: FormValidateOptions) => Promise<FormValidationIssue[]>` | 是 | Validates all fields, or only `fields`, without saving; a wizard calls it on "Next". |
 | `values` | `T` | 是 | The current values. |
 | `valuesPath` | `string` | 是 | The page state path the values live at. |
@@ -8927,6 +9288,7 @@ interface UseSelectOptions
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `avatarField` | `string \| undefined` | 否 | A field holding the option's avatar image. |
+| `childrenField` | `string \| undefined` | 否 | A field holding nested child rows on a tree resource; flattened in depth-first order. |
 | `dataProviderName` | `string \| undefined` | 否 | 多数据源名称；省略时使用 default。 |
 | `debounce` | `number \| undefined` | 否 | Milliseconds a typed keyword waits before it is searched; 300 by default. |
 | `dependsOn` | `string[] \| undefined` | 否 | Fields of `deps` whose values filter the options with `eq`, e.g. the city list by `province`. |
@@ -9022,7 +9384,7 @@ interface UseTableReturn
 | `query` | `UseQueryResult<GetListResult<T>, Error>` | 是 | The `useList` result behind the rows, for loading and error states. |
 | `rows` | `T[]` | 是 | The records of the current page. |
 | `setPage` | `Dispatch<SetStateAction<number>>` | 是 | Moves to another page. |
-| `setPageSize` | `Dispatch<SetStateAction<number>>` | 是 | Changes the page size. |
+| `setPageSize` | `Dispatch<SetStateAction<number>>` | 是 | Changes the page size and returns to the first page, in one request. |
 | `setSorters` | `Dispatch<SetStateAction<Sorter[]>>` | 是 | Changes the sort. |
 | `sorters` | `Sorter[]` | 是 | The current sort, one entry per column. |
 | `total` | `number` | 是 | How many records match, across all pages. |
@@ -9245,6 +9607,62 @@ type CanAccessProps = { resource: string; action: string; params?: Record<string
 | `resource` | `string` | 是 | 交给 DataProvider 解释的数据目标，如 `orders`。 |
 | `resultPath` | `string \| undefined` | 否 | Writes `{ can, reason, loading }` here, so other elements can bind `visible` or `disabled` to it. |
 
+### CanCheck
+
+Answers a check at once: the cached answer of the access provider, false until it is known.
+
+```typescript
+type CanCheck = CanCheck
+```
+
+### CanCheck
+
+导入路径：`@duxweb/lumi/catalog`
+
+Answers a check at once: the cached answer of the access provider, false until it is known.
+
+```typescript
+type CanCheck = CanCheck
+```
+
+### CanExpression
+
+```typescript
+type CanExpression = { $can: string | { resource: string; action: string; params?: Record<string, unknown> | undefined; }; not?: boolean | undefined; }
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `$can` | `string \| { resource: string; action: string; params?: Record<string, unknown> \| undefined; }` | 是 |  |
+| `not` | `boolean \| undefined` | 否 |  |
+
+### CanExpression
+
+导入路径：`@duxweb/lumi/catalog`
+
+```typescript
+type CanExpression = { $can: string | { resource: string; action: string; params?: Record<string, unknown> | undefined; }; not?: boolean | undefined; }
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `$can` | `string \| { resource: string; action: string; params?: Record<string, unknown> \| undefined; }` | 是 |  |
+| `not` | `boolean \| undefined` | 否 |  |
+
+### CanTarget
+
+```typescript
+type CanTarget = string | { resource: string; action: string; params?: Record<string, unknown> | undefined; }
+```
+
+### CanTarget
+
+导入路径：`@duxweb/lumi/catalog`
+
+```typescript
+type CanTarget = string | { resource: string; action: string; params?: Record<string, unknown> | undefined; }
+```
+
 ### ComposedDefinitions
 
 Merge object types left to right; later sources replace earlier keys.
@@ -9301,6 +9719,40 @@ type DeleteVariables = DeleteVariables<V>
 | --- | --- | --- | --- |
 | `id` | `ID` | 是 | 记录主键。 |
 | `variables` | `V \| undefined` | 否 | 提交给 DataProvider 的业务字段。 |
+
+### DictionarySource
+
+```typescript
+type DictionarySource = { dictionary: string; dataProviderName?: string | undefined; valueType?: "string" | "number" | undefined; }
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `dataProviderName` | `string \| undefined` | 否 | 多数据源名称；省略时使用 default。 |
+| `dictionary` | `string` | 是 |  |
+| `valueType` | `"string" \| "number" \| undefined` | 否 |  |
+
+### DictionarySource
+
+导入路径：`@duxweb/lumi/catalog`
+
+```typescript
+type DictionarySource = { dictionary: string; dataProviderName?: string | undefined; valueType?: "string" | "number" | undefined; }
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `dataProviderName` | `string \| undefined` | 否 | 多数据源名称；省略时使用 default。 |
+| `dictionary` | `string` | 是 |  |
+| `valueType` | `"string" \| "number" \| undefined` | 否 |  |
+
+### DictionaryTone
+
+The colours a dictionary entry may show in.
+
+```typescript
+type DictionaryTone = DictionaryTone
+```
 
 ### DocumentValidationOptions
 
@@ -9579,12 +10031,13 @@ type OptimisticChange = OptimisticChange
 ### OptionsSource
 
 ```typescript
-type OptionsSource = { resource: string; dataProviderName?: string | undefined; meta?: Record<string, unknown> | undefined; filters?: { field: string; operator: "null" | "in" | "eq" | "ne" | "lt" | "lte" | ... 6 more ... | "nnull"; value: unknown; }[] | undefined; ... 8 more ...; clearOnDependencyChange?: boolean | undefined; }
+type OptionsSource = { resource: string; dataProviderName?: string | undefined; meta?: Record<string, unknown> | undefined; filters?: { field: string; operator: "null" | "in" | "eq" | "ne" | "lt" | "lte" | ... 6 more ... | "nnull"; value: unknown; }[] | undefined; ... 9 more ...; clearOnDependencyChange?: boolean | undefined; }
 ```
 
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `avatarField` | `string \| undefined` | 否 |  |
+| `childrenField` | `string \| undefined` | 否 |  |
 | `clearOnDependencyChange` | `boolean \| undefined` | 否 |  |
 | `dataProviderName` | `string \| undefined` | 否 | 多数据源名称；省略时使用 default。 |
 | `dependsOn` | `Record<string, string> \| undefined` | 否 |  |
@@ -9603,12 +10056,13 @@ type OptionsSource = { resource: string; dataProviderName?: string | undefined; 
 导入路径：`@duxweb/lumi/catalog`
 
 ```typescript
-type OptionsSource = { resource: string; dataProviderName?: string | undefined; meta?: Record<string, unknown> | undefined; filters?: { field: string; operator: "null" | "in" | "eq" | "ne" | "lt" | "lte" | ... 6 more ... | "nnull"; value: unknown; }[] | undefined; ... 8 more ...; clearOnDependencyChange?: boolean | undefined; }
+type OptionsSource = { resource: string; dataProviderName?: string | undefined; meta?: Record<string, unknown> | undefined; filters?: { field: string; operator: "null" | "in" | "eq" | "ne" | "lt" | "lte" | ... 6 more ... | "nnull"; value: unknown; }[] | undefined; ... 9 more ...; clearOnDependencyChange?: boolean | undefined; }
 ```
 
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `avatarField` | `string \| undefined` | 否 |  |
+| `childrenField` | `string \| undefined` | 否 |  |
 | `clearOnDependencyChange` | `boolean \| undefined` | 否 |  |
 | `dataProviderName` | `string \| undefined` | 否 | 多数据源名称；省略时使用 default。 |
 | `dependsOn` | `Record<string, string> \| undefined` | 否 |  |

@@ -116,7 +116,7 @@ describe('admin sign-in page', () => {
     expect(login).not.toHaveBeenCalled()
     expect(username.getAttribute('aria-invalid')).toBe('true')
     expect(document.activeElement).toBe(username)
-    expect(document.getElementById(username.getAttribute('aria-describedby')!)?.textContent).toBe('Enter your username.')
+    expect(document.getElementById(username.getAttribute('aria-describedby')!)?.textContent).toBe('Enter your username')
     await act(async () => type(username, 'admin'))
     expect(username.getAttribute('aria-invalid')).not.toBe('true')
   })
@@ -189,7 +189,7 @@ describe('admin sign-in page', () => {
     await act(async () => root.render(toastCase.element))
     expect($('admin-login-forgot')!.tagName).toBe('BUTTON')
     await click($('admin-login-forgot')!)
-    expect(toastCase.toast.open).toHaveBeenCalledWith(expect.objectContaining({ tone: 'info', message: 'Ask your administrator to reset your password.' }))
+    expect(toastCase.toast.open).toHaveBeenCalledWith(expect.objectContaining({ tone: 'info', message: 'Ask your administrator to reset it' }))
 
     await act(async () => root.render(<div key="href">{setup({ props: { forgotPassword: { href: '/reset' } } }).element}</div>))
     expect($<HTMLAnchorElement>('admin-login-forgot')!.getAttribute('href')).toBe('/reset')

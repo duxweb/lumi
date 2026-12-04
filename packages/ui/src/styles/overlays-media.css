@@ -12,7 +12,7 @@
 }
 
 /* Pointing at a glass control turns it solid. */
-:is([data-slot="lightbox-control"], [data-slot="lightbox-zoom"], [data-slot="carousel-previous"], [data-slot="carousel-next"]):not(:disabled):hover {
+:is([data-slot="lightbox-control"], [data-slot="lightbox-notice-download"], [data-slot="carousel-previous"], [data-slot="carousel-next"]):not(:disabled):hover {
   background: var(--popover);
 }
 [data-slot="image-preview-hint"] {
@@ -50,6 +50,19 @@
 [data-slot="lightbox-caption"] {
   color: var(--lumi-lightbox-muted);
 }
+/* The action bar floats over the scrim as one capsule; inside it the
+   controls are flat until pointed at. */
+[data-slot="lightbox-toolbar"] {
+  box-shadow: var(--lumi-shadow-tooltip);
+}
+[data-slot="lightbox-toolbar"] [data-slot="lightbox-control"]:not(:disabled):hover {
+  background: color-mix(in oklab, var(--popover-foreground) 10%, transparent);
+}
+/* Native players keep their own chrome; the audio card sizes to the bar. */
+[data-slot="lightbox-video"],
+[data-slot="lightbox-audio"] {
+  transition: opacity 0.2s ease-out;
+}
 [data-slot="lightbox-image"] {
   transition: transform 0.18s ease-out, opacity 0.2s ease-out;
   transform-origin: center;
@@ -79,6 +92,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   [data-slot="lightbox-image"],
+  [data-slot="lightbox-video"],
+  [data-slot="lightbox-audio"],
   [data-slot="carousel"] :is([data-slot="carousel-previous"], [data-slot="carousel-next"]) {
     transition: none;
   }

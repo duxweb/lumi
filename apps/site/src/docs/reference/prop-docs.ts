@@ -16,6 +16,7 @@ export const PLUMBING_PROPS: readonly string[] = ['className', 'data-testid', 'a
 const BIND = '写成 `{ "$bindState": "/路径" }` 即与页面状态双向绑定。'
 
 const OPTIONS_SOURCE = '从远程资源读取选项（Lumi Admin），如 `{ "resource": "members", "labelField": "name", "searchField": "name", "dependsOn": { "parentId": "/form/province" } }`：支持远程搜索、滚动加载、按 ID 回显已选值和联动。设置后忽略静态 `options`。'
+const DICTIONARY_SOURCE = '从系统字典读取选项（Lumi Admin），如 `{ "dictionary": "crm.customer_source" }`：停用项不供选择但仍能回显，设 `valueType: "number"` 匹配数字值。设置后忽略静态 `options`。'
 const SELECTED_OPTIONS = '已选值对应的选项，用于回显不在当前 `options` 里的值。使用 `source` 时自动提供。'
 const LOADING_MORE = '正在加载下一页，列表底部显示加载行。'
 const HAS_MORE = '还有下一页；滚动到列表底部时触发加载。'
@@ -61,6 +62,10 @@ export const COMMON_PROPS: Readonly<Record<string, PropDoc>> = {
   'dataProviderName': { text: '使用哪个 DataProvider。只有一个时不用填。' },
   'meta': { text: '原样传给 DataProvider 的附加参数，如自定义请求头或查询字段。' },
   'rowKey': { text: '每行数据里用作唯一键的字段名。', default: '"id"' },
+  'tree': { text: '按树形展示嵌套行：以每行的子节点数组展开与收起，首列显示层级缩进与展开按钮。', default: 'false' },
+  'childrenField': { text: '树形行里存放子节点数组的字段名。', default: '"children"' },
+  'defaultExpandDepth': { text: '树形表格默认展开的层数，0 表示默认全部收起。', default: '0' },
+  'expandedKeys': { text: `树形表格受控展开行的键列表。${BIND}` },
   'selectable': { text: '显示勾选列，可以多选行。', default: 'false' },
   'selectedKeys': { text: `已勾选行的键。${BIND}`, default: '[]' },
   'bulkActions': { text: '勾选行后出现的批量操作按钮，每项 `{ action, label, tone? }`。' },
@@ -188,10 +193,19 @@ export const COMPONENT_PROPS: Readonly<Record<string, Readonly<Record<string, Pr
     hasMore: { text: HAS_MORE, default: 'false' },
     source: { text: OPTIONS_SOURCE },
   },
+  CheckboxGroup: {
+    source: { text: DICTIONARY_SOURCE },
+  },
+  RadioGroup: {
+    source: { text: DICTIONARY_SOURCE },
+  },
   Checkbox: {
     label: { text: '复选框旁的文字。' },
     value: { text: `是否勾选。${BIND}` },
     defaultValue: { text: '初始是否勾选。', default: 'false' },
+  },
+  AvatarPicker: {
+    seed: { text: '未选头像或清空时用于生成默认头像的文本种子，例如用户名或名称。' },
   },
   Switch: {
     label: { text: '开关旁的文字。' },
@@ -211,6 +225,7 @@ export const COMPONENT_PROPS: Readonly<Record<string, Readonly<Record<string, Pr
     step: { text: '分钟列的间隔，如 15 只显示 00、15、30、45。', default: '5' },
   },
   DateTimePicker: {
+    valueFormat: { text: 'Use "iso" to write a UTC ISO instant, including when the field starts empty; "local" writes wall-clock time. Without it, an existing offset is preserved.' },
     value: { text: `选中的日期时间，格式 \`yyyy-MM-ddTHH:mm\`。${BIND}` },
     min: { text: '最早可选时刻；日历上更早的日期不可点。' },
     max: { text: '最晚可选时刻；日历上更晚的日期不可点。' },
@@ -249,6 +264,8 @@ export const COMPONENT_PROPS: Readonly<Record<string, Readonly<Record<string, Pr
     searchable: { text: '顶部显示搜索框，高亮匹配并展开其祖先节点。', default: 'false' },
     searchPlaceholder: { text: '搜索框的提示文字。' },
     showLine: { text: '显示层级引导线。', default: 'true' },
+    draggable: { text: '允许拖动节点：放到另一个节点的上沿或下沿是排在它前后，放到中间是成为它的最后一个子节点（节点写了 `droppable: false` 时不接收子节点）。不能放到自己或自己的下级里。每次放下触发 `move`；只读、禁用或搜索时不能拖。键盘用 Alt + 方向键移动当前节点。', default: 'false' },
+    moved: { text: `最近一次拖动的结果 \`{ id, parentId, beforeId }\`：\`id\` 是被拖动的节点值，\`parentId\` 是新的父节点（根级为 \`null\`），\`beforeId\` 是它排在哪个兄弟节点之前（排在末尾为 \`null\`）。绑定后 \`move\` 的动作用 \`{ "$state": "/路径" }\` 读整个对象。${BIND}` },
     source: { text: TREE_SOURCE },
   },
   TreeSelect: {
@@ -316,8 +333,12 @@ export const COMPONENT_PROPS: Readonly<Record<string, Readonly<Record<string, Pr
     width: { text: '最大宽度（像素）。不填时撑满父容器。' },
   },
   Lightbox: {
-    index: { text: `当前显示第几张，从 0 开始。${BIND}`, default: '0' },
-    loop: { text: '到最后一张后可以继续回到第一张。', default: 'false' },
+    items: { text: '媒体项数组，每项 `{ url, alt?, caption?, type? }`。`type` 可为 `image`、`video` 或 `audio`，不填时按图片处理；宿主加载或失败时可传空数组并设置 `status`。' },
+    index: { text: `当前显示第几项，从 0 开始。${BIND}`, default: '0' },
+    loop: { text: '到最后一项后可以继续回到第一项。', default: 'false' },
+    download: { text: '显示下载当前媒体项 `url` 的按钮；JSX 可用 `onDownload(item)` 显示按钮并接管下载。', default: 'false' },
+    status: { text: '宿主正在获取媒体时传 `loading`，获取失败时传 `error`；即使 `items` 为空，也可打开预览显示相应状态。' },
+    error: { text: '`status` 为 `error` 时显示的失败说明，不填使用默认提示。' },
   },
   Carousel: {
     aspectRatio: { text: '每张幻灯片的比例。', default: '"16/9"' },
@@ -351,6 +372,7 @@ export const COMPONENT_PROPS: Readonly<Record<string, Readonly<Record<string, Pr
     icon: { text: 'HugeIcons 图标名，显示在柔和底色的方块里。', default: '"inbox"' },
     tone: { text: '图标底色：`neutral` 一般的空，`danger` 加载失败，`warning` 无权限或离线，`success` 已全部处理，`info` 提示。', default: '"neutral"' },
     size: { text: '`sm` 放在表格、卡片和面板里；`md` 代表整页或整块区域；`xs` 只有一行，用于下拉面板和窄列。', default: '"sm"' },
+    surface: { text: '容器外观：`plain` 无边框（嵌在表格、卡片内），`dashed` 圆角虚线卡片（页面级待新建占位），`card` 实线卡片（独立状态或异常反馈）。', default: '"plain"' },
   },
   Kbd: {
     keys: { text: '按键列表，每个键一个键帽，如 `["⌘", "K"]`。' },
@@ -414,6 +436,9 @@ export const COMPONENT_PROPS: Readonly<Record<string, Readonly<Record<string, Pr
     shape: { text: '色块形状：`circle` 圆形，`square` 圆角方形。', default: '"circle"' },
     allowCustom: { text: '在末尾加一个 + 色块，打开完整取色面板；选出的颜色作为自定义色块加入这一行并显示为选中，改选其他色块后仍保留。', default: 'false' },
     clearable: { text: '在开头加一个带斜线的“无颜色”色块，选中时值为空字符串。', default: 'false' },
+  },
+  IconPicker: {
+    color: { text: '可选的十六进制颜色（`#rrggbb`），用于在输入框内以圆角半透明色块预览已选图标。' },
   },
   InputOTP: {
     length: { text: '输入框个数。', default: '6' },
@@ -479,6 +504,7 @@ export const COMPONENT_PROPS: Readonly<Record<string, Readonly<Record<string, Pr
   Tabs: {
     items: { text: '标签列表，每项 `{ label, value, disabled? }`。' },
     value: { text: `当前标签的 value。${BIND}` },
+    variant: { text: '`default` 胶囊滑块，`line` 下边框指示线。', default: '"default"' },
   },
   Upload: {
     value: { text: `已上传文件的地址列表。${BIND}`, default: '[]' },
@@ -642,7 +668,7 @@ export const COMPONENT_PROPS: Readonly<Record<string, Readonly<Record<string, Pr
   Repeater: {
     value: { text: `行数组，每行一个对象。配合元素级 \`repeat\` 渲染行，单元格用 \`$bindItem\` 绑定。${BIND}`, default: '[]' },
     layout: { text: '`table` 表格内联单元格，`card` 每行一张卡片。', default: '"table"' },
-    columns: { text: '列定义，每项 `{ key, label, width?, align?, required?, span?, compute?, precision?, prefix?, suffix?, errorDisplay? }`。`RepeaterRow` 的子元素按顺序对应没有 `compute` 的列；`compute: { op: "product" | "sum", fields }` 由其他字段计算。' },
+    columns: { text: '列定义，每项 `{ key, label, width?, align?, required?, span?, compute?, precision?, prefix?, suffix?, errorDisplay?, fixed? }`。`RepeaterRow` 的子元素按顺序对应没有 `compute` 的列；`compute: { op: "product" | "sum", fields }` 由其他字段计算。表格布局下 `fixed: "left" | "right"` 在横向滚动时把列固定在左侧或右侧（固定列分别排在其他列之前、之后）；行操作列始终固定在末尾，表头放添加按钮。' },
     summary: { text: '合计行，每项 `{ key, op }`，`op` 为 `sum`、`avg`、`min`、`max` 或 `count`。' },
     summaryLabel: { text: '合计行第一格的文字。', default: '"合计"' },
     min: { text: '最少保留几行，到达时不能再删除。', default: '0' },
@@ -653,7 +679,7 @@ export const COMPONENT_PROPS: Readonly<Record<string, Readonly<Record<string, Pr
     addable: { text: '显示“添加一行”按钮。', default: 'true' },
     removable: { text: '每行显示删除按钮。', default: 'true' },
     duplicable: { text: '每行显示复制按钮。', default: 'true' },
-    addLabel: { text: '添加按钮的文字。' },
+    addLabel: { text: '添加按钮的文字；表格布局中是操作列表头图标按钮的提示和无障碍名称。' },
     rowLabel: { text: '卡片布局的行标题，`{index}` 替换为从 1 开始的行号。' },
     emptyText: { text: '没有行时显示的文字。' },
     errors: { text: '字段错误，键是 `name.行号.字段`（如 `items.2.qty`），通常绑定 submitForm 的 `fieldErrors`。排序、删除时错误随行移动，编辑单元格后对应错误清除。' },
@@ -704,6 +730,7 @@ export const COMPONENT_PROPS: Readonly<Record<string, Readonly<Record<string, Pr
     nextStep: { text: '用户接下来可以做什么。' },
     actionLabel: { text: '操作按钮文字，点击触发 `action` 事件。' },
     compact: { text: '紧凑样式，用于卡片或表格内部。', default: 'false' },
+    surface: { text: '容器外观：`plain` 无边框（适合嵌在面板、分栏或卡片内），`dashed` 圆角虚线卡片（适合无外框的卡片列表页待新建空状态），`card` 实线卡片（适合独立状态或异常反馈）。', default: '"plain"' },
   },
   Page: {
     width: { text: '内容宽度：`content` 适合阅读，`wide` 适合表格，`full` 撑满。' },
@@ -723,14 +750,21 @@ export const COMPONENT_PROPS: Readonly<Record<string, Readonly<Record<string, Pr
     title: { text: '页面标题。' },
     columns: { text: '列定义，同 Table 的 `columns`。' },
     statePath: { text: '列表的分页、筛选、勾选状态存放在页面状态里的路径。' },
-    pageSize: { text: '每页条数。' },
+    pageSize: { text: '初始每页条数。' },
+    pageSizeOptions: { text: '页脚可选的每页条数，需为非空正整数数组；`false` 隐藏切换。更改后保留当前筛选并回到第一页。', default: '[10, 20, 50, 100]' },
     syncWithLocation: { text: '把页码、每页条数和排序写进地址栏参数（`page`、`pageSize`、`sort=字段:asc`），刷新、分享链接和前进后退都能还原；填字符串时作为参数名前缀，用于一页多个列表。', default: 'false' },
+    views: { text: '结果上方的视图标签，每项 `{ name, label, filters }`；选中后附加该视图的 `filters`，前面默认带一个“全部”视图。' },
+    filterFields: { text: '附属于表格的筛选字段，值会并入列表 `filters`；字段可配 `source` 从资源加载选项。' },
+    filterLayout: { text: '`inline` 把筛选放在搜索框旁；`panel` 收进“筛选”按钮后。不填时超过四个字段自动收进面板。' },
+    search: { text: '搜索框；传 `false` 隐藏。输入文字按 `field` 过滤，默认为 `keyword`。' },
   },
   FormPage: {
+    resultPath: { text: 'Store the successful response at this page-state path before saved actions run, for example a one-time credential result.' },
     title: { text: '页面标题。' },
     layout: { text: '`centered` 表单居中；`publish` 右侧带元信息栏，适合文章发布。', default: '"centered"' },
     valuesPath: { text: '表单值存放在页面状态里的路径。' },
     saveLabel: { text: '保存按钮文字。' },
+    savedToast: { text: '保存成功时的提示文字；传 `false` 关闭成功提示。' },
   },
   DashboardCard: {
     title: { text: '卡片标题。' },
@@ -766,6 +800,14 @@ export const COMPONENT_PROPS: Readonly<Record<string, Readonly<Record<string, Pr
     rows: { text: '每一列的点数，越多越精细。', default: '16' },
     max: { text: '刻度上限；不填时从数据最大值向上取整。' },
     labelEvery: { text: '每隔几个点显示一个横轴标签。', default: '7' },
+  },
+  Heatmap: {
+    rows: { text: '行标签列表（如星期一至星期日）。' },
+    columns: { text: '列标签列表（如 00–23 小时或周次）。' },
+    cells: { text: '单元格数据列表，每项 `{ row, col, value, label? }`。' },
+    tone: { text: '热力色阶主色。', default: '"primary"' },
+    fit: { text: '`none` 固定列数，`window` 按容器宽度截取最近列占满，`bucket` 窄屏自动合并相邻列（如跨小时聚合）并占满。', default: '"none"' },
+    showLegend: { text: '在右下角显示由浅到深的五档色阶图例。', default: 'true' },
   },
   BarChart: {
     points: { text: '柱子列表，每项 `{ key, label, value, display?, tone? }`。`display` 用于读数和提示；单项 `tone` 让这根柱子用自己的颜色全色显示，适合标出异常日。' },
@@ -865,6 +907,7 @@ export const COMPONENT_PROPS: Readonly<Record<string, Readonly<Record<string, Pr
     parts: { text: '消息内容，按 Agent 消息契约排列：`text`、`reasoning`、`tool-call`、`approval`、`plan`、`diff`、`source`、`file`、`context`。`source` 统一显示为引用标签，正文里的 `[1]` 指向第一个来源。' },
     status: { text: '`streaming` 生成中（文末显示光标、暂不显示操作）、`done` 完成、`error` 失败（显示错误与重试）。', default: '"done"' },
     errorText: { text: '`status` 为 `error` 时显示的说明。' },
+    createdAt: { text: '消息发送时间（ISO 8601），显示在操作栏末尾。' },
     feedback: { text: `回答评价：\`up\`、\`down\` 或 \`null\`。${BIND}` },
     suggestions: { text: '回答完成后显示的追问建议，每项 `{ label, prompt?, icon? }`，点击触发 `suggestion`。' },
     actions: { text: '回答下方显示哪些操作：`copy` 复制、`regenerate` 重新生成、`feedback` 评价。传 `[]` 不显示。', default: '["copy","regenerate","feedback"]' },
@@ -975,6 +1018,11 @@ export const COMPONENT_PROPS: Readonly<Record<string, Readonly<Record<string, Pr
     maxHeight: { text: '最大高度（像素），超出后在内部滚动，并在位于底部时跟随新消息。' },
     emptyTitle: { text: '没有消息时的标题。' },
     emptyDescription: { text: '没有消息时的说明。' },
+  },
+  InlineEdit: {
+    display: { text: '常态展示的自定义内容；不填时按 `options` 标签或当前值显示。' },
+    type: { text: '内置编辑器类型：`text`（输入框）、`number`（数字输入框）、`select`（下拉选择）；传入子控件时自动作为自定义编辑器。', default: '"text"' },
+    align: { text: '浮层编辑器相对文本的对齐边：`start` 或 `end`（右对齐数字列）。', default: '"start"' },
   },
 }
 

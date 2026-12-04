@@ -14,7 +14,8 @@ Read the repository root `AGENTS.md` and `plan/README.md`. They specify the five
 3. For data, share DataProvider/query services between hooks and JSON actions. Query handles initial and parameter-driven reads; native watch alone does not supply initial loading. Keep editable page/form values in one StateStore and give result projections an explicit owner.
 4. For submission, await business validation, preserve field errors and prevent duplicate saves. Native validateForm followed by save does not itself block invalid submission. Close or navigate only after success.
 5. Validate with `lumi-check --catalog ./catalog.mjs page.json` for application extensions, or the default Admin Catalog for built-ins. Look up what the Catalog offers with `lumi-check catalog` and `lumi-check describe <Component>` instead of guessing props. The catalog module exports `catalog` (or default) and optional `directives`.
-6. Preview through the actual Renderer/playground. Check initial loading, linked controls and failure behavior for the relevant page; a simulated preview or value-guessing fix is not a substitute.
+6. For Admin pages, follow [admin-ui-rules.md](admin-ui-rules.md). It covers when create and edit open in a modal, a drawer or a page, form layout, settings pages and the visual language.
+7. Preview through the actual Renderer/playground. Check initial loading, linked controls and failure behavior for the relevant page; a simulated preview or value-guessing fix is not a substitute.
 
 ## Implement Lumi additions
 

@@ -106,7 +106,7 @@ function validateFormatConfig(config: I18nFormatConfig, locale: string): I18nFor
 }
 
 /** Formats an amount in the configured currency, first dividing `minor` units by the currency's precision. */
-export function formatCurrencyValue(value: number, config: I18nFormatConfig, locale: string, options?: Intl.NumberFormatOptions): string {
+function formatCurrencyValue(value: number, config: I18nFormatConfig, locale: string, options?: Intl.NumberFormatOptions): string {
   if (!Number.isFinite(value))
     throw new TypeError('[lumi] currency value must be a finite number')
   const currencyDigits = new Intl.NumberFormat(locale, { style: 'currency', currency: config.currency }).resolvedOptions().maximumFractionDigits
@@ -117,7 +117,7 @@ export function formatCurrencyValue(value: number, config: I18nFormatConfig, loc
 }
 
 /** Formats an ISO 8601 UTC string in the configured time zone; throws for any other input. */
-export function formatDateTimeValue(value: string, config: I18nFormatConfig, locale: string, options?: Intl.DateTimeFormatOptions): string {
+function formatDateTimeValue(value: string, config: I18nFormatConfig, locale: string, options?: Intl.DateTimeFormatOptions): string {
   const match = config.dateTimeInput === 'iso-utc' ? ISO_UTC_RE.exec(value) : null
   if (!match)
     throw new Error('[lumi] datetime value must be an ISO-8601 UTC string')

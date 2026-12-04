@@ -235,6 +235,8 @@ export const formControlsPlusDefinitions = {
       .strictObject({
         value: z.string().optional(),
         defaultValue: z.string().optional(),
+        /** Optional hex color (`#rrggbb`) to preview the chosen icon on a translucent tinted tile. */
+        color: z.string().optional(),
         placeholder: z.string().optional(),
         clearable: z.boolean().optional(),
         size: sizeSchema,
@@ -246,5 +248,21 @@ export const formControlsPlusDefinitions = {
     slots: [],
     events: ['change'],
     description: 'Picks a HugeIcons icon by name (e.g. `delivery-truck-01`) from a searchable grid. The icon set loads on first open. The value is the name an Icon or Button `icon` accepts.',
+  },
+  AvatarPicker: {
+    props: z
+      .strictObject({
+        /** The JSON of a drawn avatar; empty uses the one drawn from `seed`. */
+        value: z.string().nullable().optional(),
+        defaultValue: z.string().optional(),
+        /** Whose avatar it is, usually the name: an empty value shows the face drawn from it. */
+        seed: z.string().optional(),
+        ...fieldState,
+      })
+      .extend(checks)
+      .extend(host),
+    slots: [],
+    events: ['change'],
+    description: 'A form field for a person\'s avatar: the current avatar and a row of round drawn avatars to pick from, ending in a round refresh button that draws another row. It does not upload images. The value is the JSON string Avatar `src` reads; empty shows the avatar drawn from `seed`.',
   },
 }

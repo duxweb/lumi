@@ -31,6 +31,12 @@
       "types": "./dist/charts.d.ts",
       "import": "./dist/charts.js"
     },
+    "./agent": {
+      "lumi:source": "./src/agent.tsx",
+      "types": "./dist/agent.d.ts",
+      "import": "./dist/agent.js",
+      "default": "./dist/agent.js"
+    },
     "./style.css": "./dist/style.css"
   },
   "module": "dist/index.js",
@@ -87,6 +93,9 @@
     "@codemirror/state": "catalog:",
     "@codemirror/streamparser": "catalog:",
     "@codemirror/view": "catalog:",
+    "@dnd-kit/core": "catalog:",
+    "@dnd-kit/sortable": "catalog:",
+    "@dnd-kit/utilities": "catalog:",
     "@lezer/common": "catalog:",
     "@lezer/css": "catalog:",
     "@lezer/go": "catalog:",
@@ -96,9 +105,13 @@
     "@lezer/json": "catalog:",
     "@lezer/markdown": "catalog:",
     "@lezer/yaml": "catalog:",
+    "boring-avatars": "catalog:",
     "class-variance-authority": "catalog:",
     "clsx": "catalog:",
     "dompurify": "catalog:",
+    "open-bot-avatar": "catalog:",
+    "overlayscrollbars": "catalog:",
+    "overlayscrollbars-react": "catalog:",
     "tailwind-merge": "catalog:"
   },
   "devDependencies": {

@@ -272,12 +272,16 @@ export function createLumiHandlers(
       const submittingStatus = formStatus([], true)
       store.set(path, submittingStatus)
       try {
-        const errors = await validateForm(
+        const allErrors = await validateForm(
           context.validator,
           params.rules,
           payload,
           context.i18nProvider,
         )
+        const selected = params.fields?.length ? params.fields : undefined
+        const errors = selected
+          ? allErrors.filter(issue => selected.some(field => issue.path === field || issue.path.startsWith(`${field}.`)))
+          : allErrors
         if (!current()) {
           throw new Error(
             '[lumi] Form changed during validation. Submit the current values again.',
@@ -285,6 +289,9 @@ export function createLumiHandlers(
         }
         if (errors.length)
           throw new FormValidationError(errors)
+        const outgoing = selected
+          ? Object.fromEntries(selected.filter(field => field in payload).map(field => [field, payload[field]]))
+          : payload
         const result = (await handlers[
           params.id === undefined ? 'create' : 'update'
         ]!({
@@ -292,7 +299,7 @@ export function createLumiHandlers(
           dataProviderName: params.dataProviderName,
           id: params.id,
           meta: params.meta,
-          values: payload,
+          values: outgoing,
           // A form closes only once the server accepted it, whatever the app's default mode.
           ...(params.id === undefined ? {} : { mutationMode: 'pessimistic' }),
         })) as { data: unknown, refreshError?: string }

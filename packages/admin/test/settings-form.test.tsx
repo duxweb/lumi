@@ -122,16 +122,16 @@ afterEach(async () => {
 })
 
 describe('lumiSettingsForm auto save', () => {
-  it('saves a choice as soon as it changes, without a footer', async () => {
+  it('saves only the changed field as soon as it changes, and confirms via toast', async () => {
     const view = active = setup()
     await view.mount()
     expect(view.query('.lumi-settings-row__actions')).toBeNull()
     await view.click(view.input('Email'))
-    expect(view.calls.map(call => call.variables)).toEqual([{ ...INITIAL, email: true }])
+    expect(view.calls.map(call => call.variables)).toEqual([{ email: true }])
     expect(view.status()).toContain('Saving')
     await view.settle(0)
-    expect(view.status()).toContain('Saved')
-    expect(view.toast.open).not.toHaveBeenCalled()
+    expect(view.status()).toBe('')
+    expect(view.toast.open).toHaveBeenCalledWith(expect.objectContaining({ tone: 'success', message: 'Saved' }))
   })
 
   it('commits typed fields on blur or Enter, not per keystroke', async () => {
@@ -165,7 +165,7 @@ describe('lumiSettingsForm auto save', () => {
     expect(view.calls.map(call => call.variables.name)).toEqual(['Ann'])
   })
 
-  it('queues rapid changes behind the save in flight and sends only the latest values', async () => {
+  it('queues rapid changes behind the save in flight and sends only the latest changed fields', async () => {
     const view = active = setup()
     await view.mount()
     await view.click(view.input('Email'))
@@ -174,14 +174,14 @@ describe('lumiSettingsForm auto save', () => {
     expect(view.calls).toHaveLength(1)
     await view.settle(0)
     expect(view.calls.map(call => call.variables)).toEqual([
-      { ...INITIAL, email: true },
-      { ...INITIAL, email: false, digest: true },
+      { email: true },
+      { email: false, digest: true },
     ])
     await view.settle(1)
     expect(view.calls).toHaveLength(2)
   })
 
-  it('rolls back a failed save, raises an error toast and offers a retry', async () => {
+  it('rolls back a failed save and reports via unified error toast without duplicate card status', async () => {
     const view = active = setup()
     await view.mount()
     await view.click(view.input('Email'))
@@ -189,14 +189,7 @@ describe('lumiSettingsForm auto save', () => {
     await view.settle(0, 'reject')
     expect(view.input('Email').checked).toBe(false)
     expect(view.toast.open).toHaveBeenCalledWith(expect.objectContaining({ tone: 'danger' }))
-    expect(view.status()).toContain('Save failed')
-
-    const retry = [...view.container.querySelectorAll('button')].find(button => button.textContent === 'Retry')!
-    await view.click(retry)
-    expect(view.input('Email').checked).toBe(true)
-    expect(view.calls.map(call => call.variables.email)).toEqual([true, true])
-    await view.settle(1)
-    expect(view.status()).toContain('Saved')
+    expect(view.status()).toBe('')
   })
 
   it('only guards leaving while a save runs or an invalid edit is held', async () => {
@@ -223,11 +216,12 @@ describe('lumiSettingsForm auto save', () => {
 })
 
 describe('lumiSettingsForm manual save', () => {
-  it('keeps Discard and Save in the footer and waits for Save', async () => {
+  it('shows Discard and Save only once there is an edit, and waits for Save', async () => {
     const view = active = setup('manual')
     await view.mount()
     const buttons = (): HTMLButtonElement[] => [...view.query('.lumi-settings-row__actions').querySelectorAll('button')]
-    expect(buttons().map(button => [button.textContent, button.disabled])).toEqual([['Discard', true], ['Save', true]])
+    expect(view.query('.lumi-settings-row__actions [data-state="idle"]').textContent).toBe('Saved')
+    expect(buttons()).toHaveLength(0)
     await view.click(view.input('Email'))
     expect(view.calls).toHaveLength(0)
     expect(buttons().every(button => !button.disabled)).toBe(true)

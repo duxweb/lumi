@@ -2,8 +2,8 @@ import type { UseMutationResult, UseQueryResult } from '@tanstack/react-query'
 import type { AuthActionResponse, CanParams, CanResponse, CheckResponse, GoConfig, I18nDateValue, NotificationParams, ParsedLocation, ToastParams } from '../core/index.js'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useContext, useMemo, useSyncExternalStore } from 'react'
-import { normalizeResource } from '../core/path.js'
 import { executeAccountAction, executeAuthAction } from '../core/services.js'
+import { canQuery } from './access.js'
 import { LumiContextReact, useLumi } from './context.js'
 import { subscribeToProvider } from './subscribe.js'
 
@@ -91,11 +91,7 @@ export function usePermissions(params?: any): UseQueryResult<unknown, Error> {
 /** Asks the access provider whether the reader may do `action` on `resource`; `data.can` is true without an access provider. The answer is cached until the session changes. */
 export function useCan(params: CanParams, enabled = true): UseQueryResult<CanResponse, Error> {
   const lumi = useLumi()
-  return useQuery({
-    queryKey: ['lumi', 'access', { ...params, resource: normalizeResource(params.resource) }],
-    enabled,
-    queryFn: async () => lumi.accessProvider?.can({ ...params, resource: normalizeResource(params.resource) }) ?? { can: true },
-  })
+  return useQuery({ ...canQuery(lumi, params), enabled })
 }
 
 /** The translate function `t(key, params?, defaultMessage?)` of the i18n provider, renewed when the locale changes; without a provider it returns the default message, else the key. */

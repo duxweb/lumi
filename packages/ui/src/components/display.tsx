@@ -1,12 +1,16 @@
-import type { ColumnDef, RowSelectionState, SortingState, TableOptions } from '@tanstack/react-table'
-import type { FormEvent, ReactElement, ReactNode, PointerEvent as ReactPointerEvent } from 'react'
+import type { ColumnDef, ExpandedState, Row, RowSelectionState, SortingState, TableOptions } from '@tanstack/react-table'
+import type { CSSProperties, FormEvent, ReactElement, ReactNode, PointerEvent as ReactPointerEvent } from 'react'
 import type { AlertProps, BadgeProps, BadgeTone, DescriptionListProps, PaginationProps, TableAction, TableColumn, TableProps, TextProps } from '../catalog/types-public.js'
 import type { LumiDataTableFeatures } from '../internal/data-table/features.js'
+import type { FixedPin, FixedSide } from '../internal/fixed-columns.js'
+import type { InlineEditType } from './inline-edit.js'
 import { functionalUpdate, useTable } from '@tanstack/react-table'
-import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
-import { AlertCircleIcon, ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon, CheckCircleIcon, InfoIcon, LumiIcon, MoreHorizontalIcon, XIcon } from '../icons.js'
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { AlertCircleIcon, ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon, CheckCircleIcon, InfoIcon, LumiIcon, MoreHorizontalIcon, MoreVerticalIcon, XIcon } from '../icons.js'
 import { lumiDataTableFeatures } from '../internal/data-table/features.js'
+import { fixedCellProps, fixedSide, orderFixedColumns, pinCells, useFixedColumns } from '../internal/fixed-columns.js'
 import { paginationRange } from '../internal/pagination-range.js'
+import { RowActionsContext } from '../internal/row-actions.js'
 import { Alert, AlertAction, AlertDescription, AlertTitle } from '../internal/shadcn/alert.js'
 import { Badge } from '../internal/shadcn/badge.js'
 import { Button } from '../internal/shadcn/button.js'
@@ -14,13 +18,16 @@ import { Checkbox } from '../internal/shadcn/checkbox.js'
 import { Input } from '../internal/shadcn/input.js'
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from '../internal/shadcn/pagination.js'
 import { Popover, PopoverContent, PopoverTrigger } from '../internal/shadcn/popover.js'
-import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from '../internal/shadcn/table.js'
+import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow, TableScrollOwnedContext } from '../internal/shadcn/table.js'
 import { cn } from '../internal/utils.js'
-import { MENU_PANEL_CLASS, OPTION_CLASS, text } from './control.js'
-import { LumiSelect } from './controls.js'
+import { LumiAvatar } from './avatar.js'
+import { EMPTY_TEXT, MENU_PANEL_CLASS, OPTION_CLASS, text } from './control.js'
+import { LumiSelect, LumiSwitch } from './controls.js'
 import { LumiEmpty } from './empty.js'
+import { LumiInlineEdit } from './inline-edit.js'
 import { LumiSkeletonShape } from './skeleton.js'
 import { useUiText } from './text.js'
+import { treeGuides } from './tree-utils.js'
 
 interface HostProps { 'className'?: string, 'children'?: ReactNode, 'data-testid'?: string, 'role'?: string }
 
@@ -39,6 +46,42 @@ interface BadgeSlots {
 
 /** Marks the stand-in id of a row that lacks its `rowKey`. */
 const UNKEYED_ROW = '\u0000row:'
+
+type TableRowData = Record<string, unknown>
+
+/** A tree table row's sub-rows: its non-empty `childrenField` array. */
+function subRowsOf(row: TableRowData, field: string): TableRowData[] | undefined {
+  const value = row[field]
+  return Array.isArray(value) && value.length > 0 ? value as TableRowData[] : undefined
+}
+
+/** Every row of a tree, depth first, with its level. */
+function flattenRows(rows: readonly TableRowData[], field: string | undefined): Array<{ row: TableRowData, depth: number, index: number, parent: string | undefined }> {
+  const out: Array<{ row: TableRowData, depth: number, index: number, parent: string | undefined }> = []
+  const walk = (list: readonly TableRowData[], depth: number, parent: string | undefined): void => list.forEach((row, index) => {
+    out.push({ row, depth, index, parent })
+    const children = field ? subRowsOf(row, field) : undefined
+    if (children)
+      walk(children, depth + 1, String(out.length - 1))
+  })
+  walk(rows, 0, undefined)
+  return out
+}
+
+/**
+ * The connector segments of a tree row, one per level above it, from the
+ * ancestors' sibling positions (does a later sibling continue the line?).
+ */
+function rowGuides(row: Row<LumiDataTableFeatures, TableRowData>, roots: readonly Row<LumiDataTableFeatures, TableRowData>[]): ReturnType<typeof treeGuides> {
+  const chain: Row<LumiDataTableFeatures, TableRowData>[] = []
+  for (let current: Row<LumiDataTableFeatures, TableRowData> | undefined = row; current; current = current.getParentRow())
+    chain.unshift(current)
+  const isLast = (node: Row<LumiDataTableFeatures, TableRowData>): boolean => {
+    const siblings = node.getParentRow()?.subRows ?? roots
+    return siblings.at(-1)?.id === node.id
+  }
+  return treeGuides(chain.slice(0, -1).map(node => !isLast(node)), isLast(row))
+}
 
 export function LumiBadge(props: BadgeProps & BadgeSlots & HostProps): ReactElement {
   const { label, tone = 'neutral', appearance = 'soft', dot, children, ...rest } = props
@@ -154,22 +197,91 @@ function dateTimeCell(row: Record<string, unknown>, column: TableColumn, locale:
 }
 
 /** Money and timestamps read down the column, so they hang on the right unless told otherwise. */
+const columnFixed = (column: TableColumn | undefined): TableColumn['fixed'] => column?.fixed === 'left' || column?.fixed === 'right' ? column.fixed : undefined
+
+// A table scrolls in its own viewport, or in a host's that owns its scrolling.
+const tableScrollBox = (table: HTMLTableElement): HTMLElement | null => table.closest<HTMLElement>('.lumi-scroll-area__viewport')
+
 const columnAlign = (column: TableColumn): TableColumn['align'] => column.align ?? (column.kind === 'currency' || column.kind === 'date' || column.kind === 'datetime' ? 'right' : undefined)
+
+const HEX_COLOR_RE = /^#[0-9a-f]{6}$/i
 
 function EntityCell({ column, row }: { column: TableColumn, row: Record<string, unknown> }): ReactElement {
   const image = stringValue(row, column.imageField)
+  const icon = stringValue(row, column.iconField)
+  const rawColor = stringValue(row, column.colorField)
+  const color = rawColor && HEX_COLOR_RE.test(rawColor.trim()) ? rawColor.trim() : undefined
   const description = stringValue(row, column.descriptionField)
   const name = stringValue(row, column.labelField) ?? cellValue(row, column.field, column.valueMap)
-  const initial = !image && column.initials && typeof name === 'string' ? Array.from(name.trim())[0]?.toUpperCase() : undefined
+  const person = column.avatar || column.initials
   return (
-    <span className="flex min-w-0 items-center gap-2" data-slot="table-entity">
-      {image && <img className="size-9 shrink-0 rounded-item border object-cover" src={image} alt="" />}
-      {initial && <span className="grid size-5.5 shrink-0 place-items-center rounded-full border border-border bg-muted text-[length:var(--lumi-fs-micro)] font-semibold text-muted-foreground" aria-hidden data-slot="table-entity-initial">{initial}</span>}
+    <span className="flex min-w-0 items-center gap-2.5" data-slot="table-entity">
+      {person
+        ? <span aria-hidden className="inline-flex shrink-0" data-slot="table-entity-avatar"><LumiAvatar name={typeof name === 'string' ? name : String(name ?? '')} src={image} /></span>
+        : column.iconField
+          ? (
+              <span
+                aria-hidden
+                data-slot="table-entity-icon"
+                className="inline-flex size-9 shrink-0 items-center justify-center rounded-control"
+                style={color
+                  ? { backgroundColor: `color-mix(in oklab, ${color} 15%, transparent)`, color }
+                  : { backgroundColor: 'var(--muted)', color: 'var(--muted-foreground)' }}
+              >
+                <LumiIcon name={icon || 'sparkles'} size={18} />
+              </span>
+            )
+          : image && <img className="size-9 shrink-0 rounded-item border object-cover" src={image} alt="" />}
       <span className="min-w-0">
-        <span className={cn('block truncate', !initial && 'font-medium')} data-slot="table-entity-name" title={column.truncate && typeof name === 'string' ? name : undefined}>{name}</span>
+        <span className="block truncate font-medium" data-slot="table-entity-name" title={column.truncate && typeof name === 'string' ? name : undefined}>{name}</span>
         {description && <span className="block truncate text-xs text-muted-foreground" data-slot="table-entity-description">{description}</span>}
       </span>
     </span>
+  )
+}
+
+/**
+ * A row's own controls folded into its ⋯ menu, as the built-in actions are.
+ * Closed, they render hidden in the cell, so a row whose controls are all
+ * hidden (no permission, a locked row) shows no ⋯ at all. A press on an item
+ * closes the menu; one that opens a confirm keeps it until that answers.
+ */
+function RowActionsMenu(props: { rowId: string | number, children: ReactNode }): ReactElement | null {
+  const { t } = useUiText()
+  const [open, setOpen] = useState(false)
+  const [empty, setEmpty] = useState(false)
+  const probe = useRef<HTMLSpanElement>(null)
+  useLayoutEffect(() => {
+    if (!open && probe.current)
+      setEmpty(!probe.current.querySelector('button, a, input, [role], [data-slot]'))
+  })
+  const items = <RowActionsContext.Provider value="menu">{props.children}</RowActionsContext.Provider>
+  return (
+    <>
+      {!open && <span ref={probe} hidden>{items}</span>}
+      {!empty && (
+        <Popover open={open} onOpenChange={setOpen}>
+          <PopoverTrigger asChild>
+            <Button type="button" variant="ghost" size="icon-sm" aria-label={t('lumi.table.rowActions', 'Row actions {id}', { id: props.rowId })}>
+              <MoreVerticalIcon />
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent
+            className={MENU_PANEL_CLASS}
+            align="end"
+            aria-label={t('lumi.table.actionsForRow', 'Actions for row {id}', { id: props.rowId })}
+            onClick={(event) => {
+              const target = event.target as HTMLElement
+              if (target.closest('[data-slot="popover-trigger"]') || !target.closest('button, a'))
+                return
+              setOpen(false)
+            }}
+          >
+            {items}
+          </PopoverContent>
+        </Popover>
+      )}
+    </>
   )
 }
 
@@ -182,7 +294,7 @@ function RowActions(props: { actions: TableAction[], row: Record<string, unknown
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button type="button" variant="ghost" size="icon-sm" aria-label={t('lumi.table.rowActions', 'Row actions {id}', { id: props.rowId })} onClick={event => event.stopPropagation()}>
-          <MoreHorizontalIcon />
+          <MoreVerticalIcon />
         </Button>
       </PopoverTrigger>
       <PopoverContent className={MENU_PANEL_CLASS} align="end" aria-label={t('lumi.table.actionsForRow', 'Actions for row {id}', { id: props.rowId })} onClick={event => event.stopPropagation()}>
@@ -326,11 +438,86 @@ export interface TableSlots {
    * column's `actions` menu: each control carries its own command.
    */
   renderRowActions?: ((row: Record<string, unknown>, index: number) => ReactNode) | undefined
+  /**
+   * Custom cell renderer for host-side React tables (e.g. inline checkboxes or
+   * selects in a permission matrix). Returning `undefined` falls back to the
+   * built-in column renderer.
+   */
+  renderCell?: ((row: Record<string, unknown>, column: TableColumn, index: number) => ReactNode) | undefined
+  /**
+   * Saves a value the reader changed in an `editable` cell or a `switch`
+   * column. The cell shows the new value while the returned promise is
+   * pending and goes back to the row's value if it rejects; the host then
+   * updates `rows`.
+   */
+  onCellEdit?: ((edit: TableCellEdit) => void | Promise<unknown>) | undefined
+}
+
+/** One value changed in place: the row, the column's field and the new value. */
+export interface TableCellEdit {
+  row: Record<string, unknown>
+  field: string
+  value: unknown
+}
+
+type EditHandler = NonNullable<TableSlots['onCellEdit']>
+
+/** Runs a save and reports whether it is pending; a rejected save resolves to false. */
+function useCellSave(row: Record<string, unknown>, field: string, onEdit: EditHandler): [pending: unknown, save: (value: unknown) => void] {
+  // `undefined` means nothing is pending; a pending value is wrapped so `undefined` can be one too.
+  const [pending, setPending] = useState<{ value: unknown }>()
+  const save = (value: unknown): void => {
+    setPending({ value })
+    Promise.resolve(onEdit({ row, field, value })).catch(() => {}).finally(() => setPending(undefined))
+  }
+  return [pending, save]
+}
+
+/** Whether the row's `lockedField` keeps this cell from being edited. */
+const rowLocked = (row: Record<string, unknown>, column: TableColumn): boolean => Boolean(column.lockedField && row[column.lockedField])
+
+export { EMPTY_TEXT }
+const EMPTY_CELL = <span className="text-muted-foreground" data-slot="table-cell-empty" aria-hidden>{EMPTY_TEXT}</span>
+
+function blank(value: unknown): boolean {
+  return value === null || value === undefined || value === '' || (Array.isArray(value) && value.length === 0)
+}
+
+/** A boolean column the reader flips in its row. Without a handler it only shows the value. */
+function SwitchCell({ row, column, onEdit }: { row: Record<string, unknown>, column: TableColumn, onEdit?: EditHandler | undefined }): ReactElement {
+  const [pending, save] = useCellSave(row, column.field, onEdit ?? (() => {}))
+  const value = pending ? Boolean((pending as { value: unknown }).value) : Boolean(row[column.field])
+  return (
+    <span className="inline-flex align-middle" data-slot="table-switch" onClick={event => event.stopPropagation()} onKeyDown={event => event.stopPropagation()}>
+      <LumiSwitch value={value} disabled={!column.editable || !onEdit || Boolean(pending) || rowLocked(row, column)} ariaLabel={column.label ?? column.field} onChange={next => save(Boolean(next))} />
+    </span>
+  )
+}
+
+/**
+ * A cell whose value opens an inline editor (input, number, or select when the
+ * column has `options`) on click while keeping the table's layout fixed.
+ */
+function EditableCell({ row, column, onEdit, children }: { row: Record<string, unknown>, column: TableColumn, onEdit: EditHandler, children: ReactNode }): ReactElement {
+  const current = row[column.field]
+  const type: InlineEditType = column.editor ?? (column.options ? 'select' : (typeof current === 'number' || column.kind === 'currency') ? 'number' : 'text')
+  const align = columnAlign(column) === 'right' ? 'end' : 'start'
+  return (
+    <LumiInlineEdit
+      value={current}
+      type={type}
+      display={children}
+      options={column.options}
+      align={align}
+      ariaLabel={column.label ?? column.field}
+      onSave={value => onEdit({ row, field: column.field, value })}
+    />
+  )
 }
 
 export function LumiTable(props: TableProps & TableSlots & HostProps): ReactElement {
   const { t, locale } = useUiText()
-  const { rows: inputRows, columns, visibleColumns, columnOrder, sorters: controlledSorters, rowKey = 'id', highlightField, loading, empty = t('lumi.common.noData', 'No data'), showHeader, selectable, selectedKeys = [], total, summary, totals, bulkActions, onSelectionChange, onBulkAction, onSort, onRowClick, onRowAction, renderRowActions, className, ...rest } = props
+  const { rows: inputRows, columns, visibleColumns, columnOrder, sorters: controlledSorters, rowKey = 'id', highlightField, tree, childrenField = 'children', defaultExpandDepth = 0, expandedKeys: controlledExpanded, onExpandedChange, loading, empty = t('lumi.common.noData', 'No data'), showHeader, selectable, selectedKeys = [], total, summary, totals, bulkActions, onSelectionChange, onBulkAction, onSort, onRowClick, onRowAction, renderRowActions, renderCell: customRenderCell, onCellEdit, className, ...rest } = props
   const rows = inputRows ?? EMPTY_ROWS
   const extras = useSelectionExtras()
   const frame = useRef<HTMLDivElement>(null)
@@ -365,9 +552,39 @@ export function LumiTable(props: TableProps & TableSlots & HostProps): ReactElem
   // would name another row after a page change or a sort, so it is told apart
   // from real keys and never counts as selected or highlighted.
   const rowId = (row: Record<string, unknown>, index: number): string | number => typeof row[rowKey] === 'string' || typeof row[rowKey] === 'number' ? row[rowKey] as string | number : `${UNKEYED_ROW}${index}`
-  const pageKeys = useMemo(() => rows.map((row, index) => rowId(row, index)), [rows, rowKey])
-  const rowsById = useMemo(() => new Map(rows.map((row, index) => [serializeRowId(rowId(row, index)), row])), [rows, rowKey])
+  // A tree table's sub-rows are rows of the page too: they select, open and
+  // highlight like the top-level ones. Paging still counts the top level only.
+  const flatRows = useMemo(() => flattenRows(rows, tree ? childrenField : undefined), [rows, tree, childrenField])
+  const treeRowId = (row: TableRowData, index: number, parent: string | undefined): string =>
+    parent !== undefined && !(typeof row[rowKey] === 'string' || typeof row[rowKey] === 'number') ? `${UNKEYED_ROW}${parent}/${index}` : serializeRowId(rowId(row, index))
+  const flatIds = useMemo(() => {
+    const ids: string[] = []
+    flatRows.forEach(entry => ids.push(treeRowId(entry.row, entry.index, entry.parent === undefined ? undefined : ids[Number(entry.parent)])))
+    return ids
+  }, [flatRows, rowKey])
+  const pageKeys = useMemo(() => flatRows.map(entry => rowId(entry.row, entry.index)), [flatRows, rowKey])
+  const rowsById = useMemo(() => new Map(flatRows.map((entry, index) => [flatIds[index]!, entry.row])), [flatRows, flatIds])
   const keysById = useMemo(() => new Map([...selectedKeys, ...pageKeys].map(key => [serializeRowId(key), key])), [pageKeys, selectedKeys])
+  // Rows the reader opened or closed; the rest follow `defaultExpandDepth`.
+  const [toggled, setToggled] = useState<Readonly<Record<string, boolean>>>({})
+  const controlledOpen = useMemo(() => controlledExpanded ? new Set(controlledExpanded.map(serializeRowId)) : undefined, [controlledExpanded])
+  const expanded = useMemo<ExpandedState>(() => {
+    if (!tree)
+      return {}
+    const open: Record<string, boolean> = {}
+    flatRows.forEach((entry, index) => {
+      const id = flatIds[index]!
+      if (controlledOpen ? controlledOpen.has(id) : (toggled[id] ?? entry.depth < defaultExpandDepth))
+        open[id] = true
+    })
+    return open
+  }, [tree, flatRows, flatIds, controlledOpen, toggled, defaultExpandDepth])
+  const toggleRow = (id: string): void => {
+    const next = !(expanded as Record<string, boolean>)[id]
+    if (!controlledOpen)
+      setToggled(current => ({ ...current, [id]: next }))
+    onExpandedChange?.(flatIds.filter(other => other === id ? next : Boolean((expanded as Record<string, boolean>)[other])).map(other => keysById.get(other) ?? other))
+  }
   const sorting = useMemo<SortingState>(() => sorters.map(sorter => ({ id: sorter.field, desc: sorter.order === 'desc' })), [sorters])
   const rowSelection = useMemo<RowSelectionState>(() => Object.fromEntries(selectedKeys.map(key => [serializeRowId(key), true])), [selectedKeys])
   const columnVisibility = useMemo(() => visibleColumns
@@ -379,6 +596,17 @@ export function LumiTable(props: TableProps & TableSlots & HostProps): ReactElem
     enableHiding: true,
     enableSorting: Boolean(column.sortable),
   })), [columns])
+  // Pinned columns gather at their edge whatever order the page or the reader
+  // gives, so a pinned group never has scrolling columns inside it.
+  const pinning = columns.some(column => columnFixed(column))
+  const orderedColumns = useMemo(() => {
+    if (!pinning)
+      return columnOrder ?? []
+    const known = new Set(columns.map(column => column.field))
+    const ordered = (columnOrder ?? []).filter(field => known.has(field))
+    const ids = [...ordered, ...columns.map(column => column.field).filter(field => !ordered.includes(field))]
+    return orderFixedColumns(ids.map(field => ({ fixed: columnFixed(columns.find(column => column.field === field)) }))).map(index => ids[index]!)
+  }, [columnOrder, columns, pinning])
   const tableOptions = useMemo<TableOptions<LumiDataTableFeatures, Record<string, unknown>>>(() => ({
     features: lumiDataTableFeatures,
     columns: tableColumns,
@@ -386,7 +614,13 @@ export function LumiTable(props: TableProps & TableSlots & HostProps): ReactElem
     enableMultiSort: true,
     enableRowSelection: selectable ? row => !row.id.includes(UNKEYED_ROW) : false,
     enableSortingRemoval: false,
-    getRowId: (row, index) => serializeRowId(rowId(row, index)),
+    getRowId: (row, index, parent) => treeRowId(row, index, parent?.id),
+    getSubRows: tree ? row => subRowsOf(row, childrenField) : undefined,
+    enableExpanding: Boolean(tree),
+    enableSubRowSelection: false,
+    // Paging is the server's; the expanded model must still flatten open rows.
+    paginateExpandedRows: true,
+    autoResetExpanded: false,
     manualSorting: true,
     onRowSelectionChange: (updater) => {
       const next = functionalUpdate(updater, rowSelection)
@@ -401,19 +635,50 @@ export function LumiTable(props: TableProps & TableSlots & HostProps): ReactElem
     },
     sortDescFirst: false,
     state: {
-      columnOrder: columnOrder ?? [],
+      columnOrder: orderedColumns,
       columnVisibility,
       rowSelection,
       sorting,
+      expanded,
     },
-  }), [columnOrder, columnVisibility, controlledSorters, keysById, onSelectionChange, onSort, rowSelection, rows, selectable, sorting, tableColumns])
+  }), [orderedColumns, columnVisibility, controlledSorters, keysById, onSelectionChange, onSort, rowSelection, rows, selectable, sorting, tableColumns, tree, childrenField, expanded, rowKey])
   const table = useTable(tableOptions)
+  const roots = table.getCoreRowModel().rows
+  // The controls take the first column only when some row has sub-rows.
+  const treeColumn = Boolean(tree) && roots.some(row => row.subRows.length > 0)
   const shown = table.getVisibleLeafColumns().map(column => columns.find(candidate => candidate.field === column.id)!).filter(Boolean)
   const columnById = new Map(columns.map(column => [column.field, column]))
   const columnCount = shown.length + (selectable ? 1 : 0)
+  // The selection box stays with the left-pinned group it would otherwise
+  // scroll beneath. Cells are counted with the selection column first.
+  const sides: (FixedSide | undefined)[] = [...(selectable ? [shown.some(column => columnFixed(column) === 'left') ? 'start' as const : undefined] : []), ...shown.map(column => fixedSide(columnFixed(column)))]
+  const pins = pinCells(sides)
+  const pinned = pins.some(Boolean)
+  useFixedColumns(frame, `${sides.join()}|${rows.length}|${loading ? 1 : 0}|${showHeader === false ? 1 : 0}`, pinned, { scrollBox: tableScrollBox })
+  const pinAt = (index: number, style?: CSSProperties): ReturnType<typeof fixedCellProps> => fixedCellProps(pins[index], style)
+  const firstColumn = selectable ? 1 : 0
+  // A total row mirrors the pinned groups above it: the label cells span each
+  // group's columns, the amount sits under the last column.
+  const totalRuns: { start: number, span: number }[] = []
+  for (let index = 0; index < columnCount - 1; index++) {
+    const run = totalRuns.at(-1)
+    if (run && pins[run.start]?.side === pins[index]?.side)
+      run.span++
+    else
+      totalRuns.push({ start: index, span: 1 })
+  }
+  const runPin = ({ start, span }: { start: number, span: number }): ReturnType<typeof fixedCellProps> => {
+    const run = pins.slice(start, start + span)
+    // A spanning cell sticks at the offset of its outermost column.
+    const anchor: FixedPin | undefined = run[0]?.side === 'end' ? run.at(-1) : run[0]
+    return fixedCellProps(anchor && { ...anchor, edge: run.some(pin => pin?.edge) })
+  }
   const allSelected = table.getIsAllPageRowsSelected()
   const someSelected = table.getIsSomePageRowsSelected() && !allSelected
-  const renderCell = (row: Record<string, unknown>, column: TableColumn, key: string | number, index: number): ReactNode => {
+  const renderValue = (row: Record<string, unknown>, column: TableColumn, key: string | number, index: number): ReactNode => {
+    // An empty value reads the same in every kind of column.
+    if (column.kind !== 'actions' && column.kind !== 'switch' && blank(row[column.field]) && blank(column.labelField ? row[column.labelField] : undefined))
+      return EMPTY_CELL
     if (column.kind === 'badge')
       return <LumiBadge dot label={stringValue(row, column.labelField) ?? column.valueMap?.[String(row[column.field])] ?? String(row[column.field] ?? '')} tone={column.toneMap?.[String(row[column.field])]} />
     if (column.kind === 'tags') {
@@ -437,13 +702,26 @@ export function LumiTable(props: TableProps & TableSlots & HostProps): ReactElem
       // The row opens on click; a control inside it must not open it too.
       return (
         <span className="inline-flex items-center justify-end gap-1" data-slot="table-row-actions" onClick={event => event.stopPropagation()} onKeyDown={event => event.stopPropagation()}>
-          {renderRowActions(row, index)}
+          <RowActionsMenu rowId={key}>{renderRowActions(row, index)}</RowActionsMenu>
         </span>
       )
     }
     if (column.kind === 'actions')
       return <RowActions actions={column.actions ?? []} row={row} rowId={key} onAction={onRowAction} />
-    return stringValue(row, column.labelField) ?? cellValue(row, column.field, column.valueMap)
+    const shown = stringValue(row, column.labelField) ?? cellValue(row, column.field, column.valueMap)
+    return shown === null || shown === undefined || shown === '' ? EMPTY_CELL : shown
+  }
+  const renderCell = (row: Record<string, unknown>, column: TableColumn, key: string | number, index: number): ReactNode => {
+    if (customRenderCell) {
+      const custom = customRenderCell(row, column, index)
+      if (custom !== undefined)
+        return custom
+    }
+    if (column.kind === 'switch')
+      return <SwitchCell row={row} column={column} onEdit={onCellEdit} />
+    if (column.editable && onCellEdit && column.kind !== 'actions' && !rowLocked(row, column))
+      return <EditableCell row={row} column={column} onEdit={onCellEdit}>{renderValue(row, column, key, index)}</EditableCell>
+    return renderValue(row, column, key, index)
   }
   const selectionBar = selectable && (bulkActions?.length || extras.length) && selectedKeys.length > 0
     ? (
@@ -467,7 +745,7 @@ export function LumiTable(props: TableProps & TableSlots & HostProps): ReactElem
         <TableHeader className={showHeader === false ? 'sr-only' : undefined} data-hidden={showHeader === false || undefined}>
           <TableRow>
             {selectable && (
-              <TableHead className="w-10">
+              <TableHead className="w-10" {...pinAt(0)}>
                 {/* The adapter only receives the current server page, so this
                     feature's "all rows" scope is exactly the visible page. */}
                 <Checkbox
@@ -478,21 +756,22 @@ export function LumiTable(props: TableProps & TableSlots & HostProps): ReactElem
                 />
               </TableHead>
             )}
-            {table.getHeaderGroups().flatMap(group => group.headers).map((header) => {
+            {table.getHeaderGroups().flatMap(group => group.headers).map((header, index) => {
               const column = columnById.get(header.column.id)!
+              const pin = pinAt(firstColumn + index, { width: column.width, textAlign: columnAlign(column) })
               const activeOrder = header.column.getIsSorted()
               const SortIcon = activeOrder === 'asc' ? ArrowUpIcon : activeOrder === 'desc' ? ArrowDownIcon : ArrowUpDownIcon
               // The label sits flush with the values below it, so a right-aligned
               // column keeps its arrow on the inner side of the label.
               const trailing = columnAlign(column) === 'right'
               return (
-                <TableHead key={column.field} data-truncate={column.truncate || undefined} aria-sort={activeOrder ? (activeOrder === 'asc' ? 'ascending' : 'descending') : undefined} style={{ width: column.width, textAlign: columnAlign(column) }}>
+                <TableHead key={column.field} {...pin} data-field={column.field} data-kind={column.kind} data-truncate={column.truncate || undefined} aria-sort={activeOrder ? (activeOrder === 'asc' ? 'ascending' : 'descending') : undefined}>
                   {column.sortable
                     ? (
                         // The arrow marks the column that is sorting, not every
                         // column that could: a header full of arrows reads as
                         // decoration and steals the width the labels need.
-                        <Button data-table-sort className={cn('group/sort font-medium', trailing ? '-mr-2.5' : '-ml-2.5')} type="button" variant="ghost" size="sm" disabled={loading || !onSort} aria-label={activeOrder === 'asc' ? t('lumi.table.sortDescending', 'Sort {name} descending', { name: column.label ?? column.field }) : t('lumi.table.sortAscending', 'Sort {name} ascending', { name: column.label ?? column.field })} onClick={header.column.getToggleSortingHandler()}>
+                        <Button data-table-sort className={cn('group/sort font-normal', trailing ? '-mr-2.5' : '-ml-2.5')} type="button" variant="ghost" size="sm" disabled={loading || !onSort} aria-label={activeOrder === 'asc' ? t('lumi.table.sortDescending', 'Sort {name} descending', { name: column.label ?? column.field }) : t('lumi.table.sortAscending', 'Sort {name} ascending', { name: column.label ?? column.field })} onClick={header.column.getToggleSortingHandler()}>
                           {trailing && <SortIcon className={activeOrder ? undefined : 'opacity-0 group-hover/sort:opacity-60 group-focus-visible/sort:opacity-60'} aria-hidden data-icon="inline-start" />}
                           {column.label ?? column.field}
                           {!trailing && <SortIcon className={activeOrder ? undefined : 'opacity-0 group-hover/sort:opacity-60 group-focus-visible/sort:opacity-60'} aria-hidden data-icon="inline-end" />}
@@ -512,8 +791,8 @@ export function LumiTable(props: TableProps & TableSlots & HostProps): ReactElem
           {loading
             ? Array.from({ length: 5 }, (_, index) => (
                 <TableRow key={`loading-${index}`} aria-hidden className="h-(--lumi-row-height)">
-                  {selectable && <TableCell><LumiSkeletonShape className="size-4 rounded-sm" data-slot="table-skeleton" /></TableCell>}
-                  {shown.map(column => <TableCell key={column.field}><LumiSkeletonShape className="h-3 w-full max-w-40 rounded-sm" data-slot="table-skeleton" /></TableCell>)}
+                  {selectable && <TableCell {...pinAt(0)}><LumiSkeletonShape className="size-4 rounded-sm" data-slot="table-skeleton" /></TableCell>}
+                  {shown.map((column, columnIndex) => <TableCell key={column.field} {...pinAt(firstColumn + columnIndex)}><LumiSkeletonShape className="h-3 w-full max-w-40 rounded-sm" data-slot="table-skeleton" /></TableCell>)}
                 </TableRow>
               ))
             : rows.length === 0
@@ -540,6 +819,7 @@ export function LumiTable(props: TableProps & TableSlots & HostProps): ReactElem
                       data-agent-highlight={flagged.has(String(key)) || undefined}
                       aria-label={onRowClick ? t('lumi.table.openRow', 'Open row {id}', { id: key }) : undefined}
                       data-clickable={onRowClick ? true : undefined}
+                      data-depth={treeColumn ? tableRow.depth : undefined}
                       tabIndex={onRowClick ? 0 : undefined}
                       onClick={onRowClick ? activate : undefined}
                       onKeyDown={(event) => {
@@ -549,14 +829,45 @@ export function LumiTable(props: TableProps & TableSlots & HostProps): ReactElem
                         }
                       }}
                     >
-                      {selectable && <TableCell onClick={event => event.stopPropagation()}><Checkbox aria-label={t('lumi.table.selectRow', 'Select row {id}', { id: key })} checked={tableRow.getIsSelected()} onCheckedChange={checked => tableRow.toggleSelected(checked === true)} /></TableCell>}
-                      {tableRow.getVisibleCells().map((cell) => {
+                      {selectable && <TableCell {...pinAt(0)} onClick={event => event.stopPropagation()}><Checkbox aria-label={t('lumi.table.selectRow', 'Select row {id}', { id: key })} checked={tableRow.getIsSelected()} onCheckedChange={checked => tableRow.toggleSelected(checked === true)} /></TableCell>}
+                      {tableRow.getVisibleCells().map((cell, cellIndex) => {
                         const column = columnById.get(cell.column.id)!
+                        const pin = pinAt(firstColumn + cellIndex, { textAlign: columnAlign(column) })
+                        const content = column.truncate && column.kind !== 'entity'
+                          ? <span className="block truncate" data-slot="table-truncate" title={stringValue(row, column.labelField) ?? stringValue(row, column.field)}>{renderCell(row, column, key, tableRow.index)}</span>
+                          : renderCell(row, column, key, tableRow.index)
+                        const branch = treeColumn && cellIndex === 0
+                        const open = branch && tableRow.getCanExpand() && tableRow.getIsExpanded()
                         return (
-                          <TableCell key={cell.id} style={{ textAlign: columnAlign(column) }} data-kind={column.kind} data-truncate={column.truncate || undefined} data-wrap={(column.wrap && !column.truncate) || undefined}>
-                            {column.truncate && column.kind !== 'entity'
-                              ? <span className="block truncate" data-slot="table-truncate" title={stringValue(row, column.labelField) ?? stringValue(row, column.field)}>{renderCell(row, column, key, tableRow.index)}</span>
-                              : renderCell(row, column, key, tableRow.index)}
+                          <TableCell key={cell.id} {...pin} data-field={column.field} data-kind={column.kind} data-truncate={column.truncate || undefined} data-wrap={(column.wrap && !column.truncate) || undefined} data-tree={branch || undefined}>
+                            {branch
+                              ? (
+                                  <>
+                                    <span className="lumi-table-tree__guides" aria-hidden>
+                                      {rowGuides(tableRow, roots).map((guide, level) => <span key={level} className="lumi-table-tree__guide" data-guide={guide} />)}
+                                      {open && <span className="lumi-table-tree__guide" data-guide="stem" />}
+                                    </span>
+                                    <span className="lumi-table-tree" style={{ '--lumi-table-tree-level': tableRow.depth } as CSSProperties}>
+                                      {tableRow.getCanExpand()
+                                        ? (
+                                            <button
+                                              type="button"
+                                              className="lumi-table-tree__toggle"
+                                              aria-expanded={open}
+                                              aria-label={open ? t('lumi.table.collapseRow', 'Collapse row {id}', { id: key }) : t('lumi.table.expandRow', 'Expand row {id}', { id: key })}
+                                              data-open={open || undefined}
+                                              onClick={(event) => {
+                                                event.stopPropagation()
+                                                toggleRow(tableRow.id)
+                                              }}
+                                            />
+                                          )
+                                        : <span className="lumi-table-tree__leaf" />}
+                                      <span className="lumi-table-tree__content">{content}</span>
+                                    </span>
+                                  </>
+                                )
+                              : content}
                           </TableCell>
                         )
                       })}
@@ -570,8 +881,14 @@ export function LumiTable(props: TableProps & TableSlots & HostProps): ReactElem
           <TableFooter>
             {totals.map(entry => (
               <TableRow key={text(entry.label)} data-emphasis={entry.emphasis || undefined}>
-                <TableCell className="text-right text-muted-foreground" colSpan={Math.max(1, columnCount - 1)}>{text(entry.label)}</TableCell>
-                <TableCell className={entry.emphasis ? 'text-right font-semibold tabular-nums text-foreground' : 'text-right tabular-nums'} data-slot="table-total">{entry.value}</TableCell>
+                {totalRuns.length === 0
+                  ? <TableCell className="text-right text-muted-foreground">{text(entry.label)}</TableCell>
+                  : totalRuns.map((run, runIndex) => (
+                      <TableCell key={run.start} {...runPin(run)} className="text-right text-muted-foreground" colSpan={run.span}>
+                        {runIndex === totalRuns.length - 1 ? text(entry.label) : null}
+                      </TableCell>
+                    ))}
+                <TableCell {...pinAt(columnCount - 1)} className={entry.emphasis ? 'text-right font-semibold tabular-nums text-foreground' : 'text-right tabular-nums'} data-slot="table-total">{entry.value}</TableCell>
               </TableRow>
             ))}
           </TableFooter>
@@ -597,7 +914,7 @@ export function LumiDescriptionList(props: DescriptionListProps & HostProps): Re
   const rows = layout === 'rows'
   const display = (value: (typeof items)[number]['value']): string =>
     value === null || value === undefined
-      ? '—'
+      ? EMPTY_TEXT
       : typeof value === 'boolean'
         ? value ? t('lumi.common.yes', 'Yes') : t('lumi.common.no', 'No')
         : typeof value === 'object' ? text(value) : String(value)
@@ -624,7 +941,7 @@ const NON_DIGITS = /\D/g
  * the box has focus; click, Enter and Space open it with focus in the field,
  * so touch and keyboard reach it too. Enter goes to the page, Escape closes.
  */
-function PaginationJump({ page, count, disabled, onJump }: { page: number, count: number, disabled?: boolean, onJump: (page: number) => void }): ReactElement {
+function PaginationJump({ page, count, disabled, position, onJump }: { page: number, count: number, disabled?: boolean, position?: boolean, onJump: (page: number) => void }): ReactElement {
   const { t } = useUiText()
   const [open, setOpen] = useState(false)
   const [draft, setDraft] = useState('')
@@ -677,10 +994,12 @@ function PaginationJump({ page, count, disabled, onJump }: { page: number, count
       <PopoverTrigger asChild>
         <button
           type="button"
-          data-slot="pagination-ellipsis"
-          aria-label={t('lumi.pagination.jump', 'Go to page')}
-          disabled={disabled}
-          className="flex size-control-md items-center justify-center rounded-(--lumi-radius-control) text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 data-[state=open]:bg-muted data-[state=open]:text-foreground [&_svg]:size-4"
+          data-slot={position ? 'pagination-position' : 'pagination-ellipsis'}
+          aria-label={position ? `${page} / ${count}, ${t('lumi.pagination.jump', 'Go to page')}` : t('lumi.pagination.jump', 'Go to page')}
+          disabled={disabled || (position && count <= 1)}
+          className={position
+            ? 'flex h-control-md min-w-control-md items-center justify-center rounded-(--lumi-radius-control) px-2 tabular-nums text-foreground outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none data-[state=open]:bg-muted'
+            : 'flex size-control-md items-center justify-center rounded-(--lumi-radius-control) text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 data-[state=open]:bg-muted data-[state=open]:text-foreground [&_svg]:size-4'}
           onPointerEnter={enter}
           onPointerLeave={leave}
           onClick={(event) => {
@@ -692,7 +1011,7 @@ function PaginationJump({ page, count, disabled, onJump }: { page: number, count
             }
           }}
         >
-          <MoreHorizontalIcon />
+          {position ? `${page} / ${count}` : <MoreHorizontalIcon />}
         </button>
       </PopoverTrigger>
       <PopoverContent
@@ -784,27 +1103,38 @@ export function LumiPagination(props: PaginationProps & HostProps): ReactElement
                   </span>
                 </PaginationItem>
               )
-            : paginationRange(page, count).map((item, at) => (
-                <PaginationItem key={item === 'gap' ? `gap-${at}` : item}>
-                  {item === 'gap'
-                    ? <PaginationJump page={page} count={count} disabled={disabled} onJump={next => onPageChange?.(next)} />
-                    : (
-                        <PaginationLink
-                          href="#"
-                          isActive={item === page}
-                          aria-label={t('lumi.pagination.page', 'Page {page}', { page: item })}
-                          aria-disabled={disabled || undefined}
-                          tabIndex={disabled ? -1 : undefined}
-                          onClick={navigate(item)}
-                        >
-                          {item}
-                        </PaginationLink>
-                      )}
-                </PaginationItem>
-              ))}
+            : [
+                ...paginationRange(page, count).map((item, at) => (
+                  <PaginationItem key={item === 'gap' ? `gap-${at}` : item} data-range>
+                    {item === 'gap'
+                      ? <PaginationJump page={page} count={count} disabled={disabled} onJump={next => onPageChange?.(next)} />
+                      : (
+                          <PaginationLink
+                            href="#"
+                            isActive={item === page}
+                            aria-label={t('lumi.pagination.page', 'Page {page}', { page: item })}
+                            aria-disabled={disabled || undefined}
+                            tabIndex={disabled ? -1 : undefined}
+                            onClick={navigate(item)}
+                          >
+                            {item}
+                          </PaginationLink>
+                        )}
+                  </PaginationItem>
+                )),
+                // A narrow strip trades the numbers for the position, which opens the same jump box.
+                <PaginationItem key="position" data-compact>
+                  <PaginationJump page={page} count={count} disabled={disabled} position onJump={next => onPageChange?.(next)} />
+                </PaginationItem>,
+              ]}
           <PaginationItem><PaginationNext text={t('lumi.pagination.next', 'Next')} aria-label={t('lumi.pagination.nextPage', 'Go to next page')} href="#" aria-disabled={disabled || page >= count} tabIndex={disabled || page >= count ? -1 : undefined} onClick={navigate(page + 1)} /></PaginationItem>
         </PaginationContent>
       </Pagination>
     </div>
   )
+}
+
+/** Wraps a table whose host scrolls it (a data grid), so the table does not scroll on its own. */
+export function LumiTableScrollOwner({ children }: { children: ReactNode }): ReactElement {
+  return <TableScrollOwnedContext.Provider value>{children}</TableScrollOwnedContext.Provider>
 }

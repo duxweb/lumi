@@ -35,7 +35,8 @@
       "card": "",
       "signature": "",
       "icon": "rocket-01",
-      "menuIcon": ""
+      "menuIcon": "",
+      "avatar": ""
     }
   },
   "elements": {
@@ -1817,6 +1818,46 @@
         "icon-grid"
       ]
     },
+    "avatar-main": {
+      "type": "AvatarPicker",
+      "props": {
+        "value": {
+          "$bindState": "/values/avatar"
+        },
+        "seed": "Ada Lovelace",
+        "ariaLabel": {
+          "$t": "Profile avatar"
+        }
+      },
+      "children": []
+    },
+    "f-avatar-main": {
+      "type": "FormField",
+      "props": {
+        "name": "avatar",
+        "label": {
+          "$t": "Profile avatar"
+        }
+      },
+      "children": [
+        "avatar-main"
+      ]
+    },
+    "avatar-card": {
+      "type": "Example",
+      "props": {
+        "id": "avatar-picker",
+        "title": {
+          "$t": "Avatar picker"
+        },
+        "description": {
+          "$t": "Picks a generated avatar from a row of choices or draws a new set"
+        }
+      },
+      "children": [
+        "f-avatar-main"
+      ]
+    },
     "submit": {
       "type": "Button",
       "props": {
@@ -1876,7 +1917,8 @@
                 "card": "",
                 "signature": "",
                 "icon": "rocket-01",
-                "menuIcon": ""
+                "menuIcon": "",
+                "avatar": ""
               }
             }
           }
@@ -1908,6 +1950,7 @@
         "rating-card",
         "color-card",
         "icon-card",
+        "avatar-card",
         "otp-card",
         "signature-card"
       ]

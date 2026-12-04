@@ -6,6 +6,7 @@ import { Textarea } from '../internal/shadcn/textarea.js'
 import { cn } from '../internal/utils.js'
 import { matchOptions, SuggestionList, useSuggestionKeys } from './autocomplete.js'
 import { optionKey, useControllableValue } from './control.js'
+import { useFieldPlaceholder } from './field-placeholder.js'
 import { useUiText } from './text.js'
 
 interface HostProps {
@@ -66,7 +67,8 @@ function pointBox(left: number, top: number, height: number): DOMRect {
   return { x: left, y: top, left, top, width: 0, height, right: left, bottom: top + height, toJSON: () => ({}) } as DOMRect
 }
 
-export function LumiMention(props: MentionProps & HostProps): ReactElement {
+export function LumiMention(given: MentionProps & HostProps): ReactElement {
+  const props = useFieldPlaceholder(given, 'enter')
   const { t } = useUiText()
   const { value, defaultValue, onChange, onSearch, onSelect, options: input, trigger = '@', loading, rows = 3, autoResize, placeholder, size = 'md', appearance = 'outline', name, disabled, readonly, invalid, ariaLabel, className, id, required } = props
   const [text, setText] = useControllableValue(value, defaultValue ?? '', next => onChange?.(String(next)))

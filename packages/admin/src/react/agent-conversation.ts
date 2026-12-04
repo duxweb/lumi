@@ -1,10 +1,16 @@
 import type { AgentChat, AgentChatContextItem } from '@duxweb/lumi'
-import type { AgentCommand, AgentContextItem, AgentMessage, AgentMessageCallbacks, AgentSession, AgentSuggestion, PromptMentionPickerProps } from '@duxweb/lumi-ui'
+import type { AgentCommand, AgentContextItem, AgentMessage, AgentSession, AgentSuggestion } from '@duxweb/lumi-ui'
+import type { AgentMessageCallbacks, PromptMentionPickerProps } from '@duxweb/lumi-ui/agent'
 import type { ReactElement } from 'react'
 import type { AdminPromptMentions } from './agent-mention.js'
 import { useAgentApprovalMode, useAgentChat, useList, useLumi } from '@duxweb/lumi'
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { AdminPromptMentionPicker } from './agent-mention.js'
+import { createElement, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+
+const LazyPromptMentionPicker = lazy(async () => ({ default: (await import('./agent-mention.js')).AdminPromptMentionPicker }))
+
+function AdminPromptMentionPickerLazy(props: PromptMentionPickerProps): ReactElement {
+  return createElement(Suspense, { fallback: null }, createElement(LazyPromptMentionPicker, props))
+}
 
 export interface UseAgentConversationOptions {
   /** The chat endpoint; defaults to the configured `agent.endpoint`, then `/agent/chat`. */
@@ -136,7 +142,7 @@ export function useAgentConversation(options: UseAgentConversationOptions = {}):
   // under way that id becomes the open one. Only a reply under way counts:
   // right after a reset the previous messages still show for a moment and
   // must not bring their id back.
-  const started = !sessionId && chat.streaming
+  const started = !sessionId && (chat.streaming || chat.status === 'submitted' || (chat.status === 'error' && chat.messages.length > 0))
   useEffect(() => {
     if (started)
       open(chat.id)
@@ -184,7 +190,7 @@ export function useAgentConversation(options: UseAgentConversationOptions = {}):
       onReject: (_message, id) => void chat.approve(id, false),
       onAnswer: (_message, id, answer) => void chat.answer(id, answer),
       onSkip: (_message, id) => void chat.skip(id),
-      onRegenerate: () => void chat.retry(),
+      onRegenerate: messageId => void chat.retry(messageId),
       onEditMessage: (id, text) => void chat.edit(id, text),
       onSuggestion: suggest,
     },
@@ -197,7 +203,7 @@ export function useAgentConversation(options: UseAgentConversationOptions = {}):
       onSuggestion: suggest,
       context: picked,
       onContextChange: setPicked,
-      ...(mentions ? { mentions, mentionPicker: AdminPromptMentionPicker } : {}),
+      ...(mentions ? { mentions, mentionPicker: AdminPromptMentionPickerLazy } : {}),
       ...(commands?.length ? { commands } : {}),
       onCommand: command => (onCommand ? onCommand(command) : send(command.label)),
       approvalMode,

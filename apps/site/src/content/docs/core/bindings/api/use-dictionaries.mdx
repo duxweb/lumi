@@ -1,0 +1,30 @@
+---
+title: "useDictionaries"
+description: "useDictionaries React hook 的签名、参数和返回值。"
+---
+
+Reads several dictionaries at once, e.g. one per table column; each code is fetched once and shared.
+
+```typescript
+useDictionaries(codes: readonly string[], options?: { dataProviderName?: string; }): { get: (code: string) => DictionaryOption[] | undefined; loading: boolean; }
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `codes` | `readonly string[]` | 是 |  |
+| `options` | `{ dataProviderName?: string; }` | 否 |  |
+
+`options` 的字段：
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `dataProviderName` | `string \| undefined` | 否 | 多数据源名称；省略时使用 default。 |
+
+返回 `{ get: (code: string) => DictionaryOption[] | undefined; loading: boolean; }`。
+
+返回结构：
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `get` | `(code: string) => DictionaryOption[] \| undefined` | 是 |  |
+| `loading` | `boolean` | 是 |  |

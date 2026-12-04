@@ -1,37 +1,73 @@
 import type { ReactElement, ReactNode } from 'react'
 import type { AvatarGroupProps, AvatarProps } from '../catalog/types-public.js'
+import BoringAvatar from 'boring-avatars'
+import { useMemo } from 'react'
 import { cn } from '../internal/utils.js'
 import { useUiText } from './text.js'
 
 interface HostProps { 'className'?: string, 'children'?: ReactNode, 'data-testid'?: string, 'role'?: string }
 
-const WHITESPACE = /\s+/
 // Avatars line up with the control beside them: sm/md/lg match the control heights.
 // xl leads a profile header, two control rows tall.
-const avatarSize = { sm: 'size-control-sm text-[0.625rem]', md: 'size-control-md text-xs', lg: 'size-control-lg text-label', xl: 'size-[calc(var(--lumi-control-md)*2)] text-(length:--lumi-fs-page)' } as const
+const avatarSize = { sm: 'size-control-sm text-xs', md: 'size-control-md text-xs', lg: 'size-control-lg text-label', xl: 'size-[calc(var(--lumi-control-md)*2)] text-(length:--lumi-fs-page)' } as const
 
-// A name always gets the same tint, so a person is recognisable across pages.
-const AVATAR_TINTS = 5
-function avatarTint(name: string): number {
-  let hash = 0
-  for (const char of name)
-    hash = (hash * 31 + char.codePointAt(0)!) | 0
-  return Math.abs(hash) % AVATAR_TINTS
+// The drawings a picker offers; each reads well at control size.
+const VARIANTS = ['beam', 'marble', 'bauhaus', 'sunset'] as const
+type AvatarVariant = typeof VARIANTS[number]
+// One calm palette for every drawn avatar, readable on light and dark surfaces.
+const PALETTE = ['#4F7CFF', '#7C5CFF', '#22B8A6', '#F5A524', '#F2557A']
+
+/** A drawn avatar as stored in an avatar value: a style and the text it is drawn from. */
+export interface LumiAvatarConfig { variant: AvatarVariant, seed: string }
+
+/**
+ * An avatar value is one string: an image URL, or the JSON of a drawn avatar
+ * (`{"variant":"beam","seed":"k3x9"}`) as AvatarPicker writes it.
+ */
+export function readAvatar(value: string | null | undefined): { image: string } | { config: LumiAvatarConfig } | null {
+  const text = value?.trim()
+  if (!text)
+    return null
+  if (text.startsWith('{')) {
+    try {
+      const config = JSON.parse(text) as Partial<LumiAvatarConfig> | null
+      if (config && typeof config.seed === 'string' && config.seed)
+        return { config: { variant: VARIANTS.includes(config.variant as AvatarVariant) ? config.variant! : 'beam', seed: config.seed } }
+    }
+    catch {}
+    // Anything else, such as a drawing from an older format, falls back to the name.
+    return null
+  }
+  return { image: text }
 }
 
-function initials(name: string): string {
-  const parts = name.trim().split(WHITESPACE).filter(Boolean)
-  return ((parts[0]?.[0] ?? '') + (parts.length > 1 ? parts.at(-1)![0] : '')).toUpperCase() || '?'
+/**
+ * A drawn avatar: the same one every time for a seed such as a name, or a new
+ * one in a random style without it.
+ */
+export function avatarConfig(seed?: string): LumiAvatarConfig {
+  if (seed !== undefined)
+    return { variant: 'beam', seed }
+  return { variant: VARIANTS[Math.floor(Math.random() * VARIANTS.length)]!, seed: Math.random().toString(36).slice(2, 10) }
+}
+
+/** The drawing, filling the box it is given. */
+export function LumiAvatarDrawing({ config, className }: { config: LumiAvatarConfig, className?: string }): ReactElement {
+  return <BoringAvatar variant={config.variant} name={config.seed} colors={PALETTE} size="100%" className={className} aria-hidden="true" />
 }
 
 export function LumiAvatar(props: AvatarProps & HostProps): ReactElement {
   const { name, src, description, showName, size: sizeProp, className, children: _children, role: _role, ...rest } = props
   const size = sizeProp ?? 'md'
-  const mark = src
-    ? <img src={src} alt={showName ? '' : name} className={cn('shrink-0 rounded-full object-cover', avatarSize[size])} data-slot="avatar" />
+  const value = readAvatar(src)
+  // Without an image a person still gets a face: the stored one, or one drawn
+  // from the name, so the same person looks the same on every page.
+  const drawn = useMemo(() => (value && 'image' in value ? null : value?.config ?? avatarConfig(name.trim() || '?')), [src, name])
+  const mark = value && 'image' in value
+    ? <img src={value.image} alt={showName ? '' : name} className={cn('shrink-0 rounded-full object-cover', avatarSize[size])} data-slot="avatar" />
     : (
-        <span role={showName ? undefined : 'img'} aria-label={showName ? undefined : name} aria-hidden={showName || undefined} className={cn('grid shrink-0 place-items-center rounded-full font-medium', avatarSize[size])} data-slot="avatar" data-tint={avatarTint(name)}>
-          {initials(name)}
+        <span role={showName ? undefined : 'img'} aria-label={showName ? undefined : name} aria-hidden={showName || undefined} className={cn('block shrink-0 overflow-hidden rounded-full', avatarSize[size])} data-slot="avatar" data-drawn="">
+          <LumiAvatarDrawing config={drawn!} />
         </span>
       )
   if (!showName)

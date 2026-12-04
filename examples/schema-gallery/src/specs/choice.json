@@ -21,7 +21,8 @@
         "card-rating",
         "card-colorpicker",
         "card-colorswatches",
-        "card-iconpicker"
+        "card-iconpicker",
+        "card-avatarpicker"
       ]
     },
     "card-2": {
@@ -1546,6 +1547,66 @@
         "ariaLabel": "Disabled checkbox group"
       },
       "children": []
+    },
+    "avatarpicker-1": {
+      "type": "AvatarPicker",
+      "props": {
+        "seed": "Ada Lovelace",
+        "ariaLabel": "Profile avatar",
+        "value": {
+          "$bindState": "/avatarpicker-1/value"
+        }
+      },
+      "children": []
+    },
+    "variant-avatarpicker-1": {
+      "type": "FormField",
+      "props": {
+        "name": "avatarpicker-1",
+        "label": "Default"
+      },
+      "children": [
+        "avatarpicker-1"
+      ]
+    },
+    "avatarpicker-2": {
+      "type": "AvatarPicker",
+      "props": {
+        "seed": "Linus",
+        "disabled": true,
+        "ariaLabel": "Disabled avatar"
+      },
+      "children": []
+    },
+    "variant-avatarpicker-2": {
+      "type": "FormField",
+      "props": {
+        "name": "avatarpicker-2",
+        "label": "Disabled"
+      },
+      "children": [
+        "avatarpicker-2"
+      ]
+    },
+    "fragment-avatarpicker": {
+      "type": "Grid",
+      "props": {
+        "minColumnWidth": 260
+      },
+      "children": [
+        "variant-avatarpicker-1",
+        "variant-avatarpicker-2"
+      ]
+    },
+    "card-avatarpicker": {
+      "type": "Card",
+      "props": {
+        "title": "AvatarPicker",
+        "description": "Picks a generated avatar or draws a new set."
+      },
+      "children": [
+        "fragment-avatarpicker"
+      ]
     }
   },
   "state": {
@@ -1692,6 +1753,9 @@
       "value": [
         "alpha"
       ]
+    },
+    "avatarpicker-1": {
+      "value": ""
     }
   }
 }

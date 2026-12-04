@@ -23,9 +23,9 @@ export function LumiCardList<T>(props: LumiCardListProps<T>): ReactElement {
   if (state?.kind === 'loading')
     feedback = <LumiLoadingState label={state.label} />
   else if (state && state.kind !== 'idle')
-    feedback = <LumiEmptyState {...state} />
+    feedback = <LumiEmptyState surface={state.kind === 'empty' ? 'dashed' : 'card'} {...state} />
   else if (items.length === 0)
-    feedback = <LumiEmptyState kind="empty" title={t('lumi.list.noResults', 'No results')} reason={t('lumi.list.noRecords', 'No records match the current view.')} nextStep={t('lumi.list.adjustFilters', 'Adjust the filters and try again.')} {...empty} />
+    feedback = <LumiEmptyState kind="empty" surface="dashed" title={t('lumi.list.noResults', 'No results')} reason={t('lumi.list.noRecords', 'No matching records')} nextStep={t('lumi.list.adjustFilters', 'Adjust the filters and try again')} {...empty} />
 
   return (
     <div className="lumi-card-list" data-layout={layout}>

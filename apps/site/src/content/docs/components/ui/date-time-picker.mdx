@@ -32,11 +32,13 @@ description: "日期和时间，值为本地时间字符串 yyyy-MM-ddTHH:mm，�
 | --- | --- | --- | --- |
 | `value` | 选中的日期时间，格式 `yyyy-MM-ddTHH:mm`。写成 `{ "$bindState": "/路径" }` 即与页面状态双向绑定。 | `string \| null` |  |
 | `defaultValue` | 初始值，只在没有绑定 `value` 时生效。 | `string` |  |
+| `valueFormat` | Use "iso" to write a UTC ISO instant, including when the field starts empty; "local" writes wall-clock time. Without it, an existing offset is preserved. | `"local" \| "iso"` |  |
 | `min` | 最早可选时刻；日历上更早的日期不可点。 | `string` |  |
 | `max` | 最晚可选时刻；日历上更晚的日期不可点。 | `string` |  |
 | `step` | 分钟列的间隔。 | `integer` | `5` |
 | `seconds` | 同时选择秒，值变成 `HH:mm:ss`。 | `boolean` | `false` |
 | `captionLayout` | `panel`：点击月份标题切换到月份网格，再点年份切换到年份网格，选中后逐级返回，Esc 返回上一级；超出 `min`/`max` 的月份和年份不可选。`label`：只显示标题。 | `"panel" \| "label"` | `"panel"` |
+| `clearable` | 有值时显示清除按钮。 | `boolean` | `false` |
 | `placeholder` | 没有值时显示的提示文字。 | `string` |  |
 | `size` | 尺寸：`sm` 紧凑，`md` 标准，`lg` 宽松。 | `"sm" \| "md" \| "lg"` | `"md"` |
 | `appearance` | 外观：`outline` 描边，`filled` 浅色填充。 | `"outline" \| "filled"` | `"outline"` |

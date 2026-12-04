@@ -241,7 +241,6 @@ export function NewCategoryDialog({ open, onOpenChange }: { open: boolean, onOpe
     <Dialog
       open={open}
       title={t('New category')}
-      description={t('Categories group products in the storefront')}
       size="md"
       confirmText={t('Create')}
       cancelText={t('Cancel')}

@@ -3,7 +3,7 @@ title: "菜单与路由"
 description: "manifest.json 描述整个后台：应用信息、菜单分组、路由、页面来源、权限，以及地址里的参数。"
 ---
 
-`manifest.json` 有两部分：`app` 是应用本身，`routes` 是路由和菜单。每个路由的 `page` 是页面 JSON 的地址（`src`）或直接内嵌（`spec`）。
+`manifest.json` 包含 `app`、`routes` 和可选的 `menu`：`app` 是应用本身，`routes` 是页面路由，`menu` 可以单独描述导航树。每个路由的 `page` 是页面 JSON 的地址（`src`）或直接内嵌（`spec`）。不提供 `menu` 时，Lumi 继续从路由的 `menu` 元数据生成原有的平面分组菜单。
 
 ```jsonc
 {
@@ -135,6 +135,110 @@ description: "manifest.json 描述整个后台：应用信息、菜单分组、�
 | `dataProvider` | 这个路由和它的子路由默认用哪个数据源（`config.json` 里 `data` 的名称），页面元素不用再逐个写 `dataProviderName`。 |
 | `public` | 不登录也能打开。 |
 | `children` | 子路由。子路由的 `path` 可以写完整地址，也可以写相对于父路由的地址；父路由没有 `page` 时只用来分组。 |
+
+## 任意层级菜单
+
+需要目录菜单或多层导航时，在 manifest 根上提供 `menu` 树。目录只负责组织子项，不创建浏览器路由；页面项通过 `name` 和 `path` 指向 `routes` 中的实际页面。拒绝权限的页面会被移除，过滤后为空的目录也会隐藏。
+
+```jsonc
+{
+  // The application identity and display name.
+  "app": { "id": "shop", "title": "Shop" },
+  // A page route that the navigation tree can reference.
+  "routes": [
+    {
+      "name": "shop.order.list",
+      "path": "/shop/orders",
+      "page": { "src": "/pages/orders.json" },
+      "access": { "resource": "shop.order", "action": "list" }
+    }
+  ],
+  // Navigation can contain directories at any depth without creating routes.
+  "menu": [
+    {
+      "type": "directory",
+      "name": "shop",
+      "label": "Shop",
+      "children": [
+        {
+          "type": "directory",
+          "name": "shop.orders",
+          "label": "Orders",
+          "children": [
+            {
+              "type": "page",
+              "name": "shop.order.list",
+              "label": "Order list",
+              "path": "/shop/orders",
+              "access": { "resource": "shop.order", "action": "list" }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
+
+`type: "page"` 项的 `path` 必须对应一个实际路由。页面项的 `name` 可以直接使用后端权限名；目录项没有 `path`，不会产生空白页面或虚构 API。
+
+`menu` 树里还有两种不需要路由的项：
+
+```jsonc
+{
+  "app": { "id": "shop", "title": "Shop" },
+  "routes": [],
+  "menu": [
+    // 外部链接：在浏览器的新标签页打开；"target": "_self" 时在当前页打开
+    {
+      "type": "link",
+      "name": "docs",
+      "label": "帮助文档",
+      "href": "https://docs.example.com"
+    },
+    // 嵌入网页：点开后在后台里显示这个地址，path 是它在后台里的地址
+    {
+      "type": "iframe",
+      "name": "bi.sales",
+      "label": "销售报表",
+      "path": "/embed/sales",
+      "iframe": "https://bi.example.com/sales"
+    }
+  ]
+}
+```
+
+- `type: "link"`：`href` 是要打开的地址，`target` 可写 `_blank`（默认）或 `_self`。它不是后台的页面，不会出现在标签页和面包屑里。
+- `type: "iframe"`：等于一条 `page: { "iframe": … }` 的路由加一个指向它的页面项，不用再写路由；`path` 不能带参数，每项各用一个。能嵌入哪些站点见 [嵌入其他网页](/guide/embed/#限制能嵌入的站点)。
+- 两种都可以写 `access`、`icon`、`order`、`group`、`module`。
+
+菜单文字可以按语言直接写在 `labels` 里，适合菜单存在数据库、由管理员填写名称的后台：
+
+```jsonc
+{
+  "app": { "id": "shop", "title": "Shop" },
+  "routes": [
+    {
+      "name": "shop.order.list",
+      "path": "/shop/orders",
+      "page": { "src": "/pages/orders.json" }
+    }
+  ],
+  "menu": [
+    {
+      "type": "page",
+      "name": "shop.order.list",
+      "path": "/shop/orders",
+      // 按顺序取：labels 里当前语言的文字 → labelKey 的译文 → labels 的 en-US 或其他语言 → label
+      "label": "Orders",
+      "labelKey": "shop.order.list",
+      "labels": { "zh-CN": "订单", "en-US": "Orders" }
+    }
+  ]
+}
+```
+
+`labels` 可以写在 `menu` 树的每一项、`group`、`module` 和路由的 `menu` 上；空字符串当作没写。切换语言时导航、面包屑和已打开的标签页一起更新，不用刷新。
 
 菜单项 `menu` 的字段：`label`（或 `labelKey`）、`icon`、`order`（小的在前）、`hidden`（不在菜单里显示，但地址能打开，用于详情页、编辑页），`group: { name, label, icon }` 把菜单分组，`module: { name, label, icon }` 是 `dual` 布局左侧的模块。
 

@@ -1,17 +1,20 @@
 @import "tailwindcss" source(none);
 @import "./tokens.css";
+@import "overlayscrollbars/overlayscrollbars.css";
 @import "./styles/async-select.css";
 @import "./styles/form-controls-plus.css";
 @import "./styles/tree.css";
 @import "./styles/overlays-media.css";
 @import "./styles/feedback-display.css";
 @import "./styles/upload.css";
+@import "./styles/file-picker.css";
 @import "./styles/repeater.css";
 @import "./styles/field-error.css";
 @import "./styles/calendar.css";
 @import "./styles/code.css";
 @import "./styles/content.css";
 @import "./styles/agent.css";
+@import "./styles/designer.css";
 @import "../../../config/lumi-state-variants.css";
 
 /* Optional chart capability; all colors resolve from the host theme. */
@@ -98,11 +101,13 @@
   --lumi-glass: color-mix(in oklab, var(--popover) 68%, transparent);
   --lumi-glass-filter: blur(14px) saturate(1.5);
   /* Menus, dropdowns and popovers hold rows of text, so they frost with more
-     body and a wider blur than a one-line hint. 86% keeps secondary text and
-     the selected row above 4.5:1 even over black, brand and white bands. */
-  --lumi-glass-panel: color-mix(in oklab, var(--popover) 86%, transparent);
-  --lumi-glass-panel-filter: blur(20px) saturate(1.6);
-  --lumi-glass-border: color-mix(in oklab, var(--foreground) 10%, transparent);
+     body and a wider blur than a one-line hint: 76% lets the page show through
+     as frost, while the heavy blur keeps the text over it legible. The edge is
+     a hairline; the shadow, not the border, lifts the panel. */
+  --lumi-glass-panel-base: var(--popover);
+  --lumi-glass-panel: color-mix(in oklab, var(--lumi-glass-panel-base) 76%, transparent);
+  --lumi-glass-panel-filter: blur(28px) saturate(1.8);
+  --lumi-glass-border: color-mix(in oklab, var(--foreground) 6%, transparent);
   /* Hover and resting fills on glass: the accent step as a foreground alpha. */
   --lumi-glass-tint: color-mix(in oklab, var(--foreground) 6%, transparent);
   --popover-foreground: var(--foreground);
@@ -146,7 +151,8 @@
   /* Charts need a fourth hue distinct from the brand series. */
   --chart-4: var(--lumi-theme-chart-4, #0e7490);
   --chart-5: var(--destructive);
-  --sidebar: color-mix(in oklab, var(--lumi-theme-neutral, oklch(0.552 0.016 285.938)) 5.6%, white);
+  /* The second column shares the workspace ground; the frame border separates them. */
+  --sidebar: var(--background);
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
@@ -203,8 +209,9 @@
   --card-foreground: var(--foreground);
   --popover: color-mix(in oklab, var(--lumi-theme-neutral, oklch(0.552 0.016 285.938)) 36.9%, black); /* oklch(0.205 0 0) */
   --lumi-glass: color-mix(in oklab, var(--popover) 68%, transparent);
-  --lumi-glass-panel: color-mix(in oklab, var(--popover) 86%, transparent);
-  --lumi-glass-border: color-mix(in oklab, var(--foreground) 12%, transparent);
+  --lumi-glass-panel-base: color-mix(in oklab, var(--popover), var(--popover-foreground) 10%);
+  --lumi-glass-panel: color-mix(in oklab, var(--lumi-glass-panel-base) 94%, transparent);
+  --lumi-glass-border: color-mix(in oklab, var(--foreground) 10%, transparent);
   --lumi-glass-tint: color-mix(in oklab, var(--foreground) 8%, transparent);
   --popover-foreground: var(--foreground);
   /*
@@ -227,8 +234,8 @@
   --lumi-ui-destructive-seeded: color-mix(in oklab, var(--lumi-theme-danger) 78%, white);
   --destructive: var(--lumi-ui-destructive-seeded, oklch(0.704 0.191 22.216));
   --destructive-foreground: black;
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 12%);
+  --border: oklch(1 0 0 / 7%);
+  --input: oklch(1 0 0 / 9%);
   --brand: color-mix(in oklab, var(--lumi-theme-brand, #2d5bff) 74%, white);
   /* Status seeds are re-lit for a dark ground, as the design draft does:
      the default seeds land on #4ade80 and #fbbf24. */
@@ -362,12 +369,12 @@
 
 textarea[data-slot="textarea"]:not([data-auto-resize="true"]) { field-sizing: fixed; }
 
-[data-slot="field-label"] { font-size: var(--lumi-fs-label); }
+[data-slot="field-label"] { font-size: var(--lumi-fs-label); font-weight: var(--lumi-font-weight-normal); }
 [data-slot="tabs-trigger"], [data-slot="button"], [data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"] { font-size: var(--lumi-fs-control); }
 [data-lumi-type="caption"] { font-size: var(--lumi-fs-caption); }
 [data-slot="table-cell"] { font-size: var(--lumi-fs-body); }
-[data-slot="table-head"] { font-size: var(--lumi-fs-meta); }
-[data-slot="card-title"], [data-slot="dialog-title"], [data-slot="drawer-title"], [data-slot="alert-title"] { font-size: var(--lumi-fs-title); }
+[data-slot="table-head"] { font-size: var(--lumi-fs-body); font-weight: var(--lumi-font-weight-normal); background: var(--lumi-table-head-bg, var(--lumi-surface-subtle)); }
+[data-slot="card-title"], [data-slot="alert-title"] { font-size: var(--lumi-fs-title); }
 [data-lumi-type="section"] { font-size: var(--lumi-fs-section); }
 [data-lumi-type="page"] { font-size: var(--lumi-fs-page); }
 [data-lumi-type="metric"] { font-size: var(--lumi-fs-metric); }
@@ -498,17 +505,16 @@ textarea[data-slot="textarea"]:not([data-auto-resize="true"]) { field-sizing: fi
   box-shadow: none;
 }
 
-[data-slot="badge"][data-tone="neutral"], [data-slot="alert"][data-tone="neutral"], [data-slot="button"][data-tone="neutral"] { --lumi-ui-current-tone: var(--lumi-ui-tone-neutral); --lumi-ui-current-tone-foreground: var(--lumi-ui-tone-neutral-foreground); --lumi-ui-tone-surface-c: 0; --lumi-ui-tone-text-c: 0; }
-[data-slot="badge"][data-tone="primary"], [data-slot="alert"][data-tone="primary"], [data-slot="button"][data-tone="primary"] { --lumi-ui-current-tone: var(--lumi-ui-tone-primary); --lumi-ui-current-tone-foreground: var(--lumi-ui-tone-primary-foreground); --lumi-ui-tone-surface-c: 0; --lumi-ui-tone-text-c: 0; }
-[data-slot="badge"][data-tone="success"], [data-slot="alert"][data-tone="success"], [data-slot="button"][data-tone="success"] { --lumi-ui-current-tone: var(--lumi-ui-tone-success); --lumi-ui-current-tone-foreground: var(--lumi-ui-tone-success-foreground); --lumi-ui-tone-surface-c: 0.030; --lumi-ui-tone-text-c: 0.126; }
-[data-slot="badge"][data-tone="warning"], [data-slot="alert"][data-tone="warning"], [data-slot="button"][data-tone="warning"] { --lumi-ui-current-tone: var(--lumi-ui-tone-warning); --lumi-ui-current-tone-foreground: var(--lumi-ui-tone-warning-foreground); --lumi-ui-tone-surface-c: 0.026; --lumi-ui-tone-text-c: 0.115; }
-[data-slot="badge"][data-tone="danger"], [data-slot="alert"][data-tone="danger"], [data-slot="button"][data-tone="danger"] { --lumi-ui-current-tone: var(--lumi-ui-tone-danger); --lumi-ui-current-tone-foreground: var(--lumi-ui-tone-danger-foreground); --lumi-ui-tone-surface-c: 0.020; --lumi-ui-tone-text-c: 0.160; }
-[data-slot="badge"][data-tone="info"], [data-slot="alert"][data-tone="info"], [data-slot="button"][data-tone="info"] { --lumi-ui-current-tone: var(--lumi-ui-tone-info); --lumi-ui-current-tone-foreground: var(--lumi-ui-tone-info-foreground); --lumi-ui-tone-surface-c: 0.022; --lumi-ui-tone-text-c: 0.115; }
-[data-slot="badge"][data-tone="brand"] { --lumi-ui-current-tone: var(--lumi-ui-tone-brand); --lumi-ui-current-tone-foreground: var(--lumi-ui-tone-brand-foreground); --lumi-ui-tone-surface-c: 0.030; --lumi-ui-tone-text-c: 0.160; --lumi-ui-tone-text-l: var(--lumi-ui-tone-brand-text-l); }
+:is([data-slot="badge"], [data-slot="tag"], [data-slot="alert"], [data-slot="button"])[data-tone="neutral"] { --lumi-ui-current-tone: var(--lumi-ui-tone-neutral); --lumi-ui-current-tone-foreground: var(--lumi-ui-tone-neutral-foreground); --lumi-ui-tone-surface-c: 0; --lumi-ui-tone-text-c: 0; }
+:is([data-slot="badge"], [data-slot="tag"], [data-slot="alert"], [data-slot="button"])[data-tone="primary"] { --lumi-ui-current-tone: var(--lumi-ui-tone-primary); --lumi-ui-current-tone-foreground: var(--lumi-ui-tone-primary-foreground); --lumi-ui-tone-surface-c: 0; --lumi-ui-tone-text-c: 0; }
+:is([data-slot="badge"], [data-slot="tag"], [data-slot="alert"], [data-slot="button"])[data-tone="success"] { --lumi-ui-current-tone: var(--lumi-ui-tone-success); --lumi-ui-current-tone-foreground: var(--lumi-ui-tone-success-foreground); --lumi-ui-tone-surface-c: 0.030; --lumi-ui-tone-text-c: 0.126; }
+:is([data-slot="badge"], [data-slot="tag"], [data-slot="alert"], [data-slot="button"])[data-tone="warning"] { --lumi-ui-current-tone: var(--lumi-ui-tone-warning); --lumi-ui-current-tone-foreground: var(--lumi-ui-tone-warning-foreground); --lumi-ui-tone-surface-c: 0.026; --lumi-ui-tone-text-c: 0.115; }
+:is([data-slot="badge"], [data-slot="tag"], [data-slot="alert"], [data-slot="button"])[data-tone="danger"] { --lumi-ui-current-tone: var(--lumi-ui-tone-danger); --lumi-ui-current-tone-foreground: var(--lumi-ui-tone-danger-foreground); --lumi-ui-tone-surface-c: 0.020; --lumi-ui-tone-text-c: 0.160; }
+:is([data-slot="badge"], [data-slot="tag"], [data-slot="alert"], [data-slot="button"])[data-tone="info"] { --lumi-ui-current-tone: var(--lumi-ui-tone-info); --lumi-ui-current-tone-foreground: var(--lumi-ui-tone-info-foreground); --lumi-ui-tone-surface-c: 0.022; --lumi-ui-tone-text-c: 0.115; }
+:is([data-slot="badge"], [data-slot="tag"])[data-tone="brand"] { --lumi-ui-current-tone: var(--lumi-ui-tone-brand); --lumi-ui-current-tone-foreground: var(--lumi-ui-tone-brand-foreground); --lumi-ui-tone-surface-c: 0.030; --lumi-ui-tone-text-c: 0.160; --lumi-ui-tone-text-l: var(--lumi-ui-tone-brand-text-l); }
 
-/* Badge and Tag share one set of appearance rules; Tag declares its tone
-   variables in styles/feedback-display.css. Every appearance keeps the same
-   box, so only colour tells soft, solid and outline apart. */
+/* Badge and Tag share one set of tone & appearance rules so the two cannot
+   drift apart. */
 :is([data-slot="badge"], [data-slot="tag"])[data-appearance="solid"] {
   border-color: transparent;
   background: var(--lumi-ui-current-tone);
@@ -756,7 +762,7 @@ textarea[data-slot="textarea"]:not([data-auto-resize="true"]) { field-sizing: fi
    an accent bar and wash that fade back once the flag clears. */
 [data-slot="table-row"] { transition: background-color 600ms ease, box-shadow 600ms ease; }
 [data-slot="table-row"][data-agent-highlight] {
-  background: color-mix(in oklab, var(--brand) 9%, transparent);
+  background: var(--lumi-brand-tint);
   box-shadow: inset 3px 0 0 var(--brand);
 }
 
@@ -829,13 +835,11 @@ textarea[data-slot="textarea"]:not([data-auto-resize="true"]) { field-sizing: fi
   background-color: var(--card);
 }
 
-[data-slot="frame"] > * + *,
-[data-slot="frame"] > div > [data-slot="frame-panel"] + [data-slot="frame-panel"] {
+[data-slot="frame"] > * + * {
   border-top: 1px solid var(--border);
 }
 
 [data-slot="frame"] > div > [data-slot="frame-panel"] + [data-slot="frame-panel"] {
-  border-top: 0;
   border-inline-start: 1px solid var(--border);
 }
 
@@ -883,6 +887,20 @@ textarea[data-slot="textarea"]:not([data-auto-resize="true"]) { field-sizing: fi
 [data-slot="filters-range"] {
   min-width: 0;
   max-width: 100%;
+}
+
+/* An inline set sits in someone else's row and sizes to its controls: size
+   containment would report its width as zero, and a share of a width that is
+   itself measured from the fields would collapse them. */
+[data-slot="filters"][data-layout="inline"] {
+  container-type: normal;
+  flex: none;
+  flex-wrap: nowrap;
+  max-width: none;
+}
+
+[data-slot="filters"][data-layout="inline"] [data-slot="filters-field"] {
+  max-width: none;
 }
 
 [data-slot="filters-actions"] {
@@ -1026,12 +1044,6 @@ textarea[data-slot="textarea"]:not([data-auto-resize="true"]) { field-sizing: fi
    same hue, as in the design. The tint is picked from the name; every tint is a
    colour, so a row of people never reads as a row of grey placeholders. The
    tint is its own edge: an avatar draws no outline unless a group overlaps it. */
-[data-slot="avatar"][data-tint] { --lumi-avatar-hue: var(--brand); background: color-mix(in oklab, var(--lumi-avatar-hue) 16%, var(--background)); color: color-mix(in oklab, var(--lumi-avatar-hue) 72%, var(--foreground)); }
-[data-slot="avatar"][data-tint="1"] { --lumi-avatar-hue: var(--chart-2); }
-[data-slot="avatar"][data-tint="2"] { --lumi-avatar-hue: var(--chart-3); }
-[data-slot="avatar"][data-tint="3"] { --lumi-avatar-hue: var(--chart-4); }
-[data-slot="avatar"][data-tint="4"] { --lumi-avatar-hue: var(--chart-5); }
-[data-theme="dark"] [data-slot="avatar"][data-tint] { background: color-mix(in oklab, var(--lumi-avatar-hue) 26%, var(--card)); color: color-mix(in oklab, var(--lumi-avatar-hue) 55%, white); }
 /* A group overlaps its avatars by an eighth; a ring of the surface cuts each
    one out of the one beneath. Any deeper and the ring eats the last letter of
    wide initials such as "MM". */
@@ -1059,7 +1071,7 @@ textarea[data-slot="textarea"]:not([data-auto-resize="true"]) { field-sizing: fi
    which leaves the shell readable and fails the "must finish this first" read. */
 [data-slot="dialog-overlay"],
 [data-slot="drawer-overlay"] {
-  background: oklch(0 0 0 / 0.5);
+  background: var(--lumi-scrim-backdrop);
   backdrop-filter: none;
 }
 
@@ -1076,15 +1088,21 @@ textarea[data-slot="textarea"]:not([data-auto-resize="true"]) { field-sizing: fi
   line-height: 1.45;
 }
 
-[data-slot="lumi-overlay-body"] {
+/* The body's padding sits on its scroll box, which hands it to the scrolling
+   element so the floating scrollbar keeps to the overlay's edge. */
+.lumi-overlay-body-box {
   min-height: 0;
   padding: 0 var(--lumi-surface-padding) var(--lumi-surface-padding);
+}
+
+[data-slot="dialog-content"] > .lumi-overlay-body-box:has(form, [data-slot="field"]) {
+  padding-block-start: var(--lumi-space-2);
 }
 
 /* A drawer that carries a table lets the rows reach its edges — the same opt-in
    a Frame panel takes, because the rows bring their own gutters and the body's
    padding would only add a second one. */
-[data-slot="lumi-overlay-body"]:has(> [data-lumi-fill]) {
+.lumi-overlay-body-box:has(> [data-slot="lumi-overlay-body"] > [data-lumi-fill]) {
   padding: 0;
 }
 
@@ -1110,26 +1128,23 @@ textarea[data-slot="textarea"]:not([data-auto-resize="true"]) { field-sizing: fi
   border-radius: 0;
 }
 
-/* A dialog fits its content between a floor (three quarters of its ceiling)
-   and a ceiling instead of filling a fixed slab: a one-line message stays
-   compact, longer text wraps at the ceiling, and both clamp to the viewport
-   gutter on phones. A confirmation without a size spans 336–448. */
+/* A confirmation dialog fits its text between a floor and ceiling; a body
+   dialog takes its size ceiling so inputs, textareas, tabs and uploaders
+   never feel cramped or jump width between tabs. */
 [data-slot="dialog-content"] {
   width: max-content;
-  min-width: min(var(--lumi-ui-dialog-max, 28rem) * 0.75, 100% - 2rem);
+  min-width: min(max(var(--lumi-ui-dialog-min, 24rem), var(--lumi-ui-dialog-max, 28rem) * 0.75), 100% - 2rem);
   max-width: min(var(--lumi-ui-dialog-max, 28rem), 100% - 2rem);
   overflow-wrap: break-word;
 }
-/* sm / md / lg / xl ceilings are 384 / 512 / 672 / 896. */
-[data-slot="dialog-content"][data-size="sm"] { --lumi-ui-dialog-max: 24rem; }
-[data-slot="dialog-content"][data-size="md"] { --lumi-ui-dialog-max: 32rem; }
+/* sm / md / lg / xl ceilings are 416 / 544 / 672 / 896. */
+[data-slot="dialog-content"][data-size="sm"] { --lumi-ui-dialog-max: 26rem; }
+[data-slot="dialog-content"][data-size="md"] { --lumi-ui-dialog-max: 34rem; }
 [data-slot="dialog-content"][data-size="lg"] { --lumi-ui-dialog-max: 42rem; }
 [data-slot="dialog-content"][data-size="xl"] { --lumi-ui-dialog-max: 56rem; }
-/* Forms and tables have no natural width: they take the whole ceiling, so
-   fields don't shrink to their placeholders and arriving rows don't widen the
-   dialog under the pointer. */
-[data-slot="dialog-content"]:has(form, table, [data-lumi-fill]) {
-  width: var(--lumi-ui-dialog-max);
+[data-slot="dialog-content"]:not([data-layout="confirm"]):has(> .lumi-overlay-body-box, form, table, textarea, input, [data-slot="field"], [data-lumi-fill]) {
+  width: min(var(--lumi-ui-dialog-max, 34rem), 100% - 2rem);
+  min-width: min(var(--lumi-ui-dialog-max, 34rem), 100% - 2rem);
 }
 
 /* A long title wraps before the corner close button, at its touch size too. */
@@ -1169,14 +1184,19 @@ textarea[data-slot="textarea"]:not([data-auto-resize="true"]) { field-sizing: fi
   border-top-width: 0;
 }
 
-/* 384 / 480 / 720: a short form, a full form, and a table that needs columns. */
+/* 384 / 480 / 720 / 1024: a short form, a full form, a table, and a wide editor. */
 [data-slot="drawer-content"][data-size="sm"] { --lumi-ui-drawer-size: 24rem; }
 [data-slot="drawer-content"][data-size="md"] { --lumi-ui-drawer-size: 30rem; }
 [data-slot="drawer-content"][data-size="lg"] { --lumi-ui-drawer-size: 45rem; }
+[data-slot="drawer-content"][data-size="xl"] { --lumi-ui-drawer-size: 64rem; }
 [data-slot="drawer-content"][data-vaul-drawer-direction="left"],
 [data-slot="drawer-content"][data-vaul-drawer-direction="right"] {
   width: min(90vw, var(--lumi-ui-drawer-size));
   max-width: var(--lumi-ui-drawer-size);
+}
+[data-slot="drawer-content"][data-size="xl"]:is([data-vaul-drawer-direction="left"], [data-vaul-drawer-direction="right"]) {
+  width: min(94vw, var(--lumi-ui-drawer-size));
+  max-width: min(94vw, var(--lumi-ui-drawer-size));
 }
 [data-slot="drawer-content"][data-vaul-drawer-direction="top"],
 [data-slot="drawer-content"][data-vaul-drawer-direction="bottom"] {
@@ -1195,6 +1215,7 @@ textarea[data-slot="textarea"]:not([data-auto-resize="true"]) { field-sizing: fi
 }
 [data-slot="drawer-content"][data-size="sm"]:is([data-vaul-drawer-direction="top"], [data-vaul-drawer-direction="bottom"]) { --lumi-ui-sheet-width: 32rem; }
 [data-slot="drawer-content"][data-size="lg"]:is([data-vaul-drawer-direction="top"], [data-vaul-drawer-direction="bottom"]) { --lumi-ui-sheet-width: 56rem; }
+[data-slot="drawer-content"][data-size="xl"]:is([data-vaul-drawer-direction="top"], [data-vaul-drawer-direction="bottom"]) { --lumi-ui-sheet-width: 68rem; }
 
 /* Off phones the sheet floats one gutter from the edge with every corner rounded. */
 @media (width >= 640px) {
@@ -1246,10 +1267,9 @@ textarea[data-slot="textarea"]:not([data-auto-resize="true"]) { field-sizing: fi
 }
 
 [data-slot="pagination-controls"] [data-slot="pagination-link"][data-active="true"] {
-  border-color: var(--border);
-  background: var(--card);
+  border-color: transparent;
+  background: var(--muted);
   color: var(--foreground);
-  font-weight: var(--lumi-font-weight-medium);
 }
 
 [data-slot="pagination-controls"] [data-slot="pagination-link"][aria-disabled="true"] {
@@ -1277,6 +1297,24 @@ textarea[data-slot="textarea"]:not([data-auto-resize="true"]) { field-sizing: fi
   }
 }
 
+/* At most nine items wide; where that does not fit, the numbers give way to
+   `3 / 12`, which opens the jump box. Touch targets are wider, so they fold sooner. */
+[data-slot="pagination-item"][data-compact] {
+  display: none;
+}
+
+@container lumi-pagination (width < 20rem) {
+  [data-slot="pagination-item"][data-range] { display: none; }
+  [data-slot="pagination-item"][data-compact] { display: block; }
+}
+
+@media (pointer: coarse) {
+  @container lumi-pagination (width < 22rem) {
+    [data-slot="pagination-item"][data-range] { display: none; }
+    [data-slot="pagination-item"][data-compact] { display: block; }
+  }
+}
+
 @media (pointer: coarse) {
   [data-slot="button"],
   [data-slot="input"],
@@ -1288,6 +1326,7 @@ textarea[data-slot="textarea"]:not([data-auto-resize="true"]) { field-sizing: fi
   [data-slot="toggle-group-item"],
   [data-slot="stepper-trigger"],
   [data-slot="pagination-link"],
+  button[data-slot="pagination-position"],
   [data-slot="dialog-close"],
   [data-slot="filters-advanced"] > summary {
     min-width: var(--lumi-control-touch);
@@ -1344,15 +1383,18 @@ textarea[data-slot="textarea"]:not([data-auto-resize="true"]) { field-sizing: fi
 .lumi-select-trigger[data-lumi-control-size="sm"] { height: var(--lumi-control-sm); }
 .lumi-select-trigger[data-lumi-control-size="md"] { height: var(--lumi-control-md); }
 .lumi-select-trigger[data-lumi-control-size="lg"] { height: var(--lumi-control-lg); }
-.lumi-select-trigger[data-placeholder] { color: var(--muted-foreground); }
+.lumi-select-trigger[data-placeholder] { color: var(--lumi-fg-placeholder); }
+[data-slot="input"]::placeholder,
+[data-slot="textarea"]::placeholder,
+[data-slot="select-trigger"][data-placeholder] [data-slot="select-value"] { color: var(--lumi-fg-placeholder); }
 .lumi-select-value { gap: var(--lumi-space-1); }
 .lumi-select-chip { border-radius: var(--lumi-radius-sm); background: var(--muted); color: var(--foreground); padding: 0 var(--lumi-space-1); line-height: 1.6; }
 .lumi-select-control[data-clearable] .lumi-select-trigger { padding-inline-end: 3.5rem; }
 .lumi-select-control[data-clearable] .lumi-select-trigger > svg { position: absolute; right: var(--lumi-space-2); }
 .lumi-select-clear { position: absolute; top: 50%; right: 1.5rem; transform: translateY(-50%); color: var(--muted-foreground); }
 .lumi-select-popover { width: var(--radix-popover-trigger-width); max-width: calc(100vw - var(--lumi-space-4)); max-height: var(--radix-popover-content-available-height); }
-.lumi-select-search { gap: var(--lumi-space-2); padding: var(--lumi-menu-padding) var(--lumi-menu-padding) var(--lumi-menu-padding) var(--lumi-control-px-md); border-bottom: 1px solid var(--border); }
-.lumi-select-options { max-height: 16rem; padding: var(--lumi-menu-padding); display: grid; gap: 2px; }
+.lumi-select-options { max-height: 16rem; display: grid; gap: 2px; }
+.lumi-select-scroll { padding: var(--lumi-menu-padding); }
 .lumi-select-option { min-height: var(--lumi-control-md); gap: var(--lumi-space-2); padding: var(--lumi-space-1) var(--lumi-control-px-md); border-radius: var(--lumi-radius-item); font-size: var(--lumi-fs-control); }
 .lumi-select-option[data-active] { background: var(--lumi-hover-bg); color: var(--lumi-hover-fg); }
 .lumi-select-option[aria-selected="true"] { background: var(--lumi-selected-bg); color: var(--lumi-selected-fg); }
@@ -1399,10 +1441,78 @@ textarea[data-slot="textarea"]:not([data-auto-resize="true"]) { field-sizing: fi
 
 /* The sort arrow lives in the gutter beside its label, so a sortable column is
    no wider than its content and showing the arrow never shifts the label. */
+/*
+ * Tree table: the first column indents each level and carries a +/- box for
+ * rows with sub-rows. Dashed connectors match Tree's, one segment per level,
+ * drawn over the cell's full height so they join from row to row.
+ */
+[data-slot="table-cell"][data-tree] { position: relative; --lumi-table-tree-indent: 1.25rem; --lumi-table-tree-toggle: 1rem; --lumi-table-tree-line: color-mix(in oklab, var(--border), var(--muted-foreground) 18%); }
+.lumi-table-tree { position: relative; display: flex; align-items: center; gap: var(--lumi-space-2); min-width: 0; padding-inline-start: calc(var(--lumi-table-tree-level, 0) * var(--lumi-table-tree-indent)); }
+.lumi-table-tree__content { min-width: 0; flex: 1; }
+.lumi-table-tree__leaf { flex: none; width: var(--lumi-table-tree-toggle); }
+.lumi-table-tree__toggle { position: relative; flex: none; width: var(--lumi-table-tree-toggle); height: var(--lumi-table-tree-toggle); padding: 0; border: 1px solid color-mix(in oklab, var(--border), var(--muted-foreground) 35%); border-radius: var(--lumi-radius-sm); background: var(--card); color: var(--muted-foreground); cursor: pointer; transition: color .15s, border-color .15s; }
+.lumi-table-tree__toggle:hover { border-color: var(--muted-foreground); color: var(--foreground); }
+.lumi-table-tree__toggle:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+.lumi-table-tree__toggle::before, .lumi-table-tree__toggle::after { content: ""; position: absolute; top: 50%; left: 50%; width: 8px; height: 1.5px; border-radius: 1px; background: currentColor; translate: -50% -50%; }
+.lumi-table-tree__toggle::after { rotate: 90deg; }
+.lumi-table-tree__toggle[data-open]::after { display: none; }
+/* The row tint for an open menu in the row is not for an open branch. */
+[data-slot="table-row"]:has(.lumi-table-tree__toggle[aria-expanded="true"]):not(:hover, [data-state="selected"], [data-highlighted], :has([aria-haspopup][aria-expanded="true"])) { background-color: transparent; }
+.lumi-table-tree__guides { position: absolute; inset-block: -1px 0; inset-inline-start: 0; display: flex; padding-inline-start: inherit; pointer-events: none; }
+.lumi-table-tree__guide { position: relative; flex: none; width: var(--lumi-table-tree-indent); }
+.lumi-table-tree__guide::before, .lumi-table-tree__guide::after { content: ""; position: absolute; inset-inline-start: calc(var(--lumi-table-tree-toggle) / 2 - .5px); background-repeat: repeat-y; background-size: 1px 6px; background-image: linear-gradient(to bottom, var(--lumi-table-tree-line) 0 3px, transparent 3px 6px); }
+.lumi-table-tree__guide:is([data-guide="line"], [data-guide="tee"])::before { top: 0; bottom: 0; width: 1px; }
+.lumi-table-tree__guide[data-guide="end"]::before { top: 0; height: calc(50% + .5px); width: 1px; }
+/* The tick runs to the child's box, or across a leaf's empty box to its text. */
+.lumi-table-tree__guide:is([data-guide="tee"], [data-guide="end"])::after { top: 50%; width: calc(var(--lumi-table-tree-indent) - var(--lumi-table-tree-toggle) / 2); height: 1px; background-repeat: repeat-x; background-size: 6px 1px; background-image: linear-gradient(to right, var(--lumi-table-tree-line) 0 3px, transparent 3px 6px); }
+[data-slot="table-cell"][data-tree]:has(.lumi-table-tree__leaf) .lumi-table-tree__guide:is([data-guide="tee"], [data-guide="end"])::after { width: calc(var(--lumi-table-tree-indent) + var(--lumi-table-tree-toggle) / 2 - 2px); }
+.lumi-table-tree__guide[data-guide="none"] { visibility: hidden; }
+/* An open row's own line drops from under its box to the row's foot. */
+.lumi-table-tree__guide[data-guide="stem"]::before { top: calc(50% + var(--lumi-table-tree-toggle) / 2); bottom: 0; width: 1px; background-position: bottom; }
+
 [data-slot="table-head"] [data-table-sort] { position: relative; margin-inline: -0.625rem; padding-inline: 0.625rem; }
 [data-slot="table-head"] [data-table-sort] svg { position: absolute; top: 50%; width: 0.875rem; height: 0.875rem; translate: 0 -50%; }
 [data-slot="table-head"] [data-table-sort] svg[data-icon="inline-end"] { inset-inline-end: -0.5rem; }
 [data-slot="table-head"] [data-table-sort] svg[data-icon="inline-start"] { inset-inline-start: -0.5rem; }
+
+/* Pinned columns (`columns[].fixed`) stick to their side and paint an opaque
+   surface with the row's own tint laid over it, so cells scrolling beneath
+   stay hidden on any background. The tint is a registered colour so it fades
+   at the row's pace. */
+@property --lumi-table-fixed-tint { syntax: '<color>'; inherits: false; initial-value: transparent; }
+[data-slot="table"] { --lumi-table-fixed-surface: var(--card); }
+:where([data-slot="drawer-content"], [data-slot="dialog-content"], [data-slot="popover-content"]) [data-slot="table"] { --lumi-table-fixed-surface: var(--popover); }
+.lumi-glass-panel [data-slot="table"] { --lumi-table-fixed-surface: var(--lumi-glass-panel-base, var(--popover)); }
+[data-slot="table"] :is(th, td)[data-fixed] {
+  position: sticky;
+  z-index: 1;
+  background-color: var(--lumi-table-fixed-surface);
+  background-image: linear-gradient(var(--lumi-table-fixed-tint), var(--lumi-table-fixed-tint));
+  transition: --lumi-table-fixed-tint 600ms ease;
+}
+[data-slot="table"] thead th[data-fixed] { z-index: 2; --lumi-table-fixed-tint: var(--lumi-table-head-bg, transparent); }
+[data-slot="table-row"]:is(:hover, :has([aria-expanded="true"]:not(.lumi-table-tree__toggle))) > td[data-fixed] { --lumi-table-fixed-tint: color-mix(in oklab, var(--muted) 50%, transparent); }
+[data-slot="table-row"][data-state="selected"] > td[data-fixed] { --lumi-table-fixed-tint: var(--color-selected); }
+[data-slot="table-row"][data-agent-highlight] > td[data-fixed] { --lumi-table-fixed-tint: var(--lumi-brand-tint); }
+[data-slot="table-row"][data-highlighted]:not([data-state="selected"]) > td[data-fixed] { --lumi-table-fixed-tint: oklch(from var(--warning) 0.985 0.018 calc(h + 12)); }
+[data-slot="table-row"][data-highlighted]:not([data-state="selected"]):hover > td[data-fixed] { --lumi-table-fixed-tint: oklch(from var(--warning) 0.97 0.03 calc(h + 12)); }
+[data-theme="dark"] [data-slot="table-row"][data-highlighted]:not([data-state="selected"]) > td[data-fixed] { --lumi-table-fixed-tint: color-mix(in oklab, var(--warning) 6%, var(--card)); }
+[data-theme="dark"] [data-slot="table-row"][data-highlighted]:not([data-state="selected"]):hover > td[data-fixed] { --lumi-table-fixed-tint: color-mix(in oklab, var(--warning) 10%, var(--card)); }
+/* One weak line where a pinned group meets the scrolling cells, only while
+   cells are hidden under that group; it takes no width. */
+[data-overflow-start] [data-slot="table"] [data-fixed-edge="start"]::after,
+[data-overflow-end] [data-slot="table"] [data-fixed-edge="end"]::after {
+  position: absolute;
+  inset-block: 0;
+  width: 1px;
+  background: var(--border);
+  content: '';
+  pointer-events: none;
+}
+[data-overflow-start] [data-slot="table"] [data-fixed-edge="start"]::after { inset-inline-end: 0; }
+[data-overflow-end] [data-slot="table"] [data-fixed-edge="end"]::after { inset-inline-start: 0; }
+/* Keyboard focus scrolls a cell clear of the pinned groups. */
+.lumi-scroll-area__viewport:has([data-slot="table"] [data-fixed]) { scroll-padding-inline: var(--lumi-fixed-start-width, 0px) var(--lumi-fixed-end-width, 0px); }
 
 /* Dot markers: an activity feed where each event is a dot in its tone on the
    hairline, with no state glyph. The neutral dot is opaque so the rule stops at it. */
@@ -1434,6 +1544,12 @@ textarea[data-slot="textarea"]:not([data-auto-resize="true"]) { field-sizing: fi
 }
 [data-slot="tags-input-control"][data-size="sm"] { --lumi-tags-control: var(--lumi-control-sm); --lumi-tags-row: 1.25rem; }
 [data-slot="tags-input-control"][data-size="lg"] { --lumi-tags-control: var(--lumi-control-lg); --lumi-tags-row: var(--lumi-control-sm); }
+[data-slot="tags-input-chip"] > [data-slot="tag"] {
+  height: var(--lumi-tags-row);
+  padding-inline: 0.375rem;
+  border-radius: var(--lumi-radius-item);
+  font-size: var(--lumi-fs-caption);
+}
 [data-slot="tags-input-field"] {
   min-width: 8.75rem;
   flex: 1;
@@ -1454,7 +1570,9 @@ textarea[data-slot="textarea"]:not([data-auto-resize="true"]) { field-sizing: fi
   color: var(--foreground);
 }
 [data-theme="dark"] .lumi-select-chip { box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent); }
-[data-slot="tags-input-field"]::placeholder { color: var(--muted-foreground); }
+[data-slot="tags-input-field"]::placeholder { color: var(--lumi-fg-placeholder); }
+/* Help under a field shares the placeholder's quiet tone everywhere. */
+[data-slot="field-description"] { color: var(--lumi-fg-placeholder); }
 [data-slot="tags-input-field"]:disabled { cursor: inherit; }
 [data-slot="tags-input-error"] {
   margin-top: 0.25rem;
@@ -1503,7 +1621,7 @@ textarea[data-slot="textarea"]:not([data-auto-resize="true"]) { field-sizing: fi
   border: 1px solid var(--border);
   border-radius: var(--lumi-radius-control, 8px);
   background: var(--popover);
-  box-shadow: 0 10px 28px -12px rgb(0 0 0 / 24%), 0 2px 6px -2px rgb(0 0 0 / 8%);
+  box-shadow: var(--lumi-shadow-toast);
   color: var(--popover-foreground);
   gap: 8px;
   pointer-events: auto;
@@ -1666,8 +1784,8 @@ textarea[data-slot="textarea"]:not([data-auto-resize="true"]) { field-sizing: fi
   backdrop-filter: var(--lumi-glass-filter);
 }
 
-/* Menus, dropdowns and popovers frost the same way. Over a busy backdrop the
-   frost can darken (light) or lighten (dark) by a seventh, so muted text and
+/* Menus, dropdowns and popovers share a glass surface raised off the workspace.
+   The backdrop can still shift its colour, so muted text and
    danger text step up to their text-safe tiers, and hover and resting fills
    become foreground alphas: an opaque accent chip would read lighter than
    the glass in light mode and darker in dark mode. */
@@ -1688,8 +1806,200 @@ textarea[data-slot="textarea"]:not([data-auto-resize="true"]) { field-sizing: fi
   }
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .lumi-glass-panel { background: var(--popover); }
+  .lumi-glass-panel { background: var(--lumi-glass-panel-base); }
 }
 @media (prefers-reduced-transparency: reduce) {
-  .lumi-glass-panel { background: var(--popover); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .lumi-glass-panel { background: var(--lumi-glass-panel-base); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* Inline editing: at rest it reads as its value, with a pencil on hover;
+   while editing, the resting trigger stays in flow (hidden) and the editor
+   floats over it so column widths never jump. */
+.lumi-inline-edit { position: relative; display: inline-flex; align-items: center; vertical-align: middle; }
+[data-truncate] .lumi-inline-edit { max-width: 100%; min-width: 0; }
+.lumi-inline-edit__value {
+  display: inline-flex;
+  align-items: center;
+  max-width: calc(100% + 2 * var(--lumi-space-2));
+  min-height: var(--lumi-control-sm);
+  margin-inline: calc(-1 * var(--lumi-space-2));
+  padding-inline: var(--lumi-space-2);
+  border-radius: var(--lumi-radius-control);
+  gap: var(--lumi-space-2);
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+.lumi-inline-edit__value[data-hidden] { visibility: hidden; pointer-events: none; }
+.lumi-inline-edit__value:hover:not(:disabled),
+.lumi-inline-edit__value:focus-visible { background: var(--accent); outline: none; }
+.lumi-inline-edit__value:focus-visible { box-shadow: 0 0 0 2px var(--ring); }
+.lumi-inline-edit__value:disabled { opacity: 0.6; cursor: default; }
+/* The text keeps its width, so the column is as wide as its values; only a
+   truncating column lets it give way. */
+.lumi-inline-edit__text { white-space: nowrap; }
+[data-truncate] .lumi-inline-edit__text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.lumi-inline-edit__hint { flex: none; width: 0.75rem; height: 0.75rem; color: var(--muted-foreground); opacity: 0; }
+.lumi-inline-edit__value:hover .lumi-inline-edit__hint,
+.lumi-inline-edit__value:focus-visible .lumi-inline-edit__hint { opacity: 1; }
+.lumi-inline-edit__editor {
+  position: absolute;
+  top: 50%;
+  inset-inline-start: calc(-1 * var(--lumi-space-2));
+  z-index: 2;
+  min-width: max(calc(100% + 2 * var(--lumi-space-2)), var(--lumi-inline-edit-min, 8rem));
+  max-width: min(24rem, calc(100vw - 2rem));
+  border-radius: var(--lumi-radius-control);
+  background: var(--lumi-inline-edit-surface, var(--card));
+  box-shadow: var(--lumi-shadow-sm);
+  transform: translateY(-50%);
+}
+:where([data-slot="drawer-content"], [data-slot="dialog-content"], [data-slot="popover-content"]) .lumi-inline-edit__editor {
+  --lumi-inline-edit-surface: var(--popover);
+}
+.lumi-inline-edit[data-align="end"] > .lumi-inline-edit__editor {
+  inset-inline-start: auto;
+  inset-inline-end: calc(-1 * var(--lumi-space-2));
+}
+.lumi-inline-edit[data-kind="text"] > .lumi-inline-edit__editor { --lumi-inline-edit-min: 10rem; }
+.lumi-inline-edit[data-kind="number"] > .lumi-inline-edit__editor { --lumi-inline-edit-min: 6.5rem; }
+.lumi-inline-edit[data-kind="select"] > .lumi-inline-edit__editor { --lumi-inline-edit-min: 8rem; }
+.lumi-inline-edit[data-kind="custom"] > .lumi-inline-edit__editor { --lumi-inline-edit-min: 9rem; }
+
+/* A tab's description is a second line under its label, only where the tabs
+   are a vertical list with room for it. */
+[data-slot="tabs-trigger-text"] {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: start;
+}
+
+[data-slot="tabs-trigger-description"] {
+  display: none;
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font-size: var(--lumi-fs-caption);
+  font-weight: var(--lumi-font-weight-regular, 400);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-slot="tabs"][data-orientation="vertical"] [data-slot="tabs-trigger-description"] {
+  display: block;
+}
+
+/* Underline tabs: full-width subtle bottom divider with a crisp active bottom indicator. */
+[data-slot="tabs"][data-orientation="horizontal"] [data-slot="tabs-list"][data-variant="line"] {
+  width: 100%;
+  justify-content: flex-start;
+  gap: var(--lumi-space-5);
+  height: auto;
+  padding: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+}
+
+[data-slot="tabs"][data-orientation="horizontal"] [data-slot="tabs-list"][data-variant="line"] [data-slot="tabs-trigger"] {
+  flex: 0 0 auto;
+  height: auto;
+  padding: 0.5rem 0.125rem 0.625rem;
+  margin-bottom: -1px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-weight: 500;
+}
+
+[data-slot="tabs"][data-orientation="horizontal"] [data-slot="tabs-list"][data-variant="line"] [data-slot="tabs-trigger"]:hover,
+[data-slot="tabs"][data-orientation="horizontal"] [data-slot="tabs-list"][data-variant="line"] [data-slot="tabs-trigger"]:is([data-state="active"], [data-active]) {
+  color: var(--foreground);
+  background: transparent;
+  box-shadow: none;
+}
+
+[data-slot="tabs"][data-orientation="horizontal"] [data-slot="tabs-list"][data-variant="line"] [data-slot="tabs-trigger"]::after {
+  inset-inline: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--primary);
+}
+
+[data-slot="tabs"][data-orientation="horizontal"] [data-slot="tabs-list"][data-variant="line"] [data-slot="tabs-trigger"]:is([data-state="active"], [data-active])::after {
+  opacity: 1;
+}
+
+/* Choices in a filter row are separate buttons: give them room to read as such. */
+[data-slot="filters-chips"],
+[data-slot="filters-field-presets"] {
+  column-gap: var(--lumi-space-2);
+}
+
+[data-slot="filters-field"][data-layout="row"] > div {
+  column-gap: var(--lumi-space-2);
+}
+
+.lumi-chart:not([data-chart-type="donut"]) .lumi-chart__legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; padding-top: 0.5rem; }
+.lumi-chart:not([data-chart-type="donut"]) .lumi-chart__legend li { display: inline-flex; align-items: center; gap: 0.375rem; }
+.lumi-chart:not([data-chart-type="donut"]) .lumi-chart__legend li > span { display: inline-flex; align-items: center; gap: 0.375rem; }
+
+/* Standalone empty state surfaces: dashed marks an open slot waiting to be
+   filled; card frames a status or recoverable error on the page canvas. */
+[data-slot="empty"][data-surface="dashed"],
+[data-slot="empty"][data-surface="card"] {
+  min-height: 18rem;
+  padding: var(--lumi-space-12, 3rem) var(--lumi-space-6, 1.5rem);
+  border-radius: var(--lumi-radius-panel);
+}
+
+[data-slot="empty"][data-surface="dashed"] {
+  border: 1px dashed color-mix(in oklab, var(--border) 88%, var(--muted-foreground) 18%);
+  background: color-mix(in oklab, var(--card) 40%, transparent);
+}
+
+[data-slot="empty"][data-surface="card"] {
+  border: 1px solid var(--border);
+  background: var(--card);
+}
+
+[data-slot="empty"][data-surface="dashed"][data-tone="neutral"] [data-slot="empty-icon"][data-variant="icon"],
+[data-slot="empty"][data-surface="card"][data-tone="neutral"] [data-slot="empty-icon"][data-variant="icon"] {
+  border: 1px solid var(--border);
+  background: var(--card);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+}
+
+[data-slot="empty"][data-surface="dashed"] [data-slot="empty-content"],
+[data-slot="empty"][data-surface="card"] [data-slot="empty-content"] {
+  margin-top: var(--lumi-space-1, 0.25rem);
+}
+
+/* Scroll areas: the box sizes itself (a flex item, a height, a max height) and
+   the scrolling element inside fills it. The scrollbars float over the content
+   and take no width; they show while scrolling or hovered, in the theme. */
+.lumi-scroll-area { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.lumi-scroll-area > .lumi-scroll-area__viewport { flex: 1 1 auto; min-width: 0; min-height: 0; outline: none; }
+.lumi-scroll-area > .lumi-scroll-area__viewport:focus-visible { box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--ring) 50%, transparent); }
+.os-scrollbar.os-theme-lumi {
+  --os-size: 10px;
+  --os-padding-perpendicular: 2px;
+  --os-padding-axis: 2px;
+  --os-track-border-radius: 999px;
+  --os-track-bg: transparent;
+  --os-track-bg-hover: transparent;
+  --os-track-bg-active: transparent;
+  --os-handle-border-radius: 999px;
+  --os-handle-bg: color-mix(in oklab, var(--foreground) 22%, transparent);
+  --os-handle-bg-hover: color-mix(in oklab, var(--foreground) 38%, transparent);
+  --os-handle-bg-active: color-mix(in oklab, var(--foreground) 48%, transparent);
+  --os-handle-min-size: 32px;
+  --os-handle-perpendicular-size: 60%;
+  --os-handle-perpendicular-size-hover: 100%;
+  --os-handle-perpendicular-size-active: 100%;
+  --os-handle-interactive-area-offset: 4px;
 }

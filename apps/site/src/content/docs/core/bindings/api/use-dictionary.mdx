@@ -1,0 +1,32 @@
+---
+title: "useDictionary"
+description: "useDictionary React hook 的签名、参数和返回值。"
+---
+
+One dictionary's entries for a form, a cell or a JS page, e.g. `useDictionary('crm.customer_source')`.
+
+```typescript
+useDictionary(code: string | undefined, options?: { dataProviderName?: string; }): UseDictionaryResult
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `code` | `string \| undefined` | 是 |  |
+| `options` | `{ dataProviderName?: string; }` | 否 |  |
+
+`options` 的字段：
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `dataProviderName` | `string \| undefined` | 否 | 多数据源名称；省略时使用 default。 |
+
+返回 `UseDictionaryResult`。
+
+返回结构：
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `error` | `Error \| null` | 是 |  |
+| `find` | `(value: unknown) => DictionaryOption \| undefined` | 是 | The entry with this value, compared as text. |
+| `loading` | `boolean` | 是 |  |
+| `options` | `DictionaryOption[]` | 是 | Every entry in order, disabled ones included. |

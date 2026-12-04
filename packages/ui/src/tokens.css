@@ -13,9 +13,9 @@
   /* A dense admin scale: 13px labels and controls, 14px running text, and
      titles carried by weight rather than size. */
   --lumi-fs-caption: var(--lumi-theme-font-caption, .75rem);
-  --lumi-fs-label: var(--lumi-theme-font-label, .8125rem);
+  --lumi-fs-label: var(--lumi-theme-font-label, .875rem);
   /* Between caption and label: column heads, filter options, badges' peers. */
-  --lumi-fs-meta: calc((var(--lumi-fs-caption) + var(--lumi-fs-label)) / 2);
+  --lumi-fs-meta: var(--lumi-fs-caption);
   --lumi-fs-body: var(--lumi-theme-font-body, .875rem);
   --lumi-fs-title: var(--lumi-theme-font-title, .875rem);
   --lumi-fs-section: var(--lumi-theme-font-section, 1rem);
@@ -24,10 +24,12 @@
   /* A metric in a compact tile or strip. */
   --lumi-fs-metric-sm: calc(var(--lumi-fs-metric) * 0.8);
   /* Chart axes and counter badges: the one size below caption. */
-  --lumi-fs-micro: calc(var(--lumi-fs-caption) - 1px);
+  --lumi-fs-micro: var(--lumi-fs-caption);
   /* What a control shows: an input's value, a button's label, an option. One
      size, so a button and the field beside it read as one row. */
   --lumi-fs-control: var(--lumi-theme-font-control, var(--lumi-fs-label));
+  --lumi-font-sans: var(--font-family, ui-sans-serif, system-ui, sans-serif);
+  --lumi-font-mono: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
   --lumi-font-weight-normal: 400;
   --lumi-font-weight-medium: 500;
   --lumi-font-weight-semibold: 600;
@@ -92,6 +94,11 @@
      page itself is laid on. Both derive from the adapter's neutrals. */
   --lumi-surface-canvas: color-mix(in oklab, var(--muted) 45%, var(--border));
   --lumi-surface-workspace: var(--background);
+  /* Placeholders and helper text under a field: the quietest readable line.
+     Light themes sit at muted-foreground, already at the 4.5:1 floor. */
+  --lumi-fg-placeholder: var(--muted-foreground);
+  /* One step off a card: table header bands and settings groups. */
+  --lumi-surface-subtle: color-mix(in oklab, var(--muted) 55%, var(--card));
   /* Secondary text: navigation at rest, option labels, pager copy. It sits
      between body text and muted so a resting list still reads as content. */
   --lumi-fg-secondary: color-mix(in oklab, var(--muted-foreground) 72%, var(--foreground));
@@ -99,14 +106,20 @@
   /* Pointing at a row, an option or a ghost control. */
   --lumi-hover-bg: var(--accent);
   --lumi-hover-fg: var(--accent-foreground);
-  /* The chosen item among peers: an option, a day, a time, a choice card. A
-     brand tint with a brand edge, never a solid fill. The tints are
-     translucent, so they read the same on a card, a popover or the page. */
-  --lumi-selected-bg: color-mix(in oklab, var(--brand) 8%, transparent);
-  --lumi-selected-border: color-mix(in oklab, var(--brand) 55%, transparent);
-  --lumi-selected-fg: color-mix(in oklab, var(--brand) 82%, var(--foreground));
+  /* The chosen item among peers: an option, a day, a time, a choice card, a
+     list row, the open page in the menu. A neutral grey tint with full text,
+     never the brand colour and never a solid fill. The tints are translucent,
+     so they read the same on a card, a popover or the page. */
+  --lumi-selected-bg: var(--lumi-hover-bg);
+  --lumi-selected-border: color-mix(in oklab, var(--foreground) 45%, transparent);
+  --lumi-selected-fg: var(--foreground);
   /* Days between the ends of a chosen range: the tint without the edge. */
-  --lumi-selected-range-bg: color-mix(in oklab, var(--brand) 5%, transparent);
+  --lumi-selected-range-bg: color-mix(in oklab, var(--foreground) 4%, transparent);
+  /* Brand-tinted surfaces: reserved for active choice/switch cards, drop targets,
+     and brand-highlighted rows. Static info cards stay on neutral surfaces. */
+  --lumi-brand-tint: color-mix(in oklab, var(--brand) 6%, transparent);
+  --lumi-brand-tint-strong: color-mix(in oklab, var(--brand) 12%, transparent);
+  --lumi-brand-border: color-mix(in oklab, var(--brand) 38%, var(--border));
   /* A focused field: a 2px brand edge (`--ring`) over a faint brand tint. No halo. */
   --lumi-focus-bg: color-mix(in oklab, var(--brand) 8%, var(--background));
   /* An invalid field: the focus geometry in the danger colour, focused or not. */
@@ -135,6 +148,20 @@
   --lumi-text-warning: var(--lumi-ui-tone-warning);
   --lumi-text-info: var(--lumi-ui-tone-info);
   --lumi-text-danger: var(--lumi-ui-tone-danger);
+  --lumi-tone-surface-l: var(--lumi-ui-tone-surface-l);
+  --lumi-tone-text-l: var(--lumi-ui-tone-text-l);
+  --lumi-tone-brand-text-l: var(--lumi-ui-tone-brand-text-l);
+
+  /* Shared elevation & media-overlay scrims. */
+  --lumi-shadow-toast: 0 10px 28px -12px oklch(0 0 0 / 0.24), 0 2px 6px -2px oklch(0 0 0 / 0.08);
+  --lumi-shadow-tooltip: 0 8px 24px -8px oklch(0 0 0 / 0.18), 0 1px 2px oklch(0 0 0 / 0.06);
+  --lumi-scrim-backdrop: oklch(0 0 0 / 0.5);
+  --lumi-media-scrim: oklch(0 0 0 / 0.45);
+  --lumi-media-scrim-strong: oklch(0 0 0 / 0.65);
+  --lumi-media-control-bg: oklch(0 0 0 / 0.5);
+  --lumi-media-control-hover: oklch(0 0 0 / 0.72);
+  --lumi-media-border: oklch(1 0 0 / 0.22);
+  --lumi-media-fg: white;
 }
 
 [data-theme="dark"] {
@@ -142,11 +169,15 @@
   --lumi-warning: var(--warning);
   --lumi-surface-canvas: var(--background);
   --lumi-surface-workspace: var(--card);
-  --lumi-selected-bg: color-mix(in oklab, var(--brand) 16%, transparent);
-  --lumi-selected-border: color-mix(in oklab, var(--brand) 60%, transparent);
-  /* Lifted toward the foreground so it clears 4.5:1 on the tint over muted tracks too. */
-  --lumi-selected-fg: color-mix(in oklab, var(--brand) 55%, var(--foreground));
-  --lumi-selected-range-bg: color-mix(in oklab, var(--brand) 9%, transparent);
+  /* Dark has headroom: one step toward the ground, still above 4.5:1 on a card. */
+  --lumi-fg-placeholder: color-mix(in oklab, var(--muted-foreground) 88%, var(--background));
+  --lumi-selected-bg: var(--lumi-hover-bg);
+  --lumi-selected-border: color-mix(in oklab, var(--foreground) 45%, transparent);
+  --lumi-selected-fg: var(--foreground);
+  --lumi-selected-range-bg: color-mix(in oklab, var(--foreground) 6%, transparent);
+  --lumi-brand-tint: color-mix(in oklab, var(--brand) 12%, transparent);
+  --lumi-brand-tint-strong: color-mix(in oklab, var(--brand) 18%, transparent);
+  --lumi-brand-border: color-mix(in oklab, var(--brand) 48%, var(--border));
   --lumi-focus-bg: color-mix(in oklab, var(--brand) 14%, var(--card));
   --lumi-invalid-bg: color-mix(in oklab, var(--destructive) 14%, var(--card));
   /* On dark the chosen option takes the primary pair: the eased white of the

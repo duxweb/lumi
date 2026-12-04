@@ -1,5 +1,6 @@
 import type { ReactElement, ReactNode } from 'react'
 import type { Option } from '../catalog/types-public.js'
+import { LumiIcon } from '../icons.js'
 import { LumiAvatar } from './avatar.js'
 
 /** Wraps every case-insensitive occurrence of `query` in `<mark>`. */
@@ -36,9 +37,19 @@ export function OptionContent({ option, query }: { option: Option, query?: strin
           <img src={option.image} alt="" loading="lazy" />
         </span>
       )}
+      {option.icon && option.avatar === undefined && !option.image && (
+        <span
+          data-slot="option-media"
+          data-kind="icon"
+          className="flex size-7 shrink-0 items-center justify-center rounded-md bg-muted/60 text-muted-foreground"
+          aria-hidden
+        >
+          <LumiIcon name={option.icon} size={15} />
+        </span>
+      )}
       <span className="lumi-select-option-copy grid min-w-0">
-        <span><HighlightMatch text={option.label} query={query} /></span>
-        {option.description && <small className="text-xs text-muted-foreground">{option.description}</small>}
+        <span className={option.description ? 'truncate font-medium leading-snug' : 'truncate'}><HighlightMatch text={option.label} query={query} /></span>
+        {option.description && <small className="truncate text-xs leading-snug text-muted-foreground"><HighlightMatch text={option.description} query={query} /></small>}
       </span>
     </span>
   )

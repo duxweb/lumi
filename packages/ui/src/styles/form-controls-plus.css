@@ -88,22 +88,20 @@
 /* Choice card states: a brand edge and a faint brand tint when checked, the same selection language as tables and steppers.
    Cards sit inside other surfaces, so they stay transparent and every tint mixes with transparent. */
 [data-slot="choice-card"] {
-  --lumi-choice-card-tint: 6%;
   border-color: var(--input);
   background: transparent;
 }
-[data-theme="dark"] [data-slot="choice-card"] { --lumi-choice-card-tint: 12%; }
-[data-slot="choice-card"]:not(:disabled, [aria-readonly="true"], [data-readonly], [aria-invalid="true"], [data-state="checked"]):hover {
+[data-slot="choice-card"]:not(:disabled, [data-disabled], [aria-readonly="true"], [data-readonly], [aria-invalid="true"], [data-state="checked"]):hover {
   border-color: color-mix(in oklab, var(--input), var(--foreground) 22%);
   background: color-mix(in oklab, var(--accent) 60%, transparent);
 }
 [data-slot="choice-card"][data-state="checked"] {
   border-color: var(--brand);
-  background: color-mix(in oklab, var(--brand) var(--lumi-choice-card-tint), transparent);
+  background: var(--lumi-brand-tint);
 }
 [data-slot="choice-card"][data-state="checked"] [data-slot="choice-card-description"] { color: var(--lumi-fg-secondary); }
 [data-slot="choice-card"][data-state="checked"] [data-slot="choice-card-icon"] {
-  background: color-mix(in oklab, var(--brand) 14%, transparent);
+  background: var(--lumi-brand-tint-strong);
   color: var(--lumi-selected-fg);
 }
 /* Selection changes colour only, never weight: the inset ring is reserved for invalid, as on inputs. */
@@ -128,12 +126,12 @@
   position: relative;
   touch-action: none;
   user-select: none;
-  cursor: crosshair;
   box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent);
 }
 .lumi-color-area {
   height: 9.5rem;
   border-radius: var(--lumi-radius-item);
+  cursor: crosshair;
   background:
     linear-gradient(to top, black, transparent),
     linear-gradient(to right, white, transparent),
@@ -142,7 +140,7 @@
 .lumi-color-hue {
   height: .75rem;
   margin-inline: .375rem;
-  border-radius: 999px;
+  border-radius: var(--lumi-radius-full);
   cursor: pointer;
   background: linear-gradient(to right, red, yellow, lime, cyan, blue, magenta, red);
 }
@@ -163,7 +161,7 @@
   height: 1rem;
   translate: -50% -50%;
   border: 2px solid white;
-  border-radius: 999px;
+  border-radius: var(--lumi-radius-full);
   box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 22%, transparent), inset 0 0 0 1px color-mix(in oklab, black 18%, transparent);
   outline: none;
   transition: box-shadow 150ms;
@@ -198,16 +196,17 @@
 
 /* Color swatches: the colours are data; the chrome is a faint edge, the ring and the add tile. */
 [data-slot="lumi-color-swatches"] {
-  --lumi-swatch-size: var(--lumi-control-sm);
-  --lumi-swatch-gap: var(--lumi-space-3);
+  --lumi-swatch-size: 1.5rem;
+  --lumi-swatch-gap: 0.625rem;
   --lumi-swatch-radius: var(--lumi-radius-full);
   display: flex;
+  min-height: var(--lumi-control-md);
   flex-wrap: wrap;
   align-items: center;
   gap: var(--lumi-swatch-gap);
 }
-[data-slot="lumi-color-swatches"][data-size="sm"] { --lumi-swatch-size: var(--lumi-control-xs); --lumi-swatch-gap: var(--lumi-space-2); }
-[data-slot="lumi-color-swatches"][data-size="lg"] { --lumi-swatch-size: var(--lumi-control-md); }
+[data-slot="lumi-color-swatches"][data-size="sm"] { --lumi-swatch-size: 1.25rem; --lumi-swatch-gap: 0.5rem; }
+[data-slot="lumi-color-swatches"][data-size="lg"] { --lumi-swatch-size: 1.875rem; }
 [data-slot="lumi-color-swatches"][data-shape="square"] { --lumi-swatch-radius: var(--lumi-radius-item); }
 [data-slot="color-swatches"] { display: flex; flex-wrap: wrap; gap: var(--lumi-swatch-gap); }
 [data-slot="color-swatch"],

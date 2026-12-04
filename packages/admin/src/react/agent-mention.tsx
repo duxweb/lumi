@@ -1,9 +1,9 @@
 import type { OptionsSource } from '@duxweb/lumi'
-import type { AgentContextItem, AgentMentionPickerProps, AgentPromptMentions, PromptMentionPickerProps } from '@duxweb/lumi-ui'
+import type { AgentContextItem, AgentMentionPickerProps, AgentPromptMentions, PromptMentionPickerProps } from '@duxweb/lumi-ui/agent'
 import type { BaseComponentProps } from '@json-render/react'
 import type { ReactElement, ReactNode } from 'react'
 import { useSelect } from '@duxweb/lumi'
-import { LumiAgentMentionPicker, useBoundOrLocal } from '@duxweb/lumi-ui'
+import { LumiAgentMentionPicker, useBoundOrLocal } from '@duxweb/lumi-ui/agent'
 import { useLayoutEffect, useRef, useState } from 'react'
 
 type PickerProps = AgentMentionPickerProps & { sources?: Record<string, OptionsSource> }

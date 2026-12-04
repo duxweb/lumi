@@ -6,6 +6,7 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { describe, expect, it, vi } from 'vitest'
 import { LumiCardList, LumiRecordCard } from '../src/react/pages/LumiCardList.js'
+import { LumiEmptyState } from '../src/react/pages/state.js'
 
 const testComponents = {
   Card: ({ children, className }: { children?: ReactNode, className?: string }) => <div className={className}>{children}</div>,
@@ -55,9 +56,10 @@ describe('card result composition', () => {
     expect(view.container.textContent).toContain('No projects')
     const empty = view.container.querySelector<HTMLElement>('[data-slot="empty"]')!
     expect(empty.dataset.size).toBe('md')
+    expect(empty.dataset.surface).toBe('dashed')
     expect(empty.dataset.tone).toBe('neutral')
     expect(empty.querySelector('[role="heading"][aria-level="2"]')?.textContent).toBe('No projects')
-    expect(empty.querySelector('[data-slot="empty-description"]')?.textContent).toBe('No matches.Change the filters.')
+    expect(empty.querySelector('[data-slot="empty-description"]')?.textContent).toBe('Change the filters.')
     expect(view.container.querySelector('ul')).toBeNull()
     await act(async () => view.container.querySelector('button')?.click())
     expect(reset).toHaveBeenCalledOnce()
@@ -74,8 +76,11 @@ describe('card result composition', () => {
       expect(item).not.toHaveBeenCalled()
       expect(view.container.querySelector('button')).toBeNull()
       expect(view.container.querySelector('[role="status"], [role="alert"]')).not.toBeNull()
-      if (state.kind === 'error')
-        expect(view.container.querySelector('[data-slot="empty"][role="alert"]')?.getAttribute('data-tone')).toBe('danger')
+      if (state.kind === 'error') {
+        const alertEmpty = view.container.querySelector<HTMLElement>('[data-slot="empty"][role="alert"]')
+        expect(alertEmpty?.getAttribute('data-tone')).toBe('danger')
+        expect(alertEmpty?.getAttribute('data-surface')).toBe('card')
+      }
       await view.cleanup()
     }
   })
@@ -86,6 +91,14 @@ describe('card result composition', () => {
     expect(view.container.querySelector('footer')).toBeNull()
     expect(view.container.querySelector('progress')?.value).toBe(100)
     expect(view.container.textContent).toContain('100%')
+    await view.cleanup()
+  })
+
+  it('keeps direct LumiEmptyState plain by default so bordered panels do not double-frame', async () => {
+    const view = await render(<LumiEmptyState kind="empty" title="Empty pane" reason="Inside a bordered panel." nextStep="" />)
+    const empty = view.container.querySelector<HTMLElement>('[data-slot="empty"]')!
+    expect(empty.dataset.size).toBe('md')
+    expect(empty.dataset.surface).toBe('plain')
     await view.cleanup()
   })
 })

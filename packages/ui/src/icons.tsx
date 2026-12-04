@@ -27,6 +27,7 @@ import {
   DragDropVerticalIcon as DragHandleData,
   EyeIcon as EyeData,
   ColorPickerIcon as EyedropperData,
+  EyeOffIcon as EyeOffData,
   File01Icon as FileData,
   FilterIcon as FilterData,
   Heading02Icon as Heading2Data,
@@ -40,6 +41,7 @@ import {
   ListIcon as ListData,
   Loading03Icon as Loader2Data,
   MoreHorizontalIcon as MoreHorizontalData,
+  MoreVerticalIcon as MoreVerticalData,
   PauseIcon as PauseData,
   PencilEdit01Icon as PencilData,
   PlayIcon as PlayData,
@@ -65,68 +67,106 @@ import { forwardRef, useEffect, useState } from 'react'
 export type OutlineIconProps = Omit<HugeiconsIconProps, 'altIcon' | 'icon' | 'strokeWidth'>
 export type OutlineIconComponent = ForwardRefExoticComponent<OutlineIconProps & RefAttributes<SVGSVGElement>>
 
-export function createOutlineIcon(icon: IconSvgElement): OutlineIconComponent {
-  return forwardRef<SVGSVGElement, OutlineIconProps>((props, ref) => <HugeiconsIcon {...props} ref={ref} data-lumi-icon="hugeicons" icon={icon} strokeWidth={1.5} />)
+/** Wraps a HugeIcons SVG data array in a stroke-normalized Lumi icon component. */
+export function createOutlineIcon(icon: IconSvgElement, name?: string): OutlineIconComponent {
+  const Component = forwardRef<SVGSVGElement, OutlineIconProps>((props, ref) => (
+    <HugeiconsIcon
+      {...props}
+      ref={ref}
+      data-lumi-icon="hugeicons"
+      {...(name ? { 'data-lumi-icon-name': name } : undefined)}
+      icon={icon}
+      strokeWidth={1.5}
+    />
+  ))
+  if (name)
+    Component.displayName = name
+  return Component
 }
 
-export const ActivityIcon = createOutlineIcon(ActivityData)
-export const AlertCircleIcon = createOutlineIcon(AlertCircleData)
-export const AddIcon = createOutlineIcon(AddData)
-export const AnalyticsIcon = createOutlineIcon(AnalyticsData)
-export const ArrowDownIcon = createOutlineIcon(ArrowDownData)
-export const ArrowDownToLineIcon = createOutlineIcon(ArrowDownToLineData)
-export const ArrowUpDownIcon = createOutlineIcon(ArrowUpDownData)
-export const ArrowUpIcon = createOutlineIcon(ArrowUpData)
+/** Activity pulse outline icon. */
+export const ActivityIcon = createOutlineIcon(ActivityData, 'ActivityIcon')
+export const AlertCircleIcon = createOutlineIcon(AlertCircleData, 'AlertCircleIcon')
+export const AddIcon = createOutlineIcon(AddData, 'AddIcon')
+export const AnalyticsIcon = createOutlineIcon(AnalyticsData, 'AnalyticsIcon')
+export const ArrowDownIcon = createOutlineIcon(ArrowDownData, 'ArrowDownIcon')
+export const ArrowDownToLineIcon = createOutlineIcon(ArrowDownToLineData, 'ArrowDownToLineIcon')
+export const ArrowUpDownIcon = createOutlineIcon(ArrowUpDownData, 'ArrowUpDownIcon')
+export const ArrowUpIcon = createOutlineIcon(ArrowUpData, 'ArrowUpIcon')
 /** Arrows with a stem, for send and jump buttons where a chevron would read as fold. */
-export const ArrowUpStemIcon = createOutlineIcon(ArrowUpStemData)
-export const ArrowDownStemIcon = createOutlineIcon(ArrowDownStemData)
-export const BoldIcon = createOutlineIcon(BoldData)
-export const CalendarIcon = createOutlineIcon(CalendarData)
-export const CheckCircleIcon = createOutlineIcon(CheckCircleData)
-export const CheckIcon = createOutlineIcon(CheckData)
-export const ChevronDownIcon = createOutlineIcon(ChevronDownData)
-export const ChevronLeftIcon = createOutlineIcon(ChevronLeftData)
-export const ChevronRightIcon = createOutlineIcon(ChevronRightData)
-export const ClockIcon = createOutlineIcon(ClockData)
-export const CloudUploadIcon = createOutlineIcon(CloudUploadData)
-export const CopyIcon = createOutlineIcon(CopyData)
-export const CornerDownRightIcon = createOutlineIcon(CornerDownRightData)
-export const DragHandleIcon = createOutlineIcon(DragHandleData)
-export const EyedropperIcon = createOutlineIcon(EyedropperData)
-export const FileIcon = createOutlineIcon(FileData)
-export const TrashIcon = createOutlineIcon(TrashData)
-export const EyeIcon = createOutlineIcon(EyeData)
-export const FilterIcon = createOutlineIcon(FilterData)
-export const ChevronUpIcon = createOutlineIcon(ChevronUpData)
-export const Heading2Icon = createOutlineIcon(Heading2Data)
-export const ImageIcon = createOutlineIcon(ImageData)
-export const InboxIcon = createOutlineIcon(InboxData)
-export const InfoIcon = createOutlineIcon(InfoData)
-export const ItalicIcon = createOutlineIcon(ItalicData)
-export const LinkIcon = createOutlineIcon(LinkData)
-export const ListIcon = createOutlineIcon(ListData)
-export const Loader2Icon = createOutlineIcon(Loader2Data)
-export const MoreHorizontalIcon = createOutlineIcon(MoreHorizontalData)
-export const PencilIcon = createOutlineIcon(PencilData)
-export const RefreshIcon = createOutlineIcon(RefreshData)
-export const SearchIcon = createOutlineIcon(SearchData)
-export const SearchRemoveIcon = createOutlineIcon(SearchRemoveData)
-export const SlidersHorizontalIcon = createOutlineIcon(SlidersHorizontalData)
-export const UploadIcon = createOutlineIcon(UploadData)
-export const XIcon = createOutlineIcon(XData)
-export const DownloadIcon = createOutlineIcon(DownloadData)
-export const PrinterIcon = createOutlineIcon(PrinterData)
-export const SparklesIcon = createOutlineIcon(SparklesData)
-export const StarIcon = createOutlineIcon(StarData)
-export const TruckIcon = createOutlineIcon(TruckData)
-export const UndoIcon = createOutlineIcon(UndoData)
-export const WarningIcon = createOutlineIcon(WarningData)
-export const HelpCircleIcon = createOutlineIcon(HelpCircleData)
-export const ImageOffIcon = createOutlineIcon(ImageOffData)
-export const PauseIcon = createOutlineIcon(PauseData)
-export const PlayIcon = createOutlineIcon(PlayData)
-export const ZoomInIcon = createOutlineIcon(ZoomInData)
-export const ZoomOutIcon = createOutlineIcon(ZoomOutData)
+export const ArrowUpStemIcon = createOutlineIcon(ArrowUpStemData, 'ArrowUpStemIcon')
+export const ArrowDownStemIcon = createOutlineIcon(ArrowDownStemData, 'ArrowDownStemIcon')
+export const BoldIcon = createOutlineIcon(BoldData, 'BoldIcon')
+/** Calendar outline icon. */
+export const CalendarIcon = createOutlineIcon(CalendarData, 'CalendarIcon')
+/** Circle checkmark outline icon. */
+export const CheckCircleIcon = createOutlineIcon(CheckCircleData, 'CheckCircleIcon')
+/** Checkmark outline icon. */
+export const CheckIcon = createOutlineIcon(CheckData, 'CheckIcon')
+/** Downward chevron outline icon. */
+export const ChevronDownIcon = createOutlineIcon(ChevronDownData, 'ChevronDownIcon')
+export const ChevronLeftIcon = createOutlineIcon(ChevronLeftData, 'ChevronLeftIcon')
+/** Rightward chevron outline icon. */
+export const ChevronRightIcon = createOutlineIcon(ChevronRightData, 'ChevronRightIcon')
+/** Clock outline icon. */
+export const ClockIcon = createOutlineIcon(ClockData, 'ClockIcon')
+export const CloudUploadIcon = createOutlineIcon(CloudUploadData, 'CloudUploadIcon')
+export const CopyIcon = createOutlineIcon(CopyData, 'CopyIcon')
+export const CornerDownRightIcon = createOutlineIcon(CornerDownRightData, 'CornerDownRightIcon')
+export const DragHandleIcon = createOutlineIcon(DragHandleData, 'DragHandleIcon')
+export const EyedropperIcon = createOutlineIcon(EyedropperData, 'EyedropperIcon')
+/** Document file outline icon. */
+export const FileIcon = createOutlineIcon(FileData, 'FileIcon')
+export const TrashIcon = createOutlineIcon(TrashData, 'TrashIcon')
+/** Eye preview outline icon. */
+export const EyeIcon = createOutlineIcon(EyeData, 'EyeIcon')
+/** Eye-off hide outline icon. */
+export const EyeOffIcon = createOutlineIcon(EyeOffData, 'EyeOffIcon')
+export const FilterIcon = createOutlineIcon(FilterData, 'FilterIcon')
+export const ChevronUpIcon = createOutlineIcon(ChevronUpData, 'ChevronUpIcon')
+export const Heading2Icon = createOutlineIcon(Heading2Data, 'Heading2Icon')
+/** Image outline icon. */
+export const ImageIcon = createOutlineIcon(ImageData, 'ImageIcon')
+/** Inbox tray outline icon. */
+export const InboxIcon = createOutlineIcon(InboxData, 'InboxIcon')
+/** Info circle outline icon. */
+export const InfoIcon = createOutlineIcon(InfoData, 'InfoIcon')
+export const ItalicIcon = createOutlineIcon(ItalicData, 'ItalicIcon')
+export const LinkIcon = createOutlineIcon(LinkData, 'LinkIcon')
+/** Bullet list outline icon. */
+export const ListIcon = createOutlineIcon(ListData, 'ListIcon')
+export const Loader2Icon = createOutlineIcon(Loader2Data, 'Loader2Icon')
+export const MoreHorizontalIcon = createOutlineIcon(MoreHorizontalData, 'MoreHorizontalIcon')
+export const MoreVerticalIcon = createOutlineIcon(MoreVerticalData, 'MoreVerticalIcon')
+export const PencilIcon = createOutlineIcon(PencilData, 'PencilIcon')
+export const RefreshIcon = createOutlineIcon(RefreshData, 'RefreshIcon')
+/** Search magnifier outline icon. */
+export const SearchIcon = createOutlineIcon(SearchData, 'SearchIcon')
+export const SearchRemoveIcon = createOutlineIcon(SearchRemoveData, 'SearchRemoveIcon')
+/** Horizontal sliders filter outline icon. */
+export const SlidersHorizontalIcon = createOutlineIcon(SlidersHorizontalData, 'SlidersHorizontalIcon')
+/** Upload outline icon. */
+export const UploadIcon = createOutlineIcon(UploadData, 'UploadIcon')
+/** Close cross outline icon. */
+export const XIcon = createOutlineIcon(XData, 'XIcon')
+/** Download outline icon. */
+export const DownloadIcon = createOutlineIcon(DownloadData, 'DownloadIcon')
+/** Printer outline icon. */
+export const PrinterIcon = createOutlineIcon(PrinterData, 'PrinterIcon')
+/** Sparkles AI outline icon. */
+export const SparklesIcon = createOutlineIcon(SparklesData, 'SparklesIcon')
+export const StarIcon = createOutlineIcon(StarData, 'StarIcon')
+/** Delivery truck outline icon. */
+export const TruckIcon = createOutlineIcon(TruckData, 'TruckIcon')
+/** Undo turn-back outline icon. */
+export const UndoIcon = createOutlineIcon(UndoData, 'UndoIcon')
+export const WarningIcon = createOutlineIcon(WarningData, 'WarningIcon')
+export const HelpCircleIcon = createOutlineIcon(HelpCircleData, 'HelpCircleIcon')
+export const ImageOffIcon = createOutlineIcon(ImageOffData, 'ImageOffIcon')
+export const PauseIcon = createOutlineIcon(PauseData, 'PauseIcon')
+export const PlayIcon = createOutlineIcon(PlayData, 'PlayIcon')
+export const ZoomInIcon = createOutlineIcon(ZoomInData, 'ZoomInIcon')
+export const ZoomOutIcon = createOutlineIcon(ZoomOutData, 'ZoomOutIcon')
 
 const ICON_PREFIX_RE = /^(?:i-)?hugeicons[-:]/
 /** The finite set of names a Button or table action can ask for by string. */
@@ -145,6 +185,7 @@ const ICONS: Record<string, OutlineIconComponent> = {
   'filter': FilterIcon,
   'inbox': InboxIcon,
   'more-horizontal': MoreHorizontalIcon,
+  'more-vertical': MoreVerticalIcon,
   'pencil': PencilIcon,
   'plus': AddIcon,
   'printer': PrinterIcon,

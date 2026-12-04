@@ -6,7 +6,7 @@ import * as React from 'react'
 import { cn } from '../utils.js'
 
 const buttonVariants = cva(
-  'group/button inline-flex shrink-0 items-center justify-center rounded-control border border-transparent bg-clip-padding text-control font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*="size-"])]:size-4',
+  'group/button inline-flex shrink-0 items-center justify-center rounded-control border border-transparent bg-clip-padding text-control font-normal whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*="size-"])]:size-4',
   {
     variants: {
       variant: {
@@ -14,6 +14,8 @@ const buttonVariants = cva(
         brand: 'bg-brand text-brand-foreground hover:bg-brand/90',
         outline:
           'border-input bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50',
+        dashed:
+          'border-dashed border-input bg-transparent text-muted-foreground hover:border-foreground/40 hover:bg-muted/50 hover:text-foreground aria-expanded:border-foreground/40 aria-expanded:bg-muted/50 aria-expanded:text-foreground dark:border-input dark:hover:border-foreground/35 dark:hover:bg-input/30',
         secondary:
           'bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground',
         ghost:

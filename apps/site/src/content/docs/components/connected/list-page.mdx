@@ -3,7 +3,7 @@ title: "ListPage"
 description: "有数据来源的 Admin 列表，分页和排序保存在原生页面 Store 中。"
 ---
 
-有数据来源的 Admin 列表，分页和排序保存在原生页面 Store 中。`syncWithLocation` 时页码、每页条数和排序也写入地址查询参数（`page`、`pageSize`、`sort=field:asc`），刷新、分享链接和前进/后退都能还原。`actions` 插槽放页面自己的按钮；`toolbar` 插槽在标题和结果之间，放 FilterBar，列表的 `filters` 读它绑定的值；`rowActions` 插槽里的元素会画在 `kind: "actions"` 列的每一行，各自绑定自己的动作；属性里用 `$item` 读这一行，动作执行前这一行会写入绑定的 `activeRow`，参数里用 `{ "$state": "/table/row/id" }` 读取。`bulkActions` 在结果上方显示勾选操作栏；`bulkAction` 把点击的值写入 `activeAction`，与绑定的 `selectedKeys` 一起使用。
+有数据来源的 Admin 列表，分页和排序保存在原生页面 Store 中。页脚默认提供 10、20、50、100 条的每页条数选项，`pageSizeOptions` 可自定义，传 `false` 隐藏切换；更改每页条数时保留当前筛选并回到第一页。`syncWithLocation` 时页码、每页条数和排序也写入地址查询参数（`page`、`pageSize`、`sort=field:asc`），刷新、分享链接和前进/后退都能还原。`actions` 插槽放页面自己的按钮；`toolbar` 插槽在标题和结果之间，放 FilterBar，列表的 `filters` 读它绑定的值；`rowActions` 插槽里的元素会画在 `kind: "actions"` 列的每一行，各自绑定自己的动作；属性里用 `$item` 读这一行，动作执行前这一行会写入绑定的 `activeRow`，参数里用 `{ "$state": "/table/row/id" }` 读取。`bulkActions` 在结果上方显示勾选操作栏；`bulkAction` 把点击的值写入 `activeAction`，与绑定的 `selectedKeys` 一起使用。
 
 ## 参数
 
@@ -16,11 +16,19 @@ description: "有数据来源的 Admin 列表，分页和排序保存在原生�
 | `description` | 标题下方的一行说明。 | `string` |  |
 | `state` | 页面状态：加载中、空、出错、无权限等，`{ kind, title?, reason?, nextStep? }`。不填时正常显示内容。 字段：`kind`、`title`、`reason`、`nextStep`、`actionLabel?`、`disabled?` | `object` |  |
 | `statePath`（必填） | 列表的分页、筛选、勾选状态存放在页面状态里的路径。 | `string` |  |
-| `columns`（必填） | 列定义，同 Table 的 `columns`。 字段：`field`、`label?`、`width?`、`sortable?`、`align?`、`kind?`、`valueMap?`、`toneMap?`、`descriptionField?`、`imageField?`、`labelField?`、`initials?`、`truncate?`、`wrap?`、`currency?`、`actions?` | `object[]` |  |
+| `columns`（必填） | 列定义，同 Table 的 `columns`。 字段：`field`、`label?`、`width?`、`sortable?`、`align?`、`kind?`、`hidden?`、`editable?`、`editor?`、`lockedField?`、`options?`、`dictionary?`、`valueMap?`、`toneMap?`、`descriptionField?`、`imageField?`、`iconField?`、`colorField?`、`labelField?`、`avatar?`、`initials?`、`truncate?`、`wrap?`、`fixed?`、`currency?`、`actions?` | `object[]` |  |
 | `rowKey` | 每行数据里用作唯一键的字段名。 | `string` | `"id"` |
-| `pageSize` | 每页条数。 | `number` |  |
+| `tree` | 按树形展示嵌套行：以每行的子节点数组展开与收起，首列显示层级缩进与展开按钮。 | `boolean` | `false` |
+| `childrenField` | 树形行里存放子节点数组的字段名。 | `string` | `"children"` |
+| `defaultExpandDepth` | 树形表格默认展开的层数，0 表示默认全部收起。 | `integer` | `0` |
+| `pageSize` | 初始每页条数。 | `number` |  |
+| `pageSizeOptions` | 页脚可选的每页条数，需为非空正整数数组；`false` 隐藏切换。更改后保留当前筛选并回到第一页。 | `integer[] \| false` | `[10, 20, 50, 100]` |
 | `syncWithLocation` | 把页码、每页条数和排序写进地址栏参数（`page`、`pageSize`、`sort=字段:asc`），刷新、分享链接和前进后退都能还原；填字符串时作为参数名前缀，用于一页多个列表。 | `boolean \| string` | `false` |
 | `filters` | 筛选条件，每项 `{ field, operator, value }`，会传给 DataProvider。 字段：`field`、`operator`、`value` | `object[]` |  |
+| `views` | 结果上方的视图标签，每项 `{ name, label, filters }`；选中后附加该视图的 `filters`，前面默认带一个“全部”视图。 字段：`name`、`label`、`filters?` | `object[]` |  |
+| `filterFields` | 附属于表格的筛选字段，值会并入列表 `filters`；字段可配 `source` 从资源加载选项。 字段：`field`、`label`、`widget`、`options?`、`presets?`、`placeholder?`、`primary?`、`source?` | `object[]` |  |
+| `filterLayout` | `inline` 把筛选放在搜索框旁；`panel` 收进“筛选”按钮后。不填时超过四个字段自动收进面板。 | `"inline" \| "panel"` |  |
+| `search` | 搜索框；传 `false` 隐藏。输入文字按 `field` 过滤，默认为 `keyword`。 字段：`field?`、`placeholder?` | `boolean \| object` |  |
 | `selectedKeys` | 已勾选行的键。写成 `{ "$bindState": "/路径" }` 即与页面状态双向绑定。 | `(string \| number)[]` | `[]` |
 | `activeRow` | 最近一次点击的行数据，供行操作读取。通常绑定到状态。 | `object` |  |
 | `activeAction` | 最近一次点击的行操作名。通常绑定到状态。 | `string` |  |

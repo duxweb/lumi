@@ -1,7 +1,7 @@
 import type { AccessProvider, AuthProvider, DataProvider, HttpClient, HttpClientOptions, I18nTranslations, LumiConfig, TenantProvider } from '@duxweb/lumi'
 import type { Root } from 'react-dom/client'
 import type { AdminBaseConfig, AdminPanelSetup } from '../base-config.js'
-import type { AdminManifest, AdminRoute } from '../config.js'
+import type { AdminManifest, AdminMenuEntry, AdminRoute } from '../config.js'
 import type { CreateAdminOptions, LumiAdminReact } from './createAdmin.js'
 import { createDataAuditLogProvider, createHttpClient, createI18nProvider, createLumi, createSimpleAuthProvider, createSimpleDataProvider, createSseLiveProvider, createTenantProvider, joinUrl } from '@duxweb/lumi'
 import { notifier, toaster } from '@duxweb/lumi-ui'
@@ -91,8 +91,13 @@ function rebaseManifest(manifest: AdminManifest, at: (url: string) => string, se
     ...(item.page?.iframe ? { page: { iframe: keep(item.page.iframe) } } : {}),
     ...(item.children ? { children: item.children.map(route) } : {}),
   })
+  const entry = (item: AdminMenuEntry): AdminMenuEntry =>
+    item.type === 'iframe'
+      ? { ...item, iframe: keep(item.iframe) }
+      : item.type === 'directory' ? { ...item, children: item.children.map(entry) } : item
   return {
     ...manifest,
+    ...(manifest.menu ? { menu: manifest.menu.map(entry) } : {}),
     app: {
       ...manifest.app,
       ...(manifest.app.logo ? { logo: keep(manifest.app.logo) } : {}),
@@ -275,6 +280,7 @@ export async function mountAdmin(
       format: config.i18n?.format,
     }),
     ...(validator ? { validator } : {}),
+    ...(panel.dictionaries ? { dictionaries: panel.dictionaries } : {}),
     ...(upload ? { upload } : {}),
     ...(agent ? { agent } : {}),
     ...(env ? { env } : {}),
@@ -282,6 +288,7 @@ export async function mountAdmin(
   bound.locale = () => context.i18nProvider?.getLocale()
   const admin = createAdmin({
     ...adminExtensions,
+    basename: setup.basename,
     menuBadges: { ...panel.menuBadges, ...adminExtensions.menuBadges },
     cacheKey,
     manifestAuth: panel.manifestAuth,

@@ -3,7 +3,7 @@ import type { BadgeTone, FilterFieldDef, FilterModel, FilterOption, FiltersProps
 import type { UiText } from './text.js'
 import { Children, useEffect, useId, useRef, useState } from 'react'
 import { cloneFilterModel, filterConditionsToModel, filterModelToConditions } from '../catalog/types-public.js'
-import { ClockIcon, SearchIcon } from '../icons.js'
+import { ClockIcon, FilterIcon, SearchIcon } from '../icons.js'
 import { Filters, FiltersActions, FiltersField } from '../internal/reui/filters.js'
 import { Frame, FrameDescription, FrameFooter, FrameHeader, FramePanel, FrameTitle } from '../internal/reui/frame.js'
 import { Stepper, StepperIndicator, StepperItem, StepperNav, StepperPanel, StepperSeparator, StepperTrigger } from '../internal/reui/stepper.js'
@@ -36,7 +36,8 @@ function scalarValue(value: unknown): OptionValue | null {
   return typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean' ? value : null
 }
 
-type FilterLayout = 'toolbar' | 'row'
+/** `inline` is the toolbar at the 28px of a list band. */
+type FilterLayout = 'toolbar' | 'row' | 'inline'
 
 /** Stands for "no condition" inside a select, which cannot hold an empty value. */
 const ALL_OPTION = '__lumi_all__'
@@ -174,9 +175,10 @@ function ChipsControl({ disabled, field, id, value, onChange, translate }: Filte
 
 function FilterControl({ disabled, field, id, layout, value, onChange, translate, settle = 0 }: FilterControlProps): ReactElement {
   const label = text(field.label)
-  const placeholder = field.placeholder ? text(field.placeholder) : undefined
-  // The toolbar is a 32px row of full-size controls; inside the panel every
-  // control drops to the 28px the laid-out options are set in.
+  const placeholder = field.placeholder ? text(field.placeholder) : (layout !== 'row' ? label : undefined)
+  // The toolbar and the inline band are 32px rows of full-size controls, level
+  // with the view tabs and buttons beside them; inside the panel every control
+  // drops to the 28px the laid-out options are set in.
   const size = layout === 'row' ? 'sm' : 'md'
   // In a panel row the two ends of a range trail the presets as a custom tail,
   // so they are sized to their content rather than sharing the row's width.
@@ -211,7 +213,7 @@ function FilterControl({ disabled, field, id, layout, value, onChange, translate
   }
   if (field.widget === 'dateRange') {
     const range = Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : []
-    return <LumiDateRangePicker id={id} className={layout === 'row' ? 'w-64' : undefined} value={range} disabled={disabled} ariaLabel={label} size={size} placeholder={translate('lumi.filter.anyDate', undefined, 'Any date')} onChange={next => onChange(next ?? undefined)} />
+    return <LumiDateRangePicker id={id} className={layout === 'row' ? 'w-64' : layout === 'inline' ? 'w-60' : undefined} value={range} clearable disabled={disabled} ariaLabel={label} size={size} placeholder={field.placeholder ? text(field.placeholder) : translate('lumi.filter.anyDate', undefined, 'Any date')} onChange={next => onChange(next ?? undefined)} />
   }
 
   const input = <SettlingInput id={id} value={typeof value === 'string' || typeof value === 'number' ? String(value) : ''} settle={settle} placeholder={placeholder} disabled={disabled} ariaLabel={label} size={size} onCommit={onChange} />
@@ -332,11 +334,22 @@ export function LumiFrame(props: FrameProps & FrameSlots & HostProps): ReactElem
 interface FiltersSlots {
   toolbarStart?: ReactNode
   toolbarEnd?: ReactNode
+  /**
+   * Every field as a named row: for a panel that a toggle already opens. The
+   * panel's opener carries Reset, so the rows end without one.
+   */
+  stacked?: boolean
+  /**
+   * The fields as one row of compact controls, each named inside itself
+   * (`Type  All`), with Reset after them while any is set: for a list band,
+   * where a few filters sit beside the search box.
+   */
+  inline?: boolean
 }
 
 export function LumiFilters(props: FiltersProps & FiltersSlots & HostProps): ReactElement {
   const { translate: uiTranslate } = useUiText()
-  const { schema, applyMode, value, defaultValue = {}, disabled = false, loading = false, onChange, toolbarStart, toolbarEnd, className, translate: hostTranslate, ...rest } = props
+  const { schema, applyMode, value, defaultValue = {}, disabled = false, loading = false, onChange, toolbarStart, toolbarEnd, stacked = false, inline = false, className, translate: hostTranslate, ...rest } = props
   const translate: TextTranslator = hostTranslate ?? uiTranslate
   const controlled = value !== undefined
   const [committed, setCommitted] = useState<FilterModel>(() => cloneFilterModel(defaultValue))
@@ -379,7 +392,7 @@ export function LumiFilters(props: FiltersProps & FiltersSlots & HostProps): Rea
   }
   // With nothing marked primary there is no second tier to hide behind: the
   // whole set is the toolbar.
-  const tiered = schema.fields.some(field => field.primary)
+  const tiered = !stacked && !inline && schema.fields.some(field => field.primary)
   const primaryFields = tiered ? schema.fields.filter(field => field.primary) : schema.fields
   const advancedFields = tiered ? schema.fields.filter(field => !field.primary) : []
   const conditions = filterModelToConditions(schema.fields, displayed)
@@ -390,19 +403,20 @@ export function LumiFilters(props: FiltersProps & FiltersSlots & HostProps): Rea
     const label = text(field.label)
     // In the toolbar the control speaks for itself and a stack of labels would
     // double the row's height; in the panel every field gets a named row.
-    const labelClass = layout === 'toolbar' ? 'sr-only' : 'w-21 shrink-0 pt-[5px] text-[length:var(--lumi-fs-label)] text-muted-foreground'
+    const labelClass = layout !== 'row' ? 'sr-only' : 'w-21 shrink-0 pt-[5px] text-[length:var(--lumi-fs-label)] text-muted-foreground'
     const selected = displayed[field.field]
     return (
       <FiltersField
         key={field.field}
-        className={layout !== 'toolbar' ? 'w-full flex-row items-start gap-3 py-1.5' : field.widget === 'select' ? 'w-auto min-w-0 gap-1' : field.widget === 'search' ? 'w-65 max-w-full min-w-0 gap-1' : 'min-w-0 basis-56 gap-1'}
+        className={layout === 'row' ? 'w-full flex-row items-start gap-3 py-1.5' : layout === 'inline' ? (field.widget === 'dateRange' ? 'w-60 min-w-0 shrink-0 gap-0' : 'w-auto min-w-36 shrink-0 gap-0') : field.widget === 'select' ? 'w-auto min-w-0 gap-1' : field.widget === 'search' ? 'w-65 max-w-full min-w-0 gap-1' : 'min-w-0 basis-56 gap-1'}
         role={choice ? 'group' : undefined}
         aria-labelledby={choice ? `${id}-label` : undefined}
         data-primary={field.primary || undefined}
         data-layout={layout}
+        data-widget={field.widget}
       >
         {choice ? <span id={`${id}-label`} className={labelClass}>{label}</span> : <Label className={labelClass} htmlFor={id}>{label}</Label>}
-        <div className={layout === 'toolbar' ? 'contents' : 'flex min-w-0 flex-1 flex-wrap items-center gap-1'}>
+        <div className={layout !== 'row' ? 'contents' : 'flex min-w-0 flex-1 flex-wrap items-center gap-1'}>
           {/* A range's presets lead the row and read as the enumeration a reader
               scans first — `All` included, so the row can be put back the way it
               was picked. The two ends of the range follow as the custom tail. */}
@@ -434,6 +448,31 @@ export function LumiFilters(props: FiltersProps & FiltersSlots & HostProps): Rea
   // the toolbar then stood 40px taller than its controls, opening a dead band
   // between the stat band and the search field. Wrapping is the inner toolbar
   // row's own job, and it still has it.
+  if (stacked) {
+    return (
+      <Filters role="group" {...rest} className={['w-full flex-col flex-nowrap items-stretch gap-0', className].filter(Boolean).join(' ')} aria-busy={loading || undefined} aria-disabled={unavailable || undefined} data-layout="stacked">
+        {schema.fields.map((field, index) => renderField(field, index, 'row'))}
+        {applyMode === 'explicit' && (
+          <FiltersActions className="justify-end pt-1">
+            <Button type="button" size="sm" disabled={unavailable || loading} onClick={apply}>
+              {loading && <Spinner data-icon="inline-start" />}
+              {translate('lumi.filter.apply', undefined, 'Apply')}
+            </Button>
+          </FiltersActions>
+        )}
+      </Filters>
+    )
+  }
+  if (inline) {
+    // Chips beside a search box read as a second toolbar and every group
+    // repeats `All`; a select that names itself takes one control's room.
+    return (
+      <Filters role="group" {...rest} className={['w-auto flex-row flex-wrap items-center gap-2', className].filter(Boolean).join(' ')} aria-busy={loading || undefined} aria-disabled={unavailable || undefined} data-layout="inline">
+        {schema.fields.map((field, index) => renderField(field.widget === 'chips' ? { ...field, widget: 'select' } : field, index, 'inline'))}
+        {conditions.length > 0 && <Button type="button" variant="ghost" data-slot="filters-reset" disabled={unavailable} onClick={() => transition({})}>{translate('lumi.filter.reset', undefined, 'Reset')}</Button>}
+      </Filters>
+    )
+  }
   return (
     <Filters role="group" {...rest} className={['w-full flex-col flex-nowrap items-stretch gap-2', className].filter(Boolean).join(' ')} aria-busy={loading || undefined} aria-disabled={unavailable || undefined}>
       {/* One toolbar row holds the everyday filters and the controls that act on
@@ -458,7 +497,8 @@ export function LumiFilters(props: FiltersProps & FiltersSlots & HostProps): Rea
             disabled={unavailable}
             onClick={() => setAdvancedOpen(open => !open)}
           >
-            {translate('lumi.filter.advanced', undefined, 'Advanced')}
+            <FilterIcon data-icon="inline-start" aria-hidden />
+            {translate('lumi.filter.advanced', undefined, 'Filters')}
             {activeAdvanced > 0 && <span className="grid h-4.5 min-w-4.5 place-items-center rounded-sm bg-foreground px-1 text-[length:var(--lumi-fs-micro)] text-background tabular-nums" data-slot="filters-advanced-count">{activeAdvanced}</span>}
           </Button>
         )}

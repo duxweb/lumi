@@ -2,7 +2,7 @@ import type { ChangeEvent, ReactElement, ReactNode } from 'react'
 import type { CheckboxGroupProps, CheckboxProps, ControlAppearance, InputProps, MultiSelectProps, NumberInputProps, OptionValue, RadioGroupProps, RichTextProps, SelectProps, Size, SwitchProps, TagsInputProps, TextareaProps } from '../catalog/types-public.js'
 import type { UiText } from './text.js'
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
-import { BoldIcon, ChevronDownIcon, ChevronUpIcon, Heading2Icon, ItalicIcon, LinkIcon, ListIcon, XIcon } from '../icons.js'
+import { BoldIcon, ChevronDownIcon, ChevronUpIcon, EyeIcon, EyeOffIcon, Heading2Icon, ItalicIcon, LinkIcon, ListIcon, LumiIcon, XIcon } from '../icons.js'
 import { FIELD_BARE, FIELD_DISABLED_WITHIN, FIELD_FOCUS_WITHIN, FIELD_SURFACE } from '../internal/field-surface.js'
 import { Button } from '../internal/shadcn/button.js'
 import { Checkbox } from '../internal/shadcn/checkbox.js'
@@ -14,6 +14,7 @@ import { Switch } from '../internal/shadcn/switch.js'
 import { Textarea } from '../internal/shadcn/textarea.js'
 import { cn } from '../internal/utils.js'
 import { CONTROL_HEIGHT, FIELD_TRIGGER_CLASS, optionKey, useControllableValue } from './control.js'
+import { useFieldPlaceholder } from './field-placeholder.js'
 import { useInputMask } from './mask.js'
 import { SelectPopover } from './select-popover.js'
 import { LumiTag } from './tag.js'
@@ -43,8 +44,14 @@ function controlSizeClass(size: Size | undefined): string {
   return CONTROL_HEIGHT[controlSize(size)]
 }
 
-/** Browser autofill hint (`username`, `current-password`…); a host attribute, not part of the JSON props. */
-interface InputHostProps { autoComplete?: string }
+/** Browser autofill hint (`username`, `current-password`…) and password reveal toggle; host attributes, not part of the JSON props. */
+interface InputHostProps { autoComplete?: string, revealable?: boolean }
+
+/** Host-only open state hooks for {@link LumiSelect}, used by wrappers like inline editing. */
+interface SelectHostProps {
+  defaultOpen?: boolean
+  onOpenChange?: (open: boolean) => void
+}
 
 /** How many decimals a number is written with, `1e-7` included. */
 function fractionDigits(value: number): number {
@@ -52,12 +59,16 @@ function fractionDigits(value: number): number {
   return Math.min(20, (mantissa.split('.')[1] ?? '').length + (exponent ? Number(exponent) : 0))
 }
 
-export function LumiInput(props: InputProps & HostProps & InputHostProps): ReactElement {
+export function LumiInput(given: InputProps & HostProps & InputHostProps): ReactElement {
+  const props = useFieldPlaceholder(given, 'enter')
   const { t } = useUiText()
-  const { value, defaultValue, onChange, ariaLabel, invalid, readonly, appearance = 'outline', clearable, size, className, mask, unmask, prefix, suffix, ...rest } = props
+  const { value, defaultValue, onChange, ariaLabel, invalid, readonly, appearance = 'outline', clearable, size, className, mask, unmask, prefix, suffix, type, revealable, ...rest } = props
   const [current, setCurrent] = useControllableValue(value, defaultValue ?? '', next => onChange?.(String(next)))
   const masked = useInputMask(mask, unmask, String(current ?? ''), setCurrent)
   const clearing = Boolean(clearable && current !== '' && current !== undefined)
+  const canReveal = type === 'password' && revealable !== false
+  const [revealed, setRevealed] = useState(false)
+  const effectiveType = canReveal && revealed ? 'text' : type
   // Affixes are proportional text, so the value's inset is measured, not counted in `ch`.
   const prefixRef = useRef<HTMLSpanElement>(null)
   const suffixRef = useRef<HTMLSpanElement>(null)
@@ -66,25 +77,43 @@ export function LumiInput(props: InputProps & HostProps & InputHostProps): React
     const start = prefixRef.current ? prefixRef.current.offsetLeft + prefixRef.current.offsetWidth : undefined
     const end = suffixRef.current ? suffixRef.current.offsetParent!.clientWidth - suffixRef.current.offsetLeft : undefined
     setInset(previous => previous.start === start && previous.end === end ? previous : { start, end })
-  }, [prefix, suffix, clearing, size])
+  }, [prefix, suffix, clearing, canReveal, size])
   const affixStyle = prefix || suffix
     ? { paddingInlineStart: inset.start === undefined ? undefined : `calc(${inset.start}px + 0.25rem)`, paddingInlineEnd: inset.end === undefined ? undefined : `calc(${inset.end}px + 0.25rem)` }
     : undefined
+  const trailingPad = canReveal && clearing ? 'pr-16' : (canReveal || clearing) ? 'pr-9' : undefined
+  const suffixRight = canReveal && clearing ? 'right-16' : (canReveal || clearing) ? 'right-9' : 'right-2.5'
   return (
     <div className="relative" data-slot="lumi-input">
       {prefix && <span ref={prefixRef} className="pointer-events-none absolute inset-y-0 left-2.5 flex items-center text-(--lumi-fg-secondary)" data-slot="lumi-input-prefix" aria-hidden>{prefix}</span>}
-      <Input ref={masked?.ref} inputMode={masked?.inputMode} {...rest} className={cn(controlSizeClass(size), className)} style={affixStyle} value={masked?.display ?? current} aria-label={ariaLabel} aria-invalid={invalid} readOnly={readonly} data-appearance={appearance} data-lumi-control-size={controlSize(size)} onChange={masked?.onChange ?? (event => setCurrent(event.target.value))} />
-      {suffix && <span ref={suffixRef} className={cn('pointer-events-none absolute inset-y-0 flex items-center text-(--lumi-fg-secondary)', clearing ? 'right-9' : 'right-2.5')} data-slot="lumi-input-suffix" aria-hidden>{suffix}</span>}
+      <Input ref={masked?.ref} inputMode={masked?.inputMode} type={effectiveType} {...rest} className={cn(controlSizeClass(size), trailingPad, className)} style={affixStyle} value={masked?.display ?? current} aria-label={ariaLabel} aria-invalid={invalid} readOnly={readonly} data-appearance={appearance} data-lumi-control-size={controlSize(size)} onChange={masked?.onChange ?? (event => setCurrent(event.target.value))} />
+      {suffix && <span ref={suffixRef} className={cn('pointer-events-none absolute inset-y-0 flex items-center text-(--lumi-fg-secondary)', suffixRight)} data-slot="lumi-input-suffix" aria-hidden>{suffix}</span>}
       {clearing && (
-        <Button className="absolute top-1/2 right-1 -translate-y-1/2" type="button" variant="ghost" size="icon-sm" disabled={readonly || props.disabled} aria-label={t('lumi.common.clear', 'Clear')} onClick={() => setCurrent('')}>
+        <Button className={cn('absolute top-1/2 -translate-y-1/2', canReveal ? 'right-9' : 'right-1')} type="button" variant="ghost" size="icon-sm" disabled={readonly || props.disabled} aria-label={t('lumi.common.clear', 'Clear')} onClick={() => setCurrent('')}>
           <XIcon />
+        </Button>
+      )}
+      {canReveal && (
+        <Button
+          className="absolute top-1/2 right-1 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          disabled={props.disabled}
+          aria-label={revealed ? t('lumi.login.hidePassword', 'Hide password') : t('lumi.login.showPassword', 'Show password')}
+          aria-pressed={revealed}
+          data-slot="lumi-input-reveal"
+          onClick={() => setRevealed(previous => !previous)}
+        >
+          {revealed ? <EyeOffIcon /> : <EyeIcon />}
         </Button>
       )}
     </div>
   )
 }
 
-export function LumiTextarea(props: TextareaProps & HostProps): ReactElement {
+export function LumiTextarea(given: TextareaProps & HostProps): ReactElement {
+  const props = useFieldPlaceholder(given, 'enter')
   const { value, defaultValue, onChange, ariaLabel, invalid, readonly, appearance = 'outline', autoResize, size, className, ...rest } = props
   const classes = [className, autoResize ? 'field-sizing-content resize-none' : undefined].filter(Boolean).join(' ')
   // `null` in state is an empty field, not an uncontrolled one.
@@ -115,7 +144,8 @@ function richTextMarks(t: UiText['t']): RichTextMark[] {
   ]
 }
 
-export function LumiRichText(props: RichTextProps & HostProps): ReactElement {
+export function LumiRichText(given: RichTextProps & HostProps): ReactElement {
+  const props = useFieldPlaceholder(given, 'enter')
   const { t } = useUiText()
   const marks = richTextMarks(t)
   const { value, defaultValue, onChange, ariaLabel, invalid, readonly, appearance = 'outline', autoResize, size, className, rows = 8, ...rest } = props
@@ -178,7 +208,8 @@ export function LumiRichText(props: RichTextProps & HostProps): ReactElement {
   )
 }
 
-export function LumiNumberInput(props: NumberInputProps & HostProps): ReactElement {
+export function LumiNumberInput(given: NumberInputProps & HostProps): ReactElement {
+  const props = useFieldPlaceholder(given, 'enter')
   const { t } = useUiText()
   const { value, defaultValue, onChange, ariaLabel, invalid, readonly, appearance = 'outline', precision, step, size, prefix, suffix, className, ...rest } = props
   const controlled = value !== undefined
@@ -240,14 +271,15 @@ export function LumiNumberInput(props: NumberInputProps & HostProps): ReactEleme
  */
 const NO_OPTIONS: readonly never[] = []
 
-export function LumiSelect(props: SelectProps & HostProps): ReactElement {
+export function LumiSelect(given: SelectProps & HostProps & SelectHostProps): ReactElement {
+  const props = useFieldPlaceholder(given, 'select')
   const { t } = useUiText()
-  const { value, defaultValue = null, onChange, onSearch, options: inputOptions, placeholder, disabled, readonly, invalid, ariaLabel, size, appearance = 'outline', loading, filterable, clearable, className, id, name, labelPrefix } = props
+  const { value, defaultValue = null, onChange, onSearch, options: inputOptions, placeholder, disabled, readonly, invalid, ariaLabel, size, appearance = 'outline', loading, filterable, clearable, className, id, name, labelPrefix, defaultOpen, onOpenChange } = props
   const options = inputOptions ?? NO_OPTIONS
   const [selected, setSelected] = useControllableValue(value, defaultValue, onChange)
   const values = new Map(options.map(option => [optionKey(option.value), option.value]))
   // Paging and media rows need the list surface the native select cannot host.
-  if (filterable || props.onLoadMore || props.hasMore || options.some(option => option.avatar !== undefined || option.image)) {
+  if (filterable || props.onLoadMore || props.hasMore || options.some(option => option.avatar !== undefined || option.image || option.icon)) {
     return (
       <SelectPopover
         {...props}
@@ -256,6 +288,8 @@ export function LumiSelect(props: SelectProps & HostProps): ReactElement {
         onSelect={setSelected}
         onClear={() => setSelected(null)}
         onSearch={onSearch}
+        defaultOpen={defaultOpen}
+        onOpenChange={onOpenChange}
       />
     )
   }
@@ -264,7 +298,9 @@ export function LumiSelect(props: SelectProps & HostProps): ReactElement {
       {name && <input type="hidden" name={name} value={selected === null ? '' : String(selected)} disabled={disabled} />}
       <Select
         value={selected === null ? '' : optionKey(selected)}
+        defaultOpen={defaultOpen}
         disabled={disabled || readonly || loading}
+        onOpenChange={onOpenChange}
         onValueChange={(next) => {
           // Ignore Radix's transient empty bubble input while async options register.
           const resolved = values.get(next)
@@ -310,7 +346,8 @@ export function LumiSelect(props: SelectProps & HostProps): ReactElement {
   )
 }
 
-export function LumiMultiSelect(props: MultiSelectProps & HostProps): ReactElement {
+export function LumiMultiSelect(given: MultiSelectProps & HostProps): ReactElement {
+  const props = useFieldPlaceholder(given, 'select')
   const { value, defaultValue = [], onChange } = props
   const [selected, setSelected] = useControllableValue(value, defaultValue, onChange)
   return (
@@ -437,23 +474,25 @@ export function LumiRadioGroup(props: RadioGroupProps & HostProps): ReactElement
 }
 
 export function LumiSwitch(props: SwitchProps & HostProps): ReactElement {
-  const { value, defaultValue = false, onChange, label, disabled, readonly, invalid, ariaLabel, className, name } = props
+  const { value, defaultValue = false, onChange, label, description, icon, variant = 'default', disabled, readonly, invalid, ariaLabel, className, name } = props
   const [checked, setChecked] = useControllableValue(value, defaultValue, onChange)
   const generatedId = useId()
   const id = props.id ?? generatedId
+  const descriptionId = description ? `${id}-description` : undefined
+  const describedBy = [props['aria-describedby'], descriptionId].filter(Boolean).join(' ') || undefined
   const unavailable = disabled || readonly
   const toggle = (
     <>
       {name && <input type="hidden" name={name} value={String(checked)} disabled={disabled} />}
       <Switch
-        className={label ? undefined : className}
+        className={label || variant === 'card' ? undefined : className}
         id={id}
         checked={checked}
         disabled={disabled}
         aria-readonly={readonly || undefined}
         aria-label={ariaLabel}
         aria-invalid={invalid}
-        aria-describedby={props['aria-describedby']}
+        aria-describedby={describedBy}
         onCheckedChange={(next) => {
           if (!readonly)
             setChecked(next)
@@ -461,6 +500,33 @@ export function LumiSwitch(props: SwitchProps & HostProps): ReactElement {
       />
     </>
   )
+  if (variant === 'card') {
+    return (
+      <label
+        htmlFor={id}
+        data-slot="choice-card"
+        data-state={checked ? 'checked' : 'unchecked'}
+        data-disabled={disabled || undefined}
+        data-readonly={readonly || undefined}
+        aria-invalid={invalid || undefined}
+        className={cn(
+          'group/choice-card relative flex w-full min-w-0 cursor-pointer items-center gap-3 rounded-control border p-3 text-start transition-[background-color,border-color,box-shadow] select-none data-disabled:cursor-not-allowed data-disabled:opacity-50 data-readonly:cursor-default',
+          className,
+        )}
+      >
+        {icon && (
+          <span className="flex size-control-sm shrink-0 items-center justify-center rounded-item bg-muted text-muted-foreground group-data-[state=checked]/choice-card:text-foreground" data-slot="choice-card-icon">
+            <LumiIcon name={icon} className="size-4" />
+          </span>
+        )}
+        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          {label && <span className={cn('min-w-0 text-control text-foreground', description ? 'font-medium' : 'font-normal')} data-slot="choice-card-title">{label}</span>}
+          {description && <span id={descriptionId} className="text-meta text-muted-foreground" data-slot="choice-card-description">{description}</span>}
+        </span>
+        {toggle}
+      </label>
+    )
+  }
   // See LumiCheckbox: the label-less form is the one FormField composes.
   if (!label)
     return <>{toggle}</>
@@ -468,20 +534,26 @@ export function LumiSwitch(props: SwitchProps & HostProps): ReactElement {
   // far edge instead of leading the row.
   return (
     <Field className={className} orientation="horizontal" data-invalid={invalid} data-disabled={unavailable}>
-      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      {description
+        ? (
+            <FieldContent>
+              <FieldLabel htmlFor={id}>{label}</FieldLabel>
+              <FieldDescription id={descriptionId}>{description}</FieldDescription>
+            </FieldContent>
+          )
+        : <FieldLabel htmlFor={id}>{label}</FieldLabel>}
       {toggle}
     </Field>
   )
 }
-
-export { LumiImageGrid, LumiUpload } from './upload.js'
 
 /**
  * Text tags as chips. Enter or leaving the field commits; the value stays a
  * plain string array. The box is an Input surface and each chip is a soft
  * neutral Tag sized to the control, so one row of chips is one control high.
  */
-export function LumiTagsInput(props: TagsInputProps & HostProps): ReactElement {
+export function LumiTagsInput(given: TagsInputProps & HostProps): ReactElement {
+  const props = useFieldPlaceholder(given, 'enter')
   const { value, defaultValue = [], onChange, placeholder, max, name, id, error, disabled, readonly, invalid, required, ariaLabel, appearance = 'outline', size, className } = props
   const [tags, setTags] = useControllableValue(value, defaultValue, onChange)
   const [text, setText] = useState('')

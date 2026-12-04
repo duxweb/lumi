@@ -1,7 +1,7 @@
 import type { KeyboardEvent, ReactElement } from 'react'
 import type { ControlAppearance, Option, OptionValue, Size } from '../catalog/types-public.js'
 import { useEffect, useId, useRef, useState } from 'react'
-import { CheckIcon, ChevronDownIcon, SearchRemoveIcon, XIcon } from '../icons.js'
+import { CheckIcon, ChevronDownIcon, LumiIcon, SearchRemoveIcon, XIcon } from '../icons.js'
 import { Button } from '../internal/shadcn/button.js'
 import { Popover, PopoverContent, PopoverTrigger } from '../internal/shadcn/popover.js'
 import { Spinner } from '../internal/shadcn/spinner.js'
@@ -11,6 +11,7 @@ import { LumiEmpty } from './empty.js'
 import { useLoadMore } from './load-more.js'
 import { OptionContent } from './option-content.js'
 import { PanelSearch } from './panel-search.js'
+import { LumiScrollArea } from './scroll-area.js'
 import { useUiText } from './text.js'
 
 interface SelectPopoverProps {
@@ -38,14 +39,16 @@ interface SelectPopoverProps {
   'className'?: string
   'size'?: Size
   'appearance'?: ControlAppearance
+  'defaultOpen'?: boolean
+  'onOpenChange'?: ((open: boolean) => void) | undefined
 }
 
 /** Shared dropdown surface for searchable selects and compact multi-selection. */
 export function SelectPopover(props: SelectPopoverProps): ReactElement {
   const { t } = useUiText()
-  const { selected, options, selectedOptions, onSelect, onClear, onSearch, onLoadMore, multiple, filterable, clearable, disabled, readonly, loading, loadingMore, hasMore, invalid, placeholder = t('lumi.select.placeholder', 'Select…'), ariaLabel, id, name, className, size = 'md', appearance = 'outline', ...rest } = props
+  const { selected, options, selectedOptions, onSelect, onClear, onSearch, onLoadMore, multiple, filterable, clearable, disabled, readonly, loading, loadingMore, hasMore, invalid, placeholder = t('lumi.select.placeholder', 'Select…'), ariaLabel, id, name, className, size = 'md', appearance = 'outline', defaultOpen, onOpenChange, ...rest } = props
   const listName = ariaLabel ?? t('lumi.select.options', 'Options')
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(Boolean(defaultOpen))
   const [query, setQuery] = useState('')
   const [activeKey, setActiveKey] = useState<string>()
   const listId = useId()
@@ -65,6 +68,7 @@ export function SelectPopover(props: SelectPopoverProps): ReactElement {
   const enabled = visible.filter(option => !option.disabled)
   const active = enabled.find(option => optionKey(option.value) === activeKey) ?? enabled[0]
   const labelOf = (value: OptionValue): string | undefined => rows.find(option => option.value === value)?.label ?? selectionLabels.current.get(value)
+  const selectedOption = !multiple && selected.length === 1 ? rows.find(option => option.value === selected[0]) : undefined
   const labels = selected.map(value => labelOf(value) ?? String(value))
   const resolving = loading && selected.some(value => labelOf(value) === undefined)
   const optionId = (option: Option): string => `${listId}-${rows.indexOf(option)}`
@@ -91,6 +95,7 @@ export function SelectPopover(props: SelectPopoverProps): ReactElement {
     if (next && unavailable)
       return
     setOpen(next)
+    onOpenChange?.(next)
     if (!next) {
       if (query)
         changeQuery('')
@@ -146,7 +151,7 @@ export function SelectPopover(props: SelectPopoverProps): ReactElement {
   return (
     <div className={cn('lumi-select-control relative w-full min-w-0', className)} data-slot={multiple ? 'multi-select' : 'search-select'} data-clearable={canClear || undefined}>
       {name && <input type="hidden" name={name} value={multiple ? JSON.stringify(selected) : String(selected[0] ?? '')} disabled={disabled} />}
-      <Popover open={open && !unavailable} onOpenChange={changeOpen}>
+      <Popover modal open={open && !unavailable} onOpenChange={changeOpen}>
         <PopoverTrigger asChild>
           <Button
             id={id}
@@ -192,7 +197,12 @@ export function SelectPopover(props: SelectPopoverProps): ReactElement {
                           )}
                         </>
                       )
-                    : <span className="truncate">{labels[0]}</span>}
+                    : (
+                        <>
+                          {selectedOption?.icon && <LumiIcon name={selectedOption.icon} size={14} className="mr-1.5 shrink-0 text-muted-foreground" aria-hidden />}
+                          <span className="truncate">{labels[0]}</span>
+                        </>
+                      )}
             </span>
             {loading && !open ? <Spinner /> : <ChevronDownIcon className="text-muted-foreground" />}
           </Button>
@@ -230,7 +240,7 @@ export function SelectPopover(props: SelectPopoverProps): ReactElement {
               aria-activedescendant={firstLoad ? undefined : activeId}
             />
           )}
-          <div ref={listRef} id={listId} className="lumi-select-options min-h-0 overflow-y-auto overscroll-contain outline-none" role="listbox" aria-label={listName} aria-multiselectable={multiple || undefined} aria-activedescendant={filterable || firstLoad ? undefined : activeId} aria-busy={loading || loadingMore || undefined} tabIndex={filterable ? -1 : 0} onScroll={onScroll} data-empty={visible.length === 0 || undefined}>
+          <LumiScrollArea className="lumi-select-scroll" viewportRef={listRef} contentClassName="lumi-select-options overscroll-contain" onScroll={onScroll} viewportProps={{ 'id': listId, 'role': 'listbox', 'aria-label': listName, 'aria-multiselectable': multiple || undefined, 'aria-activedescendant': filterable || firstLoad ? undefined : activeId, 'aria-busy': loading || loadingMore || undefined, 'tabIndex': filterable ? -1 : 0, 'data-empty': visible.length === 0 ? '' : undefined }}>
             {visible.map((option) => {
               const checked = selected.includes(option.value)
               return (
@@ -260,7 +270,7 @@ export function SelectPopover(props: SelectPopoverProps): ReactElement {
                 {t('lumi.select.loadingMore', 'Loading more…')}
               </div>
             )}
-          </div>
+          </LumiScrollArea>
           {firstLoad
             ? (
                 <div className="lumi-select-empty m-0 flex items-center justify-center text-muted-foreground" role="status">

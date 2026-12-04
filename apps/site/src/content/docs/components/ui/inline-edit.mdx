@@ -1,0 +1,57 @@
+---
+title: "InlineEdit"
+description: "行内点击编辑：常态保持占位按钮在文档流中，切入编辑时用绝对定位浮层覆盖（不挤动列宽），内置支持文本（Input）、数字（NumberInput）、选择（Select），也可直接包裹任意自定义编辑控件。"
+---
+
+<ComponentPreview name="InlineEdit" />
+
+行内点击编辑：常态保持占位按钮在文档流中，切入编辑时用绝对定位浮层覆盖（不挤动列宽），内置支持文本（`Input`）、数字（`NumberInput`）、选择（`Select`），也可直接包裹任意自定义编辑控件。
+
+## 示例
+
+```json
+{
+  "root": "inlineedit-1",
+  "elements": {
+    "inlineedit-1": {
+      "type": "InlineEdit",
+      "props": {
+        "type": "text",
+        "ariaLabel": "Department name",
+        "value": { "$bindState": "/inlineedit-1/value" }
+      },
+      "children": []
+    }
+  },
+  "state": { "inlineedit-1": { "value": "Headquarters" } }
+}
+```
+
+## 参数
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `value` | 当前值。写成 `{ "$bindState": "/路径" }` 即与页面状态双向绑定。 | `string \| number \| boolean \| null` |  |
+| `display` | 常态展示的自定义内容；不填时按 `options` 标签或当前值显示。 | `string` |  |
+| `type` | 内置编辑器类型：`text`（输入框）、`number`（数字输入框）、`select`（下拉选择）；传入子控件时自动作为自定义编辑器。 | `"text" \| "number" \| "select"` | `"text"` |
+| `options` | 可选项列表，每项 `{ label, value, disabled? }`。 字段：`label`、`value` | `object[]` |  |
+| `placeholder` | 没有值时显示的提示文字。 | `string` |  |
+| `min` | 允许的最小值。 | `number` |  |
+| `max` | 允许的最大值。 | `number` |  |
+| `step` | 每次增减的步长。 | `number` |  |
+| `precision` | 保留的小数位数。 | `number` |  |
+| `align` | 浮层编辑器相对文本的对齐边：`start` 或 `end`（右对齐数字列）。 | `"start" \| "end"` | `"start"` |
+| `disabled` | 禁用，不可操作。 | `boolean` | `false` |
+| `readonly` | 只读：可以查看和复制，不能修改。 | `boolean` | `false` |
+| `ariaLabel` | 给读屏软件的名称。没有可见标签时必须填写。 | `string` |  |
+
+通用参数：
+
+- `className`：附加的 CSS 类名，只在宿主自定义样式时使用。
+- `data-testid`：测试定位用的标识，不影响显示。
+- `aria-label`：原生 aria-label，等同于 `ariaLabel`。
+
+## 事件与插槽
+
+- 事件：`change`、`save`
+- 插槽：`default`

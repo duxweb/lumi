@@ -1,5 +1,7 @@
 export { LumiAgentPlan } from './agent-plan.js'
 export { defaultApprovalSelection, LumiApproval } from './approval.js'
+export type { LumiAgentAvatarDefinition, LumiAgentAvatarProps } from './avatar.js'
+export { DEFAULT_AGENT_AVATAR, LumiAgentAvatar } from './avatar.js'
 export { LumiChangeDiff } from './change-diff.js'
 export type { LumiChatThreadProps } from './chat.js'
 export { LumiChatMessage, LumiChatThread, LumiMessageActions, LumiSourceChip } from './chat.js'

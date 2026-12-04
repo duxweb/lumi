@@ -20,3 +20,5 @@ node examples/base-admin/serve.mjs    # http://127.0.0.1:5182
 
 In production the base can come from a CDN instead of `/lumi/`, for example
 `https://cdn.jsdelivr.net/npm/@duxweb/lumi-admin@<version>/dist/base/lumi-admin.js`.
+In mainland China, use the Zstatic mirror instead:
+`https://s4.zstatic.net/npm/@duxweb/lumi-admin@<version>/dist/base/lumi-admin.js`.

@@ -100,10 +100,19 @@ export function mergeUploadOptions(
   defaults: UploadOptions,
   overrides: UploadOptions,
 ): UploadOptions {
+  // Choosing a multipart endpoint replaces any inherited ticket transport.
+  let sign = injected.sign
+  for (const options of [defaults, overrides]) {
+    if (options.sign)
+      sign = options.sign
+    else if (options.url)
+      sign = undefined
+  }
   return {
     ...injected,
     ...defaults,
     ...overrides,
+    sign,
     trustedOrigins: [
       ...(injected.trustedOrigins ?? []),
       ...(defaults.trustedOrigins ?? []),

@@ -5,16 +5,15 @@ import { cn } from '../../internal/utils.js'
 import { LumiProgress } from '../base.js'
 import { LumiSwitch } from '../controls.js'
 import { useUiText } from '../text.js'
-import { KindIcon } from './shared.js'
 
 interface HostProps { 'className'?: string, 'data-testid'?: string, 'aria-label'?: string, 'children'?: ReactNode }
 
-/** One context chip: icon, label and, when removable, a remove button. */
+/** One context chip: @ prefix, label and, when removable, a remove button. */
 export function ContextChip({ item, onRemove }: { item: AgentContextItem, onRemove?: (() => void) | undefined }): ReactElement {
   const { t } = useUiText()
   return (
     <span className="lumi-agent-chip" data-slot="context-chip" data-kind={item.kind} title={item.description}>
-      <KindIcon icon={item.icon} kind={item.kind ?? 'record'} className="lumi-agent-chip-icon" />
+      <span className="lumi-agent-chip-at" aria-hidden>@</span>
       <span className="lumi-agent-chip-label">{item.label}</span>
       {onRemove && (
         <button type="button" className="lumi-agent-chip-remove" data-hit-area="" aria-label={t('lumi.common.removeItem', 'Remove {name}', { name: item.label })} onClick={onRemove}>

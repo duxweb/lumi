@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
+import { translations } from '@duxweb/lumi'
 import { describe, expect, it } from 'vitest'
-import { translations } from '../../lumi/src/core/providers/messages.js'
 import { adminTranslations } from '../src/menu.js'
 
 const SOURCE_ROOTS = ['../ui/src', 'src'].map(path => new URL(`../${path}`, import.meta.url).pathname)

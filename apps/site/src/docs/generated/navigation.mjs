@@ -89,6 +89,10 @@ export const componentGroups = [
         "slug": "components/connected/matrix-chart"
       },
       {
+        "label": "Heatmap",
+        "slug": "components/connected/heatmap"
+      },
+      {
         "label": "BarChart",
         "slug": "components/connected/bar-chart"
       },
@@ -236,6 +240,10 @@ export const componentGroups = [
       {
         "label": "IconPicker",
         "slug": "components/ui/icon-picker"
+      },
+      {
+        "label": "AvatarPicker",
+        "slug": "components/ui/avatar-picker"
       },
       {
         "label": "PromptInput",
@@ -560,6 +568,10 @@ export const componentGroups = [
       {
         "label": "CascaderPanel",
         "slug": "components/ui/cascader-panel"
+      },
+      {
+        "label": "InlineEdit",
+        "slug": "components/ui/inline-edit"
       }
     ]
   }
@@ -705,6 +717,10 @@ export const providerLinks = [
 
 export const bindingLinks = [
   {
+    "label": "useAccess",
+    "slug": "core/bindings/api/use-access"
+  },
+  {
     "label": "useAgentApprovalMode",
     "slug": "core/bindings/api/use-agent-approval-mode"
   },
@@ -763,6 +779,14 @@ export const bindingLinks = [
   {
     "label": "useDialog",
     "slug": "core/bindings/api/use-dialog"
+  },
+  {
+    "label": "useDictionaries",
+    "slug": "core/bindings/api/use-dictionaries"
+  },
+  {
+    "label": "useDictionary",
+    "slug": "core/bindings/api/use-dictionary"
   },
   {
     "label": "useDrawer",
@@ -889,6 +913,10 @@ export const bindingLinks = [
     "slug": "core/bindings/api/use-publish"
   },
   {
+    "label": "useRefreshDictionary",
+    "slug": "core/bindings/api/use-refresh-dictionary"
+  },
+  {
     "label": "useRegister",
     "slug": "core/bindings/api/use-register"
   },
@@ -899,6 +927,10 @@ export const bindingLinks = [
   {
     "label": "useSelect",
     "slug": "core/bindings/api/use-select"
+  },
+  {
+    "label": "useSpecAccess",
+    "slug": "core/bindings/api/use-spec-access"
   },
   {
     "label": "useSubscription",

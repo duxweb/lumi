@@ -29,6 +29,16 @@ function auth(overrides: Partial<AuthProvider> = {}): AuthProvider {
 }
 
 describe('createHttpClient', () => {
+  it('reads the active locale again after the user switches language', async () => {
+    const { sent, fetcher } = recorder()
+    let locale = 'en-US'
+    const http = createHttpClient({ fetcher, getLocale: () => locale })
+    await http.request('/dashboard')
+    locale = 'zh-CN'
+    await http.request('/dashboard')
+    expect(sent.map(item => item.init.headers['Accept-Language'])).toEqual(['en-US', 'zh-CN'])
+  })
+
   it('joins paths, encodes the query and JSON body, and adds locale and tenant', async () => {
     const { sent, fetcher } = recorder()
     const http = createHttpClient({ baseUrl: 'https://api.test/v1/', fetcher, getLocale: () => 'zh-CN', getTenant: () => 'north' })

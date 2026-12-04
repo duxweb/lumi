@@ -29,6 +29,7 @@ import type { AdminPromptMentions } from './agent-mention.js'
 import type { LumiAuthBrandProps } from './components/LumiAuthLayout.js'
 import type { ShellMenuBadge } from './components/ShellContext.js'
 import type { AdminPageModuleLoader } from './modulePage.js'
+import type { AdminRealtimeListener } from './realtime.js'
 import type { AdminDrawerLayer, AdminRoutedDrawerRegistry } from './routedDrawer.js'
 import type { LumiAdminMenuItem } from './types.js'
 import {
@@ -63,6 +64,7 @@ import {
   filterAdminMenuByAccess,
   flattenAdminRoutes,
   resolveAdminSource,
+  withAdminMenuRoutes,
 } from '../catalog.js'
 import { useAdminHandlers } from './actions.js'
 import { AssistantContextProvider, createAssistantContextRegistry } from './assistant-context.js'
@@ -81,9 +83,11 @@ import { createAdminDocuments } from './documents.js'
 import { AdminIncludeProvider } from './include.js'
 import { AdminManifestAssistant } from './manifest-assistant.js'
 import { AdminModulePage, createPageModuleCache, importPageModule } from './modulePage.js'
+import { LumiNoticeBell } from './notices.js'
 import { AdminOverlayHost } from './overlay.js'
 import { LumiPage } from './pages/LumiPage.js'
 import { LumiUnsavedChangesProvider } from './pages/useUnsavedChangesGuard.js'
+import { AdminRealtime } from './realtime.js'
 import { adminCatalog, adminRegistry } from './registry.js'
 import { AdminRoutedDrawerProvider } from './routedDrawer.js'
 import { findAdminRouteMatch } from './routeMatch.js'
@@ -109,6 +113,8 @@ const ABORTED = Symbol('aborted')
 const AdminLoginContext = createContext<{ app?: AdminApp, storageBase?: string }>({})
 
 export interface CreateAdminOptions {
+  /** Router prefix used by a host-mounted Admin, e.g. `/admin`. */
+  basename?: string
   context: LumiContext
   manifest: string | AdminManifest
   cacheKey?: string
@@ -123,6 +129,8 @@ export interface CreateAdminOptions {
   assistantMentions?: AdminPromptMentions
   /** Called when the user picks another workspace in the sidebar switcher (`app.workspaces`). */
   onWorkspaceChange?: (value: string) => void
+  /** Listeners for realtime messages on channels of the app's own, beside the resources' refetching. */
+  realtime?: AdminRealtimeListener[]
   manifestLoader?: LumiJsonLoader<AdminManifest>
   specLoader?: LumiJsonLoader<Spec>
   /**
@@ -403,8 +411,8 @@ export function createAdmin(options: CreateAdminOptions): LumiAdminReact {
           state={{
             kind: 'permission',
             title: t('lumi.admin.permissionRequired', 'Permission required'),
-            reason: t('lumi.admin.permissionReason', 'Your account does not have access to this page.'),
-            nextStep: t('lumi.admin.permissionNext', 'Ask an administrator for the required permission or choose another page from navigation.'),
+            reason: t('lumi.admin.permissionReason', 'No access to this page'),
+            nextStep: t('lumi.admin.permissionNext', 'Ask an administrator for access or choose another page'),
           }}
         />
       )
@@ -508,7 +516,7 @@ export function createAdmin(options: CreateAdminOptions): LumiAdminReact {
     }, [documentTitle])
     return {
       title: text(config?.title) ?? appTitle,
-      logo: app?.logo ? resolveAdminSource(app.logo, options.manifest) : undefined,
+      logo: config?.logo ? resolveAdminSource(config.logo, options.manifest) : app?.logo ? resolveAdminSource(app.logo, options.manifest) : undefined,
       badge: text(config?.badge),
       heroTitle: text(config?.heroTitle),
       heroHighlight: text(config?.heroHighlight),
@@ -643,6 +651,7 @@ export function createAdmin(options: CreateAdminOptions): LumiAdminReact {
     const ShellComponent = options.shell ?? LumiAdminShell
     const routeSources = flattenAdminRoutes(manifest.routes).map(
       ({ route, path }) => ({
+        name: route.name,
         path,
         menu: route.menu,
         source: route.page?.src
@@ -658,12 +667,20 @@ export function createAdmin(options: CreateAdminOptions): LumiAdminReact {
           <LumiUnsavedChangesProvider>
             <AdminIncludeProvider render={renderInclude}>
               <AdminRoutedDrawerProvider drawers={options.drawers} renderPage={renderDrawerPage}>
+                <AdminRealtime handlers={options.handlers} listeners={options.realtime} />
                 <AdminRouteLabelsContext value={routeSources}>
                   <LumiAdminShellProvider
                     app={app}
                     menu={menu}
                     context={context}
-                    headerEnd={options.headerEnd}
+                    headerEnd={app.notices
+                      ? (
+                          <>
+                            <LumiNoticeBell config={app.notices} />
+                            {options.headerEnd}
+                          </>
+                        )
+                      : options.headerEnd}
                     assistant={options.assistant ?? (app.assistant ? <AdminManifestAssistant config={app.assistant} additions={assistantAdditions} /> : undefined)}
                     sidebarFooter={options.sidebarFooter}
                     menuBadges={options.menuBadges}
@@ -724,12 +741,12 @@ export function createAdmin(options: CreateAdminOptions): LumiAdminReact {
 
   const routerPath = (router: DataRouter): string => {
     const { pathname, search, hash } = router.state.location
-    return `${pathname}${search}${hash}`
+    return stripRouterBasename(`${pathname}${search}${hash}`, options.basename)
   }
 
   const routerTargetPath = (router: DataRouter): string => {
     const location = router.state.navigation.location ?? router.state.location
-    return `${location.pathname}${location.search}${location.hash}`
+    return stripRouterBasename(`${location.pathname}${location.search}${location.hash}`, options.basename)
   }
 
   const navigateCandidate = async (
@@ -832,13 +849,15 @@ export function createAdmin(options: CreateAdminOptions): LumiAdminReact {
   }
 
   const applyManifest = async (
-    manifest: AdminManifest,
+    loaded: AdminManifest,
     loadGeneration: number,
     signal: AbortSignal,
     bootstrapAuth?: CheckResponse,
   ): Promise<void> => {
     if (!isActiveLoad(loadGeneration, signal))
       return
+    // An `iframe` menu entry is its own route from here on.
+    const manifest = withAdminMenuRoutes(loaded)
     const accountRoutes = context.authProvider ? supportedAccountRoutes(context.authProvider) : []
     const reservedNames = context.authProvider
       ? [LOGIN_ROUTE_NAME, ...accountRoutes, FALLBACK_ROUTE_NAME]
@@ -1268,6 +1287,15 @@ function appendRedirect(target: string, redirect: string): string {
   const path = hashIndex === -1 ? target : target.slice(0, hashIndex)
   const hash = hashIndex === -1 ? '' : target.slice(hashIndex)
   return `${path}${path.includes('?') ? '&' : '?'}redirect=${encodeURIComponent(redirect)}${hash}`
+}
+
+function stripRouterBasename(path: string, basename: string | undefined): string {
+  const base = basename?.replace(TRAILING_SLASH_RE, '')
+  if (!base)
+    return path
+  if (path === base)
+    return '/'
+  return path.startsWith(`${base}/`) ? path.slice(base.length) || '/' : path
 }
 
 function samePathname(left: string, right: string): boolean {

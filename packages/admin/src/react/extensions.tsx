@@ -74,7 +74,10 @@ export function composeAdminExtensions(list: readonly AdminExtension[]): MountAd
   const merged: MountAdminExtensions = {}
   const listeners: NonNullable<MountAdminExtensions['onEvent']>[] = []
   const workspaceListeners: NonNullable<MountAdminExtensions['onWorkspaceChange']>[] = []
-  for (const { components: added, actions: declared, handlers, dataProviders, authProviders, accessProviders, drawers, menuBadges, upload, agent, routes, onEvent, onWorkspaceChange, assistantCommands, assistantMentions, ...rest } of list) {
+  for (const { components: added, actions: declared, handlers, dataProviders, authProviders, accessProviders, drawers, menuBadges, upload, agent, routes, onEvent, onWorkspaceChange, assistantCommands, assistantMentions, realtime, ...rest } of list) {
+    // Every extension's realtime listeners are kept.
+    if (realtime)
+      merged.realtime = [...(merged.realtime ?? []), ...realtime]
     for (const name of Object.keys(added ?? {})) {
       if (components[name] || name in adminCatalogDefinitions.components)
         console.warn(`[lumi-admin] an extension registers the "${name}" component again; the later one is used`)

@@ -38,6 +38,7 @@ export type LumiPageState = LumiIdlePageState | LumiLoadingPageState | LumiSucce
 
 export type LumiEmptyStateProps = LumiRecoverablePageState & {
   compact?: boolean
+  surface?: EmptyProps['surface']
   /** The way forward as composed content, e.g. the Spec's `actions` slot; replaces `actionLabel`/`onAction`. */
   actions?: ReactNode
 }
@@ -56,17 +57,20 @@ const FIGURE_BY_KIND = {
  * page-level state and an empty table read as one family. `compact` is the
  * size a state takes inside a grid or card; otherwise it stands for the page.
  */
-function LumiStateFigure({ kind, title, detail, action, compact }: {
+function LumiStateFigure({ kind, title, detail, action, compact, surface }: {
   kind: LumiRecoverableStateKind | 'success'
   title: string
   detail: readonly string[]
   action?: ReactNode
   compact?: boolean
+  surface?: EmptyProps['surface']
 }): ReactElement {
   const { icon: Icon, tone } = FIGURE_BY_KIND[kind]
+  const resolvedSurface = surface ?? 'plain'
   return (
     <LumiEmpty
       size={compact ? 'sm' : 'md'}
+      surface={resolvedSurface}
       tone={tone}
       icon={<Icon />}
       title={title}
@@ -87,17 +91,20 @@ export function LumiEmptyState(props: LumiEmptyStateProps): ReactElement {
     <LumiStateFigure
       kind={props.kind}
       title={props.title}
-      detail={[props.reason, props.nextStep]}
+      // An empty view keeps to one line under the title: what to do next. A
+      // failure keeps both why it happened and how to recover.
+      detail={props.kind === 'empty' ? [props.nextStep || props.reason] : [props.reason, props.nextStep]}
       action={action}
       compact={props.compact}
+      surface={props.surface}
     />
   )
 }
 
 /** A success result: a title, a message and an optional next action. */
-export function LumiResultState({ title, message, actionLabel, onAction }: Omit<LumiSuccessPageState, 'kind'>): ReactElement {
+export function LumiResultState({ title, message, actionLabel, onAction, surface }: Omit<LumiSuccessPageState, 'kind'> & { surface?: EmptyProps['surface'] }): ReactElement {
   const action = onAction && actionLabel ? <Button label={actionLabel} appearance="solid" onClick={onAction} /> : undefined
-  return <LumiStateFigure kind="success" title={title} detail={[message]} action={action} />
+  return <LumiStateFigure kind="success" title={title} detail={[message]} action={action} surface={surface} />
 }
 
 /** The loading placeholder of a page area. */

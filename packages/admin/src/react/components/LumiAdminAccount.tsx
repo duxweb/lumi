@@ -148,19 +148,19 @@ export function LumiAdminRegister(props: LumiAdminRegisterProps): ReactElement {
   const submit = (event: FormEvent<HTMLFormElement>): Promise<void> => form.run(
     event,
     {
-      name: values.name.trim() ? undefined : t('lumi.register.nameRequired', 'Enter your name.'),
-      email: isEmail(values.email.trim()) ? undefined : t('lumi.account.emailInvalid', 'Enter a valid email address.'),
-      password: values.password.length >= MIN_PASSWORD ? undefined : t('lumi.account.passwordShort', 'Use at least {count} characters.', { count: MIN_PASSWORD }),
+      name: values.name.trim() ? undefined : t('lumi.register.nameRequired', 'Enter your name'),
+      email: isEmail(values.email.trim()) ? undefined : t('lumi.account.emailInvalid', 'Enter a valid email address'),
+      password: values.password.length >= MIN_PASSWORD ? undefined : t('lumi.account.passwordShort', 'At least {count} characters', { count: MIN_PASSWORD }),
     },
     () => register.mutateAsync({ name: values.name.trim(), email: values.email.trim(), password: values.password }),
-    t('lumi.register.failed', 'The account could not be created.'),
+    t('lumi.register.failed', 'Account could not be created'),
     result => onSuccess?.(result),
   )
 
   return (
     <LumiAuthLayout {...brand} testId="admin-register">
       <form data-testid="admin-register-form" className="lumi-auth__form" aria-labelledby={headingId} noValidate onSubmit={event => void submit(event)}>
-        <AuthHeading id={headingId} title={t('lumi.register.title', 'Create your account')} description={subtitle ?? t('lumi.register.subtitle', 'It takes a minute; you can change the details later.')} />
+        <AuthHeading id={headingId} title={t('lumi.register.title', 'Create your account')} description={subtitle ?? t('lumi.register.subtitle', 'Details can be changed later')} />
         <div className="lumi-auth__fields">
           <div className="lumi-auth__field">
             <label htmlFor={form.id('name')}>{t('lumi.register.name', 'Name')}</label>
@@ -207,9 +207,9 @@ export function LumiAdminForgotPassword(props: LumiAdminForgotPasswordProps): Re
 
   const send = (event: FormEvent<HTMLFormElement>): Promise<void> => form.run(
     event,
-    { email: isEmail(email) ? undefined : t('lumi.account.emailInvalid', 'Enter a valid email address.') },
+    { email: isEmail(email) ? undefined : t('lumi.account.emailInvalid', 'Enter a valid email address') },
     () => request.mutateAsync({ email }),
-    t('lumi.forgot.failed', 'The reset link could not be sent. Try again in a moment.'),
+    t('lumi.forgot.failed', 'Reset link could not be sent; try again later'),
     () => setSentTo(email),
   )
 
@@ -217,7 +217,7 @@ export function LumiAdminForgotPassword(props: LumiAdminForgotPasswordProps): Re
     <LumiAuthLayout {...brand} testId="admin-forgot">
       {sentTo
         ? (
-            <Outcome icon="mail" headingId={headingId} title={t('lumi.forgot.sentTitle', 'Check your inbox')} description={t('lumi.forgot.sentCopy', 'If an account uses {email}, a link to set a new password is on its way. It works once.', { email: sentTo })}>
+            <Outcome icon="mail" headingId={headingId} title={t('lumi.forgot.sentTitle', 'Check your inbox')} description={t('lumi.forgot.sentCopy', 'If {email} has an account, a one-time link is on its way', { email: sentTo })}>
               <form className="lumi-auth__form" noValidate onSubmit={event => void send(event)}>
                 <Failure id={`${form.ids}-failure`} title={t('lumi.forgot.failedTitle', 'Not sent')} message={form.failure} testId="admin-forgot-error" />
                 <LumiButton loading={form.submitting} appearance="outline" block size="lg" type="submit" data-testid="admin-forgot-resend" label={t('lumi.forgot.resend', 'Send again')} />
@@ -227,7 +227,7 @@ export function LumiAdminForgotPassword(props: LumiAdminForgotPasswordProps): Re
           )
         : (
             <form data-testid="admin-forgot-form" className="lumi-auth__form" aria-labelledby={headingId} noValidate onSubmit={event => void send(event)}>
-              <AuthHeading id={headingId} title={t('lumi.forgot.title', 'Reset your password')} description={subtitle ?? t('lumi.forgot.subtitle', 'Enter the email of your account and we will send you a link to set a new password.')} />
+              <AuthHeading id={headingId} title={t('lumi.forgot.title', 'Reset your password')} description={subtitle ?? t('lumi.forgot.subtitle', 'We will email you a link to set a new password')} />
               <div className="lumi-auth__fields">
                 <div className="lumi-auth__field">
                   <label htmlFor={form.id('email')}>{t('lumi.account.email', 'Email')}</label>
@@ -264,7 +264,7 @@ export function LumiAdminResetPassword(props: LumiAdminResetPasswordProps): Reac
   if (!token) {
     return (
       <LumiAuthLayout {...brand} testId="admin-reset">
-        <Outcome icon="alert-circle" headingId={headingId} title={t('lumi.reset.missingTitle', 'This link is incomplete')} description={t('lumi.reset.missingCopy', 'Open the link from the email again, or ask for a new one.')}>
+        <Outcome icon="alert-circle" headingId={headingId} title={t('lumi.reset.missingTitle', 'This link is incomplete')} description={t('lumi.reset.missingCopy', 'Open the email link again or request a new one')}>
           <div className="lumi-auth__form">
             <AuthLink to={forgotHref} navigate={brand.navigate} className="lumi-auth__button" testId="admin-reset-request">{t('lumi.reset.requestNew', 'Send a new link')}</AuthLink>
             <BackToSignIn href={loginHref} navigate={brand.navigate} label={t('lumi.account.backToSignIn', 'Back to sign in')} />
@@ -277,11 +277,11 @@ export function LumiAdminResetPassword(props: LumiAdminResetPasswordProps): Reac
   const submit = (event: FormEvent<HTMLFormElement>): Promise<void> => form.run(
     event,
     {
-      password: values.password.length >= MIN_PASSWORD ? undefined : t('lumi.account.passwordShort', 'Use at least {count} characters.', { count: MIN_PASSWORD }),
-      confirm: values.confirm === values.password ? undefined : t('lumi.reset.mismatch', 'The two passwords differ.'),
+      password: values.password.length >= MIN_PASSWORD ? undefined : t('lumi.account.passwordShort', 'At least {count} characters', { count: MIN_PASSWORD }),
+      confirm: values.confirm === values.password ? undefined : t('lumi.reset.mismatch', 'Passwords do not match'),
     },
     () => update.mutateAsync({ token, password: values.password }),
-    t('lumi.reset.failed', 'The password could not be changed.'),
+    t('lumi.reset.failed', 'Password could not be changed'),
     () => setDone(true),
   )
 
@@ -289,7 +289,7 @@ export function LumiAdminResetPassword(props: LumiAdminResetPasswordProps): Reac
     <LumiAuthLayout {...brand} testId="admin-reset">
       {done
         ? (
-            <Outcome icon="tick" headingId={headingId} title={t('lumi.reset.doneTitle', 'Password updated')} description={t('lumi.reset.doneCopy', 'Sign in with your new password.')}>
+            <Outcome icon="tick" headingId={headingId} title={t('lumi.reset.doneTitle', 'Password updated')} description={t('lumi.reset.doneCopy', 'Sign in with your new password')}>
               <div className="lumi-auth__form">
                 <AuthLink to={loginHref} navigate={brand.navigate} className="lumi-auth__button" testId="admin-account-login">{t('lumi.register.signIn', 'Sign in')}</AuthLink>
               </div>
@@ -297,7 +297,7 @@ export function LumiAdminResetPassword(props: LumiAdminResetPasswordProps): Reac
           )
         : (
             <form data-testid="admin-reset-form" className="lumi-auth__form" aria-labelledby={headingId} noValidate onSubmit={event => void submit(event)}>
-              <AuthHeading id={headingId} title={t('lumi.reset.title', 'Set a new password')} description={t('lumi.reset.subtitle', 'Choose a password you do not use anywhere else.')} />
+              <AuthHeading id={headingId} title={t('lumi.reset.title', 'Set a new password')} description={t('lumi.reset.subtitle', 'Use a password you do not use elsewhere')} />
               <div className="lumi-auth__fields">
                 <div className="lumi-auth__field">
                   <label htmlFor={form.id('password')}>{t('lumi.reset.password', 'New password')}</label>

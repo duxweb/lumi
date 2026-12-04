@@ -113,6 +113,7 @@ describe('empty state', () => {
     const empty = host.querySelector<HTMLElement>('[data-slot="empty"]')!
     expect(empty.hasAttribute('role')).toBe(false)
     expect(empty.dataset.size).toBe('sm')
+    expect(empty.dataset.surface).toBe('plain')
     expect(empty.querySelector('[data-slot="empty-title"]')?.textContent).toBe('No data')
     expect(empty.querySelector('[data-slot="empty-title"]')?.hasAttribute('role')).toBe(false)
     expect(empty.querySelector('[data-slot="empty-icon"] svg')).not.toBeNull()
@@ -143,7 +144,7 @@ describe('empty state', () => {
       root: 'page',
       elements: {
         page: { type: 'Stack', props: {}, children: ['empty', 'table'] },
-        empty: { type: 'Empty', props: { title: 'No orders yet', description: 'Orders show up here.', size: 'md' }, children: ['create'] },
+        empty: { type: 'Empty', props: { title: 'No orders yet', description: 'Orders show up here.', size: 'md', surface: 'dashed' }, children: ['create'] },
         create: { type: 'Button', props: { label: 'Create order' }, children: [] },
         table: { type: 'Table', props: { columns: [{ field: 'name', label: 'Name' }], rows: [], empty: { title: 'Nothing here', description: 'Clear the filters.' } }, children: [] },
       },
@@ -158,8 +159,17 @@ describe('empty state', () => {
     )
     const empties = host.querySelectorAll('[data-slot="empty"]')
     expect(empties).toHaveLength(2)
+    expect(empties[0]!.getAttribute('data-surface')).toBe('dashed')
+    expect(empties[1]!.getAttribute('data-surface')).toBe('plain')
     expect(empties[0]!.querySelector('[data-slot="empty-content"] button')?.textContent).toBe('Create order')
     expect(empties[1]!.querySelector('[data-slot="empty-description"]')?.textContent).toBe('Clear the filters.')
+  })
+
+  it('supports framed dashed and solid card surfaces', async () => {
+    const dashed = await mount(<LumiEmpty size="md" surface="dashed" title="No providers yet" />)
+    expect(dashed.querySelector<HTMLElement>('[data-slot="empty"]')?.dataset.surface).toBe('dashed')
+    const card = await mount(<LumiEmpty size="md" surface="card" tone="danger" title="Load failed" />)
+    expect(card.querySelector<HTMLElement>('[data-slot="empty"]')?.dataset.surface).toBe('card')
   })
 })
 
@@ -203,6 +213,26 @@ describe('tags', () => {
     expect(button.getAttribute('aria-pressed')).toBe('false')
     await act(async () => button.click())
     expect(onCheckedChange).toHaveBeenCalledWith(true)
+  })
+
+  it('supports checkable and closable together without nesting buttons', async () => {
+    const onCheckedChange = vi.fn()
+    const onClose = vi.fn()
+    const host = await mount(<LumiTag label="Model" icon="filter" size="sm" checkable checked closable onCheckedChange={onCheckedChange} onClose={onClose} />)
+    const tag = host.querySelector('[data-slot="tag"]')!
+    expect(tag.className).toContain('h-control-sm')
+    expect(tag.className).toContain('border-brand')
+    expect(tag.className).toContain('bg-(--lumi-brand-tint)')
+    expect(tag.className).not.toContain('bg-choice')
+    const selectBtn = host.querySelector<HTMLButtonElement>('button[aria-pressed]')!
+    const closeBtn = host.querySelector<HTMLButtonElement>('[data-slot="tag-close"]')!
+    expect(selectBtn.contains(closeBtn)).toBe(false)
+    await act(async () => selectBtn.click())
+    expect(onCheckedChange).toHaveBeenCalledWith(false)
+    expect(onClose).not.toHaveBeenCalled()
+    await act(async () => closeBtn.click())
+    expect(onClose).toHaveBeenCalledOnce()
+    expect(onCheckedChange).toHaveBeenCalledOnce()
   })
 
   it('removes a value from a tag group and moves focus to the next tag', async () => {

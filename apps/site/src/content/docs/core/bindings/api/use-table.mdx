@@ -41,7 +41,7 @@ useTable<T = any>(input: UseTableOptions): UseTableReturn<T>
 | `query` | `UseQueryResult<GetListResult<T>, Error>` | 是 | The `useList` result behind the rows, for loading and error states. |
 | `rows` | `T[]` | 是 | The records of the current page. |
 | `setPage` | `Dispatch<SetStateAction<number>>` | 是 | Moves to another page. |
-| `setPageSize` | `Dispatch<SetStateAction<number>>` | 是 | Changes the page size. |
+| `setPageSize` | `Dispatch<SetStateAction<number>>` | 是 | Changes the page size and returns to the first page, in one request. |
 | `setSorters` | `Dispatch<SetStateAction<Sorter[]>>` | 是 | Changes the sort. |
 | `sorters` | `Sorter[]` | 是 | The current sort, one entry per column. |
 | `total` | `number` | 是 | How many records match, across all pages. |

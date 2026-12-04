@@ -318,6 +318,46 @@ describe('react data services', () => {
     await act(async () => root.unmount())
   })
 
+  it('changes the page size with one request for the first page under the same filters', async () => {
+    const getList = vi.fn(async ({ pagination }: { pagination?: { page: number, pageSize: number } | false }) => ({ data: [{ id: pagination ? `${pagination.page}x${pagination.pageSize}` : 'all' }], total: 45 }))
+    const context = createLumi({
+      dataProvider: {
+        getList,
+        getOne: async () => ({ data: {} }),
+        create: async () => ({ data: {} }),
+        update: async () => ({ data: {} }),
+        deleteOne: async () => ({ data: {} }),
+      },
+    })
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const filters = [{ field: 'level', operator: 'eq' as const, value: 'error' }]
+    let table!: ReturnType<typeof useTable>
+    function Probe(): null {
+      table = useTable({ resource: 'logs', filters })
+      return null
+    }
+    const root = createRoot(document.createElement('div'))
+    await act(async () => root.render(<LumiProvider context={context} registry={{}} queryClient={queryClient}><Probe /></LumiProvider>))
+    await act(async () => {
+      table.setPage(3)
+      await expect.poll(() => table.rows).toEqual([{ id: '3x10' }])
+    })
+    const before = getList.mock.calls.length
+    await act(async () => {
+      table.setPageSize(50)
+      await expect.poll(() => table.rows).toEqual([{ id: '1x50' }])
+    })
+    expect(table.page).toBe(1)
+    expect(getList.mock.calls.slice(before)).toHaveLength(1)
+    expect(getList).toHaveBeenLastCalledWith(expect.objectContaining({ pagination: expect.objectContaining({ page: 1, pageSize: 50 }), filters }))
+    // One page now holds every record; the size still goes back.
+    await act(async () => {
+      table.setPageSize(10)
+      await expect.poll(() => table.rows).toEqual([{ id: '1x10' }])
+    })
+    await act(async () => root.unmount())
+  })
+
   it('list and aggregate must keep one snapshot during an invalidation refetch', async () => {
     let rev = 1
     let finish!: (v: { data: { revision: number } }) => void

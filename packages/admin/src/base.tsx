@@ -23,12 +23,89 @@ import '@duxweb/lumi-admin/style.css'
 
 export type { AdminExtensionContext } from './react/mountAdmin.js'
 
+let agentUiModule: Promise<typeof import('@duxweb/lumi-ui/agent')> | undefined
+const loadAgentUi = (): Promise<typeof import('@duxweb/lumi-ui/agent')> => (agentUiModule ??= import('@duxweb/lumi-ui/agent'))
+
+let chartsUiModule: Promise<typeof import('@duxweb/lumi-ui/charts')> | undefined
+const loadChartsUi = (): Promise<typeof import('@duxweb/lumi-ui/charts')> => (chartsUiModule ??= import('@duxweb/lumi-ui/charts'))
+
+function lazyChartComponent(): ComponentType<any> {
+  let Resolved: ComponentType<any> | undefined
+  const Lazy = React.lazy(async () => {
+    const component = (await loadChartsUi()).LumiChart as ComponentType<any>
+    Resolved = component
+    return { default: component }
+  })
+  return function LazyChartComponent(props: any): React.ReactElement {
+    const direct = React.useRef(Resolved !== undefined)
+    if (direct.current && Resolved)
+      return React.createElement(Resolved, props)
+    return React.createElement(React.Suspense, { fallback: null }, React.createElement(Lazy, props))
+  }
+}
+
+function lazyAgentComponent<K extends keyof typeof import('@duxweb/lumi-ui/agent')>(name: K): ComponentType<any> {
+  let Resolved: ComponentType<any> | undefined
+  const Lazy = React.lazy(async () => {
+    const component = (await loadAgentUi())[name] as ComponentType<any>
+    Resolved = component
+    return { default: component }
+  })
+  return function LazyAgentComponent(props: any): React.ReactElement {
+    const direct = React.useRef(Resolved !== undefined)
+    if (direct.current && Resolved)
+      return React.createElement(Resolved, props)
+    return React.createElement(React.Suspense, { fallback: null }, React.createElement(Lazy, props))
+  }
+}
+
+export type LumiAdminLazyAgentUi = Record<
+  | 'LumiAgentAvatar'
+  | 'LumiAgentMentionPicker'
+  | 'LumiAgentPlan'
+  | 'LumiAgentQuestion'
+  | 'LumiAgentSessionList'
+  | 'LumiApproval'
+  | 'LumiChangeDiff'
+  | 'LumiChatMessage'
+  | 'LumiChatThread'
+  | 'LumiContextChips'
+  | 'LumiMarkdown'
+  | 'LumiMessageActions'
+  | 'LumiPromptInput'
+  | 'LumiSourceChip'
+  | 'LumiThinking'
+  | 'LumiToolCall',
+  ComponentType<any>
+>
+
+const lazyAgentUi: LumiAdminLazyAgentUi = {
+  LumiAgentAvatar: lazyAgentComponent('LumiAgentAvatar'),
+  LumiAgentMentionPicker: lazyAgentComponent('LumiAgentMentionPicker'),
+  LumiAgentPlan: lazyAgentComponent('LumiAgentPlan'),
+  LumiAgentQuestion: lazyAgentComponent('LumiAgentQuestion'),
+  LumiAgentSessionList: lazyAgentComponent('LumiAgentSessionList'),
+  LumiApproval: lazyAgentComponent('LumiApproval'),
+  LumiChangeDiff: lazyAgentComponent('LumiChangeDiff'),
+  LumiChatMessage: lazyAgentComponent('LumiChatMessage'),
+  LumiChatThread: lazyAgentComponent('LumiChatThread'),
+  LumiContextChips: lazyAgentComponent('LumiContextChips'),
+  LumiMarkdown: lazyAgentComponent('LumiMarkdown'),
+  LumiMessageActions: lazyAgentComponent('LumiMessageActions'),
+  LumiPromptInput: lazyAgentComponent('LumiPromptInput'),
+  LumiSourceChip: lazyAgentComponent('LumiSourceChip'),
+  LumiThinking: lazyAgentComponent('LumiThinking'),
+  LumiToolCall: lazyAgentComponent('LumiToolCall'),
+}
+
+const runtimeUi: typeof ui & LumiAdminLazyAgentUi & { LumiChart: ComponentType<any> } = { ...ui, ...lazyAgentUi, LumiChart: lazyChartComponent() }
+
 /**
  * The libraries inside the base, handed to every extension module and kept on
  * `window.LumiAdmin.runtime`. Extension code uses these instead of its own
  * copies, so hooks see the same React and the same Lumi context.
  */
-export const runtime = { React, jsx: jsxRuntime, lumi, ui, admin, jsonRender, z }
+export const runtime = { React, jsx: jsxRuntime, lumi, ui: runtimeUi, admin, jsonRender, z }
 export type LumiAdminRuntime = typeof runtime
 
 /** An extension module: an extension, or a function of the runtime returning one. */

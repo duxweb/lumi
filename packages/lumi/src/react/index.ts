@@ -12,6 +12,7 @@ const componentCatalog = defineCatalog(schema, { components: lumiComponentDefini
 // The JSON elements (CanAccess, Query, AgentSession) are reached through the
 // registry; JSX uses LumiCanAccess and the hooks.
 export const { registry: lumiRegistry } = defineRegistry(componentCatalog, { components: { CanAccess, Query, AgentSession } })
+export { useAccess } from './access.js'
 export { useAgentApprovalMode, useAgentChat } from './agent.js'
 export type { AgentChat, UseAgentChatOptions } from './agent.js'
 export * from './audit.js'
@@ -21,6 +22,7 @@ export type { LumiCanAccessProps } from './can-access.js'
 export * from './context.js'
 export { LumiDataProviderScope, useDataProviderName } from './data-scope.js'
 export * from './data.js'
+export * from './dictionary.js'
 export * from './form.js'
 export * from './live.js'
 export * from './options.js'

@@ -18,9 +18,16 @@ description: "在列表的各页之间切换，可显示总数和每页条数选
       "props": {
         "page": { "$bindState": "/pagination-18/page" },
         "pageSize": { "$bindState": "/pagination-18/pageSize" },
-        "total": 1
+        "total": 48,
+        "pageSizeOptions": [10, 20, 50]
       },
-      "children": []
+      "children": [],
+      "on": {
+        "pageSizeChange": {
+          "action": "setState",
+          "params": { "statePath": "/pagination-18/page", "value": 1 }
+        }
+      }
     }
   },
   "state": { "pagination-18": { "page": 1, "pageSize": 10 } }

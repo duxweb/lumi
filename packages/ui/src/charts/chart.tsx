@@ -21,7 +21,8 @@ export function LumiChart({ type, points, ariaLabel, height = 260, color = 1, va
   const host = useRef<HTMLDivElement>(null)
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const data = chartPoints(type, points)
-  const empty = !data.length || (type === 'donut' && data.every(point => point.value === 0))
+  const donut = type === 'donut'
+  const empty = !data.length || (donut && data.every(point => point.value === 0))
   const canvas = type !== 'bar'
   const formatValue = (value: number): string => formatChartValue(value, { valueFormat, locale, currency })
   // No data draws no axes or ring: the empty state takes the chart's own height.
@@ -77,6 +78,7 @@ export function LumiChart({ type, points, ariaLabel, height = 260, color = 1, va
   }
 
   const total = data.reduce((sum, point) => sum + point.value, 0)
+  const legend = donut ? data : Array.from(new Set(data.map(p => p.series).filter(Boolean)), label => ({ label: label!, value: 0 }))
   return (
     <figure className="lumi-chart" aria-label={ariaLabel} data-chart-type={type} data-chart-status={empty ? 'empty' : status}>
       <div className="lumi-chart__body">
@@ -85,29 +87,33 @@ export function LumiChart({ type, points, ariaLabel, height = 260, color = 1, va
           {empty
             ? emptyState
             : status !== 'ready' && <p className="lumi-chart__status" role="status">{status === 'error' ? errorLabel ?? t('lumi.chart.error', 'Chart unavailable') : t('lumi.chart.loading', 'Loading chart…')}</p>}
-          {type === 'donut' && !empty && status === 'ready' && (
+          {donut && !empty && status === 'ready' && (
             <div className="lumi-chart__center" aria-hidden="true">
               <strong>{formatValue(total)}</strong>
               <span>{t('lumi.chart.total', 'Total')}</span>
             </div>
           )}
         </div>
-        {type === 'donut' && !empty && (
+        {!empty && (donut || legend.length > 1) && (
           <ul className="lumi-chart__legend">
-            {data.map((point, index) => (
+            {legend.map((point, index) => (
               <li key={`${point.label}-${index}`}>
                 <span>
                   <i style={{ background: `var(--chart-${index % 5 + 1})` }} />
                   {point.label}
                 </span>
-                <b>{formatValue(point.value)}</b>
-                <small>{total > 0 ? `${Math.round((point.value / total) * 100)}%` : ''}</small>
+                {donut && (
+                  <>
+                    <b>{formatValue(point.value)}</b>
+                    <small>{total > 0 ? `${Math.round((point.value / total) * 100)}%` : ''}</small>
+                  </>
+                )}
               </li>
             ))}
           </ul>
         )}
       </div>
-      {(type !== 'donut' || empty) && (
+      {(!donut || empty) && (
         <table className="sr-only">
           <caption>{ariaLabel}</caption>
           <tbody>

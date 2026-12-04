@@ -72,6 +72,7 @@ export type WriteParams = z.infer<typeof writeParamsSchema>
 export const submitFormParamsSchema = mutationParamsSchema.extend({
   valuesPath: z.string().startsWith('/'),
   validationPath: z.string().startsWith('/').optional(),
+  fields: z.array(z.string().min(1)).optional(),
   rules: z.unknown().optional(),
   successState: record.optional(),
 })

@@ -39,6 +39,7 @@ description: "对话中的一条消息，按智能体消息约定绘制。"
 | `parts`（必填） | 消息内容，按 Agent 消息契约排列：`text`、`reasoning`、`tool-call`、`approval`、`plan`、`diff`、`source`、`file`、`context`。`source` 统一显示为引用标签，正文里的 `[1]` 指向第一个来源。 | `object[]` |  |
 | `status` | `streaming` 生成中（文末显示光标、暂不显示操作）、`done` 完成、`error` 失败（显示错误与重试）。 | `"streaming" \| "done" \| "error"` | `"done"` |
 | `errorText` | `status` 为 `error` 时显示的说明。 | `string` |  |
+| `createdAt` | 消息发送时间（ISO 8601），显示在操作栏末尾。 | `string` |  |
 | `feedback` | 回答评价：`up`、`down` 或 `null`。写成 `{ "$bindState": "/路径" }` 即与页面状态双向绑定。 | `"up" \| "down" \| null` |  |
 | `suggestions` | 回答完成后显示的追问建议，每项 `{ label, prompt?, icon? }`，点击触发 `suggestion`。 字段：`id?`、`label`、`prompt?`、`icon?` | `object[]` |  |
 | `actions` | 回答下方显示哪些操作：`copy` 复制、`regenerate` 重新生成、`feedback` 评价。传 `[]` 不显示。 | `("copy" \| "regenerate" \| "feedback")[]` | `["copy","regenerate","feedback"]` |

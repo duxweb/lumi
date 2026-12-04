@@ -6,7 +6,7 @@ import { contentDefinitions } from './content.js'
 import { emptyContentSchema, feedbackDisplayDefinitions } from './feedback-display.js'
 import { filterOptionSchema, listFilterSchema } from './filter.js'
 import { formControlsPlusDefinitions } from './form-controls-plus.js'
-import { TREE_CHECK_STRATEGIES, treeNodeSchema } from './tree.js'
+import { TREE_CHECK_STRATEGIES, treeMoveSchema, treeNodeSchema } from './tree.js'
 
 /**
  * A registered command a table offers, per row or over the selection. A
@@ -37,6 +37,7 @@ const choiceOptionSchema = z.strictObject({
   description: z.string().optional(),
   avatar: z.string().optional(),
   image: z.string().optional(),
+  icon: z.string().optional(),
 })
 
 export const uiComponentDefinitions = {
@@ -68,6 +69,7 @@ export const uiComponentDefinitions = {
             z.literal('brand'),
             z.literal('soft'),
             z.literal('outline'),
+            z.literal('dashed'),
             z.literal('ghost'),
             z.literal('link'),
             z.literal('danger'),
@@ -416,6 +418,9 @@ export const uiComponentDefinitions = {
         value: z.boolean().optional(),
         defaultValue: z.boolean().optional(),
         label: z.string().optional(),
+        description: z.string().optional(),
+        icon: z.string().optional(),
+        variant: z.enum(['default', 'card']).optional(),
         name: z.string().optional(),
         disabled: z.boolean().optional(),
         readonly: z.boolean().optional(),
@@ -441,6 +446,7 @@ export const uiComponentDefinitions = {
         min: z.string().optional(),
         max: z.string().optional(),
         captionLayout: z.union([z.literal('panel'), z.literal('label')]).optional(),
+        clearable: z.boolean().optional(),
         placeholder: z.string().optional(),
         size: z
           .union([z.literal('sm'), z.literal('md'), z.literal('lg')])
@@ -508,6 +514,7 @@ export const uiComponentDefinitions = {
         max: z.string().optional(),
         step: z.number().int().min(1).max(30).optional(),
         seconds: z.boolean().optional(),
+        clearable: z.boolean().optional(),
         placeholder: z.string().optional(),
         size: z
           .union([z.literal('sm'), z.literal('md'), z.literal('lg')])
@@ -537,11 +544,13 @@ export const uiComponentDefinitions = {
         /** `null` is an empty field, which is what clearing writes. */
         value: z.string().nullable().optional(),
         defaultValue: z.string().optional(),
+        valueFormat: z.enum(['local', 'iso']).optional(),
         min: z.string().optional(),
         max: z.string().optional(),
         step: z.number().int().min(1).max(30).optional(),
         seconds: z.boolean().optional(),
         captionLayout: z.union([z.literal('panel'), z.literal('label')]).optional(),
+        clearable: z.boolean().optional(),
         placeholder: z.string().optional(),
         size: z
           .union([z.literal('sm'), z.literal('md'), z.literal('lg')])
@@ -563,7 +572,7 @@ export const uiComponentDefinitions = {
       }),
     slots: [],
     events: ['change'],
-    description: 'Date and time as a local `yyyy-MM-ddTHH:mm` string, the `datetime-local` format. A calendar beside time columns; `min`/`max` bound the days. The month caption switches to month and year grids; `captionLayout: "label"` keeps it plain.',
+    description: 'Date and time as a local `yyyy-MM-ddTHH:mm` string, or a UTC ISO instant with `valueFormat: "iso"`. A calendar beside time columns; `min`/`max` bound the days. The month caption switches to month and year grids; `captionLayout: "label"` keeps it plain.',
   },
   DateRangePicker: {
     props: z
@@ -575,6 +584,7 @@ export const uiComponentDefinitions = {
         months: z.number().int().min(1).max(3).optional(),
         presets: z.array(z.strictObject({ label: z.string(), value: z.tuple([z.string(), z.string()]) })).optional(),
         captionLayout: z.union([z.literal('panel'), z.literal('label')]).optional(),
+        clearable: z.boolean().optional(),
         placeholder: z.string().optional(),
         size: z
           .union([z.literal('sm'), z.literal('md'), z.literal('lg')])
@@ -648,6 +658,7 @@ export const uiComponentDefinitions = {
             z.literal('custom'),
           ])
           .optional(),
+        type: z.string().optional(),
         widget: z
           .union([
             z.literal('Input'),
@@ -690,7 +701,6 @@ export const uiComponentDefinitions = {
         multiple: z.boolean().optional(),
         filterable: z.boolean().optional(),
         clearable: z.boolean().optional(),
-        type: z.string().optional(),
         /** Input mask for the `Input` widget; see Input. */
         mask: z.string().optional(),
         unmask: z.boolean().optional(),
@@ -728,7 +738,7 @@ export const uiComponentDefinitions = {
       }),
     slots: ['default'],
     events: ['change'],
-    description: 'One labelled field: chooses a control from `fieldType` or `widget`, and shows help and errors.',
+    description: 'One labelled field: chooses a control from `fieldType` or `widget`, passes its input `type` to the control, and shows help and errors.',
   },
   Table: {
     props: z
@@ -757,9 +767,26 @@ export const uiComponentDefinitions = {
                 z.literal('tags'),
                 z.literal('entity'),
                 z.literal('currency'),
+                z.literal('switch'),
                 z.literal('actions'),
               ])
               .optional(),
+            /** Starts out of view; a host's column menu can show it. */
+            hidden: z.boolean().optional(),
+            /** Lets the reader change the value in its cell; the host saves it. */
+            editable: z.boolean().optional(),
+            /** Control used when an `editable` cell opens: `text`, `number`, or `select`. */
+            editor: z.union([z.literal('text'), z.literal('number'), z.literal('select')]).optional(),
+            /** A row field that, when truthy, locks that row's cell against editing. */
+            lockedField: z.string().optional(),
+            /** Choices of an editable cell, which then edits as a select. */
+            options: z.array(z.strictObject({ label: z.string(), value: z.union([z.string(), z.number(), z.boolean()]) })).optional(),
+            /**
+             * A dictionary code, e.g. `crm.customer_source`: a host with data access fills
+             * `valueMap`, `toneMap` and the `options` of an editable cell from it, and shows the
+             * value as a badge (`tags` for a list of values) unless `kind` says otherwise.
+             */
+            dictionary: z.string().optional(),
             valueMap: z.record(z.string(), z.string()).optional(),
             toneMap: z
               .record(
@@ -777,10 +804,19 @@ export const uiComponentDefinitions = {
               .optional(),
             descriptionField: z.string().optional(),
             imageField: z.string().optional(),
+            /** Icon name for an `entity` column (renders a rounded icon tile beside the name). */
+            iconField: z.string().optional(),
+            /** Hex color (`#rrggbb`) for an `entity` icon tile: tinted translucent background with the icon in that color. */
+            colorField: z.string().optional(),
             labelField: z.string().optional(),
+            /** The row is a person: their avatar beside the name, from `imageField` (an image URL or a drawn avatar) or drawn from the name. */
+            avatar: z.boolean().optional(),
+            /** Same as `avatar`. */
             initials: z.boolean().optional(),
             truncate: z.boolean().optional(),
             wrap: z.boolean().optional(),
+            /** Pins the column to the start (`left`) or end (`right`) edge while the table scrolls sideways. */
+            fixed: z.union([z.literal('left'), z.literal('right')]).optional(),
             currency: z.string().optional(),
             actions: z.array(tableActionSchema).optional(),
           }),
@@ -798,6 +834,13 @@ export const uiComponentDefinitions = {
           .optional(),
         rowKey: z.string().optional(),
         highlightField: z.string().optional(),
+        /** Rows nest: each row's `childrenField` array (default `children`) holds its sub-rows, opened from the first column. */
+        tree: z.boolean().optional(),
+        childrenField: z.string().optional(),
+        /** Levels open at first sight: 0 shows only top-level rows, 1 also their children. */
+        defaultExpandDepth: z.number().int().nonnegative().optional(),
+        /** Keys of the open rows; bind it to keep them in state. */
+        expandedKeys: z.array(z.union([z.string(), z.number()])).optional(),
         loading: z.boolean().optional(),
         /** The empty state: a title, or `{ title, description?, icon? }`; `""` leaves no row, for a host that draws its own. */
         empty: z.union([z.string(), emptyContentSchema]).optional(),
@@ -826,8 +869,8 @@ export const uiComponentDefinitions = {
         'aria-label': z.string().optional(),
       }),
     slots: ['rowActions'],
-    events: ['sort', 'rowClick', 'rowAction', 'selectionChange', 'bulkAction'],
-    description: 'Rows and columns with sorting, selection and cell kinds such as badge, tags and currency. `rowActions` elements render in each row of the `kind: "actions"` column with their own `on`; props read the row via `$item`, params via the bound `activeRow`. Otherwise the column\'s `actions` menu emits `rowAction`. `highlightField` tints rows whose field is truthy. While rows are selected, `bulkActions` show a selection bar; `bulkAction` binds the pressed value to `activeAction`.',
+    events: ['sort', 'rowClick', 'rowAction', 'selectionChange', 'bulkAction', 'expandedChange'],
+    description: 'Rows and columns with sorting, selection and cell kinds such as badge, tags and currency. With `tree`, a row\'s `children` array (`childrenField`) shows as nested rows under it, opened and closed from the first column, with connecting lines; paging counts top-level rows only. `rowActions` elements render in each row of the `kind: "actions"` column with their own `on`; props read the row via `$item`, params via the bound `activeRow`. Otherwise the column\'s `actions` menu emits `rowAction`. `highlightField` tints rows whose field is truthy. While rows are selected, `bulkActions` show a selection bar; `bulkAction` binds the pressed value to `activeAction`.',
   },
   DescriptionList: {
     props: z
@@ -929,7 +972,7 @@ export const uiComponentDefinitions = {
           ])
           .optional(),
         size: z
-          .union([z.literal('sm'), z.literal('md'), z.literal('lg')])
+          .union([z.literal('sm'), z.literal('md'), z.literal('lg'), z.literal('xl')])
           .optional(),
       })
       .extend({
@@ -966,11 +1009,14 @@ export const uiComponentDefinitions = {
       .strictObject({
         value: z.string().optional(),
         defaultValue: z.string().optional(),
+        variant: z.enum(['default', 'line']).optional(),
         items: z.array(
           z.strictObject({
             label: z.string(),
             value: z.string(),
             disabled: z.boolean().optional(),
+            icon: z.string().optional(),
+            description: z.string().optional(),
             content: z.string().optional(),
           }),
         ),
@@ -1067,7 +1113,7 @@ export const uiComponentDefinitions = {
       .strictObject({
         label: z.string(),
         icon: z.string().nullish(),
-        appearance: z.enum(['solid', 'brand', 'soft', 'outline', 'ghost']).nullish(),
+        appearance: z.enum(['solid', 'brand', 'soft', 'outline', 'dashed', 'ghost']).nullish(),
         size: z.enum(['sm', 'md', 'lg']).nullish(),
         shape: z.enum(['default', 'pill', 'circle', 'square']).nullish(),
         align: z.enum(['start', 'end']).nullish(),
@@ -1118,7 +1164,7 @@ export const uiComponentDefinitions = {
       .strictObject({
         label: z.string().nullish(),
         icon: z.string().nullish(),
-        appearance: z.enum(['solid', 'brand', 'soft', 'outline', 'ghost']).nullish(),
+        appearance: z.enum(['solid', 'brand', 'soft', 'outline', 'dashed', 'ghost']).nullish(),
         size: z.enum(['sm', 'md', 'lg']).nullish(),
         shape: z.enum(['default', 'pill', 'circle', 'square']).nullish(),
         title: z.string().nullish(),
@@ -1156,7 +1202,7 @@ export const uiComponentDefinitions = {
         disabled: z.boolean().nullish(),
         label: z.string().nullish(),
         icon: z.string().nullish(),
-        appearance: z.enum(['solid', 'brand', 'soft', 'outline', 'ghost', 'danger']).nullish(),
+        appearance: z.enum(['solid', 'brand', 'soft', 'outline', 'dashed', 'ghost', 'danger']).nullish(),
         size: z.enum(['sm', 'md', 'lg']).nullish(),
         shape: z.enum(['default', 'pill', 'circle', 'square']).nullish(),
       })
@@ -1214,10 +1260,18 @@ export const uiComponentDefinitions = {
           url: z.string(),
           alt: z.string().nullish(),
           caption: z.string().nullish(),
+          /** What `url` holds; an item without it is an image. */
+          type: z.enum(['image', 'video', 'audio']).nullish(),
         })),
         open: z.boolean().nullish(),
         index: z.number().int().min(0).nullish(),
         loop: z.boolean().nullish(),
+        /** Adds a download button that saves the current item's `url`. */
+        download: z.boolean().nullish(),
+        /** The host is still fetching the media (`loading`) or could not (`error`); the viewer opens without items. */
+        status: z.enum(['loading', 'error']).nullish(),
+        /** The message shown with `status: "error"`. */
+        error: z.string().nullish(),
       })
       .extend({
         'className': z.string().optional(),
@@ -1226,7 +1280,7 @@ export const uiComponentDefinitions = {
       }),
     slots: [],
     events: ['openChange', 'change'],
-    description: 'A full-screen image viewer with zoom (buttons, wheel, double-click; drag to pan), previous/next, a counter and a caption. Keyboard: Escape closes, ←/→ step, +/− zoom, 0 resets. Bind `open` and `index` ({ "$bindState": "/path" }) and open it from a Button action; `change` fires when the image changes. Image and ImageGrid open it themselves.',
+    description: 'A full-screen media viewer. Images fit the screen and zoom (buttons, wheel, double-click; drag to pan); items with `type: "video"` or `"audio"` play with the native controls, and stop when the viewer moves on or closes. Previous/next, a counter, a caption, and a floating bar of zoom, reset, optional `download` and close. Keyboard: Escape closes, ←/→ step, +/− zoom, 0 resets. `status: "loading"` or `"error"` (with `error`) shows a host that is still fetching the media. Bind `open` and `index` ({ "$bindState": "/path" }) and open it from a Button action; `change` fires when the item changes. Image and ImageGrid open it themselves.',
   },
   Carousel: {
     props: z
@@ -1430,7 +1484,7 @@ export const uiComponentDefinitions = {
       }),
     slots: [],
     events: [],
-    description: 'A person or account: image or initials on a tint picked from the name, with no outline. `sm`/`md`/`lg` match the control heights; `xl` leads a profile header. `showName` adds the name and an optional description beside it.',
+    description: 'A person or account, with no outline. `src` is an image URL or the JSON a drawn avatar is stored as (AvatarPicker writes it); without it a drawn face is generated from `name`, the same one every time. `sm`/`md`/`lg` match the control heights; `xl` leads a profile header. `showName` adds the name and an optional description beside it.',
   },
   AvatarGroup: {
     props: z
@@ -1734,6 +1788,8 @@ export const uiComponentDefinitions = {
           suffix: z.string().optional(),
           /** Overrides the Repeater's `errorDisplay` for this column's cells. */
           errorDisplay: z.enum(['inline', 'tooltip']).optional(),
+          /** Table layout: keeps the column in view while the rows scroll sideways. `left` columns lead and `right` columns trail the others, whatever their order here (the start and end sides in a right-to-left page). The row actions are always pinned to the end. */
+          fixed: z.enum(['left', 'right']).optional(),
         })),
         /** Footer figures, by column key. */
         summary: z.array(z.strictObject({ key: z.string(), op: z.enum(['sum', 'avg', 'min', 'max', 'count']) })).optional(),
@@ -1882,6 +1938,10 @@ export const uiComponentDefinitions = {
         searchable: z.boolean().optional(),
         searchPlaceholder: z.string().optional(),
         showLine: z.boolean().optional(),
+        /** Lets nodes be dragged before, after or inside other nodes; each drop emits `move`. */
+        draggable: z.boolean().optional(),
+        /** The last move, `{ id, parentId, beforeId }`; bind it so `move` actions can read it. */
+        moved: treeMoveSchema.optional(),
         loading: z.boolean().optional(),
         empty: z.string().optional(),
         size: z.union([z.literal('sm'), z.literal('md')]).optional(),
@@ -1898,8 +1958,8 @@ export const uiComponentDefinitions = {
         'aria-label': z.string().optional(),
       }),
     slots: [],
-    events: ['change', 'expandedChange'],
-    description: 'Hierarchical list that expands and collapses. `selectionMode` picks one or several nodes; `checkable` adds tri-state checkboxes and binds the checked values (`checkStrategy`: every node, leaves only or topmost parents). `searchable` filters by label, highlights matches and opens their ancestors. Nodes without `children` load on demand when the host connects a source. Bind `expandedValue` to keep the open nodes in state.',
+    events: ['change', 'expandedChange', 'move'],
+    description: 'Hierarchical list that expands and collapses. `selectionMode` picks one or several nodes; `checkable` adds tri-state checkboxes and binds the checked values (`checkStrategy`: every node, leaves only or topmost parents). `searchable` filters by label, highlights matches and opens their ancestors. Nodes without `children` load on demand when the host connects a source. Bind `expandedValue` to keep the open nodes in state. `draggable` nodes drop before, after or inside others (not inside `droppable: false`), emitting `move`; bind `moved` for `{ id, parentId, beforeId }`.',
   },
   TreeSelect: {
     props: z
@@ -1964,5 +2024,31 @@ export const uiComponentDefinitions = {
     slots: [],
     events: ['change'],
     description: 'The Cascader columns shown inline, without a trigger. The value is the path of option values; `multiple` checks leaves across branches and binds an array of paths.',
+  },
+  InlineEdit: {
+    props: z
+      .strictObject({
+        value: z.union([z.string(), z.number(), z.boolean(), z.null()]).optional(),
+        display: z.string().optional(),
+        type: z.enum(['text', 'number', 'select']).optional(),
+        options: z.array(z.strictObject({ label: z.string(), value: z.union([z.string(), z.number(), z.boolean()]) })).optional(),
+        placeholder: z.string().optional(),
+        min: z.number().optional(),
+        max: z.number().optional(),
+        step: z.number().optional(),
+        precision: z.number().optional(),
+        align: z.enum(['start', 'end']).optional(),
+        disabled: z.boolean().optional(),
+        readonly: z.boolean().optional(),
+        ariaLabel: z.string().optional(),
+      })
+      .extend({
+        'className': z.string().optional(),
+        'data-testid': z.string().optional(),
+        'aria-label': z.string().optional(),
+      }),
+    slots: ['default'],
+    events: ['change', 'save'],
+    description: 'Click-to-edit inline value that keeps its resting button in flow so switching to edit mode never shifts layout. Uses Input, NumberInput or Select by default, or wraps any custom child control.',
   },
 }

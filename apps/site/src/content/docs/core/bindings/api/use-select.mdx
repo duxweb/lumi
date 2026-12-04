@@ -18,6 +18,7 @@ useSelect(input: UseSelectOptions): UseSelectResult
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `avatarField` | `string \| undefined` | 否 | A field holding the option's avatar image. |
+| `childrenField` | `string \| undefined` | 否 | A field holding nested child rows on a tree resource; flattened in depth-first order. |
 | `dataProviderName` | `string \| undefined` | 否 | 多数据源名称；省略时使用 default。 |
 | `debounce` | `number \| undefined` | 否 | Milliseconds a typed keyword waits before it is searched; 300 by default. |
 | `dependsOn` | `string[] \| undefined` | 否 | Fields of `deps` whose values filter the options with `eq`, e.g. the city list by `province`. |

@@ -34,14 +34,53 @@ export interface MyAccessProvider {
 | --- | --- |
 | 菜单 | manifest 路由的 `access`（如 `{ "resource": "orders", "action": "list" }`）不通过时，菜单项隐藏。`action` 不写时是 `list`。 |
 | 路由 | 同一个 `access` 不通过时，直接打开地址显示 403 页面。 |
+| JSON 的 `$can` 表达式 | 写在任意元素的 `visible` 或属性值里，如 `{ "$can": "system.role.delete" }`：有权限为 `true`，否则为 `false`。 |
 | JSON 的 `CanAccess` 元素 | 通过时显示子元素，否则显示 `fallback` 插槽；写了 `resultPath` 还会把 `{ can, reason, loading }` 写进状态。 |
-| React | `useCan({ resource, action })` 和 `<LumiCanAccess>`。 |
+| React | `useAccess()`、`useCan({ resource, action })` 和 `<LumiCanAccess>`。 |
 
 没有配置 `AccessProvider` 时，所有检查都通过。结果会缓存，登录、退出、切换账号时一起清空。
 
 ## 在页面里用
 
-把删除按钮包在 `CanAccess` 里，没有权限就不显示：
+最短的写法是 `$can`：权限名写成一个字符串，放在元素的 `visible` 里，没有权限就不显示；放在 `disabled` 里并加 `not: true`，没有权限就禁用。
+
+```jsonc
+{
+  "root": "page",
+  "elements": {
+    "page": {
+      "type": "Stack",
+      "props": {},
+      "children": ["edit", "remove"]
+    },
+    "edit": {
+      "type": "Button",
+      // 没有 system.role.edit 权限时禁用
+      "props": {
+        "label": "编辑",
+        "disabled": { "$can": "system.role.edit", "not": true }
+      },
+      "children": []
+    },
+    "remove": {
+      "type": "Popconfirm",
+      "props": { "title": "删除这个角色？", "label": "删除" },
+      // 有 system.role.delete 权限才显示
+      "visible": { "$can": "system.role.delete" },
+      "children": []
+    }
+  }
+}
+```
+
+- 权限名在最后一个 `.` 或 `:` 处拆成 `resource` 和 `action`：`system.role.delete` 就是 `{ resource: "system.role", action: "delete" }`，和 manifest 路由的 `access` 一致。也可以分开写：`{ "$can": { "resource": "system/role", "action": "delete" } }`。
+- `not: true` 取反。
+- 在 `visible` 里可以单独写，也可以放进 `$and`、`$or`，和 `$state`、`$item` 条件组合，如 `{ "$and": [{ "$item": "editable" }, { "$can": "system.role.edit" }] }`。
+- 表格、`ListPage` 的 `rowActions` 插槽里的按钮和 `Popconfirm` 同样可用，每一行都按同一个结果显示。
+- 结果还没查到时按没有权限处理，查到后自动更新；和 `useCan`、`CanAccess` 共用缓存，登录、退出时一起清空。没有配置 `AccessProvider` 时都是 `true`。
+- `lumi-check` 会检查写法，`{ "$can": "a..b" }` 这样的名字报 `invalid_can`。
+
+需要“没有权限时显示另一段内容”时用 `CanAccess` 元素。把删除按钮包在里面，没有权限就不显示：
 
 ```jsonc
 {
@@ -110,7 +149,27 @@ export interface MyAccessProvider {
 }
 ```
 
-React 里：
+React 里（[JS 页面](/guide/js-pages/) 里是 `runtime.lumi.useAccess`），`useAccess()` 返回和 `$can` 一样的判断函数，直接得到布尔值：
+
+```tsx
+import { useAccess } from '@duxweb/lumi'
+
+export function RoleActions(): React.ReactNode {
+  const can = useAccess()
+  return (
+    <>
+      {/* 没有权限时禁用 */}
+      <button type="button" disabled={!can('system.role.edit')}>
+        编辑
+      </button>
+      {/* 有权限才显示；也可以写 can({ resource, action }) */}
+      {can('system.role.delete') && <button type="button">删除</button>}
+    </>
+  )
+}
+```
+
+要读不允许的原因或加载状态时，用 `useCan` 和 `<LumiCanAccess>`：
 
 ```tsx
 import { LumiCanAccess, useCan } from '@duxweb/lumi'
@@ -292,6 +351,8 @@ export const roleAccessProvider: AccessProvider = {
 
 ## 相关
 
+- `useAccess()`：返回 `can(权限名 | { resource, action })`，直接得到布尔值。
 - `useCan(params)`：返回 TanStack Query 的结果，`data` 是 `{ can, reason }`。见 [数据 hooks](/guide/advanced/hooks/)。
+- 自己用原生 `Renderer` 渲染 Spec 时，`visible` 里的 `$can` 要先经过 `useSpecAccess(spec)`；`LumiSpecPage` 和 Admin 的页面已经做了。属性值里的 `$can` 由 `LumiProvider` 处理。
 - [CanAccess](/components/connected/can-access/) 元素。
 - 接口的完整类型见 [AccessProvider](/core/providers/access-provider/)，各 provider 的分工见 [架构](/guide/advanced/architecture/)。

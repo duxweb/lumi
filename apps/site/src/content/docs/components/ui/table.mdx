@@ -31,13 +31,17 @@ description: "行列表格，支持排序、勾选、行操作，以及 badge、
 | 参数 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
 | `rows`（必填） | 表格数据，每行一个对象。 | `object[]` |  |
-| `columns`（必填） | 列定义，每项 `{ field, label, kind?, width?, sortable? }`。`kind` 决定单元格样式：`badge`、`tags`、`currency`、`date`、`entity`、`actions` 等。 字段：`field`、`label?`、`width?`、`sortable?`、`align?`、`kind?`、`valueMap?`、`toneMap?`、`descriptionField?`、`imageField?`、`labelField?`、`initials?`、`truncate?`、`wrap?`、`currency?`、`actions?` | `object[]` |  |
+| `columns`（必填） | 列定义，每项 `{ field, label, kind?, width?, sortable? }`。`kind` 决定单元格样式：`badge`、`tags`、`currency`、`date`、`entity`、`actions` 等。 字段：`field`、`label?`、`width?`、`sortable?`、`align?`、`kind?`、`hidden?`、`editable?`、`editor?`、`lockedField?`、`options?`、`dictionary?`、`valueMap?`、`toneMap?`、`descriptionField?`、`imageField?`、`iconField?`、`colorField?`、`labelField?`、`avatar?`、`initials?`、`truncate?`、`wrap?`、`fixed?`、`currency?`、`actions?` | `object[]` |  |
 | `bulkActions` | 勾选行后出现的批量操作按钮，每项 `{ action, label, tone? }`。 字段：`value`、`label`、`icon?`、`tone?`、`disabled?` | `object[]` |  |
 | `visibleColumns` | 只显示这些字段对应的列，不填显示全部。 | `string[]` |  |
 | `columnOrder` | 列的显示顺序，按字段名排列。 | `string[]` |  |
 | `sorters` | 当前排序，每项 `{ field, order: "asc" \| "desc" }`。 字段：`field`、`order` | `object[]` |  |
 | `rowKey` | 每行数据里用作唯一键的字段名。 | `string` | `"id"` |
 | `highlightField` | 该字段为真值的行会高亮，如标记异常的订单。 | `string` |  |
+| `tree` | 按树形展示嵌套行：以每行的子节点数组展开与收起，首列显示层级缩进与展开按钮。 | `boolean` | `false` |
+| `childrenField` | 树形行里存放子节点数组的字段名。 | `string` | `"children"` |
+| `defaultExpandDepth` | 树形表格默认展开的层数，0 表示默认全部收起。 | `integer` | `0` |
+| `expandedKeys` | 树形表格受控展开行的键列表。写成 `{ "$bindState": "/路径" }` 即与页面状态双向绑定。 | `(string \| number)[]` |  |
 | `loading` | 显示加载遮罩，并保留上一页数据避免闪烁。 | `boolean` | `false` |
 | `empty` | 没有行时在表格里显示的空状态（同 Empty 的 `sm`）。写字符串即标题；写 `{ title, description?, icon? }` 可补充下一步提示和图标。`""` 表示不显示空行，由宿主在表格外自行绘制。 字段：`title`、`description?`、`icon?` | `string \| object` | `"暂无数据"` |
 | `showHeader` | 设为 `false` 时隐藏表头，适合卡片里的紧凑列表；表头仍保留给读屏器。 | `boolean` | `true` |
@@ -57,5 +61,5 @@ description: "行列表格，支持排序、勾选、行操作，以及 badge、
 
 ## 事件与插槽
 
-- 事件：`sort`、`rowClick`、`rowAction`、`selectionChange`、`bulkAction`
+- 事件：`sort`、`rowClick`、`rowAction`、`selectionChange`、`bulkAction`、`expandedChange`
 - 插槽：`rowActions`

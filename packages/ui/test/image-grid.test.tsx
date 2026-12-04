@@ -3,10 +3,14 @@ import type { ReactNode } from 'react'
 import type { ImageGridItem, UploadFileContext } from '../src/catalog/index.js'
 import { act, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { LumiImageGrid } from '../src/components/upload.js'
 
 const roots: Array<{ root: ReturnType<typeof createRoot>, host: HTMLElement }> = []
+
+beforeAll(async () => {
+  await import('../src/components/heavy-ui.js')
+})
 
 async function mount(element: ReactNode): Promise<HTMLElement> {
   const host = document.createElement('div')
@@ -14,6 +18,9 @@ async function mount(element: ReactNode): Promise<HTMLElement> {
   const root = createRoot(host)
   roots.push({ root, host })
   await act(async () => root.render(element))
+  await act(async () => {
+    await Promise.resolve()
+  })
   return host
 }
 

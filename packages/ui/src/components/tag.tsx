@@ -3,27 +3,19 @@ import type { OptionValue, Size, TagGroupProps, TagProps } from '../catalog/type
 import { useEffect, useRef } from 'react'
 import { LumiIcon, XIcon } from '../icons.js'
 import { cn } from '../internal/utils.js'
-import { CHOICE_CLASS, optionKey, useControllableValue } from './control.js'
+import { avatarConfig, LumiAvatarDrawing } from './avatar.js'
+import { optionKey, useControllableValue } from './control.js'
 import { useUiText } from './text.js'
 
 interface HostProps { 'className'?: string, 'children'?: ReactNode, 'data-testid'?: string, 'aria-label'?: string }
 
 const TAG_SIZE = {
-  sm: 'h-5 gap-1 px-1.5 text-xs has-data-[slot=tag-close]:pr-0.5 [&_svg]:size-3',
-  md: 'h-6 gap-1.5 px-2 text-xs has-data-[slot=tag-close]:pr-1 [&_svg]:size-3.5',
-  lg: 'h-control-sm gap-1.5 px-2.5 text-label has-data-[slot=tag-close]:pr-1 [&_svg]:size-3.5',
+  sm: 'h-control-sm gap-1.5 px-inset-sm text-label has-data-[slot=tag-close]:pr-1 [&_svg]:size-3.5',
+  md: 'h-control-md gap-1.5 px-inset-md text-control has-data-[slot=tag-close]:pr-1.5 [&_svg]:size-4',
+  lg: 'h-control-lg gap-2 px-inset-lg text-control has-data-[slot=tag-close]:pr-2 [&_svg]:size-4',
 } as const
-const AVATAR_SIZE = { sm: 'size-3.5 -ml-0.5 text-[0.5rem]', md: 'size-4 -ml-1 text-[0.5625rem]', lg: 'size-5 -ml-1.5 text-[0.625rem]' } as const
-const CLOSE_SIZE = { sm: 'size-4', md: 'size-4.5', lg: 'size-5' } as const
-
-const WHITESPACE = /\s+/
-const AVATAR_TINTS = 5
-function avatarTint(name: string): number {
-  let hash = 0
-  for (const char of name)
-    hash = (hash * 31 + char.codePointAt(0)!) | 0
-  return Math.abs(hash) % AVATAR_TINTS
-}
+const AVATAR_SIZE = { sm: 'size-4 -ml-0.5', md: 'size-4.5 -ml-1', lg: 'size-5 -ml-1.5' } as const
+const CLOSE_SIZE = { sm: 'size-4.5', md: 'size-5', lg: 'size-5' } as const
 
 function inOptionOrder(options: ReadonlyArray<{ value: OptionValue }>, values: readonly OptionValue[]): OptionValue[] {
   const rank = new Map(options.map((option, index) => [optionKey(option.value), index]))
@@ -33,9 +25,8 @@ function inOptionOrder(options: ReadonlyArray<{ value: OptionValue }>, values: r
 function TagAvatar({ name, src, size }: { name: string, src?: string | null | undefined, size: Size }): ReactElement {
   if (src)
     return <img src={src} alt="" className={cn('shrink-0 rounded-full object-cover', AVATAR_SIZE[size])} data-slot="tag-avatar" />
-  const parts = name.trim().split(WHITESPACE).filter(Boolean)
-  const initials = ((parts[0]?.[0] ?? '') + (parts.length > 1 ? parts.at(-1)![0] : '')).toUpperCase() || '?'
-  return <span aria-hidden className={cn('grid shrink-0 place-items-center rounded-full font-semibold leading-none', AVATAR_SIZE[size])} data-slot="avatar" data-tint={avatarTint(name)}>{initials}</span>
+  // Too small for readable initials: the same drawn face Avatar shows for the name.
+  return <span aria-hidden className={cn('block shrink-0 overflow-hidden rounded-full', AVATAR_SIZE[size])} data-slot="avatar"><LumiAvatarDrawing config={avatarConfig(name.trim() || '?')} /></span>
 }
 
 /**
@@ -54,8 +45,47 @@ export function LumiTag(props: TagProps & HostProps): ReactElement {
       <span className="min-w-0 truncate">{label}</span>
     </>
   )
-  const base = cn('inline-flex max-w-full min-w-0 shrink-0 items-center rounded-item border font-medium whitespace-nowrap transition-colors', TAG_SIZE[size], disabled && 'pointer-events-none opacity-50')
+  const closeButton = closable && (
+    <button
+      type="button"
+      data-slot="tag-close"
+      aria-label={t('lumi.tag.remove', 'Remove {label}', { label })}
+      disabled={disabled ?? undefined}
+      className={cn('-my-px grid shrink-0 cursor-pointer place-items-center rounded-sm opacity-70 outline-none transition-opacity hover:bg-current/15 hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring/50', CLOSE_SIZE[size])}
+      onClick={() => onClose?.()}
+    >
+      <XIcon aria-hidden />
+    </button>
+  )
+  const base = cn('inline-flex max-w-full min-w-0 shrink-0 items-center rounded-control border font-normal whitespace-nowrap transition-colors', TAG_SIZE[size], disabled && 'pointer-events-none opacity-50')
   if (checkable) {
+    const stateClass = checked
+      ? 'border-brand bg-(--lumi-brand-tint) text-foreground hover:bg-(--lumi-brand-tint-strong)'
+      : 'border-border bg-transparent text-foreground hover:bg-hover hover:text-hover-foreground'
+    if (closable) {
+      return (
+        <span
+          {...rest}
+          data-slot="tag"
+          data-checkable=""
+          data-state={checked ? 'on' : 'off'}
+          data-size={size}
+          aria-disabled={disabled || undefined}
+          className={cn(base, stateClass, className)}
+        >
+          <button
+            type="button"
+            aria-pressed={Boolean(checked)}
+            disabled={disabled ?? undefined}
+            className={cn('inline-flex min-w-0 flex-1 cursor-pointer items-center rounded-sm bg-transparent text-inherit outline-none focus-visible:ring-2 focus-visible:ring-ring/50', size === 'sm' ? 'gap-1' : 'gap-1.5')}
+            onClick={() => onCheckedChange?.(!checked)}
+          >
+            {lead}
+          </button>
+          {closeButton}
+        </span>
+      )
+    }
     return (
       <button
         {...rest}
@@ -66,7 +96,7 @@ export function LumiTag(props: TagProps & HostProps): ReactElement {
         data-checkable=""
         data-state={checked ? 'on' : 'off'}
         data-size={size}
-        className={cn(base, 'cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring/50', checked ? CHOICE_CLASS : 'border-border bg-transparent text-foreground hover:bg-hover hover:text-hover-foreground', className)}
+        className={cn(base, 'cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-ring/50', stateClass, className)}
         onClick={() => onCheckedChange?.(!checked)}
       >
         {lead}
@@ -76,18 +106,7 @@ export function LumiTag(props: TagProps & HostProps): ReactElement {
   return (
     <span {...rest} data-slot="tag" data-tone={tone ?? 'neutral'} data-appearance={appearance ?? 'soft'} data-size={size} aria-disabled={disabled || undefined} className={cn(base, className)}>
       {lead}
-      {closable && (
-        <button
-          type="button"
-          data-slot="tag-close"
-          aria-label={t('lumi.tag.remove', 'Remove {label}', { label })}
-          disabled={disabled ?? undefined}
-          className={cn('-my-px grid shrink-0 cursor-pointer place-items-center rounded-sm opacity-70 outline-none transition-opacity hover:bg-current/15 hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring/50', CLOSE_SIZE[size])}
-          onClick={() => onClose?.()}
-        >
-          <XIcon aria-hidden />
-        </button>
-      )}
+      {closeButton}
     </span>
   )
 }

@@ -59,12 +59,12 @@ export function LumiAdminLogin(props: LumiAdminLoginProps): ReactElement {
   const forgot = forgotPassword
 
   const fieldError = {
-    username: missing.username ? t('lumi.login.usernameRequired', 'Enter your username.') : undefined,
-    password: missing.password ? t('lumi.login.passwordRequired', 'Enter your password.') : undefined,
+    username: missing.username ? t('lumi.login.usernameRequired', 'Enter your username') : undefined,
+    password: missing.password ? t('lumi.login.passwordRequired', 'Enter your password') : undefined,
   }
   // The provider's message doubles as its own key, so an app can translate what its backend says.
   const failureText = failure
-    ? failure.message ? translate(failure.message, undefined, failure.message) : t('lumi.login.invalid', 'Check your username and password and try again.')
+    ? failure.message ? translate(failure.message, undefined, failure.message) : t('lumi.login.invalid', 'Check your username and password')
     : undefined
   const describedBy = (field: Field): string | undefined =>
     [missing[field] ? `${ids}-${field}-error` : undefined, failure ? errorId : undefined].filter(Boolean).join(' ') || undefined
@@ -130,7 +130,7 @@ export function LumiAdminLogin(props: LumiAdminLoginProps): ReactElement {
             type="button"
             className="lumi-auth__link"
             data-testid="admin-login-forgot"
-            onClick={() => toast.open({ key: 'lumi-login-forgot', tone: 'info', message: forgot?.message ?? t('lumi.login.forgotHint', 'Ask your administrator to reset your password.') })}
+            onClick={() => toast.open({ key: 'lumi-login-forgot', tone: 'info', message: forgot?.message ?? t('lumi.login.forgotHint', 'Ask your administrator to reset it') })}
           >
             {forgotLabel}
           </button>
@@ -139,7 +139,7 @@ export function LumiAdminLogin(props: LumiAdminLoginProps): ReactElement {
   return (
     <LumiAuthLayout {...brand} testId="admin-login">
       <form data-testid="admin-login-form" className="lumi-auth__form" aria-labelledby={headingId} noValidate onSubmit={event => void submit(event)}>
-        <AuthHeading id={headingId} title={t('lumi.login.welcome', 'Welcome back')} description={subtitle ?? t('lumi.login.subtitle', 'Sign in to manage your workspace.')} />
+        <AuthHeading id={headingId} title={t('lumi.login.welcome', 'Welcome back')} description={subtitle ?? t('lumi.login.subtitle', 'Sign in to manage your workspace')} />
 
         <div className="lumi-auth__fields">
           <div className="lumi-auth__field">

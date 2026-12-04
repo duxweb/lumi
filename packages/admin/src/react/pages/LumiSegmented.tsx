@@ -10,6 +10,7 @@ export interface LumiSegmentedProps {
   value: string
   onChange: (value: string) => void
   ariaLabel: string
+  fullWidth?: boolean
   className?: string
 }
 
@@ -18,9 +19,14 @@ export interface LumiSegmentedProps {
  * period. The options sit in one sunken track so they read as one control,
  * not as a row of unrelated buttons.
  */
-export function LumiSegmented({ options, value, onChange, ariaLabel, className }: LumiSegmentedProps): ReactElement {
+export function LumiSegmented({ options, value, onChange, ariaLabel, fullWidth, className }: LumiSegmentedProps): ReactElement {
   return (
-    <div className={['lumi-segmented', className].filter(Boolean).join(' ')} role="group" aria-label={ariaLabel}>
+    <div
+      className={['lumi-segmented', className].filter(Boolean).join(' ')}
+      role="group"
+      aria-label={ariaLabel}
+      data-full-width={fullWidth || undefined}
+    >
       {options.map(option => (
         <button
           key={option.value}

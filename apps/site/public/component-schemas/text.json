@@ -21,7 +21,8 @@
         "card-images",
         "card-inputotp",
         "card-signaturepad",
-        "card-codeeditor"
+        "card-codeeditor",
+        "card-inlineedit"
       ]
     },
     "card-2": {
@@ -1571,6 +1572,101 @@
       },
       "children": []
     },
+    "card-inlineedit": {
+      "type": "Card",
+      "props": {
+        "title": "InlineEdit",
+        "description": "Click-to-edit inline value that overlays text, number, select, or custom controls without shifting layout."
+      },
+      "children": [
+        "fragment-inlineedit"
+      ]
+    },
+    "fragment-inlineedit": {
+      "type": "Grid",
+      "props": {
+        "minColumnWidth": 260
+      },
+      "children": [
+        "variant-inlineedit-1",
+        "variant-inlineedit-2",
+        "variant-inlineedit-3"
+      ]
+    },
+    "variant-inlineedit-1": {
+      "type": "FormField",
+      "props": {
+        "name": "inlineedit-1",
+        "label": "Text"
+      },
+      "children": [
+        "inlineedit-1"
+      ]
+    },
+    "inlineedit-1": {
+      "type": "InlineEdit",
+      "props": {
+        "type": "text",
+        "ariaLabel": "Department name",
+        "value": {
+          "$bindState": "/inlineedit-1/value"
+        }
+      },
+      "children": []
+    },
+    "variant-inlineedit-2": {
+      "type": "FormField",
+      "props": {
+        "name": "inlineedit-2",
+        "label": "Number"
+      },
+      "children": [
+        "inlineedit-2"
+      ]
+    },
+    "inlineedit-2": {
+      "type": "InlineEdit",
+      "props": {
+        "type": "number",
+        "step": 5,
+        "ariaLabel": "Sort order",
+        "value": {
+          "$bindState": "/inlineedit-2/value"
+        }
+      },
+      "children": []
+    },
+    "variant-inlineedit-3": {
+      "type": "FormField",
+      "props": {
+        "name": "inlineedit-3",
+        "label": "Select"
+      },
+      "children": [
+        "inlineedit-3"
+      ]
+    },
+    "inlineedit-3": {
+      "type": "InlineEdit",
+      "props": {
+        "type": "select",
+        "ariaLabel": "Role",
+        "options": [
+          {
+            "label": "Admin",
+            "value": "admin"
+          },
+          {
+            "label": "Editor",
+            "value": "editor"
+          }
+        ],
+        "value": {
+          "$bindState": "/inlineedit-3/value"
+        }
+      },
+      "children": []
+    },
     "card-codeeditor": {
       "type": "Card",
       "props": {
@@ -1799,6 +1895,15 @@
     },
     "codeeditor-1": {
       "value": "{\n  \"resource\": \"orders\",\n  \"pageSize\": 20\n}"
+    },
+    "inlineedit-1": {
+      "value": "Headquarters"
+    },
+    "inlineedit-2": {
+      "value": 20
+    },
+    "inlineedit-3": {
+      "value": "admin"
     }
   }
 }

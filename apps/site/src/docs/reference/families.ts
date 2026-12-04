@@ -4,9 +4,9 @@
 export const FAMILIES: readonly (readonly [string, readonly string[]])[] = [
   ['通用', ['Button', 'Icon', 'Text', 'Heading', 'Badge', 'Avatar', 'AvatarGroup', 'CodeBlock']],
   ['布局', ['Stack', 'Grid', 'Frame', 'Card', 'Separator', 'Fragment', 'Page', 'PageFrame', 'PageHeader']],
-  ['数据录入', ['Form', 'FormField', 'Input', 'Textarea', 'RichText', 'NumberInput', 'Select', 'MultiSelect', 'Cascader', 'Checkbox', 'CheckboxGroup', 'RadioGroup', 'Switch', 'Segmented', 'TagsInput', 'DatePicker', 'TimePicker', 'DateTimePicker', 'DateRangePicker', 'Upload', 'ImageGrid', 'CodeEditor']],
+  ['数据录入', ['Form', 'FormField', 'Input', 'Textarea', 'RichText', 'NumberInput', 'Select', 'MultiSelect', 'Cascader', 'Checkbox', 'CheckboxGroup', 'RadioGroup', 'Switch', 'Segmented', 'TagsInput', 'InlineEdit', 'DatePicker', 'TimePicker', 'DateTimePicker', 'DateRangePicker', 'Upload', 'ImageGrid', 'CodeEditor']],
   ['数据展示', ['Table', 'DataGrid', 'RecordList', 'DescriptionList', 'Timeline', 'ActivityFeed', 'Tabs', 'Progress', 'Stepper', 'Pagination', 'Filters', 'FilterBar']],
-  ['图表与指标', ['Chart', 'BarChart', 'MatrixChart', 'MetricCard', 'StatStrip', 'Pipeline', 'FunnelChart', 'ProportionList', 'DashboardCard']],
+  ['图表与指标', ['Chart', 'BarChart', 'MatrixChart', 'Heatmap', 'MetricCard', 'StatStrip', 'Pipeline', 'FunnelChart', 'ProportionList', 'DashboardCard']],
   ['反馈与浮层', ['Alert', 'Dialog', 'Drawer', 'EmptyState']],
   ['页面模板', ['DashboardPage', 'ListPage', 'DetailPage', 'FormPage', 'SettingsPage', 'SettingsForm']],
   ['数据连接', ['Query', 'CanAccess']],

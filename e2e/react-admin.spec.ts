@@ -153,6 +153,36 @@ test('theme tokens reach UI controls and Admin surfaces together', async ({ page
   }
 })
 
+test('dark row menus have a raised surface over the table', async ({ page }) => {
+  await login(page)
+  await visit(page, '/products', 'Products')
+  await page.evaluate(() => document.documentElement.dataset.theme = 'dark')
+  const trigger = page.getByRole('button', { name: 'Row actions 1', exact: true })
+  await trigger.click()
+  const menu = page.getByLabel('Actions for row 1', { exact: true })
+  await expect(menu.getByRole('button', { name: 'View' })).toBeVisible()
+
+  const rowColor = await trigger.evaluate(element => getComputedStyle(element.closest('tr')!).backgroundColor)
+  const { opacity, lift } = await menu.evaluate((element, rowColor) => {
+    const style = getComputedStyle(element)
+    const context = document.createElement('canvas').getContext('2d')!
+    const paint = (color: string): Uint8ClampedArray => {
+      context.fillStyle = color.trim()
+      context.fillRect(0, 0, 1, 1)
+      return context.getImageData(0, 0, 1, 1).data
+    }
+    const opacity = paint(style.backgroundColor)[3]! / 255
+    context.clearRect(0, 0, 1, 1)
+    paint(style.getPropertyValue('--lumi-surface-workspace'))
+    const row = paint(rowColor)
+    const panel = paint(style.backgroundColor)
+    const lift = Math.min(panel[0]! - row[0]!, panel[1]! - row[1]!, panel[2]! - row[2]!)
+    return { opacity, lift }
+  }, rowColor)
+  expect(lift).toBeGreaterThanOrEqual(8)
+  expect(opacity).toBeGreaterThanOrEqual(0.9)
+})
+
 test('workbench keeps projects readable and fills the available width', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
@@ -526,8 +556,9 @@ test('settings cards save on their own without clearing other drafts', async ({ 
   await identity.getByRole('button', { name: 'Save', exact: true }).click()
   expect((await identityRequest).postDataJSON()).toEqual({ name: 'Ada Settings', email: 'ada@lumi.test', bio: 'Building better operations, one small improvement at a time.' })
   await expect(identity.getByText('Profile saved successfully')).toBeVisible()
-  await expect(identity.getByRole('button', { name: 'Save', exact: true })).toBeDisabled()
-  await expect(identity.getByRole('button', { name: 'Discard', exact: true })).toBeDisabled()
+  // With nothing left to save the footer keeps only its status.
+  await expect(identity.getByRole('button', { name: 'Save', exact: true })).toHaveCount(0)
+  await expect(identity.getByRole('button', { name: 'Discard', exact: true })).toHaveCount(0)
 })
 
 test('settings examples persist notification, region, workspace, and security preferences', async ({ page }) => {
@@ -1266,7 +1297,8 @@ test.describe('React Admin M3 pages', () => {
     await expect(page.getByRole('heading', { name: 'Products', exact: true, level: 1 })).toBeAttached()
 
     await page.goto('/products?state=empty')
-    await expect(page.getByText('No records match the current view.')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'No results', exact: true })).toBeVisible()
+    await expect(page.getByText('No records match the current view.')).toHaveCount(0)
     await expect(page.getByText('Adjust the filters or create a new record.')).toBeVisible()
 
     for (const [state, title, nextStep] of [

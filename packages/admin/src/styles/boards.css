@@ -7,8 +7,8 @@
   --lumi-board-tone: var(--muted-foreground);
   --lumi-board-tone-sc: 0;
   --lumi-board-tone-tc: 0;
-  --lumi-board-tone-tl: 0.53;
-  background: oklch(from var(--lumi-board-tone) 0.966 var(--lumi-board-tone-sc) h);
+  --lumi-board-tone-tl: var(--lumi-tone-text-l);
+  background: oklch(from var(--lumi-board-tone) var(--lumi-tone-surface-l) var(--lumi-board-tone-sc) h);
   color: oklch(from var(--lumi-board-tone) var(--lumi-board-tone-tl) var(--lumi-board-tone-tc) h);
 }
 
@@ -41,7 +41,7 @@
   --lumi-board-tone: var(--brand);
   --lumi-board-tone-sc: 0.030;
   --lumi-board-tone-tc: 0.160;
-  --lumi-board-tone-tl: 0.50;
+  --lumi-board-tone-tl: var(--lumi-tone-brand-text-l);
 }
 
 [data-theme='dark'] :is(.lumi-kanban__count[data-tone], .lumi-schedule__event) {

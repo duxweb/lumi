@@ -209,6 +209,98 @@ beforeEach(() => {
 })
 
 describe('lumi Admin Shell M2', () => {
+  it('renders recursive directory menus and opens nested page routes', async () => {
+    const manifest: AdminManifest = {
+      app: { id: 'recursive-menu', title: 'Recursive menu', layout: 'single' },
+      routes: [
+        {
+          name: 'home',
+          path: '/',
+          page: {
+            spec: {
+              root: 'page',
+              elements: {
+                page: { type: 'Badge', props: { label: 'Home' }, children: [] },
+              },
+            },
+          },
+        },
+        {
+          name: 'orders.list',
+          path: '/orders',
+          page: {
+            spec: {
+              root: 'page',
+              elements: {
+                page: {
+                  type: 'Badge',
+                  props: { label: 'Orders page' },
+                  children: [],
+                },
+              },
+            },
+          },
+        },
+      ],
+      menu: [
+        {
+          type: 'directory',
+          name: 'shop',
+          label: 'Shop',
+          children: [
+            {
+              type: 'directory',
+              name: 'sales',
+              label: 'Sales',
+              children: [
+                {
+                  type: 'page',
+                  name: 'orders.list',
+                  label: 'Orders',
+                  path: '/orders',
+                },
+              ],
+            },
+          ],
+        },
+        { type: 'page', name: 'home', label: 'Home', path: '/' },
+      ],
+    }
+    const mounted = await renderAdmin({
+      context: createLumi({ dataProvider }),
+      registry,
+      manifest,
+      createRouter: memoryRouter(),
+    })
+
+    const shop = mounted.container.querySelector<HTMLButtonElement>(
+      '[data-testid="nav-shop"]',
+    )!
+    await act(async () => shop.click())
+    expect(
+      mounted.container
+        .querySelector('[data-testid="nav-sales"]')
+        ?.closest('[hidden]'),
+    ).not.toBeNull()
+    await act(async () => shop.click())
+    await act(async () =>
+      mounted.container
+        .querySelector<HTMLButtonElement>('[data-testid="nav-sales"]')!
+        .click(),
+    )
+    await act(async () =>
+      mounted.container
+        .querySelector<HTMLAnchorElement>('[data-testid="nav-orders.list"]')!
+        .click(),
+    )
+
+    expect(
+      mounted.container.querySelector('[data-testid="page-content"]')
+        ?.textContent,
+    ).toBe('Orders page')
+    await mounted.cleanup()
+  })
+
   it('throws outside the Provider and exposes the complete facade to a children-only custom Shell', async () => {
     function InvalidProbe(): ReactElement {
       useShell()
@@ -1323,9 +1415,9 @@ describe('lumi Admin Shell M2', () => {
     // never a brand-coloured surface.
     expect(activeTab.className).toContain('border-foreground')
     expect(activeTab.className).not.toContain('bg-primary')
-    // Closing stays one click away on every tab, active or not.
-    expect(activeClose.className).toContain('opacity-70')
-    expect(inactiveClose.className).toContain('opacity-70')
+    // Close buttons rest hidden and appear on hover or focus (see style.css).
+    expect(activeClose.className).toContain('lumi-shell-tab__close')
+    expect(inactiveClose.className).toContain('lumi-shell-tab__close')
     expect(inactiveClose.className).not.toContain('opacity-0')
 
     const trigger = mounted.container.querySelector<HTMLElement>(
@@ -1785,6 +1877,7 @@ describe('lumi Admin Shell M2', () => {
     expect(packageCss).not.toMatch(/^\s*--lumi-shell-[\w-]+\s*:/m)
     expect(packageCss).not.toMatch(/\.lumi-page\s*\{/)
     expect(packageCss).not.toContain('var(--foreground) 92%')
+    expect(packageCss).toContain('.lumi-data-grid tr:has([aria-expanded="true"]:not(.lumi-table-tree__toggle)) > td[data-kind="actions"]')
     // The demo app composes library parts only; it ships no stylesheet of its own.
     expect(existsSync(resolve(root, 'apps/admin/src/style.css'))).toBe(false)
 
@@ -1803,5 +1896,96 @@ describe('lumi Admin Shell M2', () => {
       )
       .join('\n')
     expect(shellSources).not.toMatch(/\bbg-transparent\b/)
+  })
+
+  it('keeps parent menu and module active for hidden sibling routes via resource name and upward path matching', async () => {
+    const pageSpec = (label: string) => ({
+      spec: {
+        root: 'page',
+        elements: {
+          page: { type: 'Badge', props: { label }, children: [] },
+        },
+      },
+    })
+    const manifest: AdminManifest = {
+      app: { id: 'sibling-routes', title: 'Sibling routes', layout: 'dual', tabs: true },
+      routes: [
+        { name: 'system.dashboard', path: '/', page: pageSpec('Dashboard'), menu: { label: 'Dashboard' } },
+        { name: 'report.definition.list', path: '/report/list', page: pageSpec('Reports'), menu: { label: 'Reports' } },
+        { name: 'report.definition.create', path: '/report/builder', page: pageSpec('Report designer'), menu: { label: 'Report designer', hidden: true } },
+        { name: 'report.definition.edit', path: '/report/builder/:id', page: pageSpec('Report designer'), menu: { label: 'Report designer', hidden: true } },
+        { name: 'report.definition.view', path: '/report/v/:slug', page: pageSpec('View report'), menu: { label: 'View report', hidden: true } },
+        { name: 'report.published.daily', path: '/report/v/daily', page: pageSpec('Daily report'), menu: { label: 'Daily report' } },
+        { name: 'report.export.list', path: '/report/exports', page: pageSpec('Exports'), menu: { label: 'Exports' } },
+        { name: 'orders-list', path: '/orders/list', page: pageSpec('Orders'), menu: { label: 'Orders' } },
+        { name: 'orders-create', path: '/orders/create', page: pageSpec('New order'), menu: { label: 'New order', hidden: true } },
+        { name: 'products-list', path: '/products/list', page: pageSpec('Products'), menu: { label: 'Products' } },
+        { name: 'system.user.list', path: '/system/users', page: pageSpec('Users'), menu: { label: 'Users' } },
+        { name: 'system.notice.page', path: '/system/notices', page: pageSpec('Notices'), menu: { label: 'Notices', hidden: true } },
+      ],
+      menu: [
+        { type: 'page', name: 'system.dashboard', label: 'Dashboard', path: '/', module: { name: 'dashboard', label: 'Dashboard' }, group: { name: 'dashboard', label: 'Dashboard' } },
+        { type: 'page', name: 'report.definition.list', label: 'Reports', path: '/report/list', module: { name: 'report', label: 'Report center' }, group: { name: 'report', label: 'Report center' } },
+        { type: 'page', name: 'report.export.list', label: 'Exports', path: '/report/exports', module: { name: 'report', label: 'Report center' }, group: { name: 'report', label: 'Report center' } },
+        { type: 'page', name: 'report.published.daily', label: 'Daily report', path: '/report/v/daily', module: { name: 'analytics', label: 'Analytics' }, group: { name: 'analytics', label: 'Analytics' } },
+        { type: 'page', name: 'orders-list', label: 'Orders', path: '/orders/list', module: { name: 'commerce', label: 'Commerce' }, group: { name: 'commerce', label: 'Commerce' } },
+        { type: 'page', name: 'products-list', label: 'Products', path: '/products/list', module: { name: 'commerce', label: 'Commerce' }, group: { name: 'commerce', label: 'Commerce' } },
+        { type: 'page', name: 'system.user.list', label: 'Users', path: '/system/users', module: { name: 'system', label: 'System' }, group: { name: 'system', label: 'System' } },
+      ],
+    }
+
+    const openAt = async (path: string): Promise<{ facade: ShellContextValue, cleanup: () => Promise<void> }> => {
+      let facade!: ShellContextValue
+      function ProbeShell({ children }: PropsWithChildren): ReactElement {
+        facade = useShell()
+        return <div>{children}</div>
+      }
+      const mounted = await renderAdmin({
+        context: createLumi({ dataProvider }),
+        registry,
+        manifest,
+        shell: ProbeShell,
+        createRouter: memoryRouter([path]),
+      })
+      return { facade, cleanup: mounted.cleanup }
+    }
+
+    // Dotted resource name match: /report/builder -> report.definition.list (not Dashboard '/')
+    const createReport = await openAt('/report/builder')
+    expect(createReport.facade.active.module?.name).toBe('report')
+    expect(createReport.facade.active.item?.name).toBe('report.definition.list')
+    expect(createReport.facade.tabs.items.find(tab => tab.key === '/report/builder')?.label).toBe('Report designer')
+    await createReport.cleanup()
+
+    // Dynamic edit route: /report/builder/42 -> report.definition.list with param in tab label
+    const editReport = await openAt('/report/builder/42')
+    expect(editReport.facade.active.module?.name).toBe('report')
+    expect(editReport.facade.active.item?.name).toBe('report.definition.list')
+    expect(editReport.facade.tabs.items.find(tab => tab.key === '/report/builder/42')?.label).toBe('Report designer · 42')
+    await editReport.cleanup()
+
+    // Unpublished view route vs another published report at /report/v/daily
+    const draftReport = await openAt('/report/v/draft')
+    expect(draftReport.facade.active.module?.name).toBe('report')
+    expect(draftReport.facade.active.item?.name).toBe('report.definition.list')
+    await draftReport.cleanup()
+
+    const publishedReport = await openAt('/report/v/daily')
+    expect(publishedReport.facade.active.module?.name).toBe('analytics')
+    expect(publishedReport.facade.active.item?.name).toBe('report.published.daily')
+    await publishedReport.cleanup()
+
+    // Upward URL path ancestor match without dotted route names: /orders/create -> /orders/list
+    const createOrder = await openAt('/orders/create')
+    expect(createOrder.facade.active.module?.name).toBe('commerce')
+    expect(createOrder.facade.active.item?.name).toBe('orders-list')
+    expect(createOrder.facade.tabs.items.find(tab => tab.key === '/orders/create')?.label).toBe('New order')
+    await createOrder.cleanup()
+
+    // Module-level hidden page: /system/notices -> /system/users (not system.dashboard at '/')
+    const notices = await openAt('/system/notices')
+    expect(notices.facade.active.module?.name).toBe('system')
+    expect(notices.facade.active.item?.name).toBe('system.user.list')
+    await notices.cleanup()
   })
 })

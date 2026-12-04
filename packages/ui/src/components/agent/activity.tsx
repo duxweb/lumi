@@ -1,4 +1,4 @@
-import type { ReactElement } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import type { AgentReasoningPart, AgentToolCallPart } from '../../catalog/types-public.js'
 import type { UiText } from '../text.js'
 import { useId, useState } from 'react'
@@ -54,23 +54,25 @@ function runningDetail(parts: readonly ActivityPart[], streaming: boolean): stri
  * time, and the timeline stays open; once settled it says what was done and
  * folds, and each row with details opens on its own.
  */
-export function AgentActivity({ parts, streaming }: { parts: readonly ActivityPart[], streaming: boolean }): ReactElement {
+export function AgentActivity({ parts, streaming, failed: messageFailed, leading }: { parts: readonly ActivityPart[], streaming: boolean, failed?: boolean, leading?: ReactNode }): ReactElement {
   const { t } = useUiText()
   const reduced = useReducedMotion()
-  const running = parts.some(part => isRunning(part, streaming))
+  const running = !messageFailed && parts.some(part => isRunning(part, streaming))
   const elapsed = useElapsed(running)
   const [chosen, setChosen] = useState<boolean>()
   const panel = useId()
   const open = chosen ?? running
-  const failed = parts.some(part => part.type === 'tool-call' && part.status === 'error')
+  const failed = Boolean(messageFailed) || parts.some(part => part.type === 'tool-call' && part.status === 'error')
   const state = running ? 'streaming' : failed ? 'error' : 'done'
   const label = roundStatus(state, t)
   const detail = running ? runningDetail(parts, streaming) : settledDetail(parts, t)
   const taken = settledTime(parts)
   const rows = parts.flatMap((part, index) => {
-    if (part.type === 'tool-call')
-      return [<ToolCallRow key={part.id ?? part.toolCallId} {...part} />]
-    const state = part.state ?? (streaming ? 'streaming' : 'done')
+    if (part.type === 'tool-call') {
+      const status = messageFailed && (part.status === 'running' || part.status === 'pending') ? 'error' : part.status
+      return [<ToolCallRow key={part.id ?? part.toolCallId} {...part} status={status} />]
+    }
+    const state = messageFailed ? 'done' : (part.state ?? (streaming ? 'streaming' : 'done'))
     const lines = (part.steps ?? []).map((step, at) => <StepRow key={`${part.id ?? index}:${step.id ?? at}`} step={step} />)
     if (part.text) {
       lines.push(
@@ -90,9 +92,17 @@ export function AgentActivity({ parts, streaming }: { parts: readonly ActivityPa
   const time = running
     ? elapsed === undefined ? undefined : formatDuration(Math.floor(elapsed / 1000) * 1000, t, true)
     : taken === undefined ? undefined : formatDuration(taken, t)
+  const head = <ActivityHead label={label} time={time} detail={detail} running={running && !reduced} open={open && expandable} panel={panel} expandable={expandable} onToggle={() => setChosen(!open)} slot="activity-toggle" pill />
   return (
     <div className="lumi-agent-activity" data-slot="agent-activity" data-state={state} data-motion={reduced ? 'reduce' : undefined}>
-      <ActivityHead label={label} time={time} detail={detail} running={running && !reduced} open={open && expandable} panel={panel} expandable={expandable} onToggle={() => setChosen(!open)} slot="activity-toggle" pill />
+      {leading
+        ? (
+            <div className="lumi-agent-activity-bar">
+              {leading}
+              {head}
+            </div>
+          )
+        : head}
       <span role="status" className="sr-only">{running ? '' : [label, time, detail].filter(Boolean).join(' ')}</span>
       {expandable && (
         <div id={panel} className="lumi-agent-activity-panel" hidden={!open} data-slot="activity-panel">

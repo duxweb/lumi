@@ -58,6 +58,8 @@ Lumi 是基于原生 [json-render](https://json-render.dev) 的 React 后台前�
 ></script>
 ```
 
+国内访问 jsDelivr 较慢时，把两处地址的 `https://cdn.jsdelivr.net/npm/` 换成 [Zstatic](https://s4.zstatic.net) 的 `https://s4.zstatic.net/npm/`，其余不变。内网或离线环境可以用 npmmirror 下载包后自托管，见[部署指南](https://duxweb.github.io/lumi/guide/deployment/)。
+
 `config.json` 配置后端地址和 manifest。Manifest 定义菜单、路由，每个路由从 JSON 文件或接口加载页面 Spec。基座已经包含 React 和 Lumi 各层能力，这种接入方式不需要安装 Node.js，也不需要构建前端。
 
 按[完整入门指南](https://duxweb.github.io/lumi/guide/getting-started/)准备四个文件和登录接口，即可运行。通过[数据接口约定](https://duxweb.github.io/lumi/guide/backend/)接入业务后端，扩展模块的用法见[基座示例](./examples/base-admin/)。

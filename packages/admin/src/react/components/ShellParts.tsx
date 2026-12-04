@@ -2,8 +2,10 @@ import type {
   ReactElement,
   KeyboardEvent as ReactKeyboardEvent,
   ReactNode,
+  Ref,
   RefObject,
 } from 'react'
+import type { AdminMenuLinkItem, AdminMenuPageItem } from '../../menu.js'
 import type {
   LumiAdminMenuGroup,
   LumiAdminMenuItem,
@@ -12,8 +14,10 @@ import type {
 } from '../types.js'
 import type { ShellChromeIcon } from './ShellIcon.js'
 import { useLocale, useTranslate } from '@duxweb/lumi'
+import { avatarConfig, LumiAvatarDrawing, LumiScrollArea, readAvatar } from '@duxweb/lumi-ui'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router'
+import { flattenAdminMenuPages } from '../../menu.js'
 import { useAdminDrawerOptional } from '../routedDrawer.js'
 import {
   useShell,
@@ -45,22 +49,25 @@ export function useFilteredGroups(
   const locale = useLocale()
   const text = useShellText()
   const normalized = shell.navigation.query.trim().toLocaleLowerCase(locale)
-  return useMemo(
-    () =>
-      groups
-        .map(group => ({
-          ...group,
-          items: group.items.filter(
-            item =>
-              !normalized
-              || `${text(item.label)} ${item.path}`
-                .toLocaleLowerCase(locale)
-                .includes(normalized),
-          ),
-        }))
-        .filter(group => group.items.length > 0),
-    [groups, locale, normalized, text],
-  )
+  return useMemo(() => {
+    const filterItems = (
+      items: readonly LumiAdminMenuItem[],
+    ): LumiAdminMenuItem[] =>
+      items.flatMap<LumiAdminMenuItem>((item) => {
+        const label = text(item.label).toLocaleLowerCase(locale)
+        if (item.type === 'directory') {
+          if (!normalized || label.includes(normalized))
+            return [item]
+          const children = filterItems(item.children)
+          return children.length > 0 ? [{ ...item, children }] : []
+        }
+        const value = `${label} ${item.type === 'link' ? item.href : item.path}`.toLocaleLowerCase(locale)
+        return !normalized || value.includes(normalized) ? [item] : []
+      })
+    return groups
+      .map(group => ({ ...group, items: filterItems(group.items) }))
+      .filter(group => group.items.length > 0)
+  }, [groups, locale, normalized, text])
 }
 
 /**
@@ -79,16 +86,16 @@ export function ShellBrand({ className }: { className: string }): ReactNode {
   return <BrandMark title={app.title} logo={app.logo} className={className} />
 }
 
-export function ShellAvatar({ className }: { className: string }): ReactNode {
+function ShellAvatar({ className }: { className: string }): ReactNode {
   const shell = useShell()
+  const identity = shell.identity.value as { name?: string, avatar?: string | null } | undefined
+  // The account's own avatar: an uploaded image, a picked face, or the face drawn from the name.
+  const value = readAvatar(identity?.avatar)
   return (
-    <span
-      className={cx(
-        'grid shrink-0 place-items-center rounded-full bg-sidebar-accent font-semibold text-foreground',
-        className,
-      )}
-    >
-      {(shell.identity.value?.name ?? 'U').slice(0, 1).toUpperCase()}
+    <span aria-hidden className={cx('block shrink-0 overflow-hidden rounded-full bg-sidebar-accent', className)} data-slot="shell-avatar">
+      {value && 'image' in value
+        ? <img src={value.image} alt="" className="size-full object-cover" />
+        : <LumiAvatarDrawing config={value?.config ?? avatarConfig(identity?.name || '?')} />}
     </span>
   )
 }
@@ -240,17 +247,17 @@ export function ShellSearch({
     <label className={className}>
       <ShellChrome
         name="search"
-        className="size-4 shrink-0 text-muted-foreground"
+        className="size-3.5 shrink-0 text-muted-foreground"
       />
       <input
         ref={input}
         data-testid="admin-menu-search"
         value={shell.navigation.query}
-        // `bg-inherit` rather than the transparent-background utility: this
-        // package ships its own Tailwind build, so a base utility it emits
-        // lands after the adapter's sheet and would beat the adapter's own
-        // `dark:bg-input/30` on every `[data-slot="input"]`.
-        className="min-w-0 flex-1 border-0 bg-inherit text-label text-foreground outline-none placeholder:text-muted-foreground"
+        // The field's own surface is the label's; an inline transparent
+        // background beats the adapter's `dark:bg-input/30` without stacking a
+        // second copy of a translucent tint, as `bg-inherit` would.
+        style={{ background: 'transparent' }}
+        className="min-w-0 flex-1 border-0 text-label text-foreground outline-none placeholder:text-muted-foreground"
         placeholder={translate(
           'lumi.admin.search',
           undefined,
@@ -271,7 +278,7 @@ export function ShellSearch({
       />
       {shortcut
         ? (
-            <kbd className="shrink-0 rounded-sm border border-border px-[5px] py-[3px] text-caption font-medium leading-none text-[color:var(--lumi-fg-secondary)]">
+            <kbd className="shrink-0 rounded-sm px-1 py-[3px] font-sans text-caption leading-none text-muted-foreground">
               ⌘K
             </kbd>
           )
@@ -490,7 +497,7 @@ export function ThemeModeSwitch({
           className={cx(
             'grid h-full w-8 place-items-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
             value === mode.value
-              ? 'bg-background text-foreground shadow-[0_1px_2px_oklch(0_0_0/0.08)] dark:bg-[oklch(1_0_0/6%)] dark:shadow-none'
+              ? '[background:var(--lumi-segment-bg)] [color:var(--lumi-segment-fg)] [box-shadow:var(--lumi-segment-shadow)]'
               : 'text-muted-foreground hover:text-foreground',
           )}
           onClick={() => onChange(mode.value)}
@@ -506,7 +513,7 @@ export function ThemeModeSwitch({
  * The account menu allows direct selection; the separate header control cycles
  * through the same light, dark, and system preferences with one button.
  */
-export function ShellThemeSwitch({
+function ShellThemeSwitch({
   labelId,
   onSelect,
   className,
@@ -580,7 +587,7 @@ export function LocaleOptions({
  * The languages the app offers, one row each with the current one checked.
  * Absent until the manifest lists at least two.
  */
-export function ShellLocaleOptions({ inMenu = false, onSelect, className }: { inMenu?: boolean, onSelect?: () => void, className?: string }): ReactNode {
+function ShellLocaleOptions({ inMenu = false, onSelect, className }: { inMenu?: boolean, onSelect?: () => void, className?: string }): ReactNode {
   const shell = useShell()
   if (shell.locale.options.length < 2)
     return null
@@ -723,11 +730,11 @@ export function ShellAccountMenu({
   )
 }
 
-export function ShellNavLink({
+function ShellNavLink({
   item,
   surface = 'sidebar',
 }: {
-  item: LumiAdminMenuItem
+  item: AdminMenuPageItem
   surface?: 'sidebar' | 'main'
 }): ReactElement {
   const shell = useShell()
@@ -766,6 +773,84 @@ export function ShellNavLink({
         ? <span data-slot="menu-badge" data-tone={badge.tone ?? 'neutral'}>{badge.label}</span>
         : null}
     </Link>
+  )
+}
+
+/** A menu entry that leaves the Admin: a plain anchor, in a new browser tab unless the entry says `_self`. */
+function ShellNavAnchor({
+  item,
+  surface,
+}: {
+  item: AdminMenuLinkItem
+  surface: 'sidebar' | 'main'
+}): ReactElement {
+  const text = useShellText()
+  const external = item.target !== '_self'
+  return (
+    <a
+      href={item.href}
+      target={external ? '_blank' : undefined}
+      rel={external ? 'noopener noreferrer' : undefined}
+      data-testid={`nav-${item.name}`}
+      className={cx(
+        'lumi-shell-nav-link flex h-8 items-center gap-2.5 rounded-lg px-2.5 text-body transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        surface === 'main'
+          ? 'text-foreground hover:bg-accent hover:text-accent-foreground'
+          : 'text-[color:var(--lumi-fg-secondary)] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
+      )}
+    >
+      <ShellIcon name={item.icon} className="size-4 shrink-0 text-[color:var(--lumi-fg-secondary)]" />
+      <span className="min-w-0 flex-1 truncate">{text(item.label)}</span>
+    </a>
+  )
+}
+
+function ShellMenuEntry({
+  item,
+  surface,
+}: {
+  item: LumiAdminMenuItem
+  surface: 'sidebar' | 'main'
+}): ReactElement {
+  const text = useShellText()
+  const contentId = useId()
+  const [expanded, setExpanded] = useState(true)
+  if (item.type === 'link')
+    return <ShellNavAnchor item={item} surface={surface} />
+  if (item.type !== 'directory')
+    return <ShellNavLink item={item} surface={surface} />
+
+  return (
+    <div className="space-y-0.5">
+      <button
+        type="button"
+        data-testid={`nav-${item.name}`}
+        aria-controls={contentId}
+        aria-expanded={expanded}
+        className={cx(
+          'flex h-8 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-body text-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          surface === 'sidebar'
+          && 'text-[color:var(--lumi-fg-secondary)] hover:bg-sidebar-accent hover:text-sidebar-foreground',
+        )}
+        onClick={() => setExpanded(value => !value)}
+      >
+        <ShellIcon name={item.icon ?? 'folder'} className="size-4 shrink-0" />
+        <span className="min-w-0 flex-1 truncate">{text(item.label)}</span>
+        <ShellChrome
+          name={expanded ? 'chevron-down' : 'chevron-right'}
+          className="size-3.5 shrink-0 text-muted-foreground"
+        />
+      </button>
+      <div
+        id={contentId}
+        hidden={!expanded}
+        className="space-y-0.5 ps-3"
+      >
+        {item.children.map(child => (
+          <ShellMenuEntry key={child.name} item={child} surface={surface} />
+        ))}
+      </div>
+    </div>
   )
 }
 
@@ -827,7 +912,7 @@ export function ShellMenuGroup({
         className="space-y-0.5"
       >
         {group.items.map(item => (
-          <ShellNavLink key={item.path} item={item} surface={surface} />
+          <ShellMenuEntry key={item.name} item={item} surface={surface} />
         ))}
       </div>
     </div>
@@ -890,15 +975,16 @@ export function ShellTabs(): ReactElement {
         ref={list}
         data-testid="admin-tabs"
         aria-label={translate('lumi.admin.tabs', undefined, 'Open pages')}
-        className="-mb-px flex h-10 w-fit min-w-0 max-w-full items-stretch gap-4 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="-mb-px flex h-10 w-fit min-w-0 max-w-full items-stretch overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
         {shell.tabs.items.map((tab) => {
           const active = shell.tabs.activeKey === tab.key
           return (
             <div
               key={tab.key}
+              data-current={active || undefined}
               className={cx(
-                'group/tab relative inline-flex shrink-0 items-center gap-1 border-b-2 text-label transition-colors',
+                'lumi-shell-tab group/tab relative inline-flex shrink-0 items-center border-b-2 px-3 text-label transition-colors',
                 active
                   ? 'border-foreground text-foreground'
                   : 'border-transparent text-muted-foreground hover:text-foreground',
@@ -920,8 +1006,9 @@ export function ShellTabs(): ReactElement {
                   : null}
                 <span className="truncate">{tab.label}</span>
               </Link>
-              {/* The close affordance stays visible: a tab strip is a working
-                  set, and hiding the way to shrink it costs a hover to find. */}
+              {/* Close floats over the end of the label on hover or focus; the tab
+                  keeps its width. A resting strip reads as labels only; touch screens
+                  keep it on the current tab. */}
               {tab.closable
                 ? (
                     <button
@@ -932,7 +1019,7 @@ export function ShellTabs(): ReactElement {
                         { label: tab.label },
                         'Close {label}',
                       )}
-                      className="grid size-4.5 place-items-center rounded-sm text-muted-foreground opacity-70 transition-colors hover:bg-accent hover:text-foreground hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="lumi-shell-tab__close grid size-5 place-items-center rounded-sm text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       onClick={() => shell.tabs.close(tab.key)}
                     >
                       <ShellChrome name="x" className="size-3.5" />
@@ -1151,12 +1238,12 @@ export function ShellMobileNavigation(): ReactNode {
           className="mb-4 flex h-10 shrink-0 items-center gap-2 rounded-md border border-border bg-background px-3 focus-within:ring-2 focus-within:ring-ring"
           minWidth={768}
         />
-        <nav className="flex-1 space-y-4 overflow-y-auto">
+        <LumiScrollArea className="flex-1" viewportAs="nav" contentClassName="space-y-4">
           {groups.map(group => (
             <ShellMenuGroup key={group.name} group={group} />
           ))}
           <ShellNoResults />
-        </nav>
+        </LumiScrollArea>
         {shell.auth.error
           ? (
               <p role="alert" className="mt-2 text-caption text-destructive">
@@ -1206,7 +1293,7 @@ export function ShellModuleEntry({
   const shell = useShell()
   const text = useShellText()
   const active = shell.active.module?.name === module.name
-  const first = module.groups[0]?.items[0]
+  const first = flattenAdminMenuPages(module.groups[0]?.items ?? [])[0]
   return (
     <Link
       to={first?.path ?? '/'}
@@ -1335,13 +1422,15 @@ export function ShellMain({ children }: { children: ReactNode }): ReactElement {
   const main = useRef<HTMLElement>(null)
   useHashTarget(main)
   return (
-    <main
-      ref={main}
-      data-lumi-shell-main
-      tabIndex={0}
-      className="min-h-0 min-w-0 flex-1 overflow-auto bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+    <LumiScrollArea
+      orientation="both"
+      className="min-h-0 min-w-0 flex-1 bg-background"
+      viewportAs="main"
+      viewportRef={main as Ref<HTMLDivElement>}
+      viewportProps={{ 'tabIndex': 0, 'data-lumi-shell-main': '' }}
+      contentClassName="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
     >
       {children}
-    </main>
+    </LumiScrollArea>
   )
 }

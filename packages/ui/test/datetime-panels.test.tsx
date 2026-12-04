@@ -74,6 +74,14 @@ describe('calendar day states', () => {
 })
 
 describe('date-time and date-range panels', () => {
+  it('writes an ISO instant when a previously empty date-time uses valueFormat iso', async () => {
+    const change = vi.fn()
+    await mount(<LumiDateTimePicker ariaLabel="Expiry" valueFormat="iso" onChange={change} />)
+    await click(document.querySelector('[aria-label="Expiry"]')!)
+    await click(dayButton('2026-11-10'))
+    expect(change).toHaveBeenCalledWith(new Date(2026, 10, 10, 0, 0).toISOString())
+  })
+
   it('heads each time column and sizes it beside the calendar', async () => {
     await mount(<LumiDateTimePicker ariaLabel="Start" defaultValue="2026-11-06T14:35:20" seconds />)
     await click(document.querySelector('[aria-label="Start"]')!)

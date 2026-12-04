@@ -21,6 +21,8 @@ const messageSource = z.union([z.string().min(1), z.record(z.string(), z.string(
 export const adminLoginConfigSchema = z.strictObject({
   /** Product name beside the mark; defaults to the manifest's app title. */
   title: z.string().optional(),
+  /** The mark's image; defaults to the manifest's app logo, then the title's first letter. */
+  logo: z.string().optional(),
   /** Line under the "Welcome back" heading. */
   subtitle: z.string().optional(),
   /** A short label above the headline, such as the product line. */
@@ -170,6 +172,11 @@ export const adminPanelConfigSchema = oneOrMany({
    * `resource` and `id`.
    */
   auditLog: z.string().min(1).optional(),
+  /**
+   * Where dictionaries are read: the resource that lists one dictionary's
+   * entries, with `{code}` in place of its code; `dictionaries/{code}` by default.
+   */
+  dictionaries: z.strictObject({ resource: z.string().includes('{code}') }).optional(),
   /** Counts beside menu items, keyed by route name. */
   menuBadges: z.record(z.string(), z.strictObject({ label: z.union([z.string(), z.number()]), tone: z.enum(['neutral', 'warning']).optional() })).optional(),
   /**

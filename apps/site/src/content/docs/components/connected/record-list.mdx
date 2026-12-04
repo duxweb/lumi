@@ -9,7 +9,7 @@ description: "紧凑的记录行，用于动态流、抽屉或仪表盘侧栏：
 
 | 参数 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
-| `items`（必填） | 记录列表，每项 `{ key, title, description?, meta?, progress? }`。 字段：`key`、`title`、`description?`、`status?`、`value?`、`meta?`、`checked?`、`progress?` | `object[]` |  |
+| `items`（必填） | 记录列表，每项 `{ key, title, description?, meta?, progress? }`。 字段：`key`、`title?`、`titleKey?`、`titleParams?`、`description?`、`status?`、`value?`、`meta?`、`timestamp?`、`checked?`、`progress?` | `object[]` |  |
 | `title` | 列表标题。 | `string` |  |
 | `ariaLabel` | 给读屏软件的名称。没有可见标签时必须填写。 | `string` |  |
 | `loading` | 为 true 时显示加载状态，并暂停交互。 | `boolean` | `false` |

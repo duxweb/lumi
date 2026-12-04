@@ -1,4 +1,5 @@
 import type { AgentChunk } from './stream.js'
+import { record } from '../record.js'
 
 /**
  * The agent message contract shared with Lumi UI's ChatThread. Lumi keeps its
@@ -92,10 +93,6 @@ export function createAgentMergeState(message: AgentChatMessage, clientTool?: (t
   return { message, started: {}, ids: {}, ...(clientTool ? { clientTool } : {}) }
 }
 
-function record(value: unknown): Record<string, unknown> | undefined {
-  return typeof value === 'object' && value !== null && !Array.isArray(value) ? value as Record<string, unknown> : undefined
-}
-
 function replacePart(parts: AgentChatPart[], index: number, next: AgentChatPart): AgentChatPart[] {
   const copy = parts.slice()
   copy[index] = next
@@ -127,6 +124,10 @@ function settle(parts: AgentChatPart[], now: number, state: AgentMergeState, awa
     if (part.type === 'tool-call' && (part.status === 'pending' || part.status === 'running') && !(part.status === 'running' && state.clientTool?.(part.toolName)) && !waiting?.has(part.toolCallId)) {
       changed = true
       return { ...part, status: 'error' as const }
+    }
+    if (!awaiting && part.type === 'approval' && part.status === 'running') {
+      changed = true
+      return { ...part, status: 'failed' as const }
     }
     return part
   })
@@ -275,7 +276,7 @@ export function applyAgentChunk(state: AgentMergeState, chunk: AgentChunk, now =
     case 'file':
       return with_({ parts: [...parts, { type: 'file', url: chunk.url, mediaType: chunk.mediaType }] })
     case 'error':
-      return { ...state, message: { ...message, parts: settle(parts, now, state), status: 'error', errorText: chunk.errorText } }
+      return { ...state, message: { ...message, parts: settle(parts, now, { ...state, clientTool: undefined }), status: 'error', errorText: chunk.errorText } }
     case 'abort':
       return { ...state, finishReason: 'interrupted', message: { ...message, parts: settle(parts, now, state), status: 'done' } }
     case 'finish':

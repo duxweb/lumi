@@ -2,8 +2,8 @@ import type { UseFormReturn } from '@duxweb/lumi'
 import type { ReactElement, ReactNode } from 'react'
 import type { LumiPageHeaderProps } from './LumiPage.js'
 import type { LumiPageState } from './state.js'
+import { useToast } from '@duxweb/lumi'
 import {
-  LumiAlert as Alert,
   LumiButton as Button,
   LumiForm as Form,
   LumiSpinner as Spinner,
@@ -11,6 +11,7 @@ import {
 } from '@duxweb/lumi-ui'
 import { useEffect, useRef, useState } from 'react'
 import { CheckIcon } from '../icons.js'
+import { useAdminDrawerChromeOptional, useAdminDrawerOptional, useInAdminDrawerLayer } from '../routedDrawer.js'
 import { LumiPage, LumiPageHeader } from './LumiPage.js'
 import { useUnsavedChangesGuard } from './useUnsavedChangesGuard.js'
 
@@ -90,6 +91,12 @@ export interface LumiFormPageProps<
   dirtyLabel?: string
   /** Announced once after a successful save, then cleared by the next edit. */
   savedLabel?: string
+  /**
+   * The success toast raised after every save. Failures always raise a danger
+   * toast; `false` keeps the success silent, for a page that confirms the save
+   * in its own way (for example by closing a drawer with its own message).
+   */
+  savedToast?: string | false
   resetLabel?: string
   leaveTitle?: string
   leaveDescription?: string
@@ -130,6 +137,7 @@ export function LumiFormPage<T extends Record<string, any>>(props: LumiFormPageP
     resetLabel = t('lumi.form.reset', 'Reset'),
     leaveTitle = t('lumi.form.leaveTitle', 'Discard unsaved changes?'),
     leaveDescription = t('lumi.form.leaveDescription', 'This page has unsaved changes. Leave the page and discard them?'),
+    savedToast = t('lumi.form.savedToast', 'Saved'),
     onSaved,
     beforeSubmit,
     renderActions,
@@ -144,7 +152,7 @@ export function LumiFormPage<T extends Record<string, any>>(props: LumiFormPageP
   const [saveResult, setSaveResult] = useState<'idle' | 'success' | 'error'>(
     'idle',
   )
-  const [saveError, setSaveError] = useState<string>()
+  const toast = useToast()
   const saving = useRef(false)
 
   useEffect(() => {
@@ -171,11 +179,16 @@ export function LumiFormPage<T extends Record<string, any>>(props: LumiFormPageP
       return
     saving.current = true
     setSaveResult('idle')
-    setSaveError(undefined)
+    // `form.submit` reports its own failures as a toast; only the hooks around it need one here.
+    let reported = false
     try {
       if (beforeSubmit && !(await beforeSubmit()))
         return
+      reported = true
       const result = await form.submit()
+      reported = false
+      if (savedToast !== false)
+        toast.open({ tone: 'success', message: savedToast })
       if (onSaved) {
         await afterCommit()
         await onSaved(result)
@@ -183,11 +196,10 @@ export function LumiFormPage<T extends Record<string, any>>(props: LumiFormPageP
       setSaveResult('success')
     }
     catch (error) {
-      setSaveError(
-        error instanceof Error
-          ? error.message
-          : t('lumi.form.saveFailedReason', 'The changes could not be saved.'),
-      )
+      if (!reported) {
+        const message = error instanceof Error ? error.message.trim() : ''
+        toast.open({ tone: 'danger', message: message || t('lumi.form.saveFailedReason', 'Changes could not be saved') })
+      }
       setSaveResult('error')
     }
     finally {
@@ -197,7 +209,6 @@ export function LumiFormPage<T extends Record<string, any>>(props: LumiFormPageP
   const reset = (): void => {
     form.reset()
     setSaveResult('idle')
-    setSaveError(undefined)
   }
   const saveState: LumiSaveState = form.isSubmitting
     ? 'saving'
@@ -241,12 +252,13 @@ export function LumiFormPage<T extends Record<string, any>>(props: LumiFormPageP
         goto(key)
       }
       else {
-        setSaveError(errors[0]?.message)
+        // The fields show their own errors; the toast says why the step did not advance.
+        toast.open({ tone: 'danger', message: errors[0]?.message ?? t('lumi.form.saveFailedReason', 'Changes could not be saved') })
         setSaveResult('error')
       }
     }
     catch (error) {
-      setSaveError(error instanceof Error ? error.message : String(error))
+      toast.open({ tone: 'danger', message: error instanceof Error ? error.message : String(error) })
       setSaveResult('error')
     }
     finally {
@@ -256,6 +268,40 @@ export function LumiFormPage<T extends Record<string, any>>(props: LumiFormPageP
   }
   const stepped = layout === 'steps' && parts.length > 0
   const tabbed = layout === 'tabs' && parts.length > 0
+
+  // Inside a drawer or modal layer the layer already carries the title and a
+  // footer: the form drops its page header and card, and commits from the footer.
+  const inLayer = useInAdminDrawerLayer() && !stepped && !tabbed && !aside
+  const saveRef = useRef(save)
+  saveRef.current = save
+  // A layer is left with Cancel, not reset: closing it drops the changes anyway.
+  const drawer = useAdminDrawerOptional()
+  const cancelLabel = t('lumi.common.cancel', 'Cancel')
+  useAdminDrawerChromeOptional(inLayer
+    ? {
+        revision: [header.title, header.description, form.isSubmitting, form.isDirty, saveLabel, cancelLabel].join('\u0000'),
+        title: header.title,
+        description: header.description,
+        footerEnd: (
+          <>
+            <Button
+              label={cancelLabel}
+              appearance="outline"
+              disabled={form.isSubmitting}
+              onClick={() => drawer?.close()}
+            />
+            <Button
+              label={saveLabel}
+              loading={form.isSubmitting}
+              disabled={!form.isDirty || form.isSubmitting}
+              onClick={() => {
+                void saveRef.current()
+              }}
+            />
+          </>
+        ),
+      }
+    : null)
 
   // Tabbed forms place actions beside their section navigation. Other forms
   // place them beside the page title. A step form owns its commit in the footer.
@@ -296,15 +342,6 @@ export function LumiFormPage<T extends Record<string, any>>(props: LumiFormPageP
     </>
   )
 
-  const alert = saveState === 'error' && (
-    <div className="lumi-form-page__alert">
-      <Alert
-        tone="danger"
-        title={t('lumi.form.saveFailed', 'Save failed')}
-        message={saveError ?? t('lumi.form.saveFailedReason', 'The changes could not be saved.')}
-      />
-    </div>
-  )
   const lastStep = currentIndex === parts.length - 1
   // The step actions close the form column, so they never run under the aside.
   // Back appears once there is a step behind; the last step commits.
@@ -365,7 +402,6 @@ export function LumiFormPage<T extends Record<string, any>>(props: LumiFormPageP
       ? (
           <div className="lumi-form-page__publish">
             <div className="lumi-form-page__main">
-              {alert}
               {tabbed || stepped ? sectionBody : children}
             </div>
             {aside && (
@@ -377,7 +413,6 @@ export function LumiFormPage<T extends Record<string, any>>(props: LumiFormPageP
         )
       : (
           <div className="lumi-form-page__body">
-            {alert}
             {tabbed || stepped ? sectionBody : children}
           </div>
         )
@@ -435,16 +470,18 @@ export function LumiFormPage<T extends Record<string, any>>(props: LumiFormPageP
 
   return (
     <LumiPage
-      className={`lumi-form-page lumi-form-page--${layout}`}
+      className={`lumi-form-page lumi-form-page--${layout}${inLayer ? ' lumi-form-page--in-layer' : ''}`}
       state={state}
       ariaLabel={header.title}
     >
-      <LumiPageHeader
-        title={header.title}
-        description={header.description}
-        actions={tabbed ? undefined : controls}
-        meta={header.meta}
-      />
+      {!inLayer && (
+        <LumiPageHeader
+          title={header.title}
+          description={header.description}
+          actions={tabbed ? undefined : controls}
+          meta={header.meta}
+        />
+      )}
       {tabbed && (
         <div className="lumi-form-page__page-tabs">
           {tabs}

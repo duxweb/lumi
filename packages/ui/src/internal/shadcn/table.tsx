@@ -1,5 +1,6 @@
 import * as React from 'react'
 
+import { LumiScrollArea } from '../../components/scroll-area.js'
 import { cn } from '../utils.js'
 
 /**
@@ -23,22 +24,35 @@ function useOverflowing(ref: React.RefObject<HTMLDivElement | null>): boolean {
   return overflowing
 }
 
+/**
+ * Set by a host that already scrolls the table (a data grid with its own
+ * scroll box): the table then lays out in place instead of scrolling itself.
+ */
+export const TableScrollOwnedContext = React.createContext(false)
+
 function Table({ className, ...props }: React.ComponentProps<'table'>): React.ReactElement | null {
+  const owned = React.useContext(TableScrollOwnedContext)
   const container = React.useRef<HTMLDivElement>(null)
   const overflowing = useOverflowing(container)
+  const table = (
+    <table
+      data-slot="table"
+      className={cn('w-full caption-bottom text-sm', className)}
+      {...props}
+    />
+  )
+  if (owned)
+    return <div data-slot="table-container" className="relative w-full">{table}</div>
   return (
-    <div
-      ref={container}
-      data-slot="table-container"
-      className="relative w-full overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      {...(overflowing ? { 'tabIndex': 0, 'role': 'region', 'aria-label': props['aria-label'] ?? 'Scrollable table' } : {})}
+    <LumiScrollArea
+      orientation="horizontal"
+      className="w-full"
+      contentClassName="relative w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      viewportRef={container}
+      viewportProps={{ 'data-slot': 'table-container', ...(overflowing ? { 'tabIndex': 0, 'role': 'region', 'aria-label': props['aria-label'] ?? 'Scrollable table' } : {}) }}
     >
-      <table
-        data-slot="table"
-        className={cn('w-full caption-bottom text-sm', className)}
-        {...props}
-      />
-    </div>
+      {table}
+    </LumiScrollArea>
   )
 }
 
@@ -93,7 +107,7 @@ function TableHead({ className, ...props }: React.ComponentProps<'th'>): React.R
     <th
       data-slot="table-head"
       className={cn(
-        'h-control-lg border-y border-border px-3 text-left align-middle font-medium whitespace-nowrap text-muted-foreground first:pl-4 last:pr-4 [&:has([role=checkbox])]:w-px [&:has([role=checkbox])]:pr-0',
+        'h-control-lg border-y border-border px-3 text-left align-middle font-normal whitespace-nowrap text-muted-foreground first:pl-4 last:pr-4 [&:has([role=checkbox])]:w-px [&:has([role=checkbox])]:pr-0',
         className,
       )}
       {...props}

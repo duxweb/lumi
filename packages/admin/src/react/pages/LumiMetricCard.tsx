@@ -1,6 +1,7 @@
 import type { Tone } from '@duxweb/lumi-ui'
 import type { ReactElement } from 'react'
 import { LumiBadge as Badge } from '@duxweb/lumi-ui'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { ShellIcon } from '../components/ShellIcon.js'
 
 export interface LumiMetricCardProps {
@@ -28,7 +29,24 @@ export interface LumiMetricCardProps {
   className?: string
 }
 
-const PLACEHOLDER: readonly number[] = Array.from<number>({ length: 12 }).fill(0)
+const FALLBACK_PLACEHOLDER = 12
+const SPARK_BAR = 10
+const SPARK_GAP = 6
+
+/** Fits a sparkline series to the number of columns the card width can hold. */
+export function fitSparkSeries(series: readonly number[] | undefined, count: number | undefined, placeholder: boolean): readonly number[] | undefined {
+  if (placeholder)
+    return Array.from<number>({ length: count ?? FALLBACK_PLACEHOLDER }).fill(0)
+  if (!(series && series.length > 1))
+    return undefined
+  if (!count)
+    return series
+  if (series.length > count)
+    return series.slice(-count)
+  if (series.length < count)
+    return [...Array.from<number>({ length: count - series.length }).fill(0), ...series]
+  return series
+}
 
 /**
  * At `md` the card has a header — what it is and how it moved — over a hairline,
@@ -39,7 +57,25 @@ export function LumiMetricCard({ label, value, unit, icon, description, change, 
   // A dashboard card without history still draws its row of columns, each at
   // the lowest step, so a row of cards keeps one shape.
   const placeholder = !(series && series.length > 1) && scale === 'md'
-  const bars = series && series.length > 1 ? series : placeholder ? PLACEHOLDER : undefined
+  const sparkRef = useRef<HTMLDivElement>(null)
+  const [fitCount, setFitCount] = useState<number>()
+  useLayoutEffect(() => {
+    const element = sparkRef.current
+    if (scale !== 'md' || !element || typeof ResizeObserver === 'undefined')
+      return
+    const fit = (): void => {
+      const style = getComputedStyle(element)
+      const pad = (Number.parseFloat(style.paddingLeft) || 0) + (Number.parseFloat(style.paddingRight) || 0)
+      const width = element.clientWidth - pad
+      if (width > 0)
+        setFitCount(Math.max(2, Math.floor((width + SPARK_GAP) / (SPARK_BAR + SPARK_GAP))))
+    }
+    fit()
+    const observer = new ResizeObserver(fit)
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [scale])
+  const bars = fitSparkSeries(series, scale === 'md' ? fitCount : undefined, placeholder)
   // Bars are measured from zero, not from the window's own minimum: a series
   // that moved 1% would otherwise draw the same dramatic climb as one that
   // doubled. A zero keeps the shortest bar (a CSS minimum), so it holds its place.
@@ -65,7 +101,7 @@ export function LumiMetricCard({ label, value, unit, icon, description, change, 
         {scale === 'sm' && description && <span className="lumi-metric-card__foot">{description}</span>}
       </div>
       {bars && (
-        <div className="lumi-metric-card__spark" aria-hidden data-placeholder={placeholder || undefined}>
+        <div ref={sparkRef} className="lumi-metric-card__spark" aria-hidden data-placeholder={placeholder || undefined}>
           {bars.map((point, index) => (
             // The series is a fixed-length window; position is the identity.
             <span key={index} className="lumi-metric-card__col" data-last={(index === bars.length - 1 && !placeholder) || undefined}>

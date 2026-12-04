@@ -355,10 +355,8 @@ describe('admin page composition', () => {
     )
     expect(calls.table).toHaveBeenLastCalledWith(
       expect.objectContaining({
-        loading: false,
-        rows: expect.arrayContaining([
-          expect.objectContaining({ name: '', status: '' }),
-        ]),
+        loading: true,
+        rows: [],
       }),
     )
     expect(
@@ -381,10 +379,45 @@ describe('admin page composition', () => {
     expect(empty.container.textContent?.match(/No results/g)).toHaveLength(1)
     // The grid's own state is the in-table size, one family with Table's empty row.
     expect(empty.container.querySelector('.lumi-data-grid [data-slot="empty"]')?.getAttribute('data-size')).toBe('sm')
+    expect(empty.container.querySelector('.lumi-data-grid [data-slot="empty"]')?.getAttribute('data-surface')).toBe('plain')
     expect(empty.container.textContent).toContain(
-      'Adjust the filters or create a new record.',
+      'Adjust the filters or create a record',
     )
     await empty.cleanup()
+  })
+
+  it('pins the row-action column to the end and passes page pins through', async () => {
+    const mounted = await render(
+      <LumiDataGrid
+        rows={[{ id: 1, name: 'Ada', code: 'A-1' }]}
+        columns={[
+          { field: 'code', label: 'Code', fixed: 'left' },
+          { field: 'name', label: 'Name' },
+          { field: 'actions', kind: 'actions', actions: [{ value: 'view', label: 'View' }] },
+        ]}
+        page={1}
+        pageSize={10}
+        total={1}
+        onPageChange={() => {}}
+      />,
+    )
+    const columns = (calls.table.mock.lastCall?.[0] as { columns: Array<{ field: string, fixed?: string }> }).columns
+    expect(columns.map(column => [column.field, column.fixed])).toEqual([['code', 'left'], ['name', undefined], ['actions', 'right']])
+    await mounted.cleanup()
+
+    const moved = await render(
+      <LumiDataGrid
+        rows={[]}
+        columns={[{ field: 'actions', kind: 'actions', fixed: 'left' }, { field: 'name', label: 'Name' }]}
+        page={1}
+        pageSize={10}
+        total={0}
+        onPageChange={() => {}}
+      />,
+    )
+    const own = (calls.table.mock.lastCall?.[0] as { columns: Array<{ field: string, fixed?: string }> }).columns
+    expect(own.find(column => column.field === 'actions')?.fixed).toBe('left')
+    await moved.cleanup()
   })
 
   it.each(['loading', 'disabled'] as const)(
@@ -468,14 +501,14 @@ describe('admin page composition', () => {
       if (mode === 'loading') {
         expect(
           mounted.container
-            .querySelector('.lumi-data-grid__scroll')
+            .querySelector('.lumi-data-grid__scroll [data-slot="scroll-area-viewport"]')
             ?.getAttribute('aria-hidden'),
         ).toBe('true')
         expect(
           mounted.container
-            .querySelector('.lumi-data-grid__scroll')
-            ?.getAttribute('tabindex'),
-        ).toBeNull()
+            .querySelector<HTMLElement>('.lumi-data-grid__scroll [data-slot="scroll-area-viewport"]')
+            ?.tabIndex,
+        ).toBeLessThan(0)
       }
       expect(
         mounted.container.querySelector<HTMLButtonElement>(
@@ -608,6 +641,14 @@ describe('admin page composition', () => {
     await cards.cleanup()
   })
 
+  it('fits metric card sparklines to the available column count', async () => {
+    const { fitSparkSeries } = await import('../src/react/pages/LumiMetricCard.js')
+    expect(fitSparkSeries([0, 0, 13], undefined, false)).toEqual([0, 0, 13])
+    expect(fitSparkSeries([0, 13], 6, false)).toEqual([0, 0, 0, 0, 0, 13])
+    expect(fitSparkSeries([1, 2, 3, 4, 5], 3, false)).toEqual([3, 4, 5])
+    expect(fitSparkSeries(undefined, 8, true)).toEqual([0, 0, 0, 0, 0, 0, 0, 0])
+  })
+
   it('shapes the row-action column and hides columns from the toolbar menu', async () => {
     const columns = [
       { field: 'name', label: 'Name' },
@@ -636,8 +677,8 @@ describe('admin page composition', () => {
     const shaped = calls.table.mock.lastCall![0].columns.at(-1)
     expect(shaped).toMatchObject({
       field: 'actions',
-      label: '',
-      width: '56px',
+      label: 'Actions',
+      width: '72px',
       align: 'right',
     })
     // The menu offers the data columns only, and never empties the table.
@@ -959,13 +1000,9 @@ describe('admin page composition', () => {
       expect.objectContaining({
         value: 'profile',
         items: [
-          { value: 'profile', label: 'Profile', disabled: undefined },
-          {
-            value: 'notifications',
-            label: 'Notifications',
-            disabled: undefined,
-          },
-          { value: 'security', label: 'Security', disabled: true },
+          expect.objectContaining({ value: 'profile', label: 'Profile', description: 'Update your personal details.', disabled: undefined }),
+          expect.objectContaining({ value: 'notifications', label: 'Notifications', disabled: undefined }),
+          expect.objectContaining({ value: 'security', label: 'Security', disabled: true }),
         ],
       }),
     )

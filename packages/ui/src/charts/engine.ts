@@ -55,31 +55,43 @@ export function mountChart(element: HTMLElement, props: LumiChartProps): () => v
     chart?.release()
     const categorical = props.type === 'donut'
     const points = chartPoints(props.type, props.points)
+    const multiSeries = !categorical && points.some(point => point.series)
     const accent = colors[`chart-${props.color ?? 1}`]!
+    const paletteColors = [1, 2, 3, 4, 5].map(index => colors[`chart-${index}`])
     const axis = { domainLine: { visible: false }, tick: { visible: false }, label: { style: { fill: colors['muted-foreground'], fontSize: 11, fontFamily } } }
+    const tip = {
+      title: { value: (d: { label: string }) => d.label },
+      content: [{ key: multiSeries ? (d: { series?: string }) => d.series ?? props.ariaLabel : props.ariaLabel, value: (d: { value: number }) => formatChartValue(d.value, props) }],
+    }
     const spec = {
       type: categorical ? 'pie' : props.type,
       animation: false,
       background: 'transparent',
       padding: categorical ? 8 : { top: 12, right: 12, bottom: 0, left: 0 },
       data: { id: 'values', values: points },
-      color: categorical ? [1, 2, 3, 4, 5].map(index => colors[`chart-${index}`]) : [colors[`chart-${props.color ?? 1}`]],
+      color: categorical || multiSeries ? paletteColors : [accent],
       ...(categorical
         ? { valueField: 'value', categoryField: 'label', innerRadius: 0.76, outerRadius: 0.94, pie: { style: { cornerRadius: 0, stroke: colors.card, lineWidth: 3 } } }
         : {
             xField: 'label',
             yField: 'value',
+            ...(multiSeries ? { seriesField: 'series' } : {}),
             axes: [
               { ...axis, orient: 'bottom', type: 'band', grid: { visible: false } },
               { ...axis, orient: 'left', type: 'linear', zero: true, grid: { visible: true, style: { stroke: colors.border, lineDash: [3, 3] } }, label: { style: axis.label.style, formatMethod: (value: string | number) => formatChartValue(Number(value), props, true) } },
             ],
-            area: { style: { curveType: 'monotone', fill: { gradient: 'linear', x0: 0, y0: 0, x1: 0, y1: 1, stops: [{ offset: 0, color: fade(accent, 0.24) }, { offset: 1, color: fade(accent, 0) }] } } },
+            area: { style: { curveType: 'monotone', ...(multiSeries ? { fillOpacity: 0.14 } : { fill: { gradient: 'linear', x0: 0, y0: 0, x1: 0, y1: 1, stops: [{ offset: 0, color: fade(accent, 0.24) }, { offset: 1, color: fade(accent, 0) }] } }) } },
             line: { style: { lineWidth: 2, curveType: 'monotone' } },
-            point: { visible: props.type === 'line' || points.length === 1, style: { size: 7, fill: accent, stroke: colors.card, lineWidth: 2 } },
+            point: { visible: props.type === 'line' || points.length === 1, style: { stroke: colors.card, ...(multiSeries ? { size: 5, lineWidth: 1.5 } : { size: 7, fill: accent, lineWidth: 2 }) } },
           }),
       // HTML, not canvas: the tooltip must sit above the donut's centre label and
       // can only frost what is behind it as a real element.
-      tooltip: { renderMode: 'html', className: 'lumi-chart-tooltip', mark: { title: { value: (datum: { label: string }) => datum.label }, content: [{ key: props.ariaLabel, value: (datum: { value: number }) => formatChartValue(datum.value, props) }] }, style: { panel: { padding: { top: 8, bottom: 8, left: 12, right: 12 }, backgroundColor: 'transparent', border: { color: colors.border, width: 1, radius: 8 }, shadow: { x: 0, y: 8, blur: 24, spread: -8, color: 'rgba(0,0,0,0.18)' } }, titleLabel: { fill: colors.foreground, fontSize: 12, fontWeight: 600, fontFamily }, keyLabel: { fill: colors['muted-foreground'], fontSize: 12, fontFamily }, valueLabel: { fill: colors.foreground, fontSize: 12, fontWeight: 600, fontFamily }, shape: { size: 8 } } },
+      tooltip: {
+        renderMode: 'html',
+        className: 'lumi-chart-tooltip',
+        [multiSeries ? 'dimension' : 'mark']: tip,
+        style: { panel: { padding: { top: 8, bottom: 8, left: 12, right: 12 }, backgroundColor: 'transparent', border: { color: colors.border, width: 1, radius: 8 }, shadow: { x: 0, y: 8, blur: 24, spread: -8, color: 'rgba(0,0,0,0.18)' } }, titleLabel: { fill: colors.foreground, fontSize: 12, fontWeight: 600, fontFamily }, keyLabel: { fill: colors['muted-foreground'], fontSize: 12, fontFamily }, valueLabel: { fill: colors.foreground, fontSize: 12, fontWeight: 600, fontFamily }, shape: { size: 8 } },
+      },
     } as ISpec
     // Lumi's observer owns sizing, including canvases recreated for a theme.
     chart = new VChart(spec, { dom: element, autoFit: false, animation: false })

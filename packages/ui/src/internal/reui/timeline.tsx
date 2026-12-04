@@ -10,7 +10,7 @@ export function TimelineItem({ className, ...props }: ComponentProps<'li'>): Rea
 }
 
 export function TimelineIndicator({ className, ...props }: ComponentProps<'span'>): React.ReactElement {
-  return <span aria-hidden className={cn('absolute top-0 -left-6 flex size-4 -translate-x-1/2 items-center justify-center rounded-full border-2 text-[0.625rem] leading-none', className)} data-slot="timeline-indicator" {...props} />
+  return <span aria-hidden className={cn('absolute top-0 -left-6 flex size-4 -translate-x-1/2 items-center justify-center rounded-full border-2 text-xs leading-none', className)} data-slot="timeline-indicator" {...props} />
 }
 
 export function TimelineSeparator({ className, ...props }: ComponentProps<'span'>): React.ReactElement {

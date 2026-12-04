@@ -4,9 +4,11 @@ import { useId } from 'react'
 import { defaultWidgetForField } from '../catalog/types-public.js'
 import { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel } from '../internal/shadcn/field.js'
 import { LumiCascader } from './cascader.js'
-import { LumiCheckbox, LumiCheckboxGroup, LumiInput, LumiMultiSelect, LumiNumberInput, LumiRadioGroup, LumiSelect, LumiSwitch, LumiTagsInput, LumiTextarea, LumiUpload } from './controls.js'
+import { LumiCheckbox, LumiCheckboxGroup, LumiInput, LumiMultiSelect, LumiNumberInput, LumiRadioGroup, LumiSelect, LumiSwitch, LumiTagsInput, LumiTextarea } from './controls.js'
 import { LumiDatePicker, LumiDateRangePicker, LumiDateTimePicker, LumiTimePicker } from './datetime.js'
 import { LumiFieldErrorTip } from './field-error.js'
+import { FieldLabelContext } from './field-placeholder.js'
+import { LumiUpload } from './upload.js'
 
 interface HostProps { 'className'?: string, 'children'?: ReactNode, 'data-testid'?: string }
 
@@ -50,13 +52,16 @@ export function LumiFormField(props: FormFieldProps & HostProps): ReactElement {
   const helpId = help ? `${id}-help` : undefined
   const errorId = error ? `${id}-error` : undefined
   const describedBy = [helpId, errorId].filter(Boolean).join(' ') || undefined
-  const choice = Control === LumiCheckbox || Control === LumiSwitch
+  const choice = Control === LumiCheckbox
+  const toggle = Control === LumiSwitch
   const field = children ?? <Control {...controlProps} id={id} required={required} invalid={Boolean(error) || props.invalid} ariaLabel={props.ariaLabel ?? (typeof label === 'string' ? label : undefined)} aria-describedby={describedBy} />
   const tooltip = errorDisplay === 'tooltip'
-  const control = tooltip ? <LumiFieldErrorTip id={errorId ?? `${id}-error`} message={error} className={choice ? 'w-fit' : undefined}>{field}</LumiFieldErrorTip> : field
+  const control = tooltip ? <LumiFieldErrorTip id={errorId ?? `${id}-error`} message={error} className={choice || toggle ? 'w-fit' : undefined}>{field}</LumiFieldErrorTip> : field
   const inlineError = error && !tooltip && <FieldError id={errorId}>{error}</FieldError>
-  // Choice controls read as a settings row: the copy claims the free space on the
-  // left and pushes the control to the far edge — upstream's FieldContent pattern.
+  const named = typeof label === 'string' && label ? label : undefined
+  // A checkbox reads as a row: the copy on the left, the box at the far edge.
+  // A switch is a field like any other — label above, control below — so a
+  // form keeps one rhythm and a switch beside another field lines up with it.
   if (choice) {
     return (
       <Field className={className} orientation="horizontal" data-invalid={Boolean(error) || props.invalid} data-disabled={props.disabled}>
@@ -82,7 +87,9 @@ export function LumiFormField(props: FormFieldProps & HostProps): ReactElement {
           {required && <span data-slot="required-mark" aria-hidden> *</span>}
         </FieldLabel>
       )}
-      {control}
+      <FieldLabelContext value={named}>
+        {toggle ? <div className="flex min-h-(--lumi-control-md) items-center" data-slot="field-toggle">{control}</div> : control}
+      </FieldLabelContext>
       {help && <FieldDescription id={helpId}>{help}</FieldDescription>}
       {inlineError}
     </Field>

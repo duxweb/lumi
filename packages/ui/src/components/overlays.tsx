@@ -1,7 +1,7 @@
-import type { ReactElement, ReactNode } from 'react'
+import type { ReactElement, ReactNode, RefObject } from 'react'
 import type { DialogProps, DrawerProps } from '../catalog/types-public.js'
 import type { OutlineIconComponent } from '../icons.js'
-import { Children, useEffect, useRef } from 'react'
+import { Children, useLayoutEffect, useRef, useState } from 'react'
 import { CheckCircleIcon, HelpCircleIcon, InfoIcon, LumiIcon, WarningIcon, XIcon } from '../icons.js'
 import { Button } from '../internal/shadcn/button.js'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '../internal/shadcn/dialog.js'
@@ -9,35 +9,11 @@ import { Drawer, DrawerClose, DrawerContent, DrawerDescription, DrawerFooter, Dr
 import { Spinner } from '../internal/shadcn/spinner.js'
 import { cn } from '../internal/utils.js'
 import { useControllableValue } from './control.js'
+import { useRestoreFocus } from './restore-focus.js'
+import { LumiScrollArea } from './scroll-area.js'
 import { useUiText } from './text.js'
 
 interface HostProps { 'className'?: string, 'children'?: ReactNode, 'data-testid'?: string }
-
-function useRestoreFocus(open: boolean): { capture: () => void, restore: (event: Event) => void } {
-  const focusTarget = useRef<HTMLElement | null>(typeof document === 'undefined' ? null : document.activeElement as HTMLElement | null)
-  const wasOpen = useRef(open)
-  useEffect(() => {
-    if (wasOpen.current && !open) {
-      const target = focusTarget.current
-      if (target?.isConnected)
-        queueMicrotask(() => target.focus())
-    }
-    wasOpen.current = open
-  }, [open])
-  return {
-    capture() {
-      if (document.activeElement instanceof HTMLElement && document.activeElement !== document.body)
-        focusTarget.current = document.activeElement
-    },
-    restore(event) {
-      const target = focusTarget.current
-      if (!target?.isConnected)
-        return
-      event.preventDefault()
-      queueMicrotask(() => target.focus())
-    },
-  }
-}
 
 /**
  * Host-side composition slots. Absent from DialogProps / DrawerProps, so a JSON
@@ -48,6 +24,16 @@ interface OverlaySlots {
   footerStart?: ReactNode
   /** Trailing footer controls, replacing the declared confirm/cancel pair. */
   footerEnd?: ReactNode
+}
+
+interface DialogChrome {
+  /**
+   * `headless` keeps the modal — focus trap, Escape, outside click, restore
+   * focus, and the title and description as its accessible name — but draws
+   * no visible header, close button, scrolling band or footer, so the body
+   * brings its own.
+   */
+  chrome?: 'default' | 'headless'
 }
 
 type DialogTone = NonNullable<DialogProps['tone']>
@@ -77,10 +63,119 @@ function ConfirmMedia({ tone, icon, question }: { tone: DialogTone | undefined, 
   )
 }
 
-export function LumiDialog(props: DialogProps & OverlaySlots & HostProps): ReactElement {
-  const { open, defaultOpen, onOpenChange, title, description, size, tone, icon, confirmText, cancelText, loading, onConfirm, onCancel, footerStart, footerEnd, children, className } = props
+type DialogAutoFocus = (event: Event) => void
+
+function dialogFocusCandidates(body: HTMLElement): HTMLElement[] {
+  return Array.from(body.querySelectorAll<HTMLElement>('*')).filter((element) => {
+    if (element.tabIndex < 0 || element.matches(':disabled, input[type="hidden"]') || element.closest('[hidden], [inert], [aria-hidden="true"], [aria-disabled="true"]'))
+      return false
+    for (let ancestor: HTMLElement | null = element; ancestor; ancestor = ancestor.parentElement) {
+      const style = getComputedStyle(ancestor)
+      if (style.display === 'none' || style.visibility === 'hidden' || style.visibility === 'collapse')
+        return false
+      if (ancestor === body)
+        break
+    }
+    return true
+  })
+}
+
+function DialogBody({ open, autoFocusRef, children }: { open: boolean, autoFocusRef: RefObject<DialogAutoFocus | null>, children: ReactNode }): ReactElement {
+  const viewportRef = useRef<HTMLDivElement>(null)
+  const [textOnly, setTextOnly] = useState(true)
+  useLayoutEffect(() => {
+    const viewport = viewportRef.current
+    const content = viewport?.closest<HTMLElement>('[data-slot="dialog-content"]')
+    if (!open || !viewport || !content)
+      return
+    const owner = viewport.ownerDocument
+    let waitingForField = false
+    const stopWaiting = (): void => {
+      waitingForField = false
+    }
+    const handleFocus = (event: FocusEvent): void => {
+      if (event.target === viewport || event.target === content)
+        return
+      if (event.target instanceof Node && content.contains(event.target)) {
+        stopWaiting()
+      }
+      else {
+        queueMicrotask(() => {
+          if (owner.activeElement !== viewport && owner.activeElement !== content)
+            stopWaiting()
+        })
+      }
+    }
+    const refresh = (): void => {
+      const candidates = dialogFocusCandidates(viewport)
+      const hasForm = Boolean(viewport.querySelector('form, [data-slot="field"]'))
+      const passive = !hasForm && candidates.length === 0
+      const tabIndex = passive ? 0 : -1
+      if (viewport.tabIndex !== tabIndex)
+        viewport.tabIndex = tabIndex
+      setTextOnly(passive)
+      if (!waitingForField)
+        return
+      if (owner.activeElement !== viewport && owner.activeElement !== content) {
+        stopWaiting()
+        return
+      }
+      const field = candidates.find(element => element.closest('form, [data-slot="field"]')
+        && !element.matches('[readonly]')
+        && (element.matches('input, select, textarea, [contenteditable]:not([contenteditable="false"]), [role="textbox"], [role="combobox"], [role="checkbox"], [role="radio"], [role="switch"], [role="slider"], [role="spinbutton"], [role="listbox"]') || element.closest('[data-slot="field"]')))
+      if (field) {
+        field.focus()
+        if (owner.activeElement === field)
+          stopWaiting()
+      }
+      else if (hasForm && owner.activeElement === viewport) {
+        content.focus({ preventScroll: true })
+      }
+    }
+    refresh()
+    autoFocusRef.current = (event) => {
+      waitingForField = true
+      if (viewport.querySelector('form, [data-slot="field"]')) {
+        event.preventDefault()
+        content.focus({ preventScroll: true })
+        refresh()
+      }
+    }
+    const observer = new MutationObserver(refresh)
+    observer.observe(viewport, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['disabled', 'hidden', 'inert', 'aria-hidden', 'aria-disabled', 'readonly', 'tabindex', 'type', 'style', 'class', 'role', 'contenteditable'],
+    })
+    owner.addEventListener('focusin', handleFocus)
+    owner.addEventListener('keydown', stopWaiting, true)
+    owner.addEventListener('pointerdown', stopWaiting, true)
+    return () => {
+      autoFocusRef.current = null
+      observer.disconnect()
+      owner.removeEventListener('focusin', handleFocus)
+      owner.removeEventListener('keydown', stopWaiting, true)
+      owner.removeEventListener('pointerdown', stopWaiting, true)
+    }
+  }, [open, autoFocusRef])
+  return (
+    <LumiScrollArea
+      className="lumi-overlay-body-box"
+      viewportRef={viewportRef}
+      viewportProps={{ 'tabIndex': textOnly ? 0 : -1, 'data-slot': 'lumi-overlay-body' }}
+      contentStyle={{ boxShadow: textOnly ? undefined : 'none' }}
+    >
+      {children}
+    </LumiScrollArea>
+  )
+}
+
+export function LumiDialog(props: DialogProps & OverlaySlots & DialogChrome & HostProps): ReactElement {
+  const { chrome, open, defaultOpen, onOpenChange, title, description, size, tone, icon, confirmText, cancelText, loading, onConfirm, onCancel, footerStart, footerEnd, children, className } = props
   const [currentOpen, setCurrentOpen] = useControllableValue(open, defaultOpen ?? false, onOpenChange)
   const focus = useRestoreFocus(currentOpen)
+  const bodyAutoFocus = useRef<DialogAutoFocus | null>(null)
   // Every way out but the confirm button is a cancel: the Cancel button, the
   // close icon, Escape, a click outside. None of them works while the confirm
   // is still running. `open` is written first, so a `cancel` handler reads it closed.
@@ -97,6 +192,27 @@ export function LumiDialog(props: DialogProps & OverlaySlots & HostProps): React
       close()
   }
   const hasBody = Children.toArray(children).length > 0
+  if (chrome === 'headless') {
+    return (
+      <Dialog open={currentOpen} onOpenChange={change}>
+        <DialogContent
+          className={className}
+          data-size={size ?? 'md'}
+          data-chrome="headless"
+          data-testid={props['data-testid']}
+          showCloseButton={false}
+          onOpenAutoFocus={focus.capture}
+          onCloseAutoFocus={focus.restore}
+        >
+          <DialogHeader className="sr-only">
+            <DialogTitle>{title}</DialogTitle>
+            {description && <DialogDescription>{description}</DialogDescription>}
+          </DialogHeader>
+          <div className="lumi-dialog-headless" data-slot="dialog-headless">{children}</div>
+        </DialogContent>
+      </Dialog>
+    )
+  }
   // Without a body the dialog is a confirmation: one compact block whose own
   // buttons are the way out, so it drops the scrolling band and the close icon.
   const confirm = !hasBody && Boolean(confirmText || cancelText || footerEnd)
@@ -110,11 +226,15 @@ export function LumiDialog(props: DialogProps & OverlaySlots & HostProps): React
     <Dialog open={currentOpen} onOpenChange={change}>
       <DialogContent
         className={className}
+        data-testid={props['data-testid']}
         data-size={size ?? (confirm ? undefined : 'md')}
         data-layout={confirm ? 'confirm' : undefined}
         data-tone={tone}
         showCloseButton={!confirm}
-        onOpenAutoFocus={focus.capture}
+        onOpenAutoFocus={(event) => {
+          focus.capture()
+          bodyAutoFocus.current?.(event)
+        }}
         onCloseAutoFocus={focus.restore}
       >
         <DialogHeader>
@@ -130,8 +250,7 @@ export function LumiDialog(props: DialogProps & OverlaySlots & HostProps): React
         </DialogHeader>
         {/* Three bands: the header names it, the body scrolls, the footer keeps
             the commit in reach however long the body runs. */}
-        {/* The body scrolls on its own, so it must be reachable by keyboard. */}
-        {hasBody && <div tabIndex={0} className="overflow-y-auto outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset" data-slot="lumi-overlay-body">{children}</div>}
+        {hasBody && <DialogBody open={currentOpen} autoFocusRef={bodyAutoFocus}>{children}</DialogBody>}
         {(confirmText || cancelText || footerStart || footerEnd) && (
           <DialogFooter>
             {footerStart && <div className="mr-auto flex items-center gap-2">{footerStart}</div>}
@@ -167,7 +286,7 @@ export function LumiDrawer(props: DrawerProps & OverlaySlots & HostProps): React
           {description && <DrawerDescription>{description}</DrawerDescription>}
         </DrawerHeader>
         {/* The body scrolls on its own, so it must be reachable by keyboard. */}
-        <div tabIndex={0} className="min-h-0 flex-1 overflow-y-auto p-4 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset" data-slot="lumi-overlay-body">{children}</div>
+        <LumiScrollArea className="lumi-overlay-body-box flex-1" viewportProps={{ 'tabIndex': 0, 'data-slot': 'lumi-overlay-body' }} contentClassName="focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">{children}</LumiScrollArea>
         {/* The commit keeps the trailing edge whether or not footerStart is showing. */}
         {(footerStart || footerEnd) && (
           <DrawerFooter className="flex-row items-center justify-end">

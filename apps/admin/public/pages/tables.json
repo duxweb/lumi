@@ -569,6 +569,8 @@
       },
       "children": [
         "table-kinds",
+        "table-fixed-example",
+        "table-tree-example",
         "card-3",
         "card-7",
         "card-12",
@@ -681,6 +683,358 @@
         "variant": "caption"
       },
       "children": []
+    },
+    "table-fixed": {
+      "type": "Table",
+      "props": {
+        "rowKey": "id",
+        "selectable": true,
+        "selectedKeys": {
+          "$bindState": "/fixed/keys"
+        },
+        "columns": [
+          {
+            "field": "order",
+            "label": {
+              "$t": "Order"
+            },
+            "width": "120px",
+            "kind": "code",
+            "fixed": "left"
+          },
+          {
+            "field": "customer",
+            "label": {
+              "$t": "Customer"
+            },
+            "width": "200px",
+            "kind": "entity",
+            "descriptionField": "email",
+            "initials": true
+          },
+          {
+            "field": "status",
+            "label": {
+              "$t": "Status"
+            },
+            "width": "120px",
+            "kind": "badge",
+            "valueMap": {
+              "paid": {
+                "$t": "Paid"
+              },
+              "pending": {
+                "$t": "Pending"
+              },
+              "refunded": {
+                "$t": "Refunded"
+              }
+            },
+            "toneMap": {
+              "paid": "success",
+              "pending": "warning",
+              "refunded": "neutral"
+            }
+          },
+          {
+            "field": "channel",
+            "label": {
+              "$t": "Channel"
+            },
+            "width": "140px"
+          },
+          {
+            "field": "region",
+            "label": {
+              "$t": "Region"
+            },
+            "width": "140px"
+          },
+          {
+            "field": "warehouse",
+            "label": {
+              "$t": "Warehouse"
+            },
+            "width": "160px"
+          },
+          {
+            "field": "carrier",
+            "label": {
+              "$t": "Carrier"
+            },
+            "width": "140px"
+          },
+          {
+            "field": "createdAt",
+            "label": {
+              "$t": "Created"
+            },
+            "width": "120px",
+            "kind": "date"
+          },
+          {
+            "field": "amount",
+            "label": {
+              "$t": "Amount"
+            },
+            "width": "120px",
+            "kind": "currency",
+            "currency": "USD",
+            "align": "right",
+            "fixed": "right"
+          },
+          {
+            "field": "actions",
+            "kind": "actions",
+            "fixed": "right",
+            "actions": [
+              {
+                "value": "view",
+                "label": {
+                  "$t": "View"
+                }
+              },
+              {
+                "value": "refund",
+                "label": {
+                  "$t": "Refund"
+                },
+                "tone": "danger"
+              }
+            ]
+          }
+        ],
+        "rows": [
+          {
+            "id": 1,
+            "order": "SO-10421",
+            "customer": "Mia Chen",
+            "email": "mia@example.com",
+            "status": "paid",
+            "channel": "Online store",
+            "region": "East",
+            "warehouse": "Shanghai North",
+            "carrier": "SF Express",
+            "createdAt": "2026-11-18",
+            "amount": 1280
+          },
+          {
+            "id": 2,
+            "order": "SO-10422",
+            "customer": "Leo Park",
+            "email": "leo@example.com",
+            "status": "pending",
+            "channel": "Marketplace",
+            "region": "South",
+            "warehouse": "Shenzhen Port",
+            "carrier": "JD Logistics",
+            "createdAt": "2026-11-19",
+            "amount": 356.5
+          },
+          {
+            "id": 3,
+            "order": "SO-10423",
+            "customer": "Ava Lin",
+            "email": "ava@example.com",
+            "status": "refunded",
+            "channel": "Retail",
+            "region": "North",
+            "warehouse": "Beijing Daxing",
+            "carrier": "EMS",
+            "createdAt": "2026-11-20",
+            "amount": 89
+          },
+          {
+            "id": 4,
+            "order": "SO-10424",
+            "customer": "Noah Wu",
+            "email": "noah@example.com",
+            "status": "paid",
+            "channel": "Online store",
+            "region": "West",
+            "warehouse": "Chengdu Hub",
+            "carrier": "SF Express",
+            "createdAt": "2026-11-21",
+            "amount": 2140
+          }
+        ],
+        "total": 4,
+        "totals": [
+          {
+            "label": {
+              "$t": "Total"
+            },
+            "value": "$3,865.50",
+            "emphasis": true
+          }
+        ],
+        "activeAction": {
+          "$bindState": "/fixed/action"
+        }
+      },
+      "children": [],
+      "on": {
+        "rowAction": {
+          "action": "toast",
+          "params": {
+            "message": {
+              "$t": "Row action: {value}",
+              "params": {
+                "value": {
+                  "$state": "/fixed/action"
+                }
+              }
+            },
+            "tone": "info"
+          }
+        }
+      }
+    },
+    "table-fixed-example": {
+      "type": "Example",
+      "props": {
+        "id": "fixed-columns",
+        "title": {
+          "$t": "Fixed columns"
+        },
+        "description": {
+          "$t": "Order stays at the start, amount and actions at the end; scroll sideways and a divider marks a pinned group while columns pass under it"
+        }
+      },
+      "children": [
+        "table-fixed"
+      ]
+    },
+    "table-tree-example": {
+      "type": "Example",
+      "props": {
+        "id": "tree-rows",
+        "title": {
+          "$t": "Tree rows"
+        },
+        "description": {
+          "$t": "Rows with children open from the first column; lines join each level and selection reaches every row"
+        }
+      },
+      "children": [
+        "table-tree"
+      ]
+    },
+    "table-tree": {
+      "type": "Table",
+      "props": {
+        "rowKey": "id",
+        "tree": true,
+        "defaultExpandDepth": 1,
+        "selectable": true,
+        "selectedKeys": {
+          "$bindState": "/tree/keys"
+        },
+        "columns": [
+          {
+            "field": "name",
+            "label": {
+              "$t": "Department"
+            }
+          },
+          {
+            "field": "lead",
+            "label": {
+              "$t": "Lead"
+            }
+          },
+          {
+            "field": "people",
+            "label": {
+              "$t": "People"
+            },
+            "align": "right"
+          }
+        ],
+        "rows": [
+          {
+            "id": 1,
+            "name": "Head office",
+            "lead": "Lin Wei",
+            "people": 128,
+            "children": [
+              {
+                "id": 2,
+                "name": "Engineering",
+                "lead": "Zhou Min",
+                "people": 64,
+                "children": [
+                  {
+                    "id": 5,
+                    "name": "Platform",
+                    "lead": "Chen Yu",
+                    "people": 22
+                  },
+                  {
+                    "id": 6,
+                    "name": "Mobile",
+                    "lead": "Xu Jie",
+                    "people": 18
+                  },
+                  {
+                    "id": 7,
+                    "name": "Quality",
+                    "lead": "He Lan",
+                    "people": 9
+                  }
+                ]
+              },
+              {
+                "id": 3,
+                "name": "Operations",
+                "lead": "Sun Hao",
+                "people": 31,
+                "children": [
+                  {
+                    "id": 8,
+                    "name": "Support",
+                    "lead": "Ma Rui",
+                    "people": 17
+                  }
+                ]
+              },
+              {
+                "id": 4,
+                "name": "Finance",
+                "lead": "Gao Ning",
+                "people": 12
+              }
+            ]
+          },
+          {
+            "id": 9,
+            "name": "East branch",
+            "lead": "Tang Yi",
+            "people": 46,
+            "children": [
+              {
+                "id": 10,
+                "name": "Sales",
+                "lead": "Luo Fan",
+                "people": 30
+              },
+              {
+                "id": 11,
+                "name": "Delivery",
+                "lead": "Wu Qing",
+                "people": 16
+              }
+            ]
+          },
+          {
+            "id": 12,
+            "name": "Research lab",
+            "lead": "Qian Mo",
+            "people": 8
+          }
+        ]
+      },
+      "children": []
     }
   },
   "state": {
@@ -695,6 +1049,10 @@
     },
     "tableFilters": {
       "status": "paid"
+    },
+    "fixed": {
+      "keys": [],
+      "action": null
     }
   }
 }

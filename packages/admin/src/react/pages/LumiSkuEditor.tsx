@@ -254,7 +254,7 @@ export function LumiSkuEditor(props: LumiSkuEditorProps): ReactElement {
                   const label = Object.values(variant.options ?? {}).join(' / ')
                   return (
                     <LumiRepeaterRow key={variant.key} index={index}>
-                      {optionNames.map(option => <span key={option} data-slot="sku-option">{variant.options?.[option] ?? '—'}</span>)}
+                      {optionNames.map(option => <span key={option} data-slot="sku-option">{variant.options?.[option] ?? '-'}</span>)}
                       {columns.map(column => (
                         <Fragment key={column.key}>
                           {control(column, variant[column.key], next => patchVariant(index, column.key, next), `${label} ${column.label}`)}

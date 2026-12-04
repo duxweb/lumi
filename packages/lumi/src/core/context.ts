@@ -55,6 +55,17 @@ export interface LumiConfig {
   /** Agent chat requests: the default endpoint, the data source and extra headers. */
   agent?: AgentConfig
   validator?: Validator
+  /** Where dictionary options are read; see `dictionarySourceSchema`. */
+  dictionaries?: DictionaryConfig
+}
+
+export interface DictionaryConfig {
+  /**
+   * The resource that lists one dictionary's entries as `{ value, label,
+   * tone, disabled }` rows, with `{code}` in place of its code;
+   * `dictionaries/{code}` by default.
+   */
+  resource?: string
 }
 
 export interface AgentConfig {

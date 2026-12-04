@@ -445,4 +445,34 @@ describe('client tools that take time', () => {
     expect(requests).toHaveLength(1)
     expect(session.getSnapshot().messages[1]!.parts[0]).toMatchObject({ type: 'tool-call', status: 'error' })
   })
+
+  it('settles running tool calls when resuming an approval fails with a transport error', async () => {
+    let calls = 0
+    const first: AgentChunk[] = [
+      { type: 'start', messageId: 'm1' },
+      { type: 'tool-input-available', toolCallId: 'c1', toolName: 'admin.api.write', input: { method: 'PUT', path: '/api/admin/ai/assistants/1' } },
+      { type: 'tool-approval-request', approvalId: 'a1', toolCallId: 'c1' },
+      { type: 'finish', finishReason: 'tool-calls' },
+    ]
+    const session = createAgentSession({
+      transport: {
+        async send() {
+          calls += 1
+          if (calls === 1) {
+            return (async function* () {
+              yield* first
+            })()
+          }
+          throw new AgentRequestError(500, 'failed to load from checkpoint: unexpected EOF')
+        },
+      },
+    })
+    await session.send({ text: 'Update prompt' })
+    expect(session.getSnapshot().messages[1]!.parts[0]).toMatchObject({ type: 'tool-call', status: 'running' })
+    await session.approve('a1', true)
+    const snap = session.getSnapshot()
+    expect(snap.status).toBe('error')
+    expect(snap.messages[1]).toMatchObject({ status: 'error', errorText: 'failed to load from checkpoint: unexpected EOF' })
+    expect(snap.messages[1]!.parts[0]).toMatchObject({ type: 'tool-call', status: 'error' })
+  })
 })

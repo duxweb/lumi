@@ -94,7 +94,7 @@ description: "基于绑定数组的可重复行（订单明细、联系人），
 | --- | --- | --- | --- |
 | `value` | 行数组，每行一个对象。配合元素级 `repeat` 渲染行，单元格用 `$bindItem` 绑定。写成 `{ "$bindState": "/路径" }` 即与页面状态双向绑定。 | `object[]` | `[]` |
 | `layout` | `table` 表格内联单元格，`card` 每行一张卡片。 | `"table" \| "card"` | `"table"` |
-| `columns`（必填） | 列定义，每项 `{ key, label, width?, align?, required?, span?, compute?, precision?, prefix?, suffix?, errorDisplay? }`。`RepeaterRow` 的子元素按顺序对应没有 `compute` 的列；`compute: { op: "product" \| "sum", fields }` 由其他字段计算。 字段：`key`、`label`、`width?`、`align?`、`required?`、`span?`、`compute?`、`precision?`、`prefix?`、`suffix?`、`errorDisplay?` | `object[]` |  |
+| `columns`（必填） | 列定义，每项 `{ key, label, width?, align?, required?, span?, compute?, precision?, prefix?, suffix?, errorDisplay?, fixed? }`。`RepeaterRow` 的子元素按顺序对应没有 `compute` 的列；`compute: { op: "product" \| "sum", fields }` 由其他字段计算。表格布局下 `fixed: "left" \| "right"` 在横向滚动时把列固定在左侧或右侧（固定列分别排在其他列之前、之后）；行操作列始终固定在末尾，表头放添加按钮。 字段：`key`、`label`、`width?`、`align?`、`required?`、`span?`、`compute?`、`precision?`、`prefix?`、`suffix?`、`errorDisplay?`、`fixed?` | `object[]` |  |
 | `summary` | 合计行，每项 `{ key, op }`，`op` 为 `sum`、`avg`、`min`、`max` 或 `count`。 字段：`key`、`op` | `object[]` |  |
 | `summaryLabel` | 合计行第一格的文字。 | `string` | `"合计"` |
 | `min` | 最少保留几行，到达时不能再删除。 | `integer` | `0` |
@@ -105,7 +105,7 @@ description: "基于绑定数组的可重复行（订单明细、联系人），
 | `addable` | 显示“添加一行”按钮。 | `boolean` | `true` |
 | `removable` | 每行显示删除按钮。 | `boolean` | `true` |
 | `duplicable` | 每行显示复制按钮。 | `boolean` | `true` |
-| `addLabel` | 添加按钮的文字。 | `string` |  |
+| `addLabel` | 添加按钮的文字；表格布局中是操作列表头图标按钮的提示和无障碍名称。 | `string` |  |
 | `rowLabel` | 卡片布局的行标题，`{index}` 替换为从 1 开始的行号。 | `string` |  |
 | `emptyText` | 没有行时显示的文字。 | `string` |  |
 | `errors` | 字段错误，键是 `name.行号.字段`（如 `items.2.qty`），通常绑定 submitForm 的 `fieldErrors`。排序、删除时错误随行移动，编辑单元格后对应错误清除。 | `object` |  |

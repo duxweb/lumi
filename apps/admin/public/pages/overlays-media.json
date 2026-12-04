@@ -1489,6 +1489,560 @@
         "lb"
       ]
     },
+    "lb-file-photo-icon": {
+      "type": "Icon",
+      "props": {
+        "name": "image-01",
+        "tone": "muted"
+      },
+      "children": []
+    },
+    "lb-file-photo-name": {
+      "type": "Text",
+      "props": {
+        "text": "Dunes at dawn.svg"
+      },
+      "children": []
+    },
+    "lb-file-photo-meta": {
+      "type": "Text",
+      "props": {
+        "text": {
+          "$t": "Photo · 1600 × 1000"
+        },
+        "variant": "caption"
+      },
+      "children": []
+    },
+    "lb-file-photo-text": {
+      "type": "Stack",
+      "props": {
+        "gap": "none"
+      },
+      "children": [
+        "lb-file-photo-name",
+        "lb-file-photo-meta"
+      ]
+    },
+    "lb-file-photo-info": {
+      "type": "Stack",
+      "props": {
+        "direction": "horizontal",
+        "gap": "md",
+        "align": "center"
+      },
+      "children": [
+        "lb-file-photo-icon",
+        "lb-file-photo-text"
+      ]
+    },
+    "lb-file-photo-preview": {
+      "type": "Button",
+      "props": {
+        "label": {
+          "$t": "Preview"
+        },
+        "icon": "view",
+        "appearance": "ghost",
+        "size": "sm",
+        "aria-label": {
+          "$t": "Preview {name}",
+          "params": {
+            "name": "Dunes at dawn.svg"
+          }
+        }
+      },
+      "children": [],
+      "on": {
+        "press": [
+          {
+            "action": "setState",
+            "params": {
+              "statePath": "/mediaViewer/index",
+              "value": 0
+            }
+          },
+          {
+            "action": "setState",
+            "params": {
+              "statePath": "/mediaViewer/open",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    "lb-file-photo": {
+      "type": "Stack",
+      "props": {
+        "direction": "horizontal",
+        "justify": "between",
+        "align": "center",
+        "gap": "md"
+      },
+      "children": [
+        "lb-file-photo-info",
+        "lb-file-photo-preview"
+      ]
+    },
+    "lb-file-video-icon": {
+      "type": "Icon",
+      "props": {
+        "name": "video-01",
+        "tone": "muted"
+      },
+      "children": []
+    },
+    "lb-file-video-name": {
+      "type": "Text",
+      "props": {
+        "text": "Sunrise over the ridge.mp4"
+      },
+      "children": []
+    },
+    "lb-file-video-meta": {
+      "type": "Text",
+      "props": {
+        "text": {
+          "$t": "Video · 0:04 · 64 KB"
+        },
+        "variant": "caption"
+      },
+      "children": []
+    },
+    "lb-file-video-text": {
+      "type": "Stack",
+      "props": {
+        "gap": "none"
+      },
+      "children": [
+        "lb-file-video-name",
+        "lb-file-video-meta"
+      ]
+    },
+    "lb-file-video-info": {
+      "type": "Stack",
+      "props": {
+        "direction": "horizontal",
+        "gap": "md",
+        "align": "center"
+      },
+      "children": [
+        "lb-file-video-icon",
+        "lb-file-video-text"
+      ]
+    },
+    "lb-file-video-preview": {
+      "type": "Button",
+      "props": {
+        "label": {
+          "$t": "Preview"
+        },
+        "icon": "view",
+        "appearance": "ghost",
+        "size": "sm",
+        "aria-label": {
+          "$t": "Preview {name}",
+          "params": {
+            "name": "Sunrise over the ridge.mp4"
+          }
+        }
+      },
+      "children": [],
+      "on": {
+        "press": [
+          {
+            "action": "setState",
+            "params": {
+              "statePath": "/mediaViewer/index",
+              "value": 1
+            }
+          },
+          {
+            "action": "setState",
+            "params": {
+              "statePath": "/mediaViewer/open",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    "lb-file-video": {
+      "type": "Stack",
+      "props": {
+        "direction": "horizontal",
+        "justify": "between",
+        "align": "center",
+        "gap": "md"
+      },
+      "children": [
+        "lb-file-video-info",
+        "lb-file-video-preview"
+      ]
+    },
+    "lb-file-audio-icon": {
+      "type": "Icon",
+      "props": {
+        "name": "music-note-01",
+        "tone": "muted"
+      },
+      "children": []
+    },
+    "lb-file-audio-name": {
+      "type": "Text",
+      "props": {
+        "text": "Arrival chime.m4a"
+      },
+      "children": []
+    },
+    "lb-file-audio-meta": {
+      "type": "Text",
+      "props": {
+        "text": {
+          "$t": "Audio · 0:02 · 5 KB"
+        },
+        "variant": "caption"
+      },
+      "children": []
+    },
+    "lb-file-audio-text": {
+      "type": "Stack",
+      "props": {
+        "gap": "none"
+      },
+      "children": [
+        "lb-file-audio-name",
+        "lb-file-audio-meta"
+      ]
+    },
+    "lb-file-audio-info": {
+      "type": "Stack",
+      "props": {
+        "direction": "horizontal",
+        "gap": "md",
+        "align": "center"
+      },
+      "children": [
+        "lb-file-audio-icon",
+        "lb-file-audio-text"
+      ]
+    },
+    "lb-file-audio-preview": {
+      "type": "Button",
+      "props": {
+        "label": {
+          "$t": "Preview"
+        },
+        "icon": "view",
+        "appearance": "ghost",
+        "size": "sm",
+        "aria-label": {
+          "$t": "Preview {name}",
+          "params": {
+            "name": "Arrival chime.m4a"
+          }
+        }
+      },
+      "children": [],
+      "on": {
+        "press": [
+          {
+            "action": "setState",
+            "params": {
+              "statePath": "/mediaViewer/index",
+              "value": 2
+            }
+          },
+          {
+            "action": "setState",
+            "params": {
+              "statePath": "/mediaViewer/open",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    "lb-file-audio": {
+      "type": "Stack",
+      "props": {
+        "direction": "horizontal",
+        "justify": "between",
+        "align": "center",
+        "gap": "md"
+      },
+      "children": [
+        "lb-file-audio-info",
+        "lb-file-audio-preview"
+      ]
+    },
+    "lb-file-broken-icon": {
+      "type": "Icon",
+      "props": {
+        "name": "video-01",
+        "tone": "muted"
+      },
+      "children": []
+    },
+    "lb-file-broken-name": {
+      "type": "Text",
+      "props": {
+        "text": "Damaged clip.mp4"
+      },
+      "children": []
+    },
+    "lb-file-broken-meta": {
+      "type": "Text",
+      "props": {
+        "text": {
+          "$t": "Video · upload interrupted"
+        },
+        "variant": "caption"
+      },
+      "children": []
+    },
+    "lb-file-broken-text": {
+      "type": "Stack",
+      "props": {
+        "gap": "none"
+      },
+      "children": [
+        "lb-file-broken-name",
+        "lb-file-broken-meta"
+      ]
+    },
+    "lb-file-broken-info": {
+      "type": "Stack",
+      "props": {
+        "direction": "horizontal",
+        "gap": "md",
+        "align": "center"
+      },
+      "children": [
+        "lb-file-broken-icon",
+        "lb-file-broken-text"
+      ]
+    },
+    "lb-file-broken-preview": {
+      "type": "Button",
+      "props": {
+        "label": {
+          "$t": "Preview"
+        },
+        "icon": "view",
+        "appearance": "ghost",
+        "size": "sm",
+        "aria-label": {
+          "$t": "Preview {name}",
+          "params": {
+            "name": "Damaged clip.mp4"
+          }
+        }
+      },
+      "children": [],
+      "on": {
+        "press": [
+          {
+            "action": "setState",
+            "params": {
+              "statePath": "/mediaViewer/index",
+              "value": 3
+            }
+          },
+          {
+            "action": "setState",
+            "params": {
+              "statePath": "/mediaViewer/open",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    "lb-file-broken": {
+      "type": "Stack",
+      "props": {
+        "direction": "horizontal",
+        "justify": "between",
+        "align": "center",
+        "gap": "md"
+      },
+      "children": [
+        "lb-file-broken-info",
+        "lb-file-broken-preview"
+      ]
+    },
+    "lb-file-sheet-icon": {
+      "type": "Icon",
+      "props": {
+        "name": "xls-01",
+        "tone": "muted"
+      },
+      "children": []
+    },
+    "lb-file-sheet-name": {
+      "type": "Text",
+      "props": {
+        "text": "Q3 report.xlsx"
+      },
+      "children": []
+    },
+    "lb-file-sheet-meta": {
+      "type": "Text",
+      "props": {
+        "text": {
+          "$t": "Spreadsheet · 48 KB"
+        },
+        "variant": "caption"
+      },
+      "children": []
+    },
+    "lb-file-sheet-text": {
+      "type": "Stack",
+      "props": {
+        "gap": "none"
+      },
+      "children": [
+        "lb-file-sheet-name",
+        "lb-file-sheet-meta"
+      ]
+    },
+    "lb-file-sheet-info": {
+      "type": "Stack",
+      "props": {
+        "direction": "horizontal",
+        "gap": "md",
+        "align": "center"
+      },
+      "children": [
+        "lb-file-sheet-icon",
+        "lb-file-sheet-text"
+      ]
+    },
+    "lb-file-sheet-preview": {
+      "type": "Button",
+      "props": {
+        "label": {
+          "$t": "Preview"
+        },
+        "icon": "view",
+        "appearance": "ghost",
+        "size": "sm",
+        "aria-label": {
+          "$t": "Preview {name}",
+          "params": {
+            "name": "Q3 report.xlsx"
+          }
+        }
+      },
+      "children": [],
+      "on": {
+        "press": [
+          {
+            "action": "toast",
+            "params": {
+              "message": {
+                "$t": "Q3 report.xlsx cannot be previewed in the browser. Download it to open it in a spreadsheet app"
+              },
+              "tone": "warning"
+            }
+          }
+        ]
+      }
+    },
+    "lb-file-sheet": {
+      "type": "Stack",
+      "props": {
+        "direction": "horizontal",
+        "justify": "between",
+        "align": "center",
+        "gap": "md"
+      },
+      "children": [
+        "lb-file-sheet-info",
+        "lb-file-sheet-preview"
+      ]
+    },
+    "lb-media": {
+      "type": "Lightbox",
+      "props": {
+        "items": [
+          {
+            "url": "/media/dunes.svg",
+            "alt": {
+              "$t": "Dunes at dawn"
+            },
+            "caption": {
+              "$t": "Photo — zoom with the wheel, a double-click or + and −"
+            }
+          },
+          {
+            "url": "/media/sunrise.mp4",
+            "type": "video",
+            "alt": {
+              "$t": "Sunrise over the ridge"
+            },
+            "caption": {
+              "$t": "Video — plays with the native controls and stops when you move on"
+            }
+          },
+          {
+            "url": "/media/chime.m4a",
+            "type": "audio",
+            "alt": {
+              "$t": "Arrival chime"
+            },
+            "caption": {
+              "$t": "Audio — a three-note chime"
+            }
+          },
+          {
+            "url": "/media/damaged-clip.mp4",
+            "type": "video",
+            "alt": {
+              "$t": "Damaged clip"
+            },
+            "caption": {
+              "$t": "A file the browser cannot play falls back to a download"
+            }
+          }
+        ],
+        "open": {
+          "$bindState": "/mediaViewer/open"
+        },
+        "index": {
+          "$bindState": "/mediaViewer/index"
+        },
+        "download": true
+      },
+      "children": []
+    },
+    "lb-files-label": {
+      "type": "Text",
+      "props": {
+        "text": {
+          "$t": "Attachments: photos, video and audio open in the viewer; other files explain why they cannot"
+        },
+        "variant": "caption"
+      },
+      "children": []
+    },
+    "lb-files": {
+      "type": "Stack",
+      "props": {
+        "gap": "sm"
+      },
+      "children": [
+        "lb-files-label",
+        "lb-file-photo",
+        "lb-file-video",
+        "lb-file-audio",
+        "lb-file-broken",
+        "lb-file-sheet",
+        "lb-media"
+      ]
+    },
     "card-lightbox-body": {
       "type": "Stack",
       "props": {
@@ -1496,6 +2050,7 @@
       },
       "children": [
         "lb-row",
+        "lb-files",
         "lb-keys"
       ]
     },
@@ -1507,7 +2062,7 @@
           "$t": "Lightbox"
         },
         "description": {
-          "$t": "A full-screen viewer with zoom, previous/next, a counter and captions. Open and index are page state"
+          "$t": "A full-screen viewer for photos, video and audio, with zoom, previous/next, a counter and captions. Open and index are page state"
         }
       },
       "children": [
@@ -1990,6 +2545,10 @@
       "status": "unpaid"
     },
     "lightbox": {
+      "open": false,
+      "index": 0
+    },
+    "mediaViewer": {
       "open": false,
       "index": 0
     },

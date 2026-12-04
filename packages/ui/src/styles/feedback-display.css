@@ -29,17 +29,6 @@
   [data-spinner-glyph] { animation-duration: 2.4s; }
 }
 
-/* Tags share the badge tone math: the same per-tone chroma and pinned soft
-   lightness. The soft, solid and outline rules themselves live with the badge
-   rules in style.css, so the two cannot drift apart. */
-[data-slot="tag"][data-tone="neutral"] { --lumi-ui-current-tone: var(--lumi-ui-tone-neutral); --lumi-ui-current-tone-foreground: var(--lumi-ui-tone-neutral-foreground); --lumi-ui-tone-surface-c: 0; --lumi-ui-tone-text-c: 0; }
-[data-slot="tag"][data-tone="primary"] { --lumi-ui-current-tone: var(--lumi-ui-tone-primary); --lumi-ui-current-tone-foreground: var(--lumi-ui-tone-primary-foreground); --lumi-ui-tone-surface-c: 0; --lumi-ui-tone-text-c: 0; }
-[data-slot="tag"][data-tone="success"] { --lumi-ui-current-tone: var(--lumi-ui-tone-success); --lumi-ui-current-tone-foreground: var(--lumi-ui-tone-success-foreground); --lumi-ui-tone-surface-c: 0.030; --lumi-ui-tone-text-c: 0.126; }
-[data-slot="tag"][data-tone="warning"] { --lumi-ui-current-tone: var(--lumi-ui-tone-warning); --lumi-ui-current-tone-foreground: var(--lumi-ui-tone-warning-foreground); --lumi-ui-tone-surface-c: 0.026; --lumi-ui-tone-text-c: 0.115; }
-[data-slot="tag"][data-tone="danger"] { --lumi-ui-current-tone: var(--lumi-ui-tone-danger); --lumi-ui-current-tone-foreground: var(--lumi-ui-tone-danger-foreground); --lumi-ui-tone-surface-c: 0.020; --lumi-ui-tone-text-c: 0.160; }
-[data-slot="tag"][data-tone="info"] { --lumi-ui-current-tone: var(--lumi-ui-tone-info); --lumi-ui-current-tone-foreground: var(--lumi-ui-tone-info-foreground); --lumi-ui-tone-surface-c: 0.022; --lumi-ui-tone-text-c: 0.115; }
-[data-slot="tag"][data-tone="brand"] { --lumi-ui-current-tone: var(--lumi-ui-tone-brand); --lumi-ui-current-tone-foreground: var(--lumi-ui-tone-brand-foreground); --lumi-ui-tone-surface-c: 0.030; --lumi-ui-tone-text-c: 0.160; --lumi-ui-tone-text-l: var(--lumi-ui-tone-brand-text-l); }
-
 /* Calendar event dots fill with the status tones; on a selected day they take the day's text colour. */
 [data-slot="calendar-mark"] { background: var(--lumi-ui-tone-brand); }
 [data-slot="calendar-mark"][data-tone="neutral"] { background: var(--muted-foreground); }

@@ -8,7 +8,9 @@ import { Popover, PopoverAnchor, PopoverContent } from '../internal/shadcn/popov
 import { Spinner } from '../internal/shadcn/spinner.js'
 import { cn } from '../internal/utils.js'
 import { CONTROL_HEIGHT, optionKey, useControllableValue } from './control.js'
+import { useFieldPlaceholder } from './field-placeholder.js'
 import { OptionContent } from './option-content.js'
+import { LumiScrollArea } from './scroll-area.js'
 import { useUiText } from './text.js'
 
 interface HostProps {
@@ -112,7 +114,7 @@ export function SuggestionList({ listId, options, active, query, loading, label,
   }, [active, listId, options])
   return (
     <>
-      <div id={listId} className="lumi-select-options min-h-0 overflow-y-auto overscroll-contain" role="listbox" aria-label={label} aria-busy={loading || undefined}>
+      <LumiScrollArea className="lumi-select-scroll" contentClassName="lumi-select-options overscroll-contain" viewportProps={{ 'id': listId, 'role': 'listbox', 'aria-label': label, 'aria-busy': loading || undefined }}>
         {options.map((option, index) => (
           <div
             key={optionKey(option.value)}
@@ -135,7 +137,7 @@ export function SuggestionList({ listId, options, active, query, loading, label,
             <OptionContent option={option} query={query} />
           </div>
         ))}
-      </div>
+      </LumiScrollArea>
       {loading && options.length === 0 && (
         <div className="lumi-select-empty m-0 flex items-center justify-center text-muted-foreground" role="status">
           <Spinner />
@@ -146,7 +148,8 @@ export function SuggestionList({ listId, options, active, query, loading, label,
   )
 }
 
-export function LumiAutoComplete(props: AutoCompleteProps & HostProps): ReactElement {
+export function LumiAutoComplete(given: AutoCompleteProps & HostProps): ReactElement {
+  const props = useFieldPlaceholder(given, 'enter')
   const { t } = useUiText()
   const { value, defaultValue, onChange, onSearch, onSelect, options: input, loading, clearable, placeholder, size = 'md', appearance = 'outline', name, disabled, readonly, invalid, ariaLabel, className, id, required } = props
   const [text, setText] = useControllableValue(value, defaultValue ?? '', next => onChange?.(String(next)))

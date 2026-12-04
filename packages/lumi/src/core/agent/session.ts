@@ -77,8 +77,8 @@ export interface AgentChatSession {
   /** Resolves false without sending while a reply is under way or the message is empty. */
   send: (input: AgentSendInput) => Promise<boolean>
   stop: () => void
-  /** Asks again for the answer to the last user message. */
-  retry: () => Promise<boolean>
+  /** Asks again for the answer to the last user message, or the turn producing `messageId`. */
+  retry: (messageId?: string) => Promise<boolean>
   /** Rewrites a user message and asks again from there; later messages are dropped. */
   edit: (messageId: string, text: string) => Promise<boolean>
   /** Decides an approval; the reply goes on once nothing in the message waits for the reader. */
@@ -199,9 +199,9 @@ export function createAgentSession(options: AgentChatSessionOptions): AgentChatS
         return true
       deferred = null
       const error = cause instanceof Error ? cause : new Error(String(cause))
-      const message: AgentChatMessage = { ...(merge?.message ?? target), status: 'error', errorText: error.message }
-      merge = merge ? { ...merge, message } : createAgentMergeState(message)
-      commit({ messages: withMessage(message), status: 'error', error: error.message })
+      const base = merge ?? createAgentMergeState(target)
+      merge = applyAgentChunk({ ...base, clientTool: undefined }, { type: 'error', errorText: error.message }, now())
+      commit({ messages: withMessage(merge.message), status: 'error', error: error.message })
       options.onError?.(error)
       return true
     }
@@ -388,10 +388,23 @@ export function createAgentSession(options: AgentChatSessionOptions): AgentChatS
       commit({ messages: withMessage(merge.message), status: 'ready', error: null })
       options.onFinish?.({ sessionId: snapshot.id, message: merge.message, finishReason: 'interrupted' })
     },
-    async retry() {
+    async retry(messageId?: string) {
       if (busy())
         return false
-      const last = snapshot.messages.findLastIndex(message => message.role === 'user')
+      let last = -1
+      if (messageId) {
+        const target = snapshot.messages.findIndex(message => message.id === messageId)
+        if (target > 0) {
+          for (let i = target - 1; i >= 0; i -= 1) {
+            if (snapshot.messages[i]?.role === 'user') {
+              last = i
+              break
+            }
+          }
+        }
+      }
+      if (last === -1)
+        last = snapshot.messages.findLastIndex(message => message.role === 'user')
       if (last === -1)
         return false
       const replaced = snapshot.messages[last + 1]

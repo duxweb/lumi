@@ -661,4 +661,20 @@ describe('useForm callbacks kept from another record', () => {
     expect(mounted.create).not.toHaveBeenCalled()
     expect(mounted.form.values).toEqual({ name: 'Two edited' })
   })
+
+  it('refreshes pristine values when the same record reloads newer server data, without clobbering dirty edits', async () => {
+    const mounted = await mountForm({ id: 1, initialValues: { name: 'Cached' } })
+    expect(mounted.form.values).toEqual({ name: 'Cached' })
+    expect(mounted.form.isDirty).toBe(false)
+
+    await mounted.render({ id: 1, initialValues: { name: 'Updated by agent' } })
+    expect(mounted.form.values).toEqual({ name: 'Updated by agent' })
+    expect(mounted.form.isDirty).toBe(false)
+
+    await act(async () => mounted.form.setValue('name', 'User draft'))
+    expect(mounted.form.isDirty).toBe(true)
+    await mounted.render({ id: 1, initialValues: { name: 'Server later' } })
+    expect(mounted.form.values).toEqual({ name: 'User draft' })
+    expect(mounted.form.isDirty).toBe(true)
+  })
 })

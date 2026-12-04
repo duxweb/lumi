@@ -130,7 +130,21 @@ export function useTreeSource(input: TreeSource, options: { value?: unknown } = 
   const chosenIds = valueIds(options.value)
   const [extraIds, setExtraIds] = useState<ID[]>([])
   const knownRows = new Map<string, Row>()
-  const remember = (rows: readonly Row[] | undefined): void => rows?.forEach(row => knownRows.set(keyOf(row[valueField]), row))
+  const remember = (rows: readonly Row[] | undefined, visited = new Set<unknown>()): void => {
+    if (!rows)
+      return
+    for (const row of rows) {
+      if (visited.has(row))
+        continue
+      visited.add(row)
+      knownRows.set(keyOf(row[valueField]), row)
+      if (source.childrenField) {
+        const children = row[source.childrenField]
+        if (Array.isArray(children) && children.length > 0)
+          remember(children as readonly Row[], visited)
+      }
+    }
+  }
   if (lazy) {
     levels.forEach(level => remember(level.data?.data))
     remember(searchable && needle ? hits.data?.data : undefined)
@@ -254,6 +268,8 @@ export interface ConnectTreeConfig {
   itemsProp?: 'items' | 'options'
   /** Also binds `expandedValue`, emitting `expandedChange` (Tree). */
   expanded?: boolean
+  /** Also binds `moved`, emitting `move` when a node is dragged to a new place (Tree). */
+  move?: boolean
 }
 
 interface BoundTree {
@@ -263,9 +279,10 @@ interface BoundTree {
 }
 
 function useBoundTree({ props, bindings, emit }: BaseComponentProps, config: ConnectTreeConfig): BoundTree {
-  const { checks, source: _source, ...rest } = props as Record<string, unknown> & { checks?: ValidationCheck[], source?: unknown }
+  const { checks, source: _source, moved: _moved, ...rest } = props as Record<string, unknown> & { checks?: ValidationCheck[], source?: unknown, moved?: unknown }
   const [value, setValue] = useBoundProp(props.value, bindings?.value)
   const [expanded, setExpanded] = useBoundProp(props.expandedValue, bindings?.expandedValue)
+  const [, setMoved] = useBoundProp(props.moved, bindings?.moved)
   const checkConfig = useMemo(() => (checks ? { checks } : undefined), [checks])
   const validation = useFieldValidation(bindings?.value ?? '', checkConfig)
   const controlled = bindings?.value !== undefined || props.value !== undefined
@@ -282,6 +299,15 @@ function useBoundTree({ props, bindings, emit }: BaseComponentProps, config: Con
             onExpandedChange: (next: unknown) => {
               setExpanded(next)
               emit('expandedChange')
+            },
+          }
+        : {}),
+      ...(config.move
+        ? {
+            // The bound `moved` holds the move before the page's `move` actions run.
+            onMove: (next: unknown) => {
+              setMoved(next)
+              emit('move')
             },
           }
         : {}),

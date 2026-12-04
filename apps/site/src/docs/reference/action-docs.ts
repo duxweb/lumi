@@ -297,6 +297,7 @@ export const ACTION_PARAM_OVERRIDES: Readonly<Record<string, Readonly<Record<str
   submitForm: {
     id: '有值时更新这条记录，没有时新建。',
     values: '不使用：提交的是 `valuesPath` 里的值。',
+    fields: '只校验并提交这些字段名，用于设置卡片按改动字段局部保存。',
     resultPath: '把保存结果 `{ data }` 写进页面状态的路径。',
   },
   openDrawer: {

@@ -7,6 +7,8 @@ import { defineConfig } from 'vite'
 // used code (the full icon set, the chart engine) stays in lazy chunks.
 // Built after the package so it carries the compiled Admin stylesheet.
 export default defineConfig({
+  // Hosts mount the prebuilt base below their own asset prefix.
+  base: './',
   plugins: [react()],
   // Workspace packages build from source, like the apps; only the compiled
   // UI and Admin stylesheets must exist beforehand.

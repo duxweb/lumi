@@ -1,0 +1,14 @@
+---
+title: "useAccess"
+description: "useAccess React hook 的签名、参数和返回值。"
+---
+
+`can('system.role.delete')` or `can({ resource, action })`: whether the
+reader may, answered at once like `$can` in a page. It is false until the
+access provider has answered, and the component renders again when it has.
+
+```typescript
+useAccess(): (permission: CanTarget | CanParams) => boolean
+```
+
+返回 `(permission: CanTarget | CanParams) => boolean`。

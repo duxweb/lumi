@@ -9,10 +9,15 @@ interface UiTextValue {
   locale: string
 }
 
-const PLACEHOLDER = /\{(\w+)\}/g
+const PLACEHOLDER = /\{([\w.-]+)\}/g
 
 function interpolate(message: string, params?: UiTextParams): string {
-  return params ? message.replace(PLACEHOLDER, (match, name: string) => name in params ? String(params[name]) : match) : message
+  if (!params)
+    return message
+  return message.replace(PLACEHOLDER, (match, name: string) => {
+    const value = params[name]
+    return value === undefined || value === null ? match : String(value)
+  })
 }
 
 const ENGLISH: UiTextValue = {

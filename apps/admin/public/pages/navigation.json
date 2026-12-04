@@ -299,7 +299,7 @@
         "pageSize": {
           "$bindState": "/pages-full/pageSize"
         },
-        "total": 128,
+        "total": 48,
         "showTotal": true,
         "pageSizeOptions": [
           10,
@@ -307,7 +307,16 @@
           50
         ]
       },
-      "children": []
+      "children": [],
+      "on": {
+        "pageSizeChange": {
+          "action": "setState",
+          "params": {
+            "statePath": "/pages-full/page",
+            "value": 1
+          }
+        }
+      }
     },
     "pages-plain": {
       "type": "Pagination",

@@ -29,6 +29,7 @@ export function PasswordInput(props: PasswordInputProps): ReactElement {
         id={props.id}
         data-testid={props.testId}
         type={revealed ? 'text' : 'password'}
+        revealable={false}
         name={props.name ?? 'password'}
         autoComplete={props.autoComplete}
         placeholder={props.placeholder}

@@ -5,7 +5,7 @@ import { QueryClient } from '@tanstack/react-query'
 import { act, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, describe, expect, it } from 'vitest'
-import { LumiProvider, useSelect } from '../../src/react/index'
+import { LumiProvider, useSelect, useTreeSource } from '../../src/react/index'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
@@ -165,6 +165,106 @@ describe('useSelect', () => {
 
     expect(renderCount).toBe(settledRenderCount + 1)
     expect(listCalls.at(-1)?.filters).toContainEqual({ field: 'countryId', operator: 'eq', value: 1 })
+    await act(async () => root.unmount())
+    queryClient.clear()
+  })
+
+  it('flattens nested tree rows when childrenField is configured', async () => {
+    const treeRows = [
+      { id: 1, name: 'Head office', children: [{ id: 2, name: 'Sales', children: [{ id: 3, name: 'Enterprise', children: [] }] }] },
+      { id: 4, name: 'Branch', children: [] },
+    ]
+    const provider: DataProvider = {
+      async getList() {
+        return { data: treeRows, total: 2 }
+      },
+      async getMany() {
+        return { data: [] }
+      },
+      async getOne() {
+        throw new Error('not implemented')
+      },
+      async create() {
+        throw new Error('not implemented')
+      },
+      async update() {
+        throw new Error('not implemented')
+      },
+      async deleteOne() {
+        throw new Error('not implemented')
+      },
+    }
+    let select!: ReturnType<typeof useSelect>
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const context = createLumi({ dataProvider: provider })
+
+    function Probe(): null {
+      select = useSelect({ resource: 'departments', labelField: 'name', valueField: 'id', childrenField: 'children', selected: 3 })
+      return null
+    }
+
+    const root = createRoot(document.createElement('div'))
+    await act(async () => root.render(
+      <LumiProvider context={context} registry={{}} queryClient={queryClient}>
+        <Probe />
+      </LumiProvider>,
+    ))
+    await act(async () => {
+      await expect.poll(() => select.options.map(option => option.label)).toEqual(['Head office', 'Sales', 'Enterprise', 'Branch'])
+    })
+    expect(select.selectedOptions.map(option => option.label)).toEqual(['Enterprise'])
+
+    await act(async () => root.unmount())
+    queryClient.clear()
+  })
+
+  it('indexes nested childrenField rows in useTreeSource without redundant getMany calls', async () => {
+    const manyCalls: GetManyParams[] = []
+    const treeRows = [
+      { id: 1, name: 'Head office', children: [{ id: 2, name: 'Sales', children: [{ id: 3, name: 'Enterprise', children: [] }] }] },
+      { id: 4, name: 'Branch', children: [] },
+    ]
+    const provider: DataProvider = {
+      async getList() {
+        return { data: treeRows, total: 2 }
+      },
+      async getMany(params) {
+        manyCalls.push(params)
+        return { data: [] }
+      },
+      async getOne() {
+        throw new Error('not implemented')
+      },
+      async create() {
+        throw new Error('not implemented')
+      },
+      async update() {
+        throw new Error('not implemented')
+      },
+      async deleteOne() {
+        throw new Error('not implemented')
+      },
+    }
+    let tree!: ReturnType<typeof useTreeSource>
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const context = createLumi({ dataProvider: provider })
+
+    function Probe(): null {
+      tree = useTreeSource({ resource: 'departments', labelField: 'name', valueField: 'id', childrenField: 'children' }, { value: 3 })
+      return null
+    }
+
+    const root = createRoot(document.createElement('div'))
+    await act(async () => root.render(
+      <LumiProvider context={context} registry={{}} queryClient={queryClient}>
+        <Probe />
+      </LumiProvider>,
+    ))
+    await act(async () => {
+      await expect.poll(() => tree.selectedNodes.map(node => node.label)).toEqual(['Enterprise'])
+    })
+    expect(manyCalls).toHaveLength(0)
+
     await act(async () => root.unmount())
     queryClient.clear()
   })

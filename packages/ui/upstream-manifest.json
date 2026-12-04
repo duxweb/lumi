@@ -48,7 +48,7 @@
       "upstreamPath": "apps/v4/registry/new-york-v4/ui/button.tsx",
       "destination": "src/internal/shadcn/button.tsx",
       "upstreamSha256": "cc36af0f8b5019c33cc039fbf03bb952a513072b15b55b53c592b78af3e5f4c4",
-      "localSha256": "216aa5ef27020257d52ca0cc87d76f6b5525dd722ff7124bc17b38a55bb426c1"
+      "localSha256": "0cf7b86d01d75d804a7c1fca5f1999af535475122abf3cb2abe0b2f4737c6fa1"
     },
     {
       "repository": "https://github.com/shadcn-ui/ui",
@@ -204,7 +204,7 @@
       "upstreamPath": "apps/v4/registry/new-york-v4/ui/popover.tsx",
       "destination": "src/internal/shadcn/popover.tsx",
       "upstreamSha256": "31c350309ff5d3034e6ecf1b0eda75ba8855bdbf987fc7ad6d71f0ef07c5a447",
-      "localSha256": "1b606fabb56234d533311ed69e7e049e9507e52223d9026376bdba4ef61c0f9e"
+      "localSha256": "0cd7cf67238f7a9c376b469fe31e1bdc4f8307065752195811a7e098059574c7"
     },
     {
       "repository": "https://github.com/shadcn-ui/ui",
@@ -300,7 +300,7 @@
       "upstreamPath": "apps/v4/registry/new-york-v4/ui/table.tsx",
       "destination": "src/internal/shadcn/table.tsx",
       "upstreamSha256": "20e5a7f224959c6b75802995706a97e9da171f693d4b6b1b436388fcd9df96f3",
-      "localSha256": "a5201d7ac405621b39958f89ee274149450b1368c9d4eb05e01a9f464fceb4f6"
+      "localSha256": "2414247b763dbaf7286048df10066b3f9f08011f9f60b1b2f27009cfc717a08b"
     },
     {
       "repository": "https://github.com/shadcn-ui/ui",
@@ -312,7 +312,7 @@
       "upstreamPath": "apps/v4/registry/new-york-v4/ui/tabs.tsx",
       "destination": "src/internal/shadcn/tabs.tsx",
       "upstreamSha256": "865d0194331b9b2be36723fa79d3575dc83078b4cb941cafee87cb72fc2cff46",
-      "localSha256": "0bd4cf26cca1a47c91b34bedcfdb87a5cf896ea38018b20cb12f6c78f1048aa0"
+      "localSha256": "e09adbb2502e8ed1f0ba4c3db5d2441e1e7691a89a276cc8ddaa925fc1fca159"
     },
     {
       "repository": "https://github.com/shadcn-ui/ui",
@@ -384,7 +384,7 @@
       "upstreamPath": "registry-reui/bases/radix/reui/timeline.tsx",
       "destination": "src/internal/reui/timeline.tsx",
       "upstreamSha256": "d24df14cec3a82f6566db5facc2ba9d468f00ce0420268ad3dbf154b3adfecae",
-      "localSha256": "7be9a1f30fb71a9252afb33d4796d77515815b46a1d2de4251781ba9de8691ac"
+      "localSha256": "e019b6af1e4543dde16ef2b28feb279490114f77cde7c9ccd150d1107e6e2476"
     }
   ]
 }

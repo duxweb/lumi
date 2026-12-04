@@ -5,7 +5,7 @@ import {
   treeNodeSchema,
   uiComponentDefinitions,
 } from '@duxweb/lumi-ui/catalog'
-import { composeDefinitions, dataTargetSchema, lumiActionDefinitions, lumiComponentDefinitions, optionsSourceSchema, queryPropsSchema, treeSourceSchema, uploadRequestSchema } from '@duxweb/lumi/catalog'
+import { choiceSourceSchema, composeDefinitions, dataTargetSchema, dictionarySourceSchema, lumiActionDefinitions, lumiComponentDefinitions, optionsSourceSchema, queryPropsSchema, treeSourceSchema, uploadRequestSchema } from '@duxweb/lumi/catalog'
 import { z } from 'zod'
 import { promptMentionsSchema } from '../config.js'
 
@@ -90,10 +90,16 @@ export const adminComponentDefinitions = {
         z.strictObject({
           value: z.string(),
           label: z.string(),
+          /** An icon before the label in the section list. */
+          icon: z.string().optional(),
           title: z.string().optional(),
           description: z.string().optional(),
           disabled: z.boolean().optional(),
           content: z.string().optional(),
+          /** `rows` for sections built from SettingsForm cards; `content` wraps the section in one card. */
+          layout: z.enum(['content', 'rows']).optional(),
+          /** Hide the section heading when its SettingsForm cards already carry titles. */
+          showHeader: z.boolean().optional(),
         }),
       ),
       value: z.string().optional(),
@@ -110,6 +116,8 @@ export const adminComponentDefinitions = {
       .extend({
         title: z.string(),
         description: z.string().optional(),
+        /** Icon name shown in a tile before the card title. */
+        icon: z.string().optional(),
         id: z.union([z.string(), z.number()]).optional(),
         valuesPath: z.string().startsWith('/'),
         initialValues: z.record(z.string(), z.unknown()).optional(),
@@ -155,7 +163,10 @@ export const adminComponentDefinitions = {
     description: 'Admin filter toolbar. Bind value to query filters.',
   },
   EmptyState: {
-    props: recoverableState.extend({ compact: z.boolean().optional() }),
+    props: recoverableState.extend({
+      compact: z.boolean().optional(),
+      surface: z.enum(['plain', 'dashed', 'card']).optional(),
+    }),
     slots: ['actions'],
     events: [],
     description: 'Accessible recoverable Admin page state.',
@@ -230,10 +241,24 @@ export const adminComponentDefinitions = {
         statePath: z.string().startsWith('/'),
         columns: uiComponentDefinitions.Table.props.shape.columns,
         rowKey: z.string().optional(),
+        /** Rows nest by their `childrenField` array (default `children`); the resource pages the top level and returns each row's sub-rows with it. */
+        tree: uiComponentDefinitions.Table.props.shape.tree,
+        childrenField: uiComponentDefinitions.Table.props.shape.childrenField,
+        defaultExpandDepth: uiComponentDefinitions.Table.props.shape.defaultExpandDepth,
         pageSize: z.number().positive().optional(),
+        /** The sizes offered beside the pager, 10, 20, 50 and 100 by default; `false` leaves the choice out. A new size returns to the first page. */
+        pageSizeOptions: z.union([z.array(z.number().int().positive()).min(1), z.literal(false)]).optional(),
         /** Page, page size and sort in the address query; a string prefixes the parameter names. */
         syncWithLocation: z.union([z.boolean(), z.string()]).optional(),
         filters: queryPropsSchema.shape.filters,
+        /** Named views as tabs over the results; each adds its `filters`. An "All" view leads them. */
+        views: z.array(z.strictObject({ name: z.string(), label: z.string(), filters: queryPropsSchema.shape.filters })).optional(),
+        /** Filter fields kept with the table; their values join the list's filters. A field's `source` loads its options from a resource. */
+        filterFields: uiComponentDefinitions.Filters.props.shape.schema.shape.fields.optional(),
+        /** `inline` sets the filters beside the search box; `panel` puts them behind a Filters toggle. Unset, more than four fields make a panel. */
+        filterLayout: z.enum(['inline', 'panel']).optional(),
+        /** The search box; `false` leaves it out. Its text is sent as the `field` filter, `keyword` by default. */
+        search: z.union([z.boolean(), z.strictObject({ field: z.string().optional(), placeholder: z.string().optional() })]).optional(),
         selectedKeys: z.array(z.union([z.string(), z.number()])).optional(),
         activeRow: z.record(z.string(), z.unknown()).optional(),
         activeAction: z.string().optional(),
@@ -244,7 +269,7 @@ export const adminComponentDefinitions = {
     slots: ['actions', 'toolbar', 'aside', 'rowActions'],
     events: ['rowClick', 'rowAction', 'selectionChange', 'bulkAction'],
     description:
-      'Data-backed Admin list with pagination and sorting in the native page Store. `actions` holds page controls; `toolbar` sits between the header and the results, for a FilterBar whose bound value the `filters` of the list read; `rowActions` works as on Table. With `syncWithLocation` page, page size and sort also live in the address query (`page`, `pageSize`, `sort=field:asc`), so reloads, shared links and back/forward restore them. `bulkActions` show a selection bar over the results; `bulkAction` binds the pressed value to `activeAction` beside the bound `selectedKeys`.',
+      'Data-backed Admin list with pagination and sorting in the native page Store. `actions` holds page controls; `toolbar` sits between the header and the results, for a FilterBar whose bound value the `filters` of the list read; `rowActions` works as on Table. The footer offers `pageSizeOptions`; choosing a size reloads the first page with the same filters. With `syncWithLocation` page, page size and sort also live in the address query (`page`, `pageSize`, `sort=field:asc`), so reloads, shared links and back/forward restore them. `bulkActions` show a selection bar over the results; `bulkAction` binds the pressed value to `activeAction` beside the bound `selectedKeys`. The search box sends its text as the `keyword` filter unless `search` is `false`; `views` are tabs that each add filters, and `filterFields` sit beside the search box, or behind a Filters toggle when there are many or `filterLayout` is `panel`. A `switch` column or an `editable` one saves a changed value with an update of that one field.',
   },
   FormPage: {
     props: dataTargetSchema
@@ -253,15 +278,17 @@ export const adminComponentDefinitions = {
         id: z.union([z.string(), z.number()]).optional(),
         valuesPath: z.string().startsWith('/'),
         initialValues: z.record(z.string(), z.unknown()).optional(),
+        resultPath: z.string().startsWith('/').optional(),
         rules: z.unknown().optional(),
         saveLabel: z.string().optional(),
+        savedToast: z.union([z.string(), z.literal(false)]).optional(),
         layout: z.enum(['centered', 'publish']).optional(),
       })
       .strict(),
     slots: ['default', 'aside', 'actions'],
     events: ['saved'],
     description:
-      'Admin form with business validation, dirty guards and one native value path.',
+      'Admin form with business validation, dirty guards and one native value path. `resultPath` stores the successful response in page state before `saved`, for a result view such as a one-time credential. A save raises a success toast (`savedToast` replaces its text, `false` silences it) and a failed save a danger toast, so a page adds no feedback of its own.',
   },
   // Dashboard widgets. Only serializable props are exposed; formatting
   // callbacks stay in React, so backend-served dashboards use display strings.
@@ -329,6 +356,26 @@ export const adminComponentDefinitions = {
     events: [],
     description: 'Dot-matrix trend for a daily series, with an accessible list of values.',
   },
+  Heatmap: {
+    props: z.strictObject({
+      rows: z.array(z.string()),
+      columns: z.array(z.string()),
+      cells: z.array(z.strictObject({
+        row: z.number().int().min(0),
+        col: z.number().int().min(0),
+        value: z.number().min(0),
+        label: z.string().optional(),
+      })),
+      ariaLabel: z.string(),
+      tone: z.enum(['primary', 'brand', 'success', 'info', 'warning']).optional(),
+      fit: z.enum(['none', 'window', 'bucket']).optional(),
+      caption: z.string().optional(),
+      showLegend: z.boolean().optional(),
+    }),
+    slots: [],
+    events: [],
+    description: 'Density grid for calendar activity or weekday-by-hour distributions, mapped onto five tone levels.',
+  },
   BarChart: {
     props: z.strictObject({
       points: z.array(z.strictObject({
@@ -391,11 +438,14 @@ export const adminComponentDefinitions = {
     props: z.strictObject({
       items: z.array(z.strictObject({
         key: z.string(),
-        title: z.string(),
+        title: z.string().optional(),
+        titleKey: z.string().optional(),
+        titleParams: z.record(z.string(), z.unknown()).optional(),
         description: z.string().optional(),
-        status: z.strictObject({ label: z.string(), tone: tone.optional() }).optional(),
+        status: z.strictObject({ label: z.string().optional(), labelKey: z.string().optional(), tone: tone.optional() }).optional(),
         value: z.string().optional(),
         meta: z.string().optional(),
+        timestamp: z.string().optional(),
         checked: z.boolean().optional(),
         progress: z.strictObject({
           value: z.number(),
@@ -410,7 +460,7 @@ export const adminComponentDefinitions = {
     }),
     slots: [],
     events: [],
-    description: 'Compact record rows for a feed, drawer or dashboard side panel: identity, status and a figure, with metadata below. `checked` adds a leading checkbox (a to-do list); `progress` adds a bar under the title. Bind `items` to Query data; use Table for sortable or paginated records.',
+    description: 'Compact record rows for a feed, drawer or dashboard side panel. API rows may provide titleKey/titleParams and status.labelKey instead of translated strings; timestamp is formatted in the active locale. `checked` adds a leading checkbox; `progress` adds a bar. Use Table for sortable or paginated records.',
   },
   Article: {
     props: z.strictObject({
@@ -741,8 +791,11 @@ export const adminCatalogDefinitions = {
     },
     {
       // Choice controls may read, search and page their options from a Lumi `source` resource.
-      Select: { ...uiComponentDefinitions.Select, props: uiComponentDefinitions.Select.props.extend({ options: uiComponentDefinitions.Select.props.shape.options.optional(), source: optionsSourceSchema.optional() }) },
-      MultiSelect: { ...uiComponentDefinitions.MultiSelect, props: uiComponentDefinitions.MultiSelect.props.extend({ options: uiComponentDefinitions.MultiSelect.props.shape.options.optional(), source: optionsSourceSchema.optional() }) },
+      // A `source` is a resource, or a dictionary by code: `{ "dictionary": "crm.customer_source" }`.
+      Select: { ...uiComponentDefinitions.Select, props: uiComponentDefinitions.Select.props.extend({ options: uiComponentDefinitions.Select.props.shape.options.optional(), source: choiceSourceSchema.optional() }) },
+      MultiSelect: { ...uiComponentDefinitions.MultiSelect, props: uiComponentDefinitions.MultiSelect.props.extend({ options: uiComponentDefinitions.MultiSelect.props.shape.options.optional(), source: choiceSourceSchema.optional() }) },
+      RadioGroup: { ...uiComponentDefinitions.RadioGroup, props: uiComponentDefinitions.RadioGroup.props.extend({ options: uiComponentDefinitions.RadioGroup.props.shape.options.optional(), source: dictionarySourceSchema.optional() }) },
+      CheckboxGroup: { ...uiComponentDefinitions.CheckboxGroup, props: uiComponentDefinitions.CheckboxGroup.props.extend({ options: uiComponentDefinitions.CheckboxGroup.props.shape.options.optional(), source: dictionarySourceSchema.optional() }) },
       AutoComplete: { ...uiComponentDefinitions.AutoComplete, props: uiComponentDefinitions.AutoComplete.props.extend({ source: optionsSourceSchema.optional() }) },
       Mention: { ...uiComponentDefinitions.Mention, props: uiComponentDefinitions.Mention.props.extend({ source: optionsSourceSchema.optional() }) },
       Transfer: { ...uiComponentDefinitions.Transfer, props: uiComponentDefinitions.Transfer.props.extend({ source: optionsSourceSchema.optional() }) },
@@ -751,7 +804,7 @@ export const adminCatalogDefinitions = {
       // The @ picker searches one resource per tab, keyed by the tab's `value`.
       AgentMentionPicker: { ...uiComponentDefinitions.AgentMentionPicker, props: uiComponentDefinitions.AgentMentionPicker.props.extend({ sources: z.record(z.string(), optionsSourceSchema).optional() }) },
     },
-    { override: ['Upload', 'ImageGrid', 'Tree', 'TreeSelect', 'Cascader', 'CascaderPanel', 'Select', 'MultiSelect', 'AutoComplete', 'Mention', 'Transfer', 'PromptInput', 'AgentMentionPicker'] },
+    { override: ['Upload', 'ImageGrid', 'Tree', 'TreeSelect', 'Cascader', 'CascaderPanel', 'Select', 'MultiSelect', 'RadioGroup', 'CheckboxGroup', 'AutoComplete', 'Mention', 'Transfer', 'PromptInput', 'AgentMentionPicker'] },
   ),
   actions: composeDefinitions(lumiActionDefinitions, adminActionDefinitions),
 }

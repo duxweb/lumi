@@ -1,8 +1,20 @@
 // @vitest-environment jsdom
 import type { LumiLoadError } from '../../src/index.js'
+import { defineCatalog } from '@json-render/core'
+import { schema } from '@json-render/react/schema'
 import { describe, expect, it, vi } from 'vitest'
-import { uiCatalog } from '../../../ui/src/react/registry.js'
+import { z } from 'zod'
 import { createSpecLoader, packDocument } from '../../src/index.js'
+
+const uiCatalog = defineCatalog(schema, {
+  components: {
+    Card: {
+      props: z.strictObject({ title: z.string() }),
+      slots: ['default'],
+      events: [],
+    },
+  },
+})
 
 const specDocument = {
   root: 'card',
@@ -226,7 +238,7 @@ describe('createSpecLoader', () => {
       fetcher,
       timeout: 1000,
     })
-    const timedOut = loader.load('/page.json', { timeout: 5 })
+    const timedOut = loader.load('/page.json', { timeout: 40 })
     const shared = loader.load('/page.json')
 
     await expect(timedOut).rejects.toMatchObject({ code: 'timeout' })

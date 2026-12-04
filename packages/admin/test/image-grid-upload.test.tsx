@@ -106,6 +106,7 @@ describe('connected ImageGrid', () => {
         <Renderer spec={spec} registry={adminRegistry} />
       </LumiProvider>,
     ))
+    await settle(() => host.querySelector('input[type="file"]') !== null)
 
     const input = host.querySelector<HTMLInputElement>('input[type="file"]')!
     Object.defineProperty(input, 'files', { configurable: true, value: [new File(['a'], 'a.png', { type: 'image/png' }), new File(['b'], 'b.png', { type: 'image/png' })] })

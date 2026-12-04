@@ -294,6 +294,7 @@
           },
           {
             "key": "total",
+            "fixed": "right",
             "label": {
               "$t": "Line total"
             },

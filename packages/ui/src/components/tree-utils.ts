@@ -1,4 +1,4 @@
-import type { CascaderOption, OptionValue, TreeCheckStrategy } from '../catalog/types-public.js'
+import type { CascaderOption, OptionValue, TreeCheckStrategy, TreeMove } from '../catalog/types-public.js'
 import { optionKey } from './control.js'
 
 export type TreeItem = CascaderOption
@@ -29,7 +29,7 @@ export function indexTree(items: readonly TreeItem[]): Map<string, TreeIndexEntr
   return index
 }
 
-export function treeLeaves(node: TreeItem): TreeItem[] {
+function treeLeaves(node: TreeItem): TreeItem[] {
   return node.children?.length ? node.children.flatMap(treeLeaves) : [node]
 }
 
@@ -133,7 +133,7 @@ export function treeGuides(continues: readonly boolean[], last: boolean): TreeGu
 }
 
 /** Label match for a search query, case-insensitive. */
-export function treeMatches(node: TreeItem, needle: string): boolean {
+function treeMatches(node: TreeItem, needle: string): boolean {
   return needle !== '' && node.label.toLocaleLowerCase().includes(needle)
 }
 
@@ -166,4 +166,46 @@ export function toValueArray(value: OptionValue | readonly OptionValue[] | null 
   if (value === null || value === undefined)
     return []
   return Array.isArray(value) ? [...value] : [value as OptionValue]
+}
+
+/** Where a dragged node lands relative to the node under the pointer. */
+export type TreeDropZone = 'before' | 'after' | 'inside'
+
+/**
+ * The move a drop asks for: the new parent and the sibling the node is placed
+ * before (`null` at the end). Nothing when the drop is impossible (onto the
+ * node itself or its descendants, or inside a node with `droppable: false`)
+ * or leaves the node where it is.
+ */
+export function treeMove(items: readonly TreeItem[], dragged: string, target: string, zone: TreeDropZone): TreeMove | undefined {
+  const index = indexTree(items)
+  const from = index.get(dragged)
+  const to = index.get(target)
+  if (!from || !to || to.path.some(node => optionKey(node.value) === dragged))
+    return undefined
+  const siblingsOf = (parent: string | undefined): readonly TreeItem[] => (parent === undefined ? items : index.get(parent)?.node.children ?? [])
+  // The dragged node leaves its place first, so it is never its own neighbour.
+  const without = (nodes: readonly TreeItem[]): TreeItem[] => nodes.filter(node => optionKey(node.value) !== dragged)
+  let parent: string | undefined
+  let before: TreeItem | undefined
+  if (zone === 'inside') {
+    if (to.node.droppable === false)
+      return undefined
+    parent = target
+  }
+  else {
+    parent = to.parent
+    const siblings = without(siblingsOf(parent))
+    const at = siblings.findIndex(node => optionKey(node.value) === target)
+    before = zone === 'before' ? siblings[at] : siblings[at + 1]
+  }
+  const current = siblingsOf(from.parent)
+  const next = current[current.findIndex(node => optionKey(node.value) === dragged) + 1]
+  if (parent === from.parent && (before ? optionKey(before.value) : undefined) === (next ? optionKey(next.value) : undefined))
+    return undefined
+  return {
+    id: from.node.value,
+    parentId: parent === undefined ? null : index.get(parent)!.node.value,
+    beforeId: before ? before.value : null,
+  }
 }

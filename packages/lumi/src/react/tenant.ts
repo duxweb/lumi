@@ -2,7 +2,7 @@ import type { QueryClient } from '@tanstack/react-query'
 import type { TenantOption } from '../core/providers/tenant.js'
 import { useCallback, useEffect, useSyncExternalStore } from 'react'
 import { resetIdentityQueries } from '../core/query-reset.js'
-import { useLumi } from './context.js'
+import { useLumi } from './lumi-context.js'
 import { noSubscribe } from './subscribe.js'
 
 // The tenant each query client last fetched for.

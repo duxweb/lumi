@@ -49,7 +49,7 @@ export interface UseTableReturn<T = any> {
   setPage: Dispatch<SetStateAction<number>>
   /** Records per page. */
   pageSize: number
-  /** Changes the page size. */
+  /** Changes the page size and returns to the first page, in one request. */
   setPageSize: Dispatch<SetStateAction<number>>
   /** The current sort, one entry per column. */
   sorters: Sorter[]
@@ -207,7 +207,15 @@ export function useTable<T = any>(input: UseTableOptions): UseTableReturn<T> {
   useLocationSync({ router, store, path, names, fromLocation, location, page, pageSize, sorters, defaultPageSize })
   const setter = <V>(key: string, fallback: V): Dispatch<SetStateAction<V>> => next => store.set(`${path}/${key}`, typeof next === 'function' ? (next as (current: V) => V)((store.get(`${path}/${key}`) ?? fallback) as V) : next)
   const setPage = setter('page', 1)
-  const setPageSize = setter('pageSize', defaultPageSize)
+  // A new page size starts again on the first page, written in one update so
+  // the list asks once, with the same filters and sort.
+  const setPageSize: Dispatch<SetStateAction<number>> = (next) => {
+    const current = (store.get(`${path}/pageSize`) ?? defaultPageSize) as number
+    const value = typeof next === 'function' ? next(current) : next
+    if (value === current && store.get(`${path}/page`) === 1)
+      return
+    store.update({ [`${path}/pageSize`]: value, [`${path}/page`]: 1 })
+  }
   const setSorters = setter<Sorter[]>('sorters', [])
   useEffect(() => {
     if (previousFilters.current !== filterSignature) {

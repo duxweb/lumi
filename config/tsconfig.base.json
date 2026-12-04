@@ -32,6 +32,9 @@
       "@duxweb/lumi-ui/charts": [
         "packages/ui/src/charts.tsx"
       ],
+      "@duxweb/lumi-ui/agent": [
+        "packages/ui/src/agent.tsx"
+      ],
       "@duxweb/lumi-check": [
         "packages/check/src/index.ts"
       ],

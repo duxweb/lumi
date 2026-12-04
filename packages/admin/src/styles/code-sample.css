@@ -51,8 +51,8 @@
   border-radius: var(--lumi-radius-sm);
   background: var(--muted);
   color: var(--foreground);
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-  font-size: 0.875em;
+  font-family: var(--lumi-font-mono);
+  font-size: var(--lumi-fs-caption);
 }
 
 .lumi-code-example__actions {

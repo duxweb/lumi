@@ -43,7 +43,7 @@ const label = (item: LumiRecordListItem): string => typeof item.title === 'strin
  */
 export function LumiRecordList(props: LumiRecordListProps): ReactElement {
   const { t } = useUiText()
-  const { items, title, ariaLabel, loading, emptyLabel = t('lumi.list.nothing', 'Nothing to show.'), className } = props
+  const { items, title, ariaLabel, loading, emptyLabel = t('lumi.list.nothing', 'Nothing to show'), className } = props
   return (
     <section className={['lumi-record-list', className].filter(Boolean).join(' ')} aria-label={ariaLabel ?? title}>
       {title && <h3 className="lumi-record-list__title">{title}</h3>}

@@ -89,8 +89,8 @@ export interface UseFormReturn<
   isDirty: boolean
   /** True while a save is under way; another `submit` then sends nothing. */
   isSubmitting: boolean
-  /** Validates, then saves; rejects when validation fails or the server refuses, with the errors already in `errors`. */
-  submit: () => Promise<SingleResult<T>>
+  /** Validates, then saves all fields or only `fields`; rejects when validation fails or the server refuses, with the errors already in `errors`. */
+  submit: (options?: FormValidateOptions) => Promise<SingleResult<T>>
   /** Returns to the initial values, or to `next`. */
   reset: (next?: Partial<T>) => void
 }
@@ -183,11 +183,12 @@ export function useForm<T extends Record<string, any> = Record<string, any>>(
     const previous = baseline.current
     const changed = previous.target !== target || previous.path !== valuesPath
     const current = state.get(valuesPath)
-    const awaitingInitial
-      = !previous.initialized
-        && options.initialValues !== undefined
-        && stable(current ?? {}) === previous.value
-    if (!changed && !awaitingInitial)
+    const pristine = stable(current ?? {}) === previous.value
+    const refreshed
+      = options.initialValues !== undefined
+        && pristine
+        && (!previous.initialized || initialKey !== previous.value)
+    if (!changed && !refreshed)
       return
     // Existing native state wins on first mount. A later target has its own baseline.
     const replacement
@@ -281,7 +282,7 @@ export function useForm<T extends Record<string, any> = Record<string, any>>(
     }
     return errorsForFields(next, selection?.fields)
   }
-  const submit = async (): Promise<SingleResult<T>> => {
+  const submit = async (selection?: FormValidateOptions): Promise<SingleResult<T>> => {
     if (stale())
       throw new Error('[lumi] The form now edits another record; this save was for the previous one.')
     initialize()
@@ -296,6 +297,7 @@ export function useForm<T extends Record<string, any> = Record<string, any>>(
         dataProviderName: options.dataProviderName,
         meta: options.meta,
         valuesPath,
+        fields: selection?.fields?.length ? [...selection.fields] : undefined,
         rules: options.rules,
       })) as SingleResult<T>
     }

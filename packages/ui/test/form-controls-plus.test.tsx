@@ -24,7 +24,8 @@ import { uiRegistry } from '../src/react/index.js'
 
 const roots: Array<{ root: ReturnType<typeof createRoot>, host: HTMLElement }> = []
 
-beforeAll(() => {
+beforeAll(async () => {
+  await import('../src/components/heavy-ui.js')
   // Radix measures thumbs, and jsdom has neither observers nor a canvas.
   globalThis.ResizeObserver ??= class {
     observe(): void {}
@@ -40,6 +41,9 @@ async function mount(element: ReactNode): Promise<HTMLElement> {
   const root = createRoot(host)
   roots.push({ root, host })
   await act(async () => root.render(element))
+  await act(async () => {
+    await Promise.resolve()
+  })
   return host
 }
 
@@ -488,6 +492,29 @@ describe('lumiIconPicker', () => {
     expect(cell).not.toBeNull()
     await click(cell!)
     expect(onChange).toHaveBeenLastCalledWith('home-01')
+  }, 15000)
+
+  it('previews the icon on a tinted tile when color is set and isolates wheel scrolling', async () => {
+    const bodyWheel = vi.fn()
+    document.body.addEventListener('wheel', bodyWheel)
+    try {
+      const host = await mount(<LumiIconPicker ariaLabel="Icon" value="robotic" color="#3b82f6" />)
+      const preview = host.querySelector<HTMLElement>('[data-slot="icon-picker-preview"]')!
+      expect(preview).not.toBeNull()
+      expect(preview.style.color).toBe('rgb(59, 130, 246)')
+      expect(preview.style.backgroundColor).toContain('color-mix')
+      await click(host.querySelector('[data-slot="select-trigger"]')!)
+      await vi.waitFor(() => expect(document.querySelector('[data-slot="icon-picker-grid"]')).not.toBeNull(), { timeout: 10000 })
+      const grid = document.querySelector<HTMLElement>('[data-slot="icon-picker-grid"]')!
+      expect(grid.closest('[data-vaul-no-drag]')).not.toBeNull()
+      await act(async () => {
+        grid.dispatchEvent(new WheelEvent('wheel', { deltaY: 120, bubbles: true, cancelable: true }))
+      })
+      expect(bodyWheel).not.toHaveBeenCalled()
+    }
+    finally {
+      document.body.removeEventListener('wheel', bodyWheel)
+    }
   }, 15000)
 })
 

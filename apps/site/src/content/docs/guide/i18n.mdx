@@ -32,7 +32,7 @@ description: "config.json 设置默认语言、货币和时区；账号菜单切
 
 ## 切换语言
 
-在 manifest 的 `app.locales` 里列出两种以上语言，账号菜单里就会出现切换项；读者的选择保存在浏览器里，之后的请求带上新的 `Accept-Language`，列表会重新请求：
+在 manifest 的 `app.locales` 里列出两种以上语言，账号菜单里就会出现切换项；读者的选择保存在浏览器里，之后的请求带上新的 `Accept-Language`。切换后，已缓存的数据（列表、详情、树、`Query` 读到的内容）都标记为过期，页面上正在显示的会立刻用新语言重新请求，原来的内容保留到新结果返回，所以后端按语言翻译好的文字（权限树、菜单树）不用刷新浏览器就会更新：
 
 ```jsonc
 {
@@ -117,3 +117,5 @@ description: "config.json 设置默认语言、货币和时区；账号菜单切
 ## 菜单的翻译
 
 菜单的 `label` 是普通文字。要翻译时在路由的 `menu` 里加 `labelKey`，键写在 `i18n.translations` 里；应用名和副标题用 `titleKey`、`subtitleKey`。没有找到译文时显示 `label`。
+
+菜单名称由管理员按语言填写时，把它们放在 `labels` 里（`{ "zh-CN": "订单", "en-US": "Orders" }`）：先用当前语言的那一条，没有再用 `labelKey` 的译文，然后是 `en-US` 或其他语言的那一条，最后是 `label`。见 [任意层级菜单](/guide/menus/#任意层级菜单)。

@@ -8,8 +8,9 @@ import { act, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { LumiFormField } from '../src/components/form.js'
-import { computeCell, LumiRepeater, LumiRepeaterRow, moveRow, remapRowErrors, summarize } from '../src/components/repeater.js'
+import { computeCell, LumiRepeater, LumiRepeaterRow, moveRow, planTable, remapRowErrors, summarize } from '../src/components/repeater.js'
 import { formatFileSize, LumiUpload, matchesAccept } from '../src/components/upload.js'
+import { orderFixedColumns, pinCells } from '../src/internal/fixed-columns.js'
 import { uiRegistry } from '../src/react/index.js'
 
 const roots: Array<{ root: ReturnType<typeof createRoot>, host: HTMLElement }> = []
@@ -442,3 +443,137 @@ describe('repeater', () => {
     expect(store.get('/order/items/2')).toMatchObject({ name: '', qty: 1, price: 0 })
   })
 })
+
+describe('repeater table chrome', () => {
+  const initial: Line[] = [
+    { id: 'a', name: 'Mouse', qty: 2, price: 10 },
+    { id: 'b', name: 'Hub', qty: 1, price: 30 },
+  ]
+
+  it('orders and pins columns: left first, right last, actions always at the end', () => {
+    expect(orderFixedColumns([{ fixed: 'right' }, {}, { fixed: 'left' }, {}, { fixed: 'left' }])).toEqual([2, 4, 1, 3, 0])
+    expect(pinCells(['start', 'start', undefined, 'end'])).toEqual([
+      { side: 'start', slot: 0, edge: false },
+      { side: 'start', slot: 1, edge: true },
+      undefined,
+      { side: 'end', slot: 0, edge: true },
+    ])
+    expect(pinCells([undefined, 'start', undefined])).toEqual([undefined, undefined, undefined])
+
+    const plan = planTable([{ key: 'a', label: 'A' }, { key: 'b', label: 'B', fixed: 'right' }, { key: 'c', label: 'C', fixed: 'left' }], true)
+    expect(plan.order).toEqual([2, 0, 1])
+    expect(plan.lead).toEqual({ side: 'start', slot: 0, edge: false })
+    expect(plan.pins[2]).toEqual({ side: 'start', slot: 1, edge: true })
+    expect(plan.pins[0]).toBeUndefined()
+    expect(plan.pins[1]).toEqual({ side: 'end', slot: 1, edge: true })
+    expect(plan.actions).toEqual({ side: 'end', slot: 0, edge: false })
+
+    const plain = planTable([{ key: 'a', label: 'A' }], true)
+    expect(plain.lead).toBeUndefined()
+    expect(plain.actions).toEqual({ side: 'end', slot: 0, edge: true })
+  })
+
+  it('renders pinned cells in header, body and footer in display order', async () => {
+    const columns: RepeaterColumn[] = [{ key: 'name', label: 'Name' }, { key: 'qty', label: 'Qty', fixed: 'left' }]
+    const host = await mount(
+      <LumiRepeater value={initial} columns={columns} summary={[{ key: 'qty', op: 'sum' }]}>
+        {initial.map((line, index) => (
+          <LumiRepeaterRow key={line.id} index={index}>
+            <input aria-label={`Name ${index + 1}`} defaultValue={line.name} />
+            <input aria-label={`Qty ${index + 1}`} defaultValue={line.qty} />
+          </LumiRepeaterRow>
+        ))}
+      </LumiRepeater>,
+    )
+    const head = Array.from(host.querySelectorAll('thead th')).map(cell => [cell.textContent, cell.getAttribute('data-fixed'), cell.getAttribute('data-fixed-edge')])
+    expect(head).toEqual([['Row #', 'start', null], ['Qty', 'start', 'start'], ['Name', null, null], ['Actions', 'end', 'end']])
+    const firstRow = host.querySelector('[data-slot="repeater-row"]')!
+    expect(Array.from(firstRow.querySelectorAll('input')).map(input => input.getAttribute('aria-label'))).toEqual(['Qty 1', 'Name 1'])
+    expect((firstRow.querySelectorAll('td')[1] as HTMLElement).style.insetInlineStart).toBe('var(--lumi-fixed-start-1, 0px)')
+    expect(Array.from(host.querySelectorAll('tfoot td')).map(cell => cell.getAttribute('data-fixed'))).toEqual(['start', 'start', null, 'end'])
+  })
+
+  it('adds from the lead header when sortable, hides empty actions column, and keeps min, max, disabled and readonly', async () => {
+    let state!: { rows: Line[], errors: Record<string, string> }
+    const host = await mount(<Lines initial={[]} report={next => (state = next)} />)
+    const add = host.querySelector('th[data-slot="repeater-lead"] [data-slot="repeater-add"]') as HTMLButtonElement
+    expect(add.getAttribute('aria-label')).toBe('Add row')
+    expect(host.querySelector('[data-slot="repeater-actions"]')).toBeNull()
+    expect(host.querySelector('[data-slot="repeater-footer"] button')).toBeNull()
+    expect(host.querySelector('[data-slot="repeater-empty-row"]')).not.toBeNull()
+
+    await act(async () => add.focus())
+    await click(add)
+    expect(state.rows).toHaveLength(1)
+    expect(host.querySelector('[data-slot="repeater-index"]')).toBeNull()
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Name 1')
+    await click(add)
+    await click(add)
+    expect(state.rows).toHaveLength(3)
+    expect(add.disabled).toBe(true)
+    expect(host.textContent).toContain('3 of 3')
+
+    // Single row with min=1 and duplicable=false has no row tools: hide right actions column and keep + in lead column.
+    const singleMin = await mount(
+      <LumiRepeater value={[initial[0]!]} columns={lineColumns} min={1} duplicable={false}>
+        <LumiRepeaterRow index={0}>
+          <input aria-label="Name 1" />
+          <input aria-label="Qty 1" />
+        </LumiRepeaterRow>
+      </LumiRepeater>,
+    )
+    expect(singleMin.querySelector('[data-slot="repeater-actions"]')).toBeNull()
+    expect(singleMin.querySelector('th[data-slot="repeater-lead"] [data-slot="repeater-add"]')).not.toBeNull()
+    expect(singleMin.querySelector('[data-slot="repeater-index"]')).toBeNull()
+
+    // Non-sortable table omits the lead column and keeps + in the actions header.
+    const unsorted = await mount(<LumiRepeater value={initial} columns={lineColumns} sortable={false} />)
+    expect(unsorted.querySelector('[data-slot="repeater-lead"]')).toBeNull()
+    expect(unsorted.querySelector('th[data-slot="repeater-actions"] [data-slot="repeater-add"]')).not.toBeNull()
+
+    const locked = await mount(<LumiRepeater value={initial} columns={lineColumns} disabled />)
+    expect((locked.querySelector('th[data-slot="repeater-lead"] [data-slot="repeater-add"]') as HTMLButtonElement).disabled).toBe(true)
+    expect(locked.querySelector('[data-slot="repeater-actions"]')).toBeNull()
+    expect(locked.querySelector('[data-slot="repeater-remove"]')).toBeNull()
+    const readonly = await mount(<LumiRepeater value={initial} columns={lineColumns} readonly />)
+    expect(readonly.querySelector('[data-slot="repeater-add"]')).toBeNull()
+    expect(readonly.querySelector('[data-slot="repeater-lead"]')).toBeNull()
+    expect(readonly.querySelector('[data-slot="repeater-actions"]')).toBeNull()
+    const fixedRows = await mount(<LumiRepeater value={initial} columns={lineColumns} addable={false} removable={false} duplicable={false} />)
+    expect(fixedRows.querySelector('[data-slot="repeater-actions"]')).toBeNull()
+  })
+
+  it('moves focus to the next row tool, then back to the add button, as rows are removed', async () => {
+    let state!: { rows: Line[], errors: Record<string, string> }
+    const host = await mount(<LumiRepeaterHost initial={initial} report={next => (state = next)} />)
+    const first = button(host, 'Remove row 1')!
+    await act(async () => first.focus())
+    await click(first)
+    expect(state.rows.map(row => row.id)).toEqual(['b'])
+    expect(document.activeElement).toBe(button(host, 'Remove row 1'))
+    await click(document.activeElement)
+    expect(state.rows).toEqual([])
+    expect(document.activeElement).toBe(host.querySelector('[data-slot="repeater-add"]'))
+  })
+
+  it('keeps the add button in the footer for cards', async () => {
+    const host = await mount(<Lines initial={initial} layout="card" report={() => {}} />)
+    expect(host.querySelector('[data-slot="repeater-footer"] button')?.textContent).toBe('Add row')
+    expect(host.querySelector('[data-slot="repeater-add"]')).toBeNull()
+  })
+})
+
+function LumiRepeaterHost({ initial, report }: { initial: Line[], report: (state: { rows: Line[], errors: Record<string, string> }) => void }) {
+  const [lines, setLines] = useState(initial)
+  report({ rows: lines, errors: {} })
+  return (
+    <LumiRepeater value={lines} onChange={next => setLines(next as unknown as Line[])} columns={lineColumns} duplicable={false}>
+      {lines.map((line, index) => (
+        <LumiRepeaterRow key={line.id} index={index}>
+          <input aria-label={`Name ${index + 1}`} defaultValue={line.name} />
+          <input aria-label={`Qty ${index + 1}`} defaultValue={line.qty} />
+        </LumiRepeaterRow>
+      ))}
+    </LumiRepeater>
+  )
+}

@@ -1,14 +1,16 @@
 import type { ReactElement, ReactNode } from 'react'
 import type { LumiDataGridProps } from './LumiDataGrid.js'
+import type { LumiExportDialogProps } from './LumiExportDialog.js'
 import type { LumiFilterBarProps } from './LumiFilterBar.js'
 import type { LumiMetricCardProps } from './LumiMetricCard.js'
 import type { LumiPageHeaderProps } from './LumiPage.js'
 import type { LumiListStat } from './LumiStatStrip.js'
 import type { LumiPageState } from './state.js'
-import { LumiSelectionExtras, LumiPagination as Pagination, LumiSelectionBar as SelectionBar, useUiText } from '@duxweb/lumi-ui'
+import { LumiIcon, LumiInput, LumiSelectionExtras, LumiPagination as Pagination, LumiSelectionBar as SelectionBar, useUiText } from '@duxweb/lumi-ui'
 import { useEffect, useState } from 'react'
 import { LumiColumnsMenu } from './LumiColumnsMenu.js'
-import { gridSelection, LumiDataGrid } from './LumiDataGrid.js'
+import { gridPageSizes, gridSelection, LumiDataGrid } from './LumiDataGrid.js'
+import { LumiExportDialog } from './LumiExportDialog.js'
 import { LumiFilterBar } from './LumiFilterBar.js'
 import { LumiMetricCard } from './LumiMetricCard.js'
 import { LumiPage, LumiPageHeader } from './LumiPage.js'
@@ -58,10 +60,52 @@ export interface LumiListPageProps extends LumiPageHeaderProps {
   allCount?: number
   /** A side panel beside the results, e.g. a TreeFilter; it stacks above them on narrow screens. */
   aside?: ReactNode
+  /**
+   * Named views of the same list, as tabs leading the results, e.g. All,
+   * Enabled and Disabled. The caller applies the chosen view's filters.
+   */
+  views?: LumiListViews
+  /** A search box at the end of the views band; the caller applies the text. */
+  search?: LumiListSearch
+  /**
+   * Filters kept with the table: a toggle in the band opens them in a panel
+   * inside the results surface. Use `filters` or `toolbar` instead for a
+   * filter card of its own above the results.
+   */
+  panel?: LumiListFilterPanel
+  /**
+   * Optional export modal managed alongside the list page. Triggered by the
+   * caller's own button via `open`/`onOpenChange`, and automatically inherits
+   * the list's filter schema and active filter values when not overridden.
+   */
+  exportDialog?: LumiExportDialogProps
+}
+
+export interface LumiListFilterPanel {
+  /** The filter bar shown in the panel. */
+  bar: LumiFilterBarProps
+  /** How many filters are set, shown on the toggle while the panel is closed. */
+  active: number
+  /** Clears every filter; Reset beside the toggle calls it. */
+  onReset: () => void
+  /** `inline` puts the fields in the band, the default; `panel` puts them behind a toggle. */
+  layout?: 'inline' | 'panel'
+}
+
+export interface LumiListViews {
+  options: readonly { name: string, label: string, count?: number }[]
+  value: string
+  onChange: (name: string) => void
+}
+
+export interface LumiListSearch {
+  value: string
+  onChange: (value: string) => void
+  placeholder?: string
 }
 
 /** Summary, filters and results each own a distinct surface. */
-export function LumiListPage({ grid, results, pager, filters, toolbar, batchActions, state, frameTitle, frameDescription, stats, kpis, columnsMenu = true, allCount, aside, ...header }: LumiListPageProps): ReactElement {
+export function LumiListPage({ grid, results, pager, filters, toolbar, batchActions, state, frameTitle, frameDescription, stats, kpis, columnsMenu = true, allCount, aside, views, search, panel, exportDialog, ...header }: LumiListPageProps): ReactElement {
   const { t } = useUiText()
   const showKpis = kpis && kpis.length > 0
   const showStats = !showKpis && stats && stats.length > 0
@@ -73,35 +117,119 @@ export function LumiListPage({ grid, results, pager, filters, toolbar, batchActi
   // Row actions are chrome, so they stay out of the column menu and out of the
   // hidden set the caller never asked about.
   const hideable = grid?.columns.filter(column => column.kind !== 'actions') ?? []
-  const [visible, setVisible] = useState<string[]>(() => hideable.map(column => column.field))
+  // A column marked `hidden` starts out of view and waits in the column menu.
+  const shownByDefault = hideable.filter(column => !column.hidden).map(column => column.field)
+  const [visible, setVisible] = useState<string[]>(shownByDefault)
   const managed = Boolean(grid) && columnsMenu && grid?.visibleColumns === undefined && hideable.length > 1
-  const known = hideable.map(column => column.field).join('\u0000')
+  const known = shownByDefault.join('\u0000')
   useEffect(() => {
     setVisible(known === '' ? [] : known.split('\u0000'))
   }, [known])
   const visibleColumns = managed && grid
     ? [...visible, ...grid.columns.filter(column => column.kind === 'actions').map(column => column.field)]
     : grid?.visibleColumns
-  const menu = managed ? <LumiColumnsMenu columns={hideable} value={visible} onChange={setVisible} /> : undefined
-  // Saved views lead the results toolbar. The page title remains visible above
+  // The column menu closes the filter row on the right, an icon beside the
+  // search and filters; the table's footer keeps only the count and pages.
+  const menu = managed ? <LumiColumnsMenu className="lumi-list-page__columns" columns={hideable} value={visible} onChange={setVisible} iconOnly /> : undefined
+  // Saved views lead the results surface. The page title remains visible above
   // the surface so changing views never changes the page's identity.
   const presets = filters?.schema.presets
   const presetTabs = presets?.length && filters
     ? <LumiPresetTabs presets={presets} value={filters.value ?? {}} allCount={allCount} onChange={next => filters.onChange?.(next)} />
     : undefined
-  const filterProps = filters && presets?.length
-    ? { ...filters, schema: { ...filters.schema, presets: undefined } }
-    : filters
-  // A table always opens with its own band: saved views, or the result count,
-  // on the left and the column menu on the right. The filter card then holds
-  // filters only, and every list reads the same with or without presets.
-  const viewsStart = presetTabs ?? (grid && grid.total !== undefined
-    ? <span className="lumi-list-page__count" aria-live="polite">{t('lumi.list.count', '{count} records', { count: grid.total })}</span>
-    : undefined)
-  const showViews = Boolean(viewsStart || menu)
+  // Saved views lead the filter row, on the same line as search and filters.
+  const filterProps = filters
+    ? {
+        ...filters,
+        ...(presets?.length ? { schema: { ...filters.schema, presets: undefined }, toolbarStart: presetTabs } : {}),
+      }
+    : undefined
+  // The footer carries the count, so a row above the table appears only for
+  // views, search or filters, or while rows are selected.
+  const viewsStart = filterProps ? undefined : presetTabs
+  const viewTabs = views && views.options.length > 1
+    ? (
+        <div className="lumi-preset-tabs" role="tablist" aria-label={t('lumi.list.savedViews', 'Saved views')}>
+          {views.options.map(option => (
+            <button key={option.name} type="button" role="tab" aria-selected={option.name === views.value} data-active={option.name === views.value || undefined} onClick={() => views.onChange(option.name)}>
+              {option.label}
+              {option.count !== undefined && <span className="lumi-preset-tabs__count">{option.count.toLocaleString()}</span>}
+            </button>
+          ))}
+        </div>
+      )
+    : undefined
+  const searchBox = search
+    ? (
+        // Without a page's own wording the box reads "Search"; the icon backs it up.
+        <div className="lumi-list-page__search">
+          <LumiIcon name="search" aria-hidden />
+          <LumiInput
+            type="search"
+            clearable
+            value={search.value}
+            placeholder={search.placeholder ?? t('lumi.list.search', 'Search')}
+            ariaLabel={search.placeholder ?? t('lumi.list.search', 'Search')}
+            onChange={next => search.onChange(typeof next === 'string' ? next : String(next ?? ''))}
+          />
+        </div>
+      )
+    : undefined
+  // Filters live in the results surface. A few sit in the band beside the
+  // search box; a large set waits behind a toggle that opens a panel under the
+  // band. Reset follows the toggle, so it stays in reach with the panel shut.
+  const [filtersOpen, setFiltersOpen] = useState(false)
+  const filtersInline = Boolean(panel) && panel?.layout !== 'panel'
+  const filterReset = panel && !filtersInline && panel.active > 0
+    ? <button type="button" className="lumi-list-page__filter-reset" onClick={panel.onReset}>{t('lumi.filter.reset', 'Reset')}</button>
+    : undefined
+  const filterToggle = panel && filtersInline
+    ? <LumiFilterBar {...panel.bar} inline className="lumi-list-page__inline-filters" />
+    : panel
+      ? (
+          <button
+            type="button"
+            className="lumi-list-page__filter-toggle"
+            data-state={filtersOpen ? 'open' : 'closed'}
+            data-active={panel.active > 0 || undefined}
+            aria-expanded={filtersOpen}
+            onClick={() => setFiltersOpen(open => !open)}
+          >
+            <LumiIcon name="filter" aria-hidden />
+            {t('lumi.list.filters', 'Filters')}
+            {panel.active > 0 && <span className="lumi-list-page__filter-count">{panel.active}</span>}
+          </button>
+        )
+      : undefined
+  const bandEnd = searchBox || filterToggle
+    ? (
+        <>
+          {searchBox}
+          {filterToggle}
+          {filterReset}
+        </>
+      )
+    : undefined
+  const bandStart = viewTabs ?? viewsStart
   const tools = filterProps
     ? <LumiFilterBar {...filterProps} />
     : toolbar
+  // A list with nothing but a search box would leave a near-empty row above
+  // the table, so the search and column menu join the header's actions.
+  const inHeader = !bandStart && !tools && !filterToggle && Boolean(searchBox || menu)
+  // Without a filter bar the column menu ends the views row instead.
+  const bandMenu = filterProps || inHeader ? undefined : menu
+  const bandEndShown = inHeader ? undefined : bandEnd
+  const showViews = Boolean(bandStart || bandEndShown || bandMenu)
+  const headerActions = inHeader
+    ? (
+        <>
+          {searchBox}
+          {menu}
+          {header.actions}
+        </>
+      )
+    : header.actions
   // Selected rows take over the views row, so the bar lives here rather than in
   // the grid and the table below it never shifts.
   const selected = grid?.selectable ? grid.selectedKeys ?? [] : []
@@ -110,7 +238,7 @@ export function LumiListPage({ grid, results, pager, filters, toolbar, batchActi
         <SelectionBar
           count={selected.length}
           actions={grid.bulkActions ?? []}
-          selection={gridSelection(selected, grid.rows, grid.rowKey)}
+          selection={gridSelection(selected, grid.rows, grid.rowKey, grid.tree ? (grid.childrenField ?? 'children') : undefined)}
           disabled={grid.loading || grid.disabled}
           onAction={action => grid.onBulkAction?.({ action, keys: [...selected] })}
           onClear={() => grid.onSelectionChange?.([])}
@@ -120,13 +248,13 @@ export function LumiListPage({ grid, results, pager, filters, toolbar, batchActi
   const batch = batchActions ?? selectionBar
   const title = frameTitle ?? header.title
   const description = frameDescription ?? header.description
-  const surface = <ListSurface grid={grid} results={results} pager={pager} batch={batch} showViews={showViews} viewsStart={viewsStart} menu={menu} visibleColumns={visibleColumns} title={title} />
+  const surface = <ListSurface grid={grid} results={results} pager={pager} batch={batch} showViews={showViews} viewsStart={bandStart} viewsEnd={bandEndShown}filterPanel={panel && !filtersInline && filtersOpen ? <LumiFilterBar {...panel.bar} stacked /> : undefined} menu={bandMenu} visibleColumns={visibleColumns} title={title} />
   return (
     <LumiPage className="lumi-list-page" state={state} ariaLabel={header.title}>
       <LumiPageHeader
         title={title}
         description={description}
-        actions={header.actions}
+        actions={headerActions}
         meta={header.meta}
       />
       {showKpis && (
@@ -135,65 +263,92 @@ export function LumiListPage({ grid, results, pager, filters, toolbar, batchActi
         </div>
       )}
       {showStats && <LumiStatStrip items={stats} />}
-      {tools && <div className="lumi-list-page__toolbar">{tools}</div>}
+      {/* Selected rows take the filter row's place, so the table never shifts. */}
+      {/* The column menu is pinned to the row's top right corner, so however the
+          filters wrap it stays on the first line instead of falling to its own. */}
+      {tools && !batch && (
+        <div className="lumi-list-page__toolbar" data-columns={filterProps && menu ? '' : undefined}>
+          {tools}
+          {filterProps && menu}
+        </div>
+      )}
       {aside
         ? (
             <div className="lumi-list-page__layout">
               <aside className="lumi-list-page__aside">{aside}</aside>
-              {surface}
+              <div className="lumi-list-page__main">{surface}</div>
             </div>
           )
         : surface}
+      {exportDialog && (
+        <LumiExportDialog
+          {...exportDialog}
+          filters={exportDialog.filters ?? panel?.bar.schema ?? filters?.schema}
+          initialFilters={exportDialog.initialFilters ?? panel?.bar.value ?? filters?.value}
+        />
+      )}
     </LumiPage>
   )
 }
 
-function ListSurface({ grid, results, pager, batch, showViews, viewsStart, menu, visibleColumns, title }: {
+function ListSurface({ grid, results, pager, batch, showViews, viewsStart, viewsEnd, filterPanel, menu, visibleColumns, title }: {
   grid?: LumiDataGridProps
   results?: ReactNode
   pager?: LumiListPagePager
   batch?: ReactNode
   showViews: boolean
   viewsStart?: ReactNode
+  viewsEnd?: ReactNode
+  filterPanel?: ReactNode
   menu?: ReactNode
   visibleColumns?: LumiDataGridProps['visibleColumns']
   title?: string
 }): ReactElement {
   const { t } = useUiText()
+  // Views, search and filters are a card of their own above the results card.
+  // A selection takes over that card's row, so the table never shifts.
+  const band = batch
+    ? <div className="lumi-list-page__batch">{batch}</div>
+    : showViews && (
+      <div className="lumi-list-page__views" data-columns={menu ? '' : undefined}>
+        {viewsStart}
+        {viewsEnd && <div className="lumi-list-page__views-end">{viewsEnd}</div>}
+        {menu}
+      </div>
+    )
   return (
-    <section className="lumi-list-page__surface" data-layout={grid ? 'table' : 'custom'} aria-label={t('lumi.list.resultsOf', '{title} results', { title })}>
-      {/* A selection takes over the views row, so the table never shifts. */}
-      {batch
-        ? <div className="lumi-list-page__batch">{batch}</div>
-        : showViews && (
-          <div className="lumi-list-page__views">
-            {viewsStart ?? <span />}
-            {menu && <div className="lumi-list-page__views-end">{menu}</div>}
-          </div>
-        )}
-      {results
-        ? <div className="lumi-list-page__results">{results}</div>
-        : grid && (
-          // The list draws the selection bar in its views row; the grid must not draw another.
-          <LumiSelectionExtras extras={[]}>
-            <LumiDataGrid {...grid} bulkActions={undefined} visibleColumns={visibleColumns} />
-          </LumiSelectionExtras>
-        )}
-      {results && pager && (
-        <div className="lumi-data-grid__pagination">
-          <Pagination
-            page={pager.page}
-            pageSize={pager.pageSize}
-            total={pager.total}
-            disabled={pager.loading || pager.disabled}
-            pageSizeOptions={pager.pageSizeOptions}
-            ariaLabel={t('lumi.list.pagination', 'Results pagination')}
-            showTotal
-            onPageChange={pager.onPageChange}
-            onPageSizeChange={pager.onPageSizeChange}
-          />
+    <>
+      {(band || filterPanel) && (
+        <div className="lumi-list-page__bar">
+          {band}
+          {filterPanel && <div className="lumi-list-page__filters">{filterPanel}</div>}
         </div>
       )}
-    </section>
+      <section className="lumi-list-page__surface" data-layout={grid ? 'table' : 'custom'} aria-label={t('lumi.list.resultsOf', '{title} results', { title })}>
+        {results
+          ? <div className="lumi-list-page__results">{results}</div>
+          : grid && (
+          // The list draws the selection bar in its views row; the grid must not draw another.
+            <LumiSelectionExtras extras={[]}>
+              <LumiDataGrid {...grid} bulkActions={undefined} visibleColumns={visibleColumns} />
+            </LumiSelectionExtras>
+          )}
+        {results && pager && (
+          <div className="lumi-data-grid__pagination">
+            <Pagination
+              page={pager.page}
+              pageSize={pager.pageSize}
+              total={pager.total}
+              disabled={pager.loading || pager.disabled}
+              pageSizeOptions={gridPageSizes(pager.pageSize, pager.pageSizeOptions, pager.onPageSizeChange)}
+              ariaLabel={t('lumi.list.pagination', 'Results pagination')}
+              showTotal
+              onPageChange={pager.onPageChange}
+              onPageSizeChange={pager.onPageSizeChange}
+            />
+          </div>
+        )}
+      </section>
+    </>
   )
 }

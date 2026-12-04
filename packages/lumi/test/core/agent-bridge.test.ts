@@ -94,6 +94,54 @@ describe('agent bridge', () => {
     expect(tools.ui_trigger!.approval).toBeUndefined()
   })
 
+  it('exposes ListPage filterFields, views and search bindings for ui_set_state', () => {
+    const state: Record<string, unknown> = { list: {} }
+    const spec = {
+      root: 'list',
+      elements: {
+        list: {
+          type: 'ListPage',
+          props: {
+            resource: 'administrators',
+            title: 'Administrators',
+            statePath: '/list',
+            views: [{ name: 'enabled', label: 'Enabled' }],
+            filterFields: [{ field: 'role_id', label: 'Role', widget: 'select', source: { resource: 'roles' } }],
+          },
+        },
+      },
+    }
+    const bridge = createAgentBridge()
+    bridge.registerPage({
+      id: 'admins',
+      title: 'Administrators',
+      spec,
+      getState: () => state,
+      setState: (path, value) => {
+        const parts = path.split('/').slice(1)
+        let target: Record<string, unknown> = state
+        for (const segment of parts.slice(0, -1))
+          target = (target[segment] = (target[segment] as Record<string, unknown>) ?? {}) as Record<string, unknown>
+        target[parts.at(-1)!] = value
+      },
+      trigger: async () => {},
+    })
+    const snapshot = bridge.snapshot()
+    const listEl = snapshot.page!.elements.find(el => el.id === 'list')
+    expect(listEl?.bind).toMatchObject({ statePath: '/list', filters: '/list/filters', view: '/list/view', keyword: '/list/keyword' })
+    expect(listEl?.info).toMatchObject({
+      resource: 'administrators',
+      searchField: 'keyword',
+      views: [{ name: 'enabled', label: 'Enabled' }],
+      filterFields: [{ field: 'role_id', label: 'Role', widget: 'select', resource: 'roles' }],
+    })
+    const tools = bridge.tools()
+    expect(tools.ui_set_state!.execute({ path: '/list/filters/role_id', value: 1 })).toEqual({ set: '/list/filters/role_id', value: 1 })
+    expect(tools.ui_set_state!.execute({ path: '/list/view', value: 'enabled' })).toEqual({ set: '/list/view', value: 'enabled' })
+    expect(tools.ui_set_state!.execute({ path: '/list/keyword', value: 'admin' })).toEqual({ set: '/list/keyword', value: 'admin' })
+    expect(state.list).toEqual({ filters: { role_id: 1 }, view: 'enabled', keyword: 'admin' })
+  })
+
   it('refuses calls meant for a page the reader has left', async () => {
     const bridge = createAgentBridge()
     bridge.registerPage(mount().handle)

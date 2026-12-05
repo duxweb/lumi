@@ -310,8 +310,8 @@ export function LumiDrawer(props: DrawerProps & OverlaySlots & HostProps): React
   const [currentOpen, setCurrentOpen] = useControllableValue(open, defaultOpen ?? false, onOpenChange)
   const focus = useRestoreFocus(currentOpen)
   return (
-    <Drawer open={currentOpen} onOpenChange={setCurrentOpen} direction={side}>
-      <DrawerContent className={cn('outline-none', className)} data-size={size} onOpenAutoFocus={focus.capture} onCloseAutoFocus={focus.restore}>
+    <Drawer open={currentOpen} onOpenChange={setCurrentOpen} direction={side} handleOnly>
+      <DrawerContent className={cn('outline-none', className)} data-size={size} data-vaul-no-drag="" onOpenAutoFocus={focus.capture} onCloseAutoFocus={focus.restore}>
         <DrawerClose asChild><Button type="button" variant="ghost" size="icon-sm" className="absolute" aria-label={t('lumi.drawer.close', 'Close drawer')}><XIcon className="size-4" /></Button></DrawerClose>
         <DrawerHeader>
           <DrawerTitle>{title}</DrawerTitle>

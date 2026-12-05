@@ -1116,6 +1116,7 @@ describe('shadcn renderer adapter', () => {
       <LumiDrawer open title="Filters" footerEnd={<button type="button">Apply</button>}>Drawer body</LumiDrawer>,
     )
     const drawerContent = document.body.querySelector<HTMLElement>('[data-slot="drawer-content"]')!
+    expect(drawerContent.getAttribute('data-vaul-no-drag')).toBe('')
     expect(drawerContent.querySelector('[data-slot="lumi-overlay-body"]')?.parentElement?.className).toContain('flex-1')
     expect(drawerContent.querySelector('[data-slot="drawer-footer"]')?.textContent).toBe('Apply')
     await act(async () => drawer.root.unmount())

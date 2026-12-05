@@ -1142,6 +1142,14 @@ textarea[data-slot="textarea"]:not([data-auto-resize="true"]) { field-sizing: fi
   border-radius: 0;
 }
 
+/* Desktop drawers are panels, not swipeable sheets: keep text selectable
+   and restore normal touch scrolling instead of vaul's drag lock. */
+[data-slot="drawer-content"][data-vaul-drawer] {
+  user-select: text;
+  -webkit-user-select: text;
+  touch-action: auto;
+}
+
 /* A confirmation dialog fits its text between a floor and ceiling; a body
    dialog takes its size ceiling so inputs, textareas, tabs and uploaders
    never feel cramped or jump width between tabs. */

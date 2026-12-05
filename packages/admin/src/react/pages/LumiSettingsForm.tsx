@@ -120,6 +120,9 @@ export function LumiSettingsForm<T extends Record<string, any>>(props: LumiSetti
         return
       }
       const issues = await current.validate({ fields: changed })
+      // submit reads live values; don't send a different draft with this field selection.
+      if (JSON.stringify(latest.current.values) !== key)
+        return
       if (issues.length) {
         rejected.current = key
         setInvalid(true)
@@ -136,8 +139,22 @@ export function LumiSettingsForm<T extends Record<string, any>>(props: LumiSetti
         onSavedRef.current?.(result)
       }
       catch {
-        // Optimistic values roll back to the last accepted ones; submit already raised the unified error toast.
-        latest.current.reset(committed.current)
+        const draft = latest.current
+        const edited = changedFields(snapshot, draft.values) as (keyof T)[]
+        if (!edited.length) {
+          draft.reset(committed.current)
+        }
+        else {
+          // Keep edits made in flight as unsaved; only the failed changes roll back.
+          const next = { ...committed.current }
+          for (const field of edited) {
+            if (Object.hasOwn(draft.values, field))
+              next[field] = draft.values[field]
+            else
+              delete next[field]
+          }
+          draft.setValues(next)
+        }
         setAutoState('idle')
       }
     }

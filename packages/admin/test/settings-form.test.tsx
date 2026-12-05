@@ -28,6 +28,7 @@ const INITIAL: Prefs = { email: false, digest: false, name: 'Ada' }
 
 function setup(mode: LumiSettingsSaveMode = 'auto') {
   const calls: Call[] = []
+  const onSaved = vi.fn()
   const toast: ToastProvider = { open: vi.fn(() => 'toast') }
   const provider = {
     getList: async () => ({ data: [], total: 0 }),
@@ -48,7 +49,7 @@ function setup(mode: LumiSettingsSaveMode = 'auto') {
   function Card(): ReactNode {
     const form = useForm<Prefs>({ resource: 'users', id: 1, initialValues: INITIAL, rules: { type: 'object' } })
     return (
-      <LumiSettingsForm form={form} saveMode={mode} label="Preferences">
+      <LumiSettingsForm form={form} saveMode={mode} label="Preferences" onSaved={onSaved}>
         <input type="checkbox" aria-label="Email" checked={form.values.email} onChange={event => form.setValue('email', event.target.checked)} />
         <input type="checkbox" aria-label="Digest" checked={form.values.digest} onChange={event => form.setValue('digest', event.target.checked)} />
         <input aria-label="Name" value={form.values.name} onChange={event => form.setValue('name', event.target.value)} />
@@ -112,7 +113,7 @@ function setup(mode: LumiSettingsSaveMode = 'auto') {
     router.dispose()
     container.remove()
   }
-  return { calls, toast, router, container, mount, query, input, click, type, blur, settle, flush, status, dialog, cleanup }
+  return { calls, onSaved, toast, router, container, mount, query, input, click, type, blur, settle, flush, status, dialog, cleanup }
 }
 
 let active: ReturnType<typeof setup> | undefined
@@ -190,6 +191,52 @@ describe('lumiSettingsForm auto save', () => {
     expect(view.input('Email').checked).toBe(false)
     expect(view.toast.open).toHaveBeenCalledWith(expect.objectContaining({ tone: 'danger' }))
     expect(view.status()).toBe('')
+  })
+
+  it('preserves the newer text when an earlier save fails and confirms only the accepted edit', async () => {
+    const view = active = setup()
+    const success = expect.objectContaining({ tone: 'success' })
+    await view.mount()
+    await view.type('Name', 'Bea')
+    await view.blur('Name')
+    await view.type('Name', 'Cora')
+    expect(view.calls.map(call => call.variables)).toEqual([{ name: 'Bea' }])
+
+    await view.settle(0, 'reject')
+    expect(view.input('Name').value).toBe('Cora')
+    expect(view.calls).toHaveLength(1)
+    expect(view.toast.open).not.toHaveBeenCalledWith(success)
+    expect(view.onSaved).not.toHaveBeenCalled()
+
+    await view.blur('Name')
+    expect(view.calls.map(call => call.variables)).toEqual([{ name: 'Bea' }, { name: 'Cora' }])
+    expect(view.toast.open).not.toHaveBeenCalledWith(success)
+    expect(view.onSaved).not.toHaveBeenCalled()
+    await view.settle(1)
+    expect(view.toast.open).toHaveBeenCalledWith(success)
+    expect(view.onSaved).toHaveBeenCalledTimes(1)
+    expect(view.onSaved).toHaveBeenCalledWith(expect.objectContaining({ data: { name: 'Cora' } }))
+    expect(view.input('Name').value).toBe('Cora')
+    expect(view.calls).toHaveLength(2)
+  })
+
+  it('rolls back only the unchanged failed field and queues the edit to another field', async () => {
+    const view = active = setup()
+    await view.mount()
+    await view.click(view.input('Email'))
+    await view.click(view.input('Digest'))
+    expect(view.calls.map(call => call.variables)).toEqual([{ email: true }])
+
+    await view.settle(0, 'reject')
+    expect(view.input('Email').checked).toBe(false)
+    expect(view.input('Digest').checked).toBe(true)
+    expect(view.calls.map(call => call.variables)).toEqual([{ email: true }, { digest: true }])
+    expect(view.onSaved).not.toHaveBeenCalled()
+    await view.settle(1)
+    expect(view.input('Email').checked).toBe(false)
+    expect(view.input('Digest').checked).toBe(true)
+    expect(view.onSaved).toHaveBeenCalledTimes(1)
+    expect(view.calls).toHaveLength(2)
   })
 
   it('only guards leaving while a save runs or an invalid edit is held', async () => {

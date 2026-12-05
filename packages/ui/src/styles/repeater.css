@@ -66,10 +66,14 @@ th[data-has-action] > [data-slot="tooltip-trigger"] { margin-inline-start: 0.125
 [data-slot="repeater-row"]:hover > td { background: var(--lumi-hover-bg); }
 
 /* Pinned columns stick to their side and paint an opaque copy of the row
-   behind them, so cells scrolling underneath stay hidden. */
-[data-slot="repeater-table"] [data-fixed] { position: sticky; z-index: 1; background: var(--lumi-repeater-surface); }
-[data-slot="repeater-table"] thead th[data-fixed] { z-index: 2; background: var(--lumi-repeater-surface); }
-[data-slot="repeater-row"]:hover > td[data-fixed] { background: linear-gradient(var(--lumi-hover-bg), var(--lumi-hover-bg)), var(--lumi-repeater-surface); }
+   behind them only while cells are hidden underneath, so non-overflowing
+   tables stay seamless against their parent surface. */
+[data-slot="repeater-table"] [data-fixed] { position: sticky; z-index: 1; background: transparent; }
+[data-slot="repeater-table"] thead th[data-fixed] { z-index: 2; }
+[data-slot="repeater-scroll"][data-overflow-start] [data-fixed="start"],
+[data-slot="repeater-scroll"][data-overflow-end] [data-fixed="end"] { background: var(--lumi-repeater-surface); }
+[data-slot="repeater-scroll"][data-overflow-start] [data-slot="repeater-row"]:hover > td[data-fixed="start"],
+[data-slot="repeater-scroll"][data-overflow-end] [data-slot="repeater-row"]:hover > td[data-fixed="end"] { background: linear-gradient(var(--lumi-hover-bg), var(--lumi-hover-bg)), var(--lumi-repeater-surface); }
 /* One weak line where a pinned group meets the scrolled cells, drawn only
    while cells are hidden under that group; it takes no width. */
 [data-slot="repeater-scroll"][data-overflow-start] [data-fixed-edge="start"]::after,
@@ -77,7 +81,7 @@ th[data-has-action] > [data-slot="tooltip-trigger"] { margin-inline-start: 0.125
   position: absolute;
   inset-block: 0;
   width: 1px;
-  background: var(--input);
+  background: var(--border);
   content: '';
   pointer-events: none;
 }

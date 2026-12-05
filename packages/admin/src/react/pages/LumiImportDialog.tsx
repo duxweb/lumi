@@ -10,6 +10,7 @@ import {
   useUiText,
 } from '@duxweb/lumi-ui'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { LumiSegmented } from './LumiSegmented.js'
 
 export type LumiImportQueueStatus = 'queued' | 'running' | 'done' | 'failed'
 
@@ -508,37 +509,41 @@ export function LumiImportDialog({
     </div>
   )
 
+  const resolvedTitle = title ?? t('lumi.import.title', 'Batch import')
+
   return (
     <LumiDialog
       open={open}
       onOpenChange={(next) => { if (!running) onOpenChange(next) }}
+      chrome="headless"
       size="xl"
       className="lumi-import-dialog"
-      title={title ?? t('lumi.import.title', 'Batch import')}
+      title={resolvedTitle}
       loading={running}
-      footerStart={footerStart}
-      footerEnd={footerEnd}
     >
       <div className="lumi-import-dialog__shell">
-        {resolvedModes.length > 1 && (
-          <div className="lumi-import-dialog__tabs" role="tablist" aria-label={title ?? t('lumi.import.title', 'Batch import')}>
-            {resolvedModes.map(m => (
-              <button
-                key={m.key}
-                type="button"
-                role="tab"
-                className="lumi-import-dialog__tab"
-                aria-selected={m.key === activeMode.key}
-                data-active={m.key === activeMode.key ? '' : undefined}
-                disabled={running}
-                onClick={() => switchMode(m.key)}
-              >
-                {m.icon && <LumiIcon name={m.icon} size={15} />}
-                <span>{m.label}</span>
-              </button>
-            ))}
+        <header className="lumi-import-dialog__header">
+          <div className="lumi-import-dialog__header-start">
+            <h2 className="lumi-import-dialog__title">{resolvedTitle}</h2>
+            {resolvedModes.length > 1 && (
+              <LumiSegmented
+                ariaLabel={resolvedTitle}
+                value={activeMode.key}
+                options={resolvedModes.map(m => ({ value: m.key, label: m.label }))}
+                onChange={(next) => { if (next) switchMode(next) }}
+              />
+            )}
           </div>
-        )}
+          <LumiButton
+            icon="cancel-01"
+            label={t('lumi.common.close', 'Close')}
+            appearance="ghost"
+            size="sm"
+            shape="square"
+            disabled={running}
+            onClick={() => { if (!running) onOpenChange(false) }}
+          />
+        </header>
 
         <div className="lumi-import-dialog__body" data-sidebar={hasSidebar ? 'yes' : 'no'}>
           {hasSidebar && (
@@ -575,11 +580,14 @@ export function LumiImportDialog({
               />
             )}
 
-            {activeKind === 'file' && items.length === 0 && (
-              <div
-                className="lumi-import-dialog__dropzone"
-                data-dragging={dragging ? 'true' : undefined}
-                onDragOver={(e) => { e.preventDefault(); setDragging(true) }}
+            {activeKind === 'file' && (
+              <button
+                type="button"
+                data-slot="upload-dropzone"
+                data-size={items.length > 0 ? 'sm' : 'lg'}
+                data-dragging={dragging ? '' : undefined}
+                disabled={running}
+                onDragOver={(e) => { e.preventDefault(); if (!running) setDragging(true) }}
                 onDragLeave={() => setDragging(false)}
                 onDrop={(e) => {
                   e.preventDefault()
@@ -589,54 +597,18 @@ export function LumiImportDialog({
                 }}
                 onClick={() => { if (!running) fileInputRef.current?.click() }}
               >
-                <span className="lumi-import-dialog__dropicon" aria-hidden>
-                  <LumiIcon name="upload" size={20} />
+                <span data-slot="upload-dropzone-icon" aria-hidden>
+                  <LumiIcon name="upload" size={items.length > 0 ? 16 : 20} />
                 </span>
-                <p className="lumi-import-dialog__droptitle">
-                  {activeMode.dropTitle ?? t('lumi.import.dropTitle', 'Drop files here or click to browse')}
-                </p>
-                {activeMode.acceptHint && (
-                  <p className="lumi-import-dialog__drophint">{activeMode.acceptHint}</p>
-                )}
-                <span onClick={e => e.stopPropagation()}>
-                  <LumiButton
-                    icon="upload"
-                    appearance="outline"
-                    label={t('lumi.import.chooseFiles', 'Choose files')}
-                    disabled={running}
-                    onClick={() => {
-                      if (!running)
-                        fileInputRef.current?.click()
-                    }}
-                  />
+                <span data-slot="upload-dropzone-title">
+                  <span data-slot="upload-dropzone-action">{t('lumi.upload.clickToUpload', 'Click to upload')}</span>
+                  {' '}
+                  {activeMode.dropTitle ?? t('lumi.upload.orDrag', 'or drag and drop')}
                 </span>
-              </div>
-            )}
-
-            {activeKind === 'file' && items.length > 0 && (
-              <div
-                className="lumi-import-dialog__dropbar"
-                data-dragging={dragging ? 'true' : undefined}
-                onDragOver={(e) => { e.preventDefault(); setDragging(true) }}
-                onDragLeave={() => setDragging(false)}
-                onDrop={(e) => {
-                  e.preventDefault()
-                  setDragging(false)
-                  if (!running)
-                    addFiles(e.dataTransfer?.files ?? null)
-                }}
-                onClick={() => { if (!running) fileInputRef.current?.click() }}
-              >
-                <div className="flex items-center gap-2 min-w-0">
-                  <LumiIcon name="upload" size={15} />
-                  <span className="truncate text-sm text-foreground">
-                    {activeMode.compactDropLabel ?? t('lumi.import.dropMore', 'Drop more files or click to add')}
-                  </span>
-                </div>
                 {activeMode.acceptHint && (
-                  <span className="text-caption text-muted-foreground shrink-0">{activeMode.acceptHint}</span>
+                  <span data-slot="upload-hint">{activeMode.acceptHint}</span>
                 )}
-              </div>
+              </button>
             )}
 
             {activeKind === 'items' && items.length === 0 && (
@@ -766,6 +738,11 @@ export function LumiImportDialog({
             )}
           </div>
         </div>
+
+        <footer className="lumi-import-dialog__footer">
+          {footerStart}
+          {footerEnd}
+        </footer>
       </div>
     </LumiDialog>
   )

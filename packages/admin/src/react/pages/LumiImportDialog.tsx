@@ -446,16 +446,38 @@ export function LumiImportDialog({
   const hasSidebar = Boolean(activeMode.renderSidebar)
 
   const footerStart = (
-    <div className="lumi-import-dialog__summary">
-      {items.length === 0
-        ? <span>{t('lumi.import.noItems', 'No items queued')}</span>
-        : (
-            <>
-              <span>{t('lumi.import.totalCount', '{count} total', { count: items.length })}</span>
-              {doneItems.length > 0 && <span className="text-success">{t('lumi.import.doneCount', '{count} done', { count: doneItems.length })}</span>}
-              {failedItems.length > 0 && <span className="text-error">{t('lumi.import.failedCount', '{count} failed', { count: failedItems.length })}</span>}
-            </>
+    <div className="lumi-import-dialog__footer-start">
+      <div className="lumi-import-dialog__summary">
+        {items.length === 0
+          ? <span>{t('lumi.import.noItems', 'No items queued')}</span>
+          : (
+              <>
+                <span>{t('lumi.import.totalCount', '{count} total', { count: items.length })}</span>
+                {doneItems.length > 0 && <span className="text-success">{t('lumi.import.doneCount', '{count} done', { count: doneItems.length })}</span>}
+                {failedItems.length > 0 && <span className="text-error">{t('lumi.import.failedCount', '{count} failed', { count: failedItems.length })}</span>}
+              </>
+            )}
+      </div>
+      {items.length > 0 && (
+        <div className="flex items-center gap-1">
+          {doneItems.length > 0 && (
+            <LumiButton
+              appearance="ghost"
+              size="sm"
+              label={t('lumi.import.clearDone', 'Clear completed')}
+              onClick={clearDone}
+            />
           )}
+          {!running && (
+            <LumiButton
+              appearance="ghost"
+              size="sm"
+              label={t('lumi.import.clearAll', 'Clear queue')}
+              onClick={clearItems}
+            />
+          )}
+        </div>
+      )}
     </div>
   )
 
@@ -626,79 +648,65 @@ export function LumiImportDialog({
 
             {items.length > 0 && (
               <div className="lumi-import-dialog__queue">
-                <div className="lumi-import-dialog__queue-head">
-                  <span className="text-caption text-muted-foreground">
-                    {activeKind === 'file'
-                      ? t('lumi.import.uploadQueue', 'Upload queue')
-                      : t('lumi.import.taskQueue', 'Task queue')}
-                  </span>
-                  <div className="flex items-center gap-1">
-                    {doneItems.length > 0 && (
-                      <LumiButton
-                        appearance="ghost"
-                        size="sm"
-                        label={t('lumi.import.clearDone', 'Clear completed')}
-                        onClick={clearDone}
-                      />
-                    )}
-                    {!running && (
-                      <LumiButton
-                        appearance="ghost"
-                        size="sm"
-                        label={t('lumi.import.clearAll', 'Clear queue')}
-                        onClick={clearItems}
-                      />
-                    )}
-                  </div>
-                </div>
-
                 <div className="lumi-import-dialog__list" role="list">
                   {items.map(item => (
-                    <div key={item.id} className="lumi-import-dialog__row" role="listitem">
+                    <div key={item.id} className="lumi-import-dialog__row" data-status={item.status} role="listitem">
                       <span className="lumi-import-dialog__row-icon" aria-hidden>
                         <LumiIcon name={item.icon ?? (activeKind === 'file' ? 'file-02' : 'globe-02')} size={16} />
                       </span>
                       <div className="lumi-import-dialog__row-info">
-                        <div className="flex items-center gap-2 min-w-0">
-                          <span className="text-sm text-foreground truncate">{item.label}</span>
-                          {item.meta && (
-                            <span className="text-caption text-muted-foreground shrink-0 tabular-nums">{item.meta}</span>
-                          )}
+                        <div className="lumi-import-dialog__row-top">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span className="text-sm text-foreground truncate">{item.label}</span>
+                            {item.meta && (
+                              <span className="text-caption text-muted-foreground shrink-0 tabular-nums">{item.meta}</span>
+                            )}
+                          </div>
+                          <div className="lumi-import-dialog__row-status">
+                            {item.status === 'queued' && (
+                              <span className="text-caption text-muted-foreground">{t('lumi.import.statusQueued', 'Queued')}</span>
+                            )}
+                            {item.status === 'running' && (
+                              <span className="text-caption text-muted-foreground tabular-nums">
+                                {item.progress > 0 ? `${item.progress}%` : t('lumi.import.processing', 'Processing…')}
+                              </span>
+                            )}
+                            {item.status === 'done' && (
+                              <LumiBadge label={t('lumi.import.statusDone', 'Done')} tone="success" appearance="soft" />
+                            )}
+                            {item.status === 'failed' && (
+                              item.error
+                                ? (
+                                    <LumiTooltip content={item.error} side="left">
+                                      <span>
+                                        <LumiBadge label={t('lumi.import.statusFailed', 'Failed')} tone="danger" appearance="soft" />
+                                      </span>
+                                    </LumiTooltip>
+                                  )
+                                : <LumiBadge label={t('lumi.import.statusFailed', 'Failed')} tone="danger" appearance="soft" />
+                            )}
+                          </div>
+                        </div>
+                        <div
+                          className="lumi-import-dialog__progress"
+                          data-status={item.status}
+                          data-indeterminate={item.status === 'running' && item.progress <= 0 ? 'true' : undefined}
+                        >
+                          <span
+                            className="lumi-import-dialog__progress-fill"
+                            style={
+                              item.status === 'done' || item.status === 'failed'
+                                ? { width: '100%' }
+                                : item.status === 'running' && item.progress > 0
+                                  ? { width: `${item.progress}%` }
+                                  : item.status === 'queued'
+                                    ? { width: '0%' }
+                                    : undefined
+                            }
+                          />
                         </div>
                         {item.status === 'failed' && item.error && (
                           <span className="text-caption text-error truncate" title={item.error}>{item.error}</span>
-                        )}
-                      </div>
-                      <div className="lumi-import-dialog__row-status">
-                        {item.status === 'queued' && (
-                          <span className="text-caption text-muted-foreground">{t('lumi.import.statusQueued', 'Queued')}</span>
-                        )}
-                        {item.status === 'running' && (
-                          <div className="lumi-import-dialog__progress-wrap">
-                            <div className="lumi-import-dialog__progress" data-indeterminate={item.progress <= 0 ? 'true' : undefined}>
-                              <span
-                                className="lumi-import-dialog__progress-fill"
-                                style={item.progress > 0 ? { width: `${item.progress}%` } : undefined}
-                              />
-                            </div>
-                            {item.progress > 0 && (
-                              <span className="text-caption text-muted-foreground tabular-nums">{item.progress}%</span>
-                            )}
-                          </div>
-                        )}
-                        {item.status === 'done' && (
-                          <LumiBadge label={t('lumi.import.statusDone', 'Done')} tone="success" appearance="soft" />
-                        )}
-                        {item.status === 'failed' && (
-                          item.error
-                            ? (
-                                <LumiTooltip content={item.error} side="left">
-                                  <span>
-                                    <LumiBadge label={t('lumi.import.statusFailed', 'Failed')} tone="danger" appearance="soft" />
-                                  </span>
-                                </LumiTooltip>
-                              )
-                            : <LumiBadge label={t('lumi.import.statusFailed', 'Failed')} tone="danger" appearance="soft" />
                         )}
                       </div>
                       <div className="lumi-import-dialog__row-actions">

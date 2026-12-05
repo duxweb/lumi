@@ -7,6 +7,7 @@
 import type { ComponentType } from 'react'
 import type { AdminBaseConfig } from './base-config.js'
 import type { AdminExtension } from './react/extensions.js'
+import type * as AdminReact from './react/index.js'
 import type { AdminModulePageProps } from './react/modulePage.js'
 import type { AdminExtensionContext, MountedAdmin } from './react/mountAdmin.js'
 import * as lumi from '@duxweb/lumi'
@@ -16,7 +17,7 @@ import * as React from 'react'
 import * as jsxRuntime from 'react/jsx-runtime'
 import { z } from 'zod'
 import { composeAdminExtensions } from './react/extensions.js'
-import * as admin from './react/index.js'
+import * as baseAdmin from './react/base-admin.js'
 import { mountAdmin, resolveAdminBaseConfig } from './react/mountAdmin.js'
 import '@duxweb/lumi-ui/style.css'
 import '@duxweb/lumi-admin/style.css'
@@ -96,6 +97,29 @@ const lazyAgentUi: LumiAdminLazyAgentUi = {
   LumiSourceChip: lazyAgentComponent('LumiSourceChip'),
   LumiThinking: lazyAgentComponent('LumiThinking'),
   LumiToolCall: lazyAgentComponent('LumiToolCall'),
+}
+
+function lazyAdminComponent<P extends object>(load: () => Promise<ComponentType<P>>): (props: P) => React.ReactElement {
+  let Resolved: ComponentType<P> | undefined
+  const Lazy = React.lazy(async () => {
+    const component = await load()
+    Resolved = component
+    return { default: component }
+  })
+  return function LazyAdminComponent(props: P): React.ReactElement {
+    const direct = React.useRef(Resolved !== undefined)
+    if (direct.current && Resolved)
+      return React.createElement(Resolved, props)
+    return React.createElement(React.Suspense, { fallback: null }, React.createElement(Lazy, props))
+  }
+}
+
+const admin: typeof AdminReact = {
+  ...baseAdmin,
+  LumiArticle: lazyAdminComponent(async () => (await import('./react/pages/LumiArticle.js')).LumiArticle),
+  LumiKanban: lazyAdminComponent(async () => (await import('./react/pages/LumiKanban.js')).LumiKanban),
+  LumiScheduleCalendar: lazyAdminComponent(async () => (await import('./react/pages/LumiScheduleCalendar.js')).LumiScheduleCalendar),
+  LumiSkuEditor: lazyAdminComponent(async () => (await import('./react/pages/LumiSkuEditor.js')).LumiSkuEditor),
 }
 
 const runtimeUi: typeof ui & LumiAdminLazyAgentUi & { LumiChart: ComponentType<any> } = { ...ui, ...lazyAgentUi, LumiChart: lazyChartComponent() }

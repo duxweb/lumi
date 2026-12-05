@@ -69,6 +69,52 @@ export interface ExtendI18nProviderOptions {
 const RTL_LANGUAGES = new Set(['ar', 'dv', 'fa', 'he', 'ku', 'ps', 'sd', 'ug', 'ur', 'yi'])
 // Up to nanoseconds, as Go and other backends write them; read to the millisecond.
 const ISO_UTC_RE = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{1,9}))?Z$/
+const MAX_FORMATTER_CACHE = 200
+
+const numberFormatCache = new Map<string, Intl.NumberFormat>()
+const dateTimeFormatCache = new Map<string, Intl.DateTimeFormat>()
+const relativeTimeFormatCache = new Map<string, Intl.RelativeTimeFormat>()
+
+function formatterCacheKey(locale: string | undefined, options?: object): string {
+  const tag = locale ?? ''
+  if (!options)
+    return tag
+  const entries = Object.entries(options)
+    .filter(([, value]) => value !== undefined)
+    .sort(([left], [right]) => left.localeCompare(right))
+  if (entries.length === 0)
+    return tag
+  return `${tag}\0${JSON.stringify(entries)}`
+}
+
+function getOrCreateFormatter<T>(cache: Map<string, T>, key: string, create: () => T): T {
+  const hit = cache.get(key)
+  if (hit)
+    return hit
+  const instance = create()
+  if (cache.size >= MAX_FORMATTER_CACHE) {
+    const oldest = cache.keys().next().value
+    if (oldest !== undefined)
+      cache.delete(oldest)
+  }
+  cache.set(key, instance)
+  return instance
+}
+
+/** Returns a cached `Intl.NumberFormat` instance for `(locale, options)`. */
+export function getCachedNumberFormat(locale?: string, options?: Intl.NumberFormatOptions): Intl.NumberFormat {
+  return getOrCreateFormatter(numberFormatCache, formatterCacheKey(locale, options), () => new Intl.NumberFormat(locale, options))
+}
+
+/** Returns a cached `Intl.DateTimeFormat` instance for `(locale, options)`. */
+export function getCachedDateTimeFormat(locale?: string, options?: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
+  return getOrCreateFormatter(dateTimeFormatCache, formatterCacheKey(locale, options), () => new Intl.DateTimeFormat(locale, options))
+}
+
+/** Returns a cached `Intl.RelativeTimeFormat` instance for `(locale, options)`. */
+export function getCachedRelativeTimeFormat(locale?: string, options?: Intl.RelativeTimeFormatOptions): Intl.RelativeTimeFormat {
+  return getOrCreateFormatter(relativeTimeFormatCache, formatterCacheKey(locale, options), () => new Intl.RelativeTimeFormat(locale, options))
+}
 
 function getMessage(table: I18nTranslationTable | undefined, key: string): string | undefined {
   if (!table)
@@ -100,8 +146,8 @@ function validateFormatConfig(config: I18nFormatConfig, locale: string): I18nFor
     throw new Error('[lumi] i18n currencyUnit must be "major" or "minor"')
   if (config.dateTimeInput !== 'iso-utc')
     throw new Error('[lumi] i18n dateTimeInput must be "iso-utc"')
-  new Intl.NumberFormat(locale, { style: 'currency', currency: config.currency }).resolvedOptions()
-  new Intl.DateTimeFormat(locale, { timeZone: config.timeZone }).resolvedOptions()
+  getCachedNumberFormat(locale, { style: 'currency', currency: config.currency }).resolvedOptions()
+  getCachedDateTimeFormat(locale, { timeZone: config.timeZone }).resolvedOptions()
   return { ...config }
 }
 
@@ -109,11 +155,14 @@ function validateFormatConfig(config: I18nFormatConfig, locale: string): I18nFor
 function formatCurrencyValue(value: number, config: I18nFormatConfig, locale: string, options?: Intl.NumberFormatOptions): string {
   if (!Number.isFinite(value))
     throw new TypeError('[lumi] currency value must be a finite number')
-  const currencyDigits = new Intl.NumberFormat(locale, { style: 'currency', currency: config.currency }).resolvedOptions().maximumFractionDigits
+  const currencyDigits = getCachedNumberFormat(locale, { style: 'currency', currency: config.currency }).resolvedOptions().maximumFractionDigits
   if (currencyDigits === undefined)
     throw new Error(`[lumi] currency precision is unavailable for "${config.currency}"`)
   const amount = config.currencyUnit === 'minor' ? value / 10 ** currencyDigits : value
-  return new Intl.NumberFormat(locale, { ...options, style: 'currency', currency: config.currency }).format(amount)
+  const formatter = options
+    ? getCachedNumberFormat(locale, { ...options, style: 'currency', currency: config.currency })
+    : getCachedNumberFormat(locale, { style: 'currency', currency: config.currency })
+  return formatter.format(amount)
 }
 
 /** Formats an ISO 8601 UTC string in the configured time zone; throws for any other input. */
@@ -125,7 +174,7 @@ function formatDateTimeValue(value: string, config: I18nFormatConfig, locale: st
   const date = new Date(exact)
   if (Number.isNaN(date.getTime()) || date.toISOString() !== exact)
     throw new Error('[lumi] datetime value is invalid')
-  return new Intl.DateTimeFormat(locale, { ...options, timeZone: config.timeZone }).format(date)
+  return getCachedDateTimeFormat(locale, options ? { ...options, timeZone: config.timeZone } : { timeZone: config.timeZone }).format(date)
 }
 
 /** An i18n provider over translation tables, layered on Lumi's own texts, with locale-aware number, date, currency and datetime formats. */
@@ -162,13 +211,13 @@ export function createI18nProvider(options: CreateI18nProviderOptions): I18nProv
       return () => listeners.delete(listener)
     },
     formatNumber(value, formatOptions, formatLocale) {
-      return new Intl.NumberFormat(formatLocale ?? locale, formatOptions).format(value)
+      return getCachedNumberFormat(formatLocale ?? locale, formatOptions).format(value)
     },
     formatDate(value, formatOptions, formatLocale) {
-      return new Intl.DateTimeFormat(formatLocale ?? locale, formatOptions).format(toDate(value))
+      return getCachedDateTimeFormat(formatLocale ?? locale, formatOptions).format(toDate(value))
     },
     formatRelativeTime(value, unit, formatOptions, formatLocale) {
-      return new Intl.RelativeTimeFormat(formatLocale ?? locale, formatOptions).format(value, unit)
+      return getCachedRelativeTimeFormat(formatLocale ?? locale, formatOptions).format(value, unit)
     },
     formatCurrency: format
       ? (value, formatOptions, formatLocale) => formatCurrencyValue(value, format, formatLocale ?? locale, formatOptions)

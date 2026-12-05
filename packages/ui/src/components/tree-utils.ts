@@ -177,8 +177,8 @@ export type TreeDropZone = 'before' | 'after' | 'inside'
  * node itself or its descendants, or inside a node with `droppable: false`)
  * or leaves the node where it is.
  */
-export function treeMove(items: readonly TreeItem[], dragged: string, target: string, zone: TreeDropZone): TreeMove | undefined {
-  const index = indexTree(items)
+export function treeMove(items: readonly TreeItem[], dragged: string, target: string, zone: TreeDropZone, prebuiltIndex?: ReadonlyMap<string, TreeIndexEntry>): TreeMove | undefined {
+  const index = prebuiltIndex ?? indexTree(items)
   const from = index.get(dragged)
   const to = index.get(target)
   if (!from || !to || to.path.some(node => optionKey(node.value) === dragged))

@@ -12,7 +12,9 @@ import {
   ArrowUpDownIcon as ArrowUpDownData,
   ArrowUp02Icon as ArrowUpStemData,
   BoldIcon as BoldData,
+  BubbleChatIcon as BubbleChatData,
   CalendarIcon as CalendarData,
+  Cancel01Icon as Cancel01Data,
   CheckmarkCircle02Icon as CheckCircleData,
   CheckIcon as CheckData,
   ChevronDownIcon as ChevronDownData,
@@ -29,7 +31,12 @@ import {
   ColorPickerIcon as EyedropperData,
   EyeOffIcon as EyeOffData,
   File01Icon as FileData,
+  File02Icon as File02Data,
   FilterIcon as FilterData,
+  Folder01Icon as Folder01Data,
+  FolderLibraryIcon as FolderLibraryData,
+  FolderOpenIcon as FolderOpenData,
+  Globe02Icon as Globe02Data,
   Heading02Icon as Heading2Data,
   HelpCircleIcon as HelpCircleData,
   Image01Icon as ImageData,
@@ -53,6 +60,7 @@ import {
   SparklesIcon as SparklesData,
   StarIcon as StarData,
   Delete02Icon as TrashData,
+  TranslateIcon as TranslateData,
   DeliveryTruck01Icon as TruckData,
   ArrowTurnBackwardIcon as UndoData,
   UploadIcon as UploadData,
@@ -97,8 +105,10 @@ export const ArrowUpIcon = createOutlineIcon(ArrowUpData, 'ArrowUpIcon')
 export const ArrowUpStemIcon = createOutlineIcon(ArrowUpStemData, 'ArrowUpStemIcon')
 export const ArrowDownStemIcon = createOutlineIcon(ArrowDownStemData, 'ArrowDownStemIcon')
 export const BoldIcon = createOutlineIcon(BoldData, 'BoldIcon')
+export const BubbleChatIcon = createOutlineIcon(BubbleChatData, 'BubbleChatIcon')
 /** Calendar outline icon. */
 export const CalendarIcon = createOutlineIcon(CalendarData, 'CalendarIcon')
+export const Cancel01Icon = createOutlineIcon(Cancel01Data, 'Cancel01Icon')
 /** Circle checkmark outline icon. */
 export const CheckCircleIcon = createOutlineIcon(CheckCircleData, 'CheckCircleIcon')
 /** Checkmark outline icon. */
@@ -117,6 +127,12 @@ export const DragHandleIcon = createOutlineIcon(DragHandleData, 'DragHandleIcon'
 export const EyedropperIcon = createOutlineIcon(EyedropperData, 'EyedropperIcon')
 /** Document file outline icon. */
 export const FileIcon = createOutlineIcon(FileData, 'FileIcon')
+export const File02Icon = createOutlineIcon(File02Data, 'File02Icon')
+export const Folder01Icon = createOutlineIcon(Folder01Data, 'Folder01Icon')
+export const FolderLibraryIcon = createOutlineIcon(FolderLibraryData, 'FolderLibraryIcon')
+export const FolderOpenIcon = createOutlineIcon(FolderOpenData, 'FolderOpenIcon')
+export const Globe02Icon = createOutlineIcon(Globe02Data, 'Globe02Icon')
+export const TranslateIcon = createOutlineIcon(TranslateData, 'TranslateIcon')
 export const TrashIcon = createOutlineIcon(TrashData, 'TrashIcon')
 /** Eye preview outline icon. */
 export const EyeIcon = createOutlineIcon(EyeData, 'EyeIcon')
@@ -173,6 +189,8 @@ const ICON_PREFIX_RE = /^(?:i-)?hugeicons[-:]/
 const ICONS: Record<string, OutlineIconComponent> = {
   'add': AddIcon,
   'arrow-down-to-line': ArrowDownToLineIcon,
+  'bubble-chat': BubbleChatIcon,
+  'cancel-01': Cancel01Icon,
   'check': CheckIcon,
   'chevron-left': ChevronLeftIcon,
   'chevron-right': ChevronRightIcon,
@@ -180,13 +198,21 @@ const ICONS: Record<string, OutlineIconComponent> = {
   'close': XIcon,
   'delete-02': TrashIcon,
   'download': DownloadIcon,
+  'drag-drop-vertical': DragHandleIcon,
   'edit': PencilIcon,
   'eye': EyeIcon,
+  'file': FileIcon,
+  'file-02': File02Icon,
   'filter': FilterIcon,
+  'folder-01': Folder01Icon,
+  'folder-library': FolderLibraryIcon,
+  'folder-open': FolderOpenIcon,
+  'globe-02': Globe02Icon,
   'inbox': InboxIcon,
   'more-horizontal': MoreHorizontalIcon,
   'more-vertical': MoreVerticalIcon,
   'pencil': PencilIcon,
+  'play': PlayIcon,
   'plus': AddIcon,
   'printer': PrinterIcon,
   'refresh': RefreshIcon,
@@ -198,6 +224,7 @@ const ICONS: Record<string, OutlineIconComponent> = {
   'sliders-horizontal': SlidersHorizontalIcon,
   'sparkles': SparklesIcon,
   'star': StarIcon,
+  'translate': TranslateIcon,
   'truck': TruckIcon,
   'undo': UndoIcon,
   'upload': UploadIcon,

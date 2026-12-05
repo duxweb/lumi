@@ -119,22 +119,24 @@ export function LumiTree(props: LumiTreeProps): ReactElement {
   const [focusKey, setFocusKey] = useState<string>()
   const [dragKey, setDragKey] = useState<string>()
   const [drop, setDrop] = useState<{ key: string, zone: TreeDropZone }>()
+  const lastDragOver = useRef<{ dragKey: string, key: string, zone: TreeDropZone, valid: boolean } | undefined>(undefined)
   const mounted = useRef(new Set<string>())
   const typeahead = useRef({ value: '', at: 0 })
   const baseId = useId()
   const treeRef = useRef<HTMLUListElement>(null)
+  const treeIndex = useMemo(() => indexTree(items), [items])
   const query = externalQuery ?? ownQuery
   // Nodes that arrive after mount (a remote source) still open with defaultExpandAll, once.
   const expandAllLater = useRef(defaultExpandAll && expandedValue === undefined && initialExpanded.length === 0)
   useEffect(() => {
     if (!expandAllLater.current)
       return
-    const parents = [...indexTree(items).values()].filter(entry => entry.node.children?.length).map(entry => entry.node.value)
+    const parents = [...treeIndex.values()].filter(entry => entry.node.children?.length).map(entry => entry.node.value)
     if (parents.length) {
       expandAllLater.current = false
       setExpanded(parents)
     }
-  }, [items])
+  }, [treeIndex])
   const needle = query.trim().toLocaleLowerCase()
   const unavailable = Boolean(disabled || readonly)
   // A filtered tree shows part of each level, so a place in it is not a place in `items`.
@@ -209,7 +211,7 @@ export function LumiTree(props: LumiTreeProps): ReactElement {
     }
   }
   const move = (dragged: string, target: string, zone: TreeDropZone): boolean => {
-    const next = treeMove(items, dragged, target, zone)
+    const next = treeMove(items, dragged, target, zone, treeIndex)
     if (!next)
       return false
     if (zone === 'inside') {
@@ -222,6 +224,7 @@ export function LumiTree(props: LumiTreeProps): ReactElement {
     return true
   }
   const endDrag = (): void => {
+    lastDragOver.current = undefined
     setDragKey(undefined)
     setDrop(undefined)
   }
@@ -356,6 +359,7 @@ export function LumiTree(props: LumiTreeProps): ReactElement {
                 event.dataTransfer?.setData('text/plain', node.label)
                 if (event.dataTransfer)
                   event.dataTransfer.effectAllowed = 'move'
+                lastDragOver.current = undefined
                 setDragKey(key)
               }
             : undefined}
@@ -364,8 +368,19 @@ export function LumiTree(props: LumiTreeProps): ReactElement {
                 if (dragKey === undefined)
                   return
                 const zone = dropZone(event, node.droppable !== false)
+                const prev = lastDragOver.current
+                if (prev && prev.dragKey === dragKey && prev.key === key && prev.zone === zone) {
+                  if (prev.valid) {
+                    event.preventDefault()
+                    if (event.dataTransfer)
+                      event.dataTransfer.dropEffect = 'move'
+                  }
+                  return
+                }
                 // Only a place the node can go accepts the drop and shows the indicator.
-                if (!treeMove(items, dragKey, key, zone)) {
+                const valid = Boolean(treeMove(items, dragKey, key, zone, treeIndex))
+                lastDragOver.current = { dragKey, key, zone, valid }
+                if (!valid) {
                   if (drop?.key === key)
                     setDrop(undefined)
                   return

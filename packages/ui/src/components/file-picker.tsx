@@ -240,7 +240,12 @@ function folderTreeItems(folders: readonly FilePickerFolder[], parents: Readonly
   const byParent = new Map<FilePickerId | null, FilePickerFolder[]>()
   for (const folder of folders) {
     const parent = parents.get(folder.id) ?? null
-    byParent.set(parent, [...(byParent.get(parent) ?? []), folder])
+    let children = byParent.get(parent)
+    if (!children) {
+      children = []
+      byParent.set(parent, children)
+    }
+    children.push(folder)
   }
   const placed = new Set<FilePickerId>()
   const branch = (folder: FilePickerFolder): TreeItem => {

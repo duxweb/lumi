@@ -1,7 +1,7 @@
 import type { AuditLogEntry, I18nProvider, ID } from '@duxweb/lumi'
 import type { ActivityFeedItem } from '@duxweb/lumi-ui'
 import type { ReactElement } from 'react'
-import { useAuditLogList, useLumi } from '@duxweb/lumi'
+import { getCachedDateTimeFormat, useAuditLogList, useLumi } from '@duxweb/lumi'
 import { LumiActivityFeed, useUiText } from '@duxweb/lumi-ui'
 
 export interface LumiAuditLogProps {
@@ -58,7 +58,7 @@ function formatTime(value: string | undefined, locale: string | undefined, i18n:
   catch {
     // A server time the app's format refuses (not strict ISO UTC) falls back to the browser's.
   }
-  return new Intl.DateTimeFormat(locale, TIME_FORMAT).format(date)
+  return getCachedDateTimeFormat(locale, TIME_FORMAT).format(date)
 }
 
 /** The audit log as an activity feed: who did what to which record, and when. */

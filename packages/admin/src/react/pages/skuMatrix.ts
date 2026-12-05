@@ -42,21 +42,14 @@ export function skuCombinations(attributes: readonly SkuAttribute[]): Record<str
   )
 }
 
-/** The stable key of a SKU variant: its options as `name:value|name:value`. */
+/** The stable key of a SKU variant: `name:value|name:value`, or a JSON tuple array when any name/value contains `:`, `|` or starts with `[`. */
 export function variantKey(options: Record<string, string>): string {
-  return Object.entries(options).map(([name, value]) => `${name}:${value}`).join('|')
-}
-
-function agreement(previous: Record<string, string>, next: Record<string, string>): number {
-  let shared = 0
-  for (const [name, value] of Object.entries(next)) {
-    if (!(name in previous))
-      continue
-    if (previous[name] !== value)
-      return -1
-    shared += 1
-  }
-  return shared
+  const entries = Object.entries(options)
+  const needsTuple = entries.some(([name, value]) => name.includes(':') || name.includes('|') || value.includes(':') || value.includes('|'))
+    || (entries[0]?.[0].startsWith('[') ?? false)
+  if (needsTuple)
+    return JSON.stringify(entries)
+  return entries.map(([name, value]) => `${name}:${value}`).join('|')
 }
 
 /**
@@ -67,8 +60,41 @@ function agreement(previous: Record<string, string>, next: Record<string, string
  * `defaults` fills the fields a row did not inherit.
  */
 export function buildSkuVariants(attributes: readonly SkuAttribute[], previous: readonly SkuVariant[] = [], defaults: Record<string, unknown> = { price: null, stock: null }): SkuVariant[] {
-  const byKey = new Map(previous.map(variant => [variant.key, variant]))
-  const combos = skuCombinations(attributes)
+  const byKey = new Map<string, SkuVariant>()
+  for (const variant of previous) {
+    if (!byKey.has(variant.key))
+      byKey.set(variant.key, variant)
+    if (variant.options) {
+      const canonical = variantKey(variant.options)
+      if (!byKey.has(canonical))
+        byKey.set(canonical, variant)
+    }
+  }
+  const active = activeAttributes(attributes)
+  const activeNames = active.map(attribute => attribute.name)
+  const combos = skuCombinations(active)
+  // Group previous variants by their shared attribute subset (largest first) for O(1) inheritance lookup.
+  const bucketMap = new Map<string, { names: string[], index: Map<string, SkuVariant> }>()
+  if (activeNames.length > 0 && previous.length > 0) {
+    for (const candidate of previous) {
+      const opts = candidate.options
+      if (!opts)
+        continue
+      const shared = activeNames.filter(name => Object.hasOwn(opts, name))
+      if (shared.length === 0)
+        continue
+      const sig = JSON.stringify(shared)
+      let bucket = bucketMap.get(sig)
+      if (!bucket) {
+        bucket = { names: shared, index: new Map() }
+        bucketMap.set(sig, bucket)
+      }
+      const valKey = JSON.stringify(shared.map(name => opts[name]))
+      if (!bucket.index.has(valKey))
+        bucket.index.set(valKey, candidate)
+    }
+  }
+  const buckets = [...bucketMap.values()].sort((left, right) => right.names.length - left.names.length)
   // Codes of rows that survive unchanged stay with them.
   const usedCodes = new Set(combos.flatMap((options) => {
     const sku = byKey.get(variantKey(options))?.sku
@@ -79,12 +105,11 @@ export function buildSkuVariants(attributes: readonly SkuAttribute[], previous: 
     const exact = byKey.get(key)
     let source = exact
     if (!source) {
-      let best = 0
-      for (const candidate of previous) {
-        const score = agreement(candidate.options ?? {}, options)
-        if (score > best) {
-          best = score
-          source = candidate
+      for (const bucket of buckets) {
+        const hit = bucket.index.get(JSON.stringify(bucket.names.map(name => options[name])))
+        if (hit) {
+          source = hit
+          break
         }
       }
     }

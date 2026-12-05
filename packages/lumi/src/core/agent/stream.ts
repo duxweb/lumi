@@ -52,6 +52,10 @@ export async function* parseAgentStream(body: ReadableStream<Uint8Array>, signal
   }
   signal?.addEventListener('abort', release, { once: true })
   try {
+    if (signal?.aborted) {
+      release()
+      return
+    }
     while (true) {
       const { done, value } = await reader.read()
       buffer += done ? decoder.decode() : decoder.decode(value, { stream: true })

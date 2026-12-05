@@ -2,6 +2,7 @@ import type { UseMutationResult, UseQueryResult } from '@tanstack/react-query'
 import type { AuthActionResponse, CanParams, CanResponse, CheckResponse, GoConfig, I18nDateValue, NotificationParams, ParsedLocation, ToastParams } from '../core/index.js'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useContext, useMemo, useSyncExternalStore } from 'react'
+import { getCachedDateTimeFormat, getCachedNumberFormat, getCachedRelativeTimeFormat } from '../core/providers/i18n.js'
 import { executeAccountAction, executeAuthAction } from '../core/services.js'
 import { canQuery } from './access.js'
 import { LumiContextReact, useLumi } from './context.js'
@@ -168,7 +169,7 @@ export function useFormatNumber(): (value: number, options?: Intl.NumberFormatOp
   const provider = useLumi().i18nProvider
   const locale = useLocale()
   return useCallback((value, options) => provider?.formatNumber?.(value, options, locale)
-    ?? new Intl.NumberFormat(locale, options).format(value), [locale, provider])
+    ?? getCachedNumberFormat(locale, options).format(value), [locale, provider])
 }
 
 /** Formats a date (a Date, a timestamp or a date string) for the current locale, through the i18n provider or `Intl.DateTimeFormat`. */
@@ -176,7 +177,7 @@ export function useFormatDate(): (value: I18nDateValue, options?: Intl.DateTimeF
   const provider = useLumi().i18nProvider
   const locale = useLocale()
   return useCallback((value, options) => provider?.formatDate?.(value, options, locale)
-    ?? new Intl.DateTimeFormat(locale, options).format(value instanceof Date ? value : new Date(value)), [locale, provider])
+    ?? getCachedDateTimeFormat(locale, options).format(value instanceof Date ? value : new Date(value)), [locale, provider])
 }
 
 /** Formats a relative time such as "3 days ago" for the current locale. */
@@ -184,7 +185,7 @@ export function useFormatRelativeTime(): (value: number, unit: Intl.RelativeTime
   const provider = useLumi().i18nProvider
   const locale = useLocale()
   return useCallback((value, unit, options) => provider?.formatRelativeTime?.(value, unit, options, locale)
-    ?? new Intl.RelativeTimeFormat(locale, options).format(value, unit), [locale, provider])
+    ?? getCachedRelativeTimeFormat(locale, options).format(value, unit), [locale, provider])
 }
 
 /** Formats an amount in the currency and unit of the i18n `format` config; throws when the provider has no currency format. */

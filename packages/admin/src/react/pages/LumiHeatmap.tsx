@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactElement } from 'react'
+import { getCachedNumberFormat } from '@duxweb/lumi'
 import { useUiText } from '@duxweb/lumi-ui'
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 
@@ -118,7 +119,7 @@ export function adaptHeatmap(
     }
   }
 
-  const fmt = new Intl.NumberFormat(locale)
+  const fmt = getCachedNumberFormat(locale)
   const bucketCount = Math.ceil(columns.length / step)
   const bucketCols: string[] = []
   const bucketEnd: string[] = []
@@ -205,7 +206,7 @@ export function LumiHeatmap({
     () => adaptHeatmap(rows, columns, cells, fit, width, locale),
     [rows, columns, cells, fit, width, locale],
   )
-  const fmt = new Intl.NumberFormat(locale)
+  const fmt = getCachedNumberFormat(locale)
   const lookup = new Map<string, LumiHeatmapCell>()
   let peak = 0
   for (const cell of adapted.cells) {

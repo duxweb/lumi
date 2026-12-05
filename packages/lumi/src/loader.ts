@@ -66,6 +66,10 @@ export interface CreateLumiLoaderOptions {
   packKey?: string
   timeout?: number
   trustedOrigins?: string[]
+  /** Maximum number of cached documents retained in memory. Defaults to 200. */
+  maxEntries?: number
+  /** How long an expired ETag entry is kept for 304 revalidation before eviction (ms). Defaults to 30 minutes. */
+  staleEtagGraceMs?: number
 }
 
 interface CacheEntry<T> {
@@ -86,6 +90,8 @@ interface PendingRequest<T> {
 const CACHE_MODES: LumiCacheMode[] = ['default', 'reload', 'no-store']
 const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308])
 const MAX_REDIRECTS = 20
+const DEFAULT_MAX_CACHE_ENTRIES = 200
+const DEFAULT_STALE_ETAG_GRACE_MS = 30 * 60_000
 
 function documentKey(url: string, cacheKey?: string): string {
   return JSON.stringify([cacheKey ?? '', url])
@@ -184,6 +190,8 @@ export function createJsonLoader<T>(validate: (value: unknown) => DocumentValida
   const revisions = new Map<string, number>()
   const fetcher = options.fetcher ?? globalThis.fetch
   const cacheTime = options.cacheTime ?? 5 * 60_000
+  const maxEntries = Math.max(1, options.maxEntries ?? DEFAULT_MAX_CACHE_ENTRIES)
+  const staleEtagGraceMs = Math.max(0, options.staleEtagGraceMs ?? DEFAULT_STALE_ETAG_GRACE_MS)
   const defaultTimeout = options.timeout ?? 15_000
   const trustedOrigins = new Set((options.trustedOrigins ?? []).map((value) => {
     try {
@@ -311,8 +319,11 @@ export function createJsonLoader<T>(validate: (value: unknown) => DocumentValida
       throw new LumiLoadError('network_error', `Failed to load "${responseUrl}": the redirect target is opaque`, { url: responseUrl })
     }
     if (response.status === 304 && cached) {
-      if (!cacheState.abandoned && revision === revisions.get(key) && requestGlobalRevision === globalRevision)
+      if (!cacheState.abandoned && revision === revisions.get(key) && requestGlobalRevision === globalRevision) {
         cached.expiresAt = Date.now() + cacheTime
+        cache.delete(key)
+        cache.set(key, cached)
+      }
       return cached.value
     }
     if (!response.ok) {
@@ -340,19 +351,27 @@ export function createJsonLoader<T>(validate: (value: unknown) => DocumentValida
 
     const document = throwIfInvalid(value as T, validate, responseUrl)
     if (!cacheState.abandoned && loadOptions.cache !== 'no-store' && revision === revisions.get(key) && requestGlobalRevision === globalRevision) {
-      // Entries under other keys (a rotated token in the headers, say) are
-      // never asked for again; drop the ones that have expired.
+      // Drop expired entries (including ETag entries past the stale grace window)
+      // and cap total cache size so long-lived sessions stay bounded.
       const nowAt = Date.now()
       for (const [other, entry] of cache) {
-        if (other !== key && entry.expiresAt <= nowAt && !entry.etag) {
+        if (other !== key && entry.expiresAt <= nowAt && (!entry.etag || nowAt - entry.expiresAt > staleEtagGraceMs)) {
           cache.delete(other)
           revisions.delete(other)
         }
       }
+      cache.delete(key)
+      while (cache.size >= maxEntries) {
+        const oldest = cache.keys().next().value
+        if (oldest === undefined)
+          break
+        cache.delete(oldest)
+        revisions.delete(oldest)
+      }
       cache.set(key, {
         value: document,
         etag: response.headers.get('etag') ?? undefined,
-        expiresAt: Date.now() + cacheTime,
+        expiresAt: nowAt + cacheTime,
       })
     }
     return document

@@ -1,7 +1,7 @@
 import type { Config, DOMPurify } from 'dompurify'
 import type { ReactElement, ReactNode } from 'react'
 import type { HtmlProps, MarkdownProps, ProseProps } from '../catalog/props.js'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { cn } from '../internal/utils.js'
 import { LumiMarkdown } from './agent/markdown.js'
 
@@ -86,7 +86,10 @@ export function LumiHtml({ content, size, className, ...rest }: HtmlProps & Host
       live = false
     }
   }, [loaded])
-  const html = loaded && purifier ? purifier.sanitize(content, SANITIZE) : undefined
+  const html = useMemo(
+    () => (loaded && purifier ? purifier.sanitize(content, SANITIZE) : undefined),
+    [loaded, content],
+  )
   return (
     <LumiProse {...rest} size={size} className={className}>
       {html === undefined

@@ -332,7 +332,7 @@ function LumiAdminShellProviderContent(props: LumiAdminShellProviderProps & { co
   const title = props.app.titleKey ? translate(props.app.titleKey, undefined, props.app.title) : props.app.title ?? translate('lumi.admin.title', undefined, 'Lumi Admin')
   const subtitle = props.app.subtitleKey ? translate(props.app.subtitleKey, undefined, props.app.subtitle) : props.app.subtitle
   const search = props.app.search ?? 'sidebar'
-  const workspaceOptions = props.app.workspaces ?? []
+  const workspaceOptions = useMemo(() => props.app.workspaces ?? [], [props.app.workspaces])
   // With a Lumi tenant provider the workspace is the tenant every request
   // carries; the Shell only shows and switches it. A stored tenant missing
   // from the menu falls back to `app.workspace` or the first entry, set before
@@ -422,9 +422,10 @@ function LumiAdminShellProviderContent(props: LumiAdminShellProviderProps & { co
       ))
     : undefined
   const homePath = pageItems[0]?.path ?? '/'
-  const activeDirectories = activeItem
-    ? findMenuDirectoryAncestors(allItems, activeItem.name)
-    : []
+  const activeDirectories = useMemo(
+    () => (activeItem ? findMenuDirectoryAncestors(allItems, activeItem.name) : []),
+    [allItems, activeItem],
+  )
   const sanitizedTabs = useMemo(() => sanitizeTabs(state.tabs, routePatterns, homePath), [homePath, routePatterns, state.tabs])
   const mobileTrigger = useRef<HTMLButtonElement | null>(null)
   const mobileFocusTarget = useRef<'main' | 'trigger' | undefined>(undefined)
@@ -642,11 +643,11 @@ function LumiAdminShellProviderContent(props: LumiAdminShellProviderProps & { co
     const params = route ? Object.values(matchPath(route.path, path)?.params ?? {}).filter(Boolean) : []
     return params.length > 0 ? `${label} · ${params.join(' / ')}` : label
   }
-  const tabItems = sanitizedTabs.map(tab => ({
+  const tabItems = useMemo(() => sanitizedTabs.map(tab => ({
     ...tab,
     label: labelFor(tab.key),
     closable: tab.key !== homePath,
-  }))
+  })), [sanitizedTabs, allItems, routeLabels, locale, translate, homePath])
 
   const facade = useMemo<ShellContextValue>(() => ({
     app: { id: props.app.id, title, subtitle, logo: props.app.logo, layout, header: props.app.header, search },

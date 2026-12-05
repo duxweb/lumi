@@ -1,12 +1,14 @@
 import type { ReactElement, ReactNode } from 'react'
 import { useToast } from '@duxweb/lumi'
 import {
+  formatFileSize,
   LumiBadge,
   LumiButton,
   LumiDialog,
   LumiEmpty,
   LumiIcon,
   LumiTooltip,
+  matchesAccept,
   useUiText,
 } from '@duxweb/lumi-ui'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -100,34 +102,6 @@ export interface LumiImportDialogProps {
   onProcessItem?: (ctx: LumiImportProcessContext) => Promise<unknown>
 }
 
-function formatBytes(n: number): string {
-  const v = Number(n) || 0
-  if (v >= 1024 * 1024)
-    return `${(v / (1024 * 1024)).toFixed(1)} MB`
-  if (v >= 1024)
-    return `${(v / 1024).toFixed(1)} KB`
-  return `${v} B`
-}
-
-function matchesAccept(file: File, accept?: string): boolean {
-  if (!accept || !accept.trim())
-    return true
-  const tokens = accept.split(',').map(s => s.trim().toLowerCase()).filter(Boolean)
-  if (tokens.length === 0)
-    return true
-  const name = file.name.toLowerCase()
-  const mime = (file.type || '').toLowerCase()
-  return tokens.some((token) => {
-    if (token === '*' || token === '*/*')
-      return true
-    if (token.startsWith('.'))
-      return name.endsWith(token)
-    if (token.endsWith('/*'))
-      return mime.startsWith(token.slice(0, -1))
-    return mime === token
-  })
-}
-
 let seqCounter = 0
 function nextId(prefix: string): string {
   seqCounter += 1
@@ -198,6 +172,7 @@ export function LumiImportDialog({
   const activeKind = activeMode.kind ?? 'file'
 
   const [queues, setQueues] = useState<Record<string, LumiImportQueueItem[]>>({})
+  const queuesRef = useRef<Record<string, LumiImportQueueItem[]>>(queues)
   const [running, setRunning] = useState(false)
   const [dragging, setDragging] = useState(false)
 
@@ -209,6 +184,7 @@ export function LumiImportDialog({
   // Reset queues cleanly when re-opening the modal while idle.
   useEffect(() => {
     if (open && !prevOpenRef.current && !runningRef.current) {
+      queuesRef.current = {}
       setQueues({})
       setDragging(false)
       if (!controlledMode && defaultMode)
@@ -220,42 +196,46 @@ export function LumiImportDialog({
   const items = queues[activeMode.key] ?? []
 
   const setModeItems = useCallback((modeKey: string, updater: (prev: LumiImportQueueItem[]) => LumiImportQueueItem[]) => {
-    setQueues(prev => ({
-      ...prev,
-      [modeKey]: updater(prev[modeKey] ?? []),
-    }))
+    const nextList = updater(queuesRef.current[modeKey] ?? [])
+    queuesRef.current = {
+      ...queuesRef.current,
+      [modeKey]: nextList,
+    }
+    setQueues(queuesRef.current)
   }, [])
 
   const addItems = useCallback((incoming: readonly LumiImportNewItem[]): number => {
     if (!incoming || incoming.length === 0)
       return 0
     const limit = activeMode.maxFiles ?? maxFiles ?? 50
+    const prev = queuesRef.current[activeMode.key] ?? []
+    const seen = new Set(prev.map(i => i.id))
+    const next = [...prev]
     let added = 0
-    setModeItems(activeMode.key, (prev) => {
-      const seen = new Set(prev.map(i => i.id))
-      const next = [...prev]
-      for (const raw of incoming) {
-        if (next.length >= limit)
-          break
-        const id = raw.id || nextId('item')
-        if (seen.has(id))
-          continue
-        seen.add(id)
-        next.push({
-          id,
-          label: raw.label,
-          meta: raw.meta,
-          icon: raw.icon,
-          payload: raw.payload,
-          status: 'queued',
-          progress: 0,
-        })
-        added += 1
-      }
-      return next
-    })
+    for (const raw of incoming) {
+      if (next.length >= limit)
+        break
+      const id = raw.id || nextId('item')
+      if (seen.has(id))
+        continue
+      seen.add(id)
+      next.push({
+        id,
+        label: raw.label,
+        meta: raw.meta,
+        icon: raw.icon,
+        payload: raw.payload,
+        status: 'queued',
+        progress: 0,
+      })
+      added += 1
+    }
+    if (added > 0) {
+      queuesRef.current = { ...queuesRef.current, [activeMode.key]: next }
+      setQueues(queuesRef.current)
+    }
     return added
-  }, [activeMode.key, activeMode.maxFiles, maxFiles, setModeItems])
+  }, [activeMode.key, activeMode.maxFiles, maxFiles])
 
   const addFiles = useCallback((fileList: FileList | File[] | null) => {
     const incoming = Array.from(fileList ?? [])
@@ -264,50 +244,53 @@ export function LumiImportDialog({
     const limit = activeMode.maxFiles ?? maxFiles ?? 50
     const sizeLimit = activeMode.maxFileSize ?? maxFileSize
     const acceptRule = activeMode.accept ?? accept
+    const prev = queuesRef.current[activeMode.key] ?? []
+    const seen = new Set(prev.map(i => i.id))
+    const next = [...prev]
     let rejectedType = 0
     let rejectedSize = 0
     let rejectedLimit = 0
 
-    setModeItems(activeMode.key, (prev) => {
-      const seen = new Set(prev.map(i => i.id))
-      const next = [...prev]
-      for (const file of incoming) {
-        if (!matchesAccept(file, acceptRule)) {
-          rejectedType += 1
-          continue
-        }
-        if (sizeLimit && file.size > sizeLimit) {
-          rejectedSize += 1
-          continue
-        }
-        const id = `${file.name}:${file.size}:${file.lastModified}`
-        if (seen.has(id))
-          continue
-        if (next.length >= limit) {
-          rejectedLimit += 1
-          continue
-        }
-        seen.add(id)
-        next.push({
-          id,
-          label: file.name,
-          meta: formatBytes(file.size),
-          icon: 'file-02',
-          file,
-          status: 'queued',
-          progress: 0,
-        })
+    for (const file of incoming) {
+      if (!matchesAccept(file, acceptRule)) {
+        rejectedType += 1
+        continue
       }
-      return next
-    })
+      if (sizeLimit && file.size > sizeLimit) {
+        rejectedSize += 1
+        continue
+      }
+      const id = `${file.name}:${file.size}:${file.lastModified}`
+      if (seen.has(id))
+        continue
+      if (next.length >= limit) {
+        rejectedLimit += 1
+        continue
+      }
+      seen.add(id)
+      next.push({
+        id,
+        label: file.name,
+        meta: formatFileSize(file.size),
+        icon: 'file-02',
+        file,
+        status: 'queued',
+        progress: 0,
+      })
+    }
+
+    if (next.length !== prev.length) {
+      queuesRef.current = { ...queuesRef.current, [activeMode.key]: next }
+      setQueues(queuesRef.current)
+    }
 
     if (rejectedType > 0)
       toast.open({ tone: 'warning', message: t('lumi.import.invalidType', 'Skipped {count} unsupported file(s)', { count: rejectedType }) })
     if (rejectedSize > 0 && sizeLimit)
-      toast.open({ tone: 'warning', message: t('lumi.import.fileTooLarge', 'Skipped {count} file(s) exceeding {limit}', { count: rejectedSize, limit: formatBytes(sizeLimit) }) })
+      toast.open({ tone: 'warning', message: t('lumi.import.fileTooLarge', 'Skipped {count} file(s) exceeding {limit}', { count: rejectedSize, limit: formatFileSize(sizeLimit) }) })
     if (rejectedLimit > 0)
       toast.open({ tone: 'warning', message: t('lumi.import.maxFilesReached', 'Maximum {limit} items per batch', { limit }) })
-  }, [activeMode.key, activeMode.maxFiles, activeMode.maxFileSize, activeMode.accept, maxFiles, maxFileSize, accept, setModeItems, toast, t])
+  }, [activeMode.key, activeMode.maxFiles, activeMode.maxFileSize, activeMode.accept, maxFiles, maxFileSize, accept, toast, t])
 
   const clearItems = useCallback(() => {
     if (runningRef.current)
@@ -333,11 +316,14 @@ export function LumiImportDialog({
       ctrl.abort()
   }, [])
 
+  useEffect(() => () => stopQueue(), [stopQueue])
+
   const runItems = useCallback(async (targetIds: readonly string[]) => {
     if (runningRef.current || targetIds.length === 0)
       return
     const modeKey = activeMode.key
-    const snapshot = (queues[modeKey] ?? []).filter(i => targetIds.includes(i.id))
+    const targetSet = new Set(targetIds)
+    const snapshot = (queuesRef.current[modeKey] ?? []).filter(i => targetSet.has(i.id))
     if (snapshot.length === 0)
       return
 
@@ -345,7 +331,6 @@ export function LumiImportDialog({
     stoppedRef.current = false
     setRunning(true)
 
-    const targetSet = new Set(targetIds)
     setModeItems(modeKey, prev => prev.map(i => (
       targetSet.has(i.id) ? { ...i, status: 'queued', progress: 0, error: undefined } : i
     )))
@@ -417,7 +402,7 @@ export function LumiImportDialog({
     if (autoCloseOnSuccess && !stoppedRef.current && failedList.length === 0 && doneList.length > 0) {
       onOpenChange(false)
     }
-  }, [activeMode, queues, concurrency, setModeItems, onComplete, autoCloseOnSuccess, onOpenChange, t])
+  }, [activeMode, concurrency, setModeItems, onComplete, autoCloseOnSuccess, onOpenChange, t])
 
   const queuedItems = items.filter(i => i.status === 'queued')
   const doneItems = items.filter(i => i.status === 'done')

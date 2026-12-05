@@ -33,11 +33,16 @@ const EXTENSION = /\.([a-z0-9]{1,8})$/i
  * the picker, so they are checked here: `.ext`, `type/*` and exact MIME types.
  */
 export function matchesAccept(file: { name: string, type?: string }, accept?: string): boolean {
-  if (!accept)
+  if (!accept || !accept.trim())
+    return true
+  const tokens = accept.split(',').map(token => token.trim().toLowerCase()).filter(Boolean)
+  if (tokens.length === 0)
     return true
   const name = file.name.toLowerCase()
   const type = (file.type ?? '').toLowerCase()
-  return accept.split(',').map(token => token.trim().toLowerCase()).filter(Boolean).some((token) => {
+  return tokens.some((token) => {
+    if (token === '*' || token === '*/*')
+      return true
     if (token.startsWith('.'))
       return name.endsWith(token)
     if (token.endsWith('/*'))

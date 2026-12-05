@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactElement } from 'react'
+import { getCachedNumberFormat } from '@duxweb/lumi'
 import { useUiText } from '@duxweb/lumi-ui'
 import { ChartTip } from './ChartTip.js'
 
@@ -53,8 +54,8 @@ export function funnelWidths(values: readonly number[], scale: 'sqrt' | 'linear'
  */
 export function LumiFunnelChart({ stages, ariaLabel, color = 1, scale = 'sqrt', className }: LumiFunnelChartProps): ReactElement {
   const { t, locale } = useUiText()
-  const count = new Intl.NumberFormat(locale)
-  const percent = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 1 })
+  const count = getCachedNumberFormat(locale)
+  const percent = getCachedNumberFormat(locale, { style: 'percent', maximumFractionDigits: 1 })
   const first = Math.max(stages[0]?.value ?? 0, 0)
   const ratio = (value: number, base: number): number => (base > 0 ? Math.max(value, 0) / base : 0)
   const widths = funnelWidths(stages.map(stage => stage.value), scale)

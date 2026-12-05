@@ -65,8 +65,11 @@ function ConfirmMedia({ tone, icon, question }: { tone: DialogTone | undefined, 
 
 type DialogAutoFocus = (event: Event) => void
 
+const DIALOG_FOCUSABLE_SELECTOR = 'a[href], area[href], button, input, select, textarea, iframe, details > summary, [tabindex], [contenteditable]:not([contenteditable="false"]), [role="textbox"], [role="combobox"], [role="checkbox"], [role="radio"], [role="switch"], [role="slider"], [role="spinbutton"], [role="listbox"]'
+const DIALOG_ATTRIBUTE_FILTER = ['disabled', 'hidden', 'inert', 'aria-hidden', 'aria-disabled', 'readonly', 'tabindex', 'type', 'style', 'class', 'role', 'contenteditable']
+
 function dialogFocusCandidates(body: HTMLElement): HTMLElement[] {
-  return Array.from(body.querySelectorAll<HTMLElement>('*')).filter((element) => {
+  return Array.from(body.querySelectorAll<HTMLElement>(DIALOG_FOCUSABLE_SELECTOR)).filter((element) => {
     if (element.tabIndex < 0 || element.matches(':disabled, input[type="hidden"]') || element.closest('[hidden], [inert], [aria-hidden="true"], [aria-disabled="true"]'))
       return false
     for (let ancestor: HTMLElement | null = element; ancestor; ancestor = ancestor.parentElement) {
@@ -89,9 +92,40 @@ function DialogBody({ open, autoFocusRef, children }: { open: boolean, autoFocus
     if (!open || !viewport || !content)
       return
     const owner = viewport.ownerDocument
+    const win = owner.defaultView ?? globalThis
     let waitingForField = false
+    let observingAttributes = false
+    let rafId: number | undefined
+    let trailingRefresh = false
+    const scheduleRefresh = (): void => {
+      if (rafId !== undefined) {
+        trailingRefresh = true
+        return
+      }
+      refresh()
+      if (typeof win.requestAnimationFrame === 'function') {
+        rafId = win.requestAnimationFrame(() => {
+          rafId = undefined
+          if (trailingRefresh) {
+            trailingRefresh = false
+            refresh()
+          }
+        })
+      }
+    }
+    const observer = new MutationObserver(scheduleRefresh)
+    const observe = (attributes: boolean): void => {
+      if (observingAttributes === attributes)
+        return
+      observingAttributes = attributes
+      observer.disconnect()
+      observer.observe(viewport, attributes
+        ? { childList: true, subtree: true, attributes: true, attributeFilter: DIALOG_ATTRIBUTE_FILTER }
+        : { childList: true, subtree: true })
+    }
     const stopWaiting = (): void => {
       waitingForField = false
+      observe(false)
     }
     const handleFocus = (event: FocusEvent): void => {
       if (event.target === viewport || event.target === content)
@@ -133,6 +167,7 @@ function DialogBody({ open, autoFocusRef, children }: { open: boolean, autoFocus
       }
     }
     refresh()
+    observer.observe(viewport, { childList: true, subtree: true })
     autoFocusRef.current = (event) => {
       waitingForField = true
       if (viewport.querySelector('form, [data-slot="field"]')) {
@@ -140,19 +175,16 @@ function DialogBody({ open, autoFocusRef, children }: { open: boolean, autoFocus
         content.focus({ preventScroll: true })
         refresh()
       }
+      if (waitingForField)
+        observe(true)
     }
-    const observer = new MutationObserver(refresh)
-    observer.observe(viewport, {
-      childList: true,
-      subtree: true,
-      attributes: true,
-      attributeFilter: ['disabled', 'hidden', 'inert', 'aria-hidden', 'aria-disabled', 'readonly', 'tabindex', 'type', 'style', 'class', 'role', 'contenteditable'],
-    })
     owner.addEventListener('focusin', handleFocus)
     owner.addEventListener('keydown', stopWaiting, true)
     owner.addEventListener('pointerdown', stopWaiting, true)
     return () => {
       autoFocusRef.current = null
+      if (rafId !== undefined && typeof win.cancelAnimationFrame === 'function')
+        win.cancelAnimationFrame(rafId)
       observer.disconnect()
       owner.removeEventListener('focusin', handleFocus)
       owner.removeEventListener('keydown', stopWaiting, true)

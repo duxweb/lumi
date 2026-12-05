@@ -1,5 +1,5 @@
 import type { ReactElement, ReactNode } from 'react'
-import { Fragment } from 'react'
+import { Fragment, memo, useMemo } from 'react'
 import { cn } from '../../internal/utils.js'
 import { LumiCodeBlock } from '../code-block.js'
 
@@ -27,11 +27,16 @@ const QUOTE = /^ {0,3}> ?/
 const LIST_ITEM = /^( *)([-*+]|\d{1,9}[.)])[ \t](.*)$/
 const DIVIDER_CELL = /^:?-+:?$/
 const WHITESPACE = /\s+/
+const WHITESPACE_CHAR = /\s/
 const HTTP = /^https?:/i
 const BLANK = /^\s*$/
 const ESCAPABLE = /[\\`*_{}[\]()#+\-.!~|>]/
 const SCHEME = /^([a-z][a-z\d+.-]*):/i
-const SAFE_SCHEMES = new Set(['http', 'https', 'mailto', 'tel'])
+const SAFE_HREF_PROTOCOLS = new Set(['http:', 'https:', 'mailto:', 'tel:'])
+const SAFE_IMAGE_PROTOCOLS = new Set(['http:', 'https:'])
+const URL_BASE = 'https://lumi.invalid'
+// eslint-disable-next-line no-control-regex -- browsers strip ASCII control chars before resolving URLs
+const URL_CONTROL = /[\u0000-\u001F]+/g
 const CITATION = /^\d{1,3}$/
 const WORD = /[\p{L}\p{N}]/u
 const ORDERED = /^\d/
@@ -171,16 +176,28 @@ function parseBlocks(lines: string[]): Block[] {
   return blocks
 }
 
-// eslint-disable-next-line no-control-regex -- browsers drop these before reading a URL's scheme
-const URL_PADDING = /^[\u0000-\u0020]+|[\u0000-\u0020]+$/g
+function sanitizeUrl(url: string, allowedProtocols: ReadonlySet<string>): string | undefined {
+  // Strip all ASCII control characters browsers ignore before parsing a URL scheme,
+  // reject protocol-relative URLs (`//...` or `\/...`), and validate via WHATWG URL.
+  const clean = url.replace(URL_CONTROL, '').trim()
+  if (!clean || clean.startsWith('//') || clean.startsWith('\\\\') || clean.startsWith('\\/') || clean.startsWith('/\\'))
+    return undefined
+  let parsed: URL
+  try {
+    parsed = new URL(clean, URL_BASE)
+  }
+  catch {
+    return undefined
+  }
+  if (!allowedProtocols.has(parsed.protocol))
+    return undefined
+  if (!SCHEME.test(clean) && parsed.origin !== URL_BASE)
+    return undefined
+  return clean
+}
 
 export function safeHref(url: string): string | undefined {
-  // Trim what a browser strips, so `\u0001javascript:` is judged by its real scheme.
-  const href = url.replace(URL_PADDING, '')
-  const scheme = SCHEME.exec(href)
-  if (scheme && !SAFE_SCHEMES.has(scheme[1]!.toLowerCase()))
-    return undefined
-  return href || undefined
+  return sanitizeUrl(url, SAFE_HREF_PROTOCOLS)
 }
 
 interface InlineContext {
@@ -193,11 +210,7 @@ interface InlineContext {
 
 /** An image source: http(s) or same-origin only, never `data:` or other schemes. */
 export function safeImageSrc(url: string): string | undefined {
-  const src = url.trim()
-  const scheme = SCHEME.exec(src)
-  if (scheme && !HTTP.test(src))
-    return undefined
-  return src || undefined
+  return sanitizeUrl(url, SAFE_IMAGE_PROTOCOLS)
 }
 
 /** `Install & run` → `install-run`; letters of any script survive. */
@@ -232,11 +245,12 @@ function closingBracket(source: string, open: number): number {
 
 /** Finds `mark` closing a span opened just before `from`, with content that does not start or end in a space. */
 function closingMark(source: string, mark: string, from: number): number {
+  if (from < source.length && WHITESPACE_CHAR.test(source[from]!))
+    return -1
   let at = source.indexOf(mark, from)
   while (at > from) {
-    const inner = source.slice(from, at)
     const wordAfter = mark[0] === '_' && WORD.test(source[at + mark.length] ?? '')
-    if (inner.trim() === inner && !wordAfter && !(mark.length === 1 && source[at + 1] === mark))
+    if (!WHITESPACE_CHAR.test(source[at - 1]!) && !wordAfter && !(mark.length === 1 && source[at + 1] === mark))
       return at
     at = source.indexOf(mark, at + 1)
   }
@@ -473,12 +487,12 @@ export interface LumiMarkdownProps {
 }
 
 /** Renders Markdown safely: no raw HTML, only safe link and image schemes. */
-export function LumiMarkdown({ text, trailing, renderCitation, images, anchors, variant = 'chat', className }: LumiMarkdownProps): ReactElement {
-  const blocks = parseBlocks(text.replace(NEWLINES, '\n').split('\n'))
+export const LumiMarkdown = memo(function LumiMarkdown({ text, trailing, renderCitation, images, anchors, variant = 'chat', className }: LumiMarkdownProps): ReactElement {
+  const blocks = useMemo(() => parseBlocks(text.replace(NEWLINES, '\n').split('\n')), [text])
   const context: InlineContext = { renderCitation, images, slugs: anchors ? new Map() : undefined }
   return (
     <div className={cn(variant === 'chat' && 'lumi-md', className)} data-slot="markdown" data-variant={variant}>
       <Blocks blocks={blocks} context={context} trailing={trailing} />
     </div>
   )
-}
+})

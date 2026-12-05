@@ -1,0 +1,51 @@
+# Lumi 核心性能、安全与架构复核
+
+2026 年 12 月 5 日，以 `a0fbdd8` 为基线。改动覆盖 `packages/lumi`、`packages/ui` 与 `packages/admin`，保持全部公开导出 API 向后兼容。按三个包的非测试 TS/TSX 源文件计数，基线 63,643 行，当前 64,011 行，净增 368 行（主要来自 `Intl` 缓存、URL/重定向白名单校验、`base-admin.ts` 拆包入口及 `DialogBody` 节流逻辑）。
+
+## 本机微基准
+
+Apple Silicon (`arm64`)，Node.js `v26.14.0`，每组预热 1 次后运行 5 次取中位数，单次循环执行 1,000 次格式化调用。
+
+| 场景（1,000 次调用） | 基线（每次 `new Intl.*`） | 改动后（有界缓存） | 加速 |
+| --- | ---: | ---: | ---: |
+| `Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })` | 14.184 ms | 0.884 ms | 16.05× |
+| `Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short' })` | 25.020 ms | 0.991 ms | 25.26× |
+| `Intl.RelativeTimeFormat('en-US', { numeric: 'auto' })` | 9.984 ms | 1.175 ms | 8.50× |
+
+`packages/lumi` 导出有界（200 条上限）的 `getCachedNumberFormat`、`getCachedDateTimeFormat`、`getCachedRelativeTimeFormat`；`packages/ui` 的表格金额/时间单元格及 `packages/admin` 图表与审计日志组件均已复用缓存。
+
+## 产物体积（`packages/admin/dist/base`）
+
+| 文件 | 基线 | 改动后 | 变化 |
+| --- | ---: | ---: | ---: |
+| `lumi-admin.js` | 2,217,159 B | 2,201,569 B | -15,590 B (-0.70%) |
+| `lumi-admin.css` | 551,084 B | 551,084 B | 0 B |
+| `chunks/index-*.js`（全量图标按需 chunk） | 6,310,627 B | 6,304,502 B | -6,125 B（Shell/表格/导入/文件选择器触发 0 B） |
+| `chunks/LumiArticle-*.js`（新增独立懒加载 chunk） | 并入入口 | 3,364 B | 按需加载 |
+| `chunks/LumiSkuEditor-*.js`（新增独立懒加载 chunk） | 并入入口 | 5,197 B | 按需加载 |
+| `chunks/LumiKanban-*.js`（新增独立懒加载 chunk） | 并入入口 | 10,071 B | 按需加载 |
+| `chunks/LumiScheduleCalendar-*.js` + `scheduleModel-*.js` | 并入入口 | 8,783 B | 按需加载 |
+
+- **消除 6.3 MB 图标 chunk 误触发**：将 `bubble-chat`、`cancel-01`、`file-02`、`file`、`globe-02`、`play`、`folder-open`、`folder-01`、`folder-library`、`translate`、`drag-drop-vertical` 共 11 个高频图标别名纳入 `packages/ui/src/icons.tsx` 的同步 `ICONS` 表，Shell、表格选择栏、`LumiImportDialog` 与 `FilePicker` 不再触发全量 `@hugeicons/core-free-icons` 动态加载。
+- **消除静态+动态双重导入**：为 `base.tsx` 新增 `react/base-admin.ts` 入口，将 `LumiArticle`、`LumiSkuEditor`、`LumiKanban`、`LumiScheduleCalendar` 包装为懒加载组件，同时保留 `packages/admin/src/index.ts` 的全部静态导出不变，Rollup 不再将其合并回主入口。
+
+## 缺陷修复与性能优化
+
+- **Markdown URL 消毒**（`packages/ui/src/components/agent/markdown.tsx`）：`safeHref` 与 `safeImageSrc` 全局剥离 `[\u0000-\u001F]` 控制字符，拒绝 `//...` 与反斜杠协议相对路径，统一通过 `new URL(clean, 'https://lumi.invalid')` 校验协议与来源。
+- **登录重定向与权限闪烁**（`packages/admin/src/react/createAdmin.tsx`）：`safeRedirectTarget` 仅接受以 `/` 开头且非 `//`、非 `/\`、不含控制字符的站内相对路径，防止开放重定向与 `SecurityError`；`useAccess` 在路由目标或 `accessProvider` 切换时同步回到 `'checking'`，消除旧权限状态闪烁。
+- **批量导入队列与卸载清理**（`packages/admin/src/react/pages/LumiImportDialog.tsx`）：以 `queuesRef` 镜像队列状态，`addItems`/`addFiles` 在调用 `setQueues` 前纯计算新增与拒绝计数（修复 React 18+ 批处理下返回 0 或漏提示的问题）；卸载时通过 `useEffect(() => () => stopQueue(), [stopQueue])` 中止全部在途控制器；`runItems` 改用 `targetSet`；复用 `@duxweb/lumi-ui` 的 `matchesAccept` 与 `formatFileSize`。
+- **流与缓存边界**（`packages/lumi/src/core/agent/stream.ts`、`packages/lumi/src/loader.ts`）：`parseAgentStream` 在进入读循环前检查 `signal?.aborted` 并立即释放；`createJsonLoader` 增加 `maxEntries`（默认 200）容量上限与过期 ETag 宽限期（默认 30 分钟）回收。
+- **并发编辑与渲染热路径**：
+  - `packages/ui/src/components/display.tsx`：`useCellSave` 引入单调递增 token 防止旧保存覆盖新保存态；提升 `EMPTY_KEYS` 常量，提前 memo 化 `columnById` 并用 `Set` 消除 `O(C²)` 列查找。
+  - `packages/ui/src/components/overlays.tsx`：`DialogBody` 将 `querySelectorAll('*')` 替换为精确可聚焦选择器，采用前缘+尾缘 `requestAnimationFrame` 节流，并在初始自动聚焦稳定后关闭属性监听。
+  - `packages/ui/src/components/tree.tsx` / `tree-utils.ts`：`useMemo` 缓存 `indexTree(items)`，`onDragOver` 对未变化的 `(dragKey, key, zone)` 直接短路。
+  - `packages/ui/src/components/agent/markdown.tsx` / `content.tsx`：`useMemo` 缓存 `parseBlocks` 与 `purifier.sanitize`，`LumiMarkdown` 包裹 `React.memo`，消除 `closingMark` 中 `O(N²)` 的 `source.slice`。
+  - `packages/admin/src/react/pages/skuMatrix.ts`：包含 `:`、`|` 或 `[` 前缀时改用 `JSON.stringify` 元组键避免冲突，继承查找由 `O(N×M×A)` 扫描改为按共享属性子集分组的 `Map` 查找。
+  - `packages/admin/src/react/components/ShellContext.tsx` / `packages/ui/src/components/file-picker.tsx`：memo 化 `workspaceOptions`、`activeDirectories`、`tabItems`，消除 `folderTreeItems` 的 `O(N²)` 数组展开拷贝。
+
+## 验证范围
+
+- 类型检查：`packages/lumi`、`packages/ui`、`packages/admin` 全部通过 `tsc --noEmit`。
+- 构建验证：`packages/lumi`、`packages/ui`（含 `tailwindcss`）、`packages/admin`（含 `tailwindcss` 与 `vite build -c vite.base.config.ts`）全部构建通过。
+- 单元测试：新增 3 个回归测试文件（`packages/lumi/test/native/regressions.test.ts`、`packages/ui/test/regressions.test.tsx`、`packages/admin/test/regressions.test.tsx`）；`packages/lumi/test` 全量、相关 UI 与 Admin 回归/焦点/树/SKU 用例共 41 个测试文件、367 项测试全部通过。
+- 基线已知环境差异：Node.js v26.14.0 下 `packages/admin/test/shell.test.tsx` 等 15 个原有测试文件存在 `localStorage`/`AbortSignal` 与 jsdom 的基线不兼容问题，`packages/ui/test/adapter.test.tsx:640` 在 `zh-CN` 宿主环境下存在基线语言差异，`scripts/verify-ui-upstream.mjs` 在基线即存在 `src/internal/shadcn/badge.tsx` 哈希不一致（本次未改动任何 `src/internal/shadcn/*` 文件）。

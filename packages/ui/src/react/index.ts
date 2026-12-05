@@ -52,7 +52,7 @@ export { LumiTransfer } from '../components/transfer.js'
 export * from '../components/tree-select.js'
 export { treeSubtree } from '../components/tree-utils.js'
 export * from '../components/tree.js'
-export { LumiImageGrid, LumiUpload, matchesAccept } from '../components/upload.js'
+export { formatFileSize, LumiImageGrid, LumiUpload, matchesAccept } from '../components/upload.js'
 export type { LumiIconProps, OutlineIconComponent, OutlineIconProps } from '../icons.js'
 export {
   ActivityIcon,

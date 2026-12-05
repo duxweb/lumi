@@ -1,5 +1,6 @@
 import type { Tone } from '@duxweb/lumi-ui'
 import type { CSSProperties, ReactElement, ReactNode } from 'react'
+import { getCachedNumberFormat } from '@duxweb/lumi'
 import { useUiText } from '@duxweb/lumi-ui'
 import { niceCeiling, scaleTicks } from './chartScale.js'
 import { ChartTip, tipEdge } from './ChartTip.js'
@@ -48,7 +49,7 @@ export function LumiBarChart({ points, ariaLabel, tone = 'primary', highlight = 
   const { locale } = useUiText()
   const peak = points.reduce((largest, point) => Math.max(largest, point.value), 0)
   const top = max ?? niceCeiling(peak)
-  const compact = new Intl.NumberFormat(locale, { notation: 'compact' })
+  const compact = getCachedNumberFormat(locale, { notation: 'compact' })
   const ticks = scaleTicks(top).map(formatTick ?? compact.format)
   const emphasised = (point: LumiBarChartPoint): boolean => point.tone !== undefined
     || highlight === 'none'

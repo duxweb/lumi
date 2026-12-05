@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactElement } from 'react'
+import { getCachedNumberFormat } from '@duxweb/lumi'
 import { useUiText } from '@duxweb/lumi-ui'
 import { niceCeiling, scaleTicks } from './chartScale.js'
 import { ChartTip, tipEdge } from './ChartTip.js'
@@ -35,7 +36,7 @@ export interface LumiMatrixChartProps {
  */
 export function LumiMatrixChart({ points, ariaLabel, rows = 16, max, formatTick, labelEvery = 7, className }: LumiMatrixChartProps): ReactElement {
   const { locale } = useUiText()
-  const compact = new Intl.NumberFormat(locale, { notation: 'compact' })
+  const compact = getCachedNumberFormat(locale, { notation: 'compact' })
   const top = max ?? niceCeiling(points.reduce((peak, point) => Math.max(peak, point.value), 0))
   const ticks = scaleTicks(top).map(formatTick ?? compact.format)
   const last = points.length - 1

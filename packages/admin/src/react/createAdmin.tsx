@@ -534,7 +534,7 @@ export function createAdmin(options: CreateAdminOptions): LumiAdminReact {
   /** Signed in, a page goes where the reader was headed, or where the provider says. */
   const enter = async (redirect: string | null, result: AuthActionResponse): Promise<void> => {
     await refresh()
-    routerProxy.go({ to: redirect ?? result.redirectTo ?? '/', replace: true })
+    routerProxy.go({ to: safeRedirectTarget(redirect) ?? result.redirectTo ?? '/', replace: true })
   }
 
   function Login(): ReactElement {
@@ -1252,25 +1252,43 @@ function useAccess(
   context: LumiContext,
   route: AdminRoute,
 ): 'checking' | 'allowed' | 'denied' {
-  const [state, setState] = useState<'checking' | 'allowed' | 'denied'>(
-    'checking',
-  )
+  const resource = route.access?.resource
+  const action = route.access?.action ?? 'list'
+  const targetKey = resource && context.accessProvider
+    ? `${normalizeResource(resource)}\0${action}`
+    : ''
+  const [result, setResult] = useState<{ key: string, accessProvider: typeof context.accessProvider, status: 'checking' | 'allowed' | 'denied' }>(() => ({
+    key: targetKey,
+    accessProvider: context.accessProvider,
+    status: targetKey ? 'checking' : 'allowed',
+  }))
   useEffect(() => {
-    let active = true
-    const resource = route.access?.resource
-    if (!resource || !context.accessProvider) {
-      setState('allowed')
+    if (!targetKey || !context.accessProvider)
       return
-    }
+    let active = true
     void context.accessProvider
-      .can({ resource: normalizeResource(resource), action: route.access?.action ?? 'list' })
-      .then(result => active && setState(result.can ? 'allowed' : 'denied'))
-      .catch(() => active && setState('denied'))
+      .can({ resource: normalizeResource(resource!), action })
+      .then(res => active && setResult({ key: targetKey, accessProvider: context.accessProvider, status: res.can ? 'allowed' : 'denied' }))
+      .catch(() => active && setResult({ key: targetKey, accessProvider: context.accessProvider, status: 'denied' }))
     return () => {
       active = false
     }
-  }, [context, route])
-  return state
+  }, [context.accessProvider, targetKey, resource, action])
+  if (!targetKey)
+    return 'allowed'
+  return result.key === targetKey && result.accessProvider === context.accessProvider ? result.status : 'checking'
+}
+
+// eslint-disable-next-line no-control-regex
+const REDIRECT_CONTROL_RE = /[\u0000-\u001F\u007F]/
+
+/** Accepts only relative in-app paths (`/…`, not `//…` or `/\…`) so `?redirect=` cannot open-redirect or throw `SecurityError`. */
+export function safeRedirectTarget(value: string | null | undefined): string | undefined {
+  if (!value)
+    return undefined
+  if (!value.startsWith('/') || value.startsWith('//') || value.startsWith('/\\') || REDIRECT_CONTROL_RE.test(value))
+    return undefined
+  return value
 }
 
 function NotFound(): ReactElement {

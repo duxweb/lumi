@@ -1,5 +1,6 @@
 import type { Tone } from '@duxweb/lumi-ui'
 import type { ReactElement, ReactNode } from 'react'
+import { getCachedNumberFormat } from '@duxweb/lumi'
 import { useUiText } from '@duxweb/lumi-ui'
 
 export interface LumiProportionItem {
@@ -36,7 +37,7 @@ export interface LumiProportionListProps {
  */
 export function LumiProportionList({ items, ariaLabel, tone, sort = 'desc', showShare, valueTone, className }: LumiProportionListProps): ReactElement {
   const { locale } = useUiText()
-  const percent = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 1 })
+  const percent = getCachedNumberFormat(locale, { style: 'percent', maximumFractionDigits: 1 })
   const peak = items.reduce((max, item) => Math.max(max, item.value), 0) || 1
   const total = items.reduce((sum, item) => sum + Math.max(item.value, 0), 0)
   const rows = sort === 'none' ? items : [...items].sort((left, right) => Number(Boolean(left.other)) - Number(Boolean(right.other)) || right.value - left.value)

@@ -148,6 +148,44 @@ function stringValue(row: Record<string, unknown>, field: string | undefined): s
   return typeof value === 'string' || typeof value === 'number' ? String(value) : undefined
 }
 
+const MAX_INTL_CACHE = 200
+const numberFormatCache = new Map<string, Intl.NumberFormat>()
+const dateTimeFormatCache = new Map<string, Intl.DateTimeFormat>()
+
+function cachedNumberFormat(locale: string, key: string, options: Intl.NumberFormatOptions): Intl.NumberFormat {
+  const fullKey = `${locale}\0${key}`
+  const hit = numberFormatCache.get(fullKey)
+  if (hit)
+    return hit
+  const instance = new Intl.NumberFormat(locale, options)
+  if (numberFormatCache.size >= MAX_INTL_CACHE) {
+    const oldest = numberFormatCache.keys().next().value
+    if (oldest !== undefined)
+      numberFormatCache.delete(oldest)
+  }
+  numberFormatCache.set(fullKey, instance)
+  return instance
+}
+
+function cachedDateTimeFormat(locale: string, key: string, options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
+  const fullKey = `${locale}\0${key}`
+  const hit = dateTimeFormatCache.get(fullKey)
+  if (hit)
+    return hit
+  const instance = new Intl.DateTimeFormat(locale, options)
+  if (dateTimeFormatCache.size >= MAX_INTL_CACHE) {
+    const oldest = dateTimeFormatCache.keys().next().value
+    if (oldest !== undefined)
+      dateTimeFormatCache.delete(oldest)
+  }
+  dateTimeFormatCache.set(fullKey, instance)
+  return instance
+}
+
+const PLAIN_AMOUNT_OPTIONS: Intl.NumberFormatOptions = { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+const SHORT_DATETIME_OPTIONS: Intl.DateTimeFormatOptions = { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }
+const FULL_DATETIME_OPTIONS: Intl.DateTimeFormatOptions = { dateStyle: 'medium', timeStyle: 'short' }
+
 // Money and timestamps are read by comparison, so they are formatted here rather
 // than left to the caller: the host locale decides separators and symbol
 // placement, and the raw value stays in the DOM for machines to read.
@@ -158,16 +196,16 @@ function currencyCell(row: Record<string, unknown>, column: TableColumn, locale:
     return cellValue(row, column.field)
   // No ISO code means no symbol: guessing one would print money in a currency
   // the data never claimed. The amount still lines up with the column.
-  const options: Intl.NumberFormatOptions = column.currency
-    ? { style: 'currency', currency: column.currency }
-    : { minimumFractionDigits: 2, maximumFractionDigits: 2 }
   let text: string
   try {
-    text = new Intl.NumberFormat(locale, options).format(amount)
+    const formatter = column.currency
+      ? cachedNumberFormat(locale, `currency:${column.currency}`, { style: 'currency', currency: column.currency })
+      : cachedNumberFormat(locale, 'plain:2', PLAIN_AMOUNT_OPTIONS)
+    text = formatter.format(amount)
   }
   catch {
     // Not an ISO 4217 code (`USDT`, `¥`): the amount still shows, without a symbol.
-    text = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amount)
+    text = cachedNumberFormat(locale, 'plain:2', PLAIN_AMOUNT_OPTIONS).format(amount)
   }
   return <span className="tabular-nums" data-slot="table-currency">{text}</span>
 }
@@ -186,9 +224,9 @@ function dateTimeCell(row: Record<string, unknown>, column: TableColumn, locale:
   const parsed = new Date(value)
   if (Number.isNaN(parsed.getTime()))
     return String(value)
-  const parts = new Intl.DateTimeFormat(locale, { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(parsed)
+  const parts = cachedDateTimeFormat(locale, 'short', SHORT_DATETIME_OPTIONS).formatToParts(parsed)
   const part = (type: Intl.DateTimeFormatPartTypes): string => parts.find(entry => entry.type === type)?.value ?? ''
-  const full = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(parsed)
+  const full = cachedDateTimeFormat(locale, 'full', FULL_DATETIME_OPTIONS).format(parsed)
   return (
     <time className="tabular-nums text-muted-foreground" dateTime={parsed.toISOString()} title={full}>
       {`${part('month')}/${part('day')} ${part('hour')}:${part('minute')}`}
@@ -462,13 +500,22 @@ export interface TableCellEdit {
 
 type EditHandler = NonNullable<TableSlots['onCellEdit']>
 
+const EMPTY_KEYS: readonly (string | number)[] = []
+
 /** Runs a save and reports whether it is pending; a rejected save resolves to false. */
 function useCellSave(row: Record<string, unknown>, field: string, onEdit: EditHandler): [pending: unknown, save: (value: unknown) => void] {
   // `undefined` means nothing is pending; a pending value is wrapped so `undefined` can be one too.
   const [pending, setPending] = useState<{ value: unknown }>()
+  const tokenRef = useRef(0)
   const save = (value: unknown): void => {
+    const token = ++tokenRef.current
     setPending({ value })
-    Promise.resolve(onEdit({ row, field, value })).catch(() => {}).finally(() => setPending(undefined))
+    Promise.resolve(onEdit({ row, field, value }))
+      .catch(() => {})
+      .finally(() => {
+        if (tokenRef.current === token)
+          setPending(undefined)
+      })
   }
   return [pending, save]
 }
@@ -517,7 +564,7 @@ function EditableCell({ row, column, onEdit, children }: { row: Record<string, u
 
 export function LumiTable(props: TableProps & TableSlots & HostProps): ReactElement {
   const { t, locale } = useUiText()
-  const { rows: inputRows, columns, visibleColumns, columnOrder, sorters: controlledSorters, rowKey = 'id', highlightField, tree, childrenField = 'children', defaultExpandDepth = 0, expandedKeys: controlledExpanded, onExpandedChange, loading, empty = t('lumi.common.noData', 'No data'), showHeader, selectable, selectedKeys = [], total, summary, totals, bulkActions, onSelectionChange, onBulkAction, onSort, onRowClick, onRowAction, renderRowActions, renderCell: customRenderCell, onCellEdit, className, ...rest } = props
+  const { rows: inputRows, columns, visibleColumns, columnOrder, sorters: controlledSorters, rowKey = 'id', highlightField, tree, childrenField = 'children', defaultExpandDepth = 0, expandedKeys: controlledExpanded, onExpandedChange, loading, empty = t('lumi.common.noData', 'No data'), showHeader, selectable, selectedKeys = EMPTY_KEYS, total, summary, totals, bulkActions, onSelectionChange, onBulkAction, onSort, onRowClick, onRowAction, renderRowActions, renderCell: customRenderCell, onCellEdit, className, ...rest } = props
   const rows = inputRows ?? EMPTY_ROWS
   const extras = useSelectionExtras()
   const frame = useRef<HTMLDivElement>(null)
@@ -587,9 +634,13 @@ export function LumiTable(props: TableProps & TableSlots & HostProps): ReactElem
   }
   const sorting = useMemo<SortingState>(() => sorters.map(sorter => ({ id: sorter.field, desc: sorter.order === 'desc' })), [sorters])
   const rowSelection = useMemo<RowSelectionState>(() => Object.fromEntries(selectedKeys.map(key => [serializeRowId(key), true])), [selectedKeys])
-  const columnVisibility = useMemo(() => visibleColumns
-    ? Object.fromEntries(columns.map(column => [column.field, visibleColumns.includes(column.field)]))
-    : {}, [columns, visibleColumns])
+  const columnById = useMemo(() => new Map(columns.map(column => [column.field, column])), [columns])
+  const columnVisibility = useMemo(() => {
+    if (!visibleColumns)
+      return {}
+    const visibleSet = new Set(visibleColumns)
+    return Object.fromEntries(columns.map(column => [column.field, visibleSet.has(column.field)]))
+  }, [columns, visibleColumns])
   const tableColumns = useMemo<Array<ColumnDef<LumiDataTableFeatures, Record<string, unknown>>>>(() => columns.map(column => ({
     id: column.field,
     accessorFn: row => row[column.field],
@@ -602,11 +653,11 @@ export function LumiTable(props: TableProps & TableSlots & HostProps): ReactElem
   const orderedColumns = useMemo(() => {
     if (!pinning)
       return columnOrder ?? []
-    const known = new Set(columns.map(column => column.field))
-    const ordered = (columnOrder ?? []).filter(field => known.has(field))
-    const ids = [...ordered, ...columns.map(column => column.field).filter(field => !ordered.includes(field))]
-    return orderFixedColumns(ids.map(field => ({ fixed: columnFixed(columns.find(column => column.field === field)) }))).map(index => ids[index]!)
-  }, [columnOrder, columns, pinning])
+    const ordered = (columnOrder ?? []).filter(field => columnById.has(field))
+    const orderedSet = new Set(ordered)
+    const ids = [...ordered, ...columns.map(column => column.field).filter(field => !orderedSet.has(field))]
+    return orderFixedColumns(ids.map(field => ({ fixed: columnFixed(columnById.get(field)) }))).map(index => ids[index]!)
+  }, [columnOrder, columns, columnById, pinning])
   const tableOptions = useMemo<TableOptions<LumiDataTableFeatures, Record<string, unknown>>>(() => ({
     features: lumiDataTableFeatures,
     columns: tableColumns,
@@ -646,8 +697,7 @@ export function LumiTable(props: TableProps & TableSlots & HostProps): ReactElem
   const roots = table.getCoreRowModel().rows
   // The controls take the first column only when some row has sub-rows.
   const treeColumn = Boolean(tree) && roots.some(row => row.subRows.length > 0)
-  const shown = table.getVisibleLeafColumns().map(column => columns.find(candidate => candidate.field === column.id)!).filter(Boolean)
-  const columnById = new Map(columns.map(column => [column.field, column]))
+  const shown = table.getVisibleLeafColumns().map(column => columnById.get(column.id)!).filter(Boolean)
   const columnCount = shown.length + (selectable ? 1 : 0)
   // The selection box stays with the left-pinned group it would otherwise
   // scroll beneath. Cells are counted with the selection column first.

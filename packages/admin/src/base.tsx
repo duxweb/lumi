@@ -4,6 +4,7 @@
 // backend serves one script and one stylesheet — from its own disk or a CDN —
 // and describes everything else in JSON, or in plain JavaScript modules that
 // need no bundler either. It is not part of the package's import graph.
+import type * as FullUi from '@duxweb/lumi-ui'
 import type { ComponentType } from 'react'
 import type { AdminBaseConfig } from './base-config.js'
 import type { AdminExtension } from './react/extensions.js'
@@ -11,7 +12,7 @@ import type * as AdminReact from './react/index.js'
 import type { AdminModulePageProps } from './react/modulePage.js'
 import type { AdminExtensionContext, MountedAdmin } from './react/mountAdmin.js'
 import * as lumi from '@duxweb/lumi'
-import * as ui from '@duxweb/lumi-ui'
+import * as baseUi from '@duxweb/lumi-ui/base-ui'
 import * as jsonRender from '@json-render/react'
 import * as React from 'react'
 import * as jsxRuntime from 'react/jsx-runtime'
@@ -19,8 +20,7 @@ import { z } from 'zod'
 import { composeAdminExtensions } from './react/extensions.js'
 import * as baseAdmin from './react/base-admin.js'
 import { mountAdmin, resolveAdminBaseConfig } from './react/mountAdmin.js'
-import '@duxweb/lumi-ui/style.css'
-import '@duxweb/lumi-admin/style.css'
+import '../dist/base-style.css'
 
 export type { AdminExtensionContext } from './react/mountAdmin.js'
 
@@ -29,6 +29,24 @@ const loadAgentUi = (): Promise<typeof import('@duxweb/lumi-ui/agent')> => (agen
 
 let chartsUiModule: Promise<typeof import('@duxweb/lumi-ui/charts')> | undefined
 const loadChartsUi = (): Promise<typeof import('@duxweb/lumi-ui/charts')> => (chartsUiModule ??= import('@duxweb/lumi-ui/charts'))
+
+let designerUiModule: Promise<typeof import('@duxweb/lumi-ui/designer')> | undefined
+const loadDesignerUi = (): Promise<typeof import('@duxweb/lumi-ui/designer')> => (designerUiModule ??= import('@duxweb/lumi-ui/designer'))
+
+function lazyDesignerComponent<K extends keyof typeof import('@duxweb/lumi-ui/designer')>(name: K): ComponentType<any> {
+  let Resolved: ComponentType<any> | undefined
+  const Lazy = React.lazy(async () => {
+    const component = (await loadDesignerUi())[name] as ComponentType<any>
+    Resolved = component
+    return { default: component }
+  })
+  return function LazyDesignerComponent(props: any): React.ReactElement {
+    const direct = React.useRef(Resolved !== undefined)
+    if (direct.current && Resolved)
+      return React.createElement(Resolved, props)
+    return React.createElement(React.Suspense, { fallback: null }, React.createElement(Lazy, props))
+  }
+}
 
 function lazyChartComponent(): ComponentType<any> {
   let Resolved: ComponentType<any> | undefined
@@ -122,7 +140,17 @@ const admin: typeof AdminReact = {
   LumiSkuEditor: lazyAdminComponent(async () => (await import('./react/pages/LumiSkuEditor.js')).LumiSkuEditor),
 }
 
-const runtimeUi: typeof ui & LumiAdminLazyAgentUi & { LumiChart: ComponentType<any> } = { ...ui, ...lazyAgentUi, LumiChart: lazyChartComponent() }
+const lazyDesignerUi = {
+  LumiDesigner: lazyDesignerComponent('LumiDesigner') as typeof FullUi.LumiDesigner,
+  LumiSortableList: lazyDesignerComponent('LumiSortableList') as typeof FullUi.LumiSortableList,
+}
+
+const runtimeUi: typeof FullUi & LumiAdminLazyAgentUi & { LumiChart: ComponentType<any> } = {
+  ...baseUi,
+  ...lazyDesignerUi,
+  ...lazyAgentUi,
+  LumiChart: lazyChartComponent(),
+}
 
 /**
  * The libraries inside the base, handed to every extension module and kept on

@@ -1,7 +1,7 @@
 import type { PropsWithChildren, ReactElement } from 'react'
 import { useTranslate } from '@duxweb/lumi'
 import { LumiScrollArea } from '@duxweb/lumi-ui'
-import { useShell, useShellSidebarFooter } from './ShellContext.js'
+import { useShellChrome, useShellSidebarFooter } from './ShellContext.js'
 import { useShellContextPanelHost } from './ShellContextPanel.js'
 import {
   ShellAccountMenu,
@@ -9,20 +9,18 @@ import {
   ShellAssistantPanel,
   ShellAssistantToggle,
   ShellBrand,
+  ShellFilteredMenuGroups,
   ShellHeaderEnd,
   ShellIconButton,
   ShellMain,
-  ShellMenuGroup,
   ShellMobileButton,
   ShellMobileNavigation,
   ShellModuleEntry,
-  ShellNoResults,
   ShellSearch,
   ShellSidebarSearch,
   ShellTabs,
   ShellThemeToggle,
   ShellWorkspace,
-  useFilteredGroups,
   useShellText,
 } from './ShellParts.js'
 
@@ -30,12 +28,12 @@ export interface LumiAdminDualShellProps extends PropsWithChildren {}
 
 /** The shell with a module rail beside the menu sidebar. */
 export function LumiAdminDualShell({ children }: LumiAdminDualShellProps): ReactElement {
-  const shell = useShell()
+  const shell = useShellChrome()
   const translate = useTranslate()
   const text = useShellText()
   const sidebarFooter = useShellSidebarFooter()
   const contextPanel = useShellContextPanelHost()
-  const activeGroups = useFilteredGroups(shell.active.module?.groups ?? shell.groups)
+  const menuGroups = shell.active.module?.groups ?? shell.groups
   const activeModuleLabel = shell.active.module ? text(shell.active.module.label) : shell.app.title
 
   return (
@@ -66,8 +64,7 @@ export function LumiAdminDualShell({ children }: LumiAdminDualShellProps): React
                         {shell.app.search === 'sidebar' ? <ShellSidebarSearch minWidth={1200} /> : <ShellWorkspace />}
                       </div>
                       <LumiScrollArea className="flex-1 px-2 pb-3" viewportAs="nav" viewportProps={{ 'data-testid': 'admin-sidebar' }} contentClassName="flex flex-col gap-1">
-                        {activeGroups.map(group => <ShellMenuGroup key={group.name} group={group} panel collapsible />)}
-                        <ShellNoResults />
+                        <ShellFilteredMenuGroups groups={menuGroups} panel collapsible />
                       </LumiScrollArea>
                       {sidebarFooter ? <div data-slot="sidebar-footer" className="shrink-0 p-2">{sidebarFooter}</div> : null}
                     </>

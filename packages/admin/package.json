@@ -36,7 +36,7 @@
   ],
   "scripts": {
     "build": "tsdown && pnpm run build:css && pnpm run build:base",
-    "build:css": "tailwindcss -i src/style.css -o dist/style.css --minify",
+    "build:css": "tailwindcss -i src/style.css -o dist/style.css --minify && tailwindcss -i src/base-style.css -o dist/base-style.css --minify",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run --root ../.. packages/admin/test",
     "clean": "rimraf dist",

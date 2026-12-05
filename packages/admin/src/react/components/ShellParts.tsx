@@ -20,12 +20,13 @@ import { Link, useLocation } from 'react-router'
 import { flattenAdminMenuPages } from '../../menu.js'
 import { useAdminDrawerOptional } from '../routedDrawer.js'
 import {
-  useShell,
   useShellAssistant,
+  useShellChrome,
   useShellEventEmitter,
   useShellHeaderEnd,
   useShellMenuBadge,
   useShellMobileTrigger,
+  useShellSearch,
 } from './ShellContext.js'
 import { ShellChrome, ShellIcon } from './ShellIcon.js'
 
@@ -45,10 +46,10 @@ export function useShellText(): (value: LumiAdminMenuItem['label']) => string {
 export function useFilteredGroups(
   groups: readonly LumiAdminMenuGroup[],
 ): LumiAdminMenuGroup[] {
-  const shell = useShell()
+  const { query } = useShellSearch()
   const locale = useLocale()
   const text = useShellText()
-  const normalized = shell.navigation.query.trim().toLocaleLowerCase(locale)
+  const normalized = query.trim().toLocaleLowerCase(locale)
   return useMemo(() => {
     const filterItems = (
       items: readonly LumiAdminMenuItem[],
@@ -82,12 +83,12 @@ export function BrandMark({ title, logo, className }: { title: string, logo?: st
 }
 
 export function ShellBrand({ className }: { className: string }): ReactNode {
-  const { app } = useShell()
+  const { app } = useShellChrome()
   return <BrandMark title={app.title} logo={app.logo} className={className} />
 }
 
 function ShellAvatar({ className }: { className: string }): ReactNode {
-  const shell = useShell()
+  const shell = useShellChrome()
   const identity = shell.identity.value as { name?: string, avatar?: string | null } | undefined
   // The account's own avatar: an uploaded image, a picked face, or the face drawn from the name.
   const value = readAvatar(identity?.avatar)
@@ -137,7 +138,7 @@ export function ShellThemeToggle({
 }: {
   testId?: string
 }): ReactElement {
-  const shell = useShell()
+  const shell = useShellChrome()
   const translate = useTranslate()
   const next
     = shell.colorMode.preference === 'light'
@@ -170,7 +171,7 @@ export function ShellThemeToggle({
  * the shell cannot supply the feature for.
  */
 export function ShellHeaderEnd({ theme = true }: { theme?: boolean } = {}): ReactNode {
-  const shell = useShell()
+  const shell = useShellChrome()
   const emit = useShellEventEmitter()
   const drawer = useAdminDrawerOptional()
   const content = useShellHeaderEnd()
@@ -216,7 +217,7 @@ export function ShellSearch({
   shortcut?: boolean
   minWidth: 768 | 1200
 }): ReactElement {
-  const shell = useShell()
+  const { query, setQuery } = useShellSearch()
   const translate = useTranslate()
   const input = useRef<HTMLInputElement>(null)
 
@@ -252,7 +253,7 @@ export function ShellSearch({
       <input
         ref={input}
         data-testid="admin-menu-search"
-        value={shell.navigation.query}
+        value={query}
         // The field's own surface is the label's; an inline transparent
         // background beats the adapter's `dark:bg-input/30` without stacking a
         // second copy of a translucent tint, as `bg-inherit` would.
@@ -268,10 +269,10 @@ export function ShellSearch({
           undefined,
           'Search navigation...',
         )}
-        onChange={event => shell.navigation.setQuery(event.target.value)}
+        onChange={event => setQuery(event.target.value)}
         onKeyDown={(event) => {
           if (event.key === 'Escape') {
-            shell.navigation.setQuery('')
+            setQuery('')
             event.preventDefault()
           }
         }}
@@ -293,7 +294,7 @@ export function ShellSearch({
  * otherwise it shows the app title and subtitle.
  */
 export function ShellWorkspace(): ReactElement {
-  const shell = useShell()
+  const shell = useShellChrome()
   const translate = useTranslate()
   const menu = useRef<HTMLDetailsElement>(null)
   const trigger = useRef<HTMLElement>(null)
@@ -522,7 +523,7 @@ function ShellThemeSwitch({
   onSelect?: () => void
   className?: string
 }): ReactElement {
-  const shell = useShell()
+  const shell = useShellChrome()
   return (
     <ThemeModeSwitch
       value={shell.colorMode.preference}
@@ -588,7 +589,7 @@ export function LocaleOptions({
  * Absent until the manifest lists at least two.
  */
 function ShellLocaleOptions({ inMenu = false, onSelect, className }: { inMenu?: boolean, onSelect?: () => void, className?: string }): ReactNode {
-  const shell = useShell()
+  const shell = useShellChrome()
   if (shell.locale.options.length < 2)
     return null
   return (
@@ -615,7 +616,7 @@ export function ShellAccountMenu({
   /** `rail` opens the menu beside the rail's foot instead of below the header. */
   placement?: 'header' | 'rail'
 } = {}): ReactElement {
-  const shell = useShell()
+  const shell = useShellChrome()
   const translate = useTranslate()
   const menu = useRef<HTMLDetailsElement>(null)
   const trigger = useRef<HTMLElement>(null)
@@ -737,7 +738,7 @@ function ShellNavLink({
   item: AdminMenuPageItem
   surface?: 'sidebar' | 'main'
 }): ReactElement {
-  const shell = useShell()
+  const shell = useShellChrome()
   const text = useShellText()
   const active = shell.active.item?.path === item.path
   const badge = useShellMenuBadge(item.name)
@@ -865,11 +866,11 @@ export function ShellMenuGroup({
   collapsible?: boolean
   surface?: 'sidebar' | 'main'
 }): ReactElement {
-  const shell = useShell()
+  const { query } = useShellSearch()
   const text = useShellText()
   const contentId = useId()
   const [expanded, setExpanded] = useState(true)
-  const searching = shell.navigation.query.trim().length > 0
+  const searching = query.trim().length > 0
 
   useEffect(() => {
     if (searching)
@@ -920,9 +921,9 @@ export function ShellMenuGroup({
 }
 
 export function ShellNoResults(): ReactNode {
-  const shell = useShell()
+  const { query } = useShellSearch()
   const translate = useTranslate()
-  return shell.navigation.query.trim()
+  return query.trim()
     ? (
         <p
           role="status"
@@ -938,8 +939,31 @@ export function ShellNoResults(): ReactNode {
     : null
 }
 
+/** Isolates sidebar search filtering so parent shell chrome does not re-render per keystroke. */
+export function ShellFilteredMenuGroups({
+  groups,
+  panel = false,
+  collapsible = false,
+  surface = 'sidebar',
+}: {
+  groups: readonly LumiAdminMenuGroup[]
+  panel?: boolean
+  collapsible?: boolean
+  surface?: 'sidebar' | 'main'
+}): ReactElement {
+  const filtered = useFilteredGroups(groups)
+  return (
+    <>
+      {filtered.map(group => (
+        <ShellMenuGroup key={group.name} group={group} panel={panel} collapsible={collapsible} surface={surface} />
+      ))}
+      <ShellNoResults />
+    </>
+  )
+}
+
 export function ShellTabs(): ReactElement {
-  const shell = useShell()
+  const shell = useShellChrome()
   const translate = useTranslate()
   const list = useRef<HTMLElement>(null)
   const overflow = useRef<HTMLDetailsElement>(null)
@@ -1099,7 +1123,7 @@ export function ShellMobileButton({
 }: {
   layout: 'single' | 'dual'
 }): ReactElement {
-  const shell = useShell()
+  const shell = useShellChrome()
   const translate = useTranslate()
   const setTrigger = useShellMobileTrigger()
   return (
@@ -1124,9 +1148,8 @@ export function ShellMobileButton({
 }
 
 export function ShellMobileNavigation(): ReactNode {
-  const shell = useShell()
+  const shell = useShellChrome()
   const translate = useTranslate()
-  const groups = useFilteredGroups(shell.groups)
   const panel = useRef<HTMLDivElement>(null)
   const close = useRef<HTMLButtonElement>(null)
   const { closeMobile, mobileOpen } = shell.navigation
@@ -1239,10 +1262,7 @@ export function ShellMobileNavigation(): ReactNode {
           minWidth={768}
         />
         <LumiScrollArea className="flex-1" viewportAs="nav" contentClassName="space-y-4">
-          {groups.map(group => (
-            <ShellMenuGroup key={group.name} group={group} />
-          ))}
-          <ShellNoResults />
+          <ShellFilteredMenuGroups groups={shell.groups} />
         </LumiScrollArea>
         {shell.auth.error
           ? (
@@ -1290,7 +1310,7 @@ export function ShellModuleEntry({
 }: {
   module: LumiAdminModule
 }): ReactElement {
-  const shell = useShell()
+  const shell = useShellChrome()
   const text = useShellText()
   const active = shell.active.module?.name === module.name
   const first = flattenAdminMenuPages(module.groups[0]?.items ?? [])[0]
@@ -1318,7 +1338,7 @@ export function ShellModuleEntry({
 
 /** Separates page tools from the assistant toggle; absent with the toggle. */
 export function ShellAssistantDivider(): ReactNode {
-  const shell = useShell()
+  const shell = useShellChrome()
   if (!shell.assistant.available)
     return null
   return <span aria-hidden className="lumi-shell-assistant-toggle mx-1.5 h-[18px] w-px bg-border" />
@@ -1326,7 +1346,7 @@ export function ShellAssistantDivider(): ReactNode {
 
 /** Header control for the host's assistant panel; absent when the host supplies none. */
 export function ShellAssistantToggle(): ReactNode {
-  const shell = useShell()
+  const shell = useShellChrome()
   const translate = useTranslate()
   if (!shell.assistant.available)
     return null
@@ -1348,7 +1368,7 @@ export function ShellAssistantToggle(): ReactNode {
 
 /** The frame beside the page. Its content belongs to the host. */
 export function ShellAssistantPanel(): ReactNode {
-  const shell = useShell()
+  const shell = useShellChrome()
   const translate = useTranslate()
   const content = useShellAssistant()
   if (!shell.assistant.open)

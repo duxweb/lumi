@@ -20,6 +20,18 @@
       "import": "./dist/index.js",
       "default": "./dist/index.js"
     },
+    "./base-ui": {
+      "lumi:source": "./src/base-ui.ts",
+      "types": "./dist/base-ui.d.ts",
+      "import": "./dist/base-ui.js",
+      "default": "./dist/base-ui.js"
+    },
+    "./designer": {
+      "lumi:source": "./src/designer.ts",
+      "types": "./dist/designer.d.ts",
+      "import": "./dist/designer.js",
+      "default": "./dist/designer.js"
+    },
     "./catalog": {
       "lumi:source": "./src/catalog.ts",
       "types": "./dist/catalog.d.ts",

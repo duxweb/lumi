@@ -39,7 +39,6 @@ interface ShellPreferences {
 }
 
 interface ShellState {
-  query: string
   collapsed: boolean
   assistantOpen: boolean
   mobileOpen: boolean
@@ -50,8 +49,7 @@ interface ShellState {
 }
 
 type ShellAction
-  = | { type: 'query', value: string }
-    | { type: 'toggle-collapsed' }
+  = | { type: 'toggle-collapsed' }
     | { type: 'toggle-assistant' }
     | { type: 'open-mobile' }
     | { type: 'close-mobile' }
@@ -62,8 +60,19 @@ type ShellAction
     | { type: 'logout-success' }
     | { type: 'logout-error', error: unknown }
 
-interface ShellInternalContextValue {
-  facade: ShellContextValue
+/** Fast-changing sidebar navigation search state, isolated from static shell chrome. */
+export interface ShellSearchContextValue {
+  query: string
+  setQuery: (value: string) => void
+}
+
+/** Stable shell chrome state without the fast-changing sidebar search query. */
+export type ShellChromeContextValue = Omit<ShellContextValue, 'navigation'> & {
+  navigation: Omit<ShellContextValue['navigation'], 'query' | 'setQuery'>
+}
+
+interface ShellChromeInternalContextValue {
+  facade: ShellChromeContextValue
   headerEnd?: ReactNode
   assistant?: ReactNode
   sidebarFooter?: ReactNode
@@ -116,7 +125,14 @@ export interface ShellMenuBadge {
   tone?: 'neutral' | 'warning'
 }
 
-const ShellContext = createContext<ShellInternalContextValue | null>(null)
+const ShellChromeContext = createContext<ShellChromeInternalContextValue | null>(null)
+const ShellSearchContext = createContext<ShellSearchContextValue | null>(null)
+
+function ShellSearchProvider({ children }: PropsWithChildren): ReactElement {
+  const [query, setQuery] = useState('')
+  const value = useMemo<ShellSearchContextValue>(() => ({ query, setQuery }), [query])
+  return <ShellSearchContext.Provider value={value}>{children}</ShellSearchContext.Provider>
+}
 
 // Hidden routes still provide labels for open pages without becoming menu items.
 export const AdminRouteLabelsContext = createContext<readonly Pick<AdminRoute, 'name' | 'path' | 'menu'>[]>([])
@@ -193,7 +209,6 @@ function initialState(options: { tabsKey: string, preferencesKey: string, assist
     ? undefined
     : readJson('sessionStorage', options.tabsKey, isPersistedTabs)
   return {
-    query: '',
     collapsed: preferences?.collapsed ?? false,
     assistantOpen: preferences?.assistant ?? options.assistantDefaultOpen,
     mobileOpen: false,
@@ -205,8 +220,6 @@ function initialState(options: { tabsKey: string, preferencesKey: string, assist
 
 function reducer(state: ShellState, action: ShellAction): ShellState {
   switch (action.type) {
-    case 'query':
-      return { ...state, query: action.value }
     case 'toggle-collapsed':
       return { ...state, collapsed: !state.collapsed }
     case 'toggle-assistant':
@@ -511,7 +524,6 @@ function LumiAdminShellProviderContent(props: LumiAdminShellProviderProps & { co
       mobileTrigger.current?.focus()
   }, [state.mobileOpen])
 
-  const setQuery = useCallback((value: string): void => dispatch({ type: 'query', value }), [])
   const toggleCollapsed = useCallback((): void => dispatch({ type: 'toggle-collapsed' }), [])
   const toggleAssistant = useCallback((): void => dispatch({ type: 'toggle-assistant' }), [])
   const openMobile = useCallback((): void => {
@@ -649,7 +661,7 @@ function LumiAdminShellProviderContent(props: LumiAdminShellProviderProps & { co
     closable: tab.key !== homePath,
   })), [sanitizedTabs, allItems, routeLabels, locale, translate, homePath])
 
-  const facade = useMemo<ShellContextValue>(() => ({
+  const facade = useMemo<ShellChromeContextValue>(() => ({
     app: { id: props.app.id, title, subtitle, logo: props.app.logo, layout, header: props.app.header, search },
     workspace: { options: workspaceOptions, current: currentWorkspace, select: selectWorkspace },
     menu,
@@ -689,10 +701,8 @@ function LumiAdminShellProviderContent(props: LumiAdminShellProviderProps & { co
       ].filter(breadcrumb => breadcrumb !== undefined),
     },
     navigation: {
-      query: state.query,
       collapsed: state.collapsed,
       mobileOpen: state.mobileOpen,
-      setQuery,
       toggleCollapsed,
       openMobile,
       closeMobile,
@@ -788,13 +798,11 @@ function LumiAdminShellProviderContent(props: LumiAdminShellProviderProps & { co
     props.onReloadTab,
     queryClient,
     sanitizedTabs,
-    setQuery,
     state.assistantOpen,
     state.collapsed,
     state.logoutError,
     state.logoutPending,
     state.mobileOpen,
-    state.query,
     subtitle,
     tabItems,
     title,
@@ -803,7 +811,7 @@ function LumiAdminShellProviderContent(props: LumiAdminShellProviderProps & { co
     translate,
   ])
 
-  const value = useMemo<ShellInternalContextValue>(() => ({
+  const value = useMemo<ShellChromeInternalContextValue>(() => ({
     facade,
     headerEnd: props.headerEnd,
     assistant: props.assistant,
@@ -823,17 +831,19 @@ function LumiAdminShellProviderContent(props: LumiAdminShellProviderProps & { co
   )
 
   return (
-    <ShellContext.Provider value={value}>
-      <AssistantHideContext.Provider value={hideAssistant}>
-        <LumiSelectionExtras extras={selectionExtras}>
-          <AdminDocumentTitle page={labelFor(location.pathname)} app={title} template={props.app.documentTitle}>
-            <ShellContextPanelProvider>
-              <div style={{ display: 'contents' }} onClick={routeLinkClick}>{props.children}</div>
-            </ShellContextPanelProvider>
-          </AdminDocumentTitle>
-        </LumiSelectionExtras>
-      </AssistantHideContext.Provider>
-    </ShellContext.Provider>
+    <ShellChromeContext.Provider value={value}>
+      <ShellSearchProvider>
+        <AssistantHideContext.Provider value={hideAssistant}>
+          <LumiSelectionExtras extras={selectionExtras}>
+            <AdminDocumentTitle page={labelFor(location.pathname)} app={title} template={props.app.documentTitle}>
+              <ShellContextPanelProvider>
+                <div style={{ display: 'contents' }} onClick={routeLinkClick}>{props.children}</div>
+              </ShellContextPanelProvider>
+            </AdminDocumentTitle>
+          </LumiSelectionExtras>
+        </AssistantHideContext.Provider>
+      </ShellSearchProvider>
+    </ShellChromeContext.Provider>
   )
 }
 
@@ -845,23 +855,50 @@ function recordLabel(row: Record<string, unknown>, key: string | number): string
   return field ? String(row[field]) : `#${String(key)}`
 }
 
+/** Stable shell chrome state without subscribing to sidebar search keystrokes. */
+export function useShellChrome(): ShellChromeContextValue {
+  const context = useContext(ShellChromeContext)
+  if (!context)
+    throw new Error('[lumi-admin] useShellChrome must be used within LumiAdminShellProvider')
+  return context.facade
+}
+
+/** Fast-changing sidebar navigation search state and setter. */
+export function useShellSearch(): ShellSearchContextValue {
+  const context = useContext(ShellSearchContext)
+  if (!context)
+    throw new Error('[lumi-admin] useShellSearch must be used within LumiAdminShellProvider')
+  return context
+}
+
 /** The shell's state and actions; throws outside `LumiAdminShellProvider`. */
 export function useShell(): ShellContextValue {
-  const context = useContext(ShellContext)
-  if (!context)
+  const chrome = useContext(ShellChromeContext)
+  const search = useContext(ShellSearchContext)
+  if (!chrome || !search)
     throw new Error('[lumi-admin] useShell must be used within LumiAdminShellProvider')
-  return context.facade
+  return useMemo(
+    () => ({
+      ...chrome.facade,
+      navigation: {
+        ...chrome.facade.navigation,
+        query: search.query,
+        setQuery: search.setQuery,
+      },
+    }),
+    [chrome.facade, search.query, search.setQuery],
+  )
 }
 
 const NO_LOCALES: readonly { value: string, label: string }[] = []
 
 /** The languages the admin offers, or none outside a shell. */
 export function useShellLocales(): readonly { value: string, label: string }[] {
-  return useContext(ShellContext)?.facade.locale.options ?? NO_LOCALES
+  return useContext(ShellChromeContext)?.facade.locale.options ?? NO_LOCALES
 }
 
 export function useShellHeaderEnd(): ReactNode {
-  return useContext(ShellContext)?.headerEnd
+  return useContext(ShellChromeContext)?.headerEnd
 }
 
 /** Hides the shell's assistant panel and its toggle while the calling page is mounted, e.g. a page that is itself a conversation. */
@@ -871,30 +908,30 @@ export function useHideShellAssistant(): void {
 }
 
 export function useShellAssistant(): ReactNode {
-  return useContext(ShellContext)?.assistant
+  return useContext(ShellChromeContext)?.assistant
 }
 
 export function useShellSidebarFooter(): ReactNode {
-  return useContext(ShellContext)?.sidebarFooter
+  return useContext(ShellChromeContext)?.sidebarFooter
 }
 
 export function useShellMenuBadge(name: string): ShellMenuBadge | undefined {
-  return useContext(ShellContext)?.menuBadges?.[name]
+  return useContext(ShellChromeContext)?.menuBadges?.[name]
 }
 
 export function useShellEventEmitter(): AdminEventHandler | undefined {
-  return useContext(ShellContext)?.onEvent
+  return useContext(ShellChromeContext)?.onEvent
 }
 
 export function useShellReloadKey(path: string): number {
-  const context = useContext(ShellContext)
+  const context = useContext(ShellChromeContext)
   if (!context)
     throw new Error('[lumi-admin] schema routes require LumiAdminShellProvider')
   return context.reloadKey(path)
 }
 
 export function useShellMobileTrigger(): (element: HTMLButtonElement | null) => void {
-  const context = useContext(ShellContext)
+  const context = useContext(ShellChromeContext)
   if (!context)
     throw new Error('[lumi-admin] shell layout requires LumiAdminShellProvider')
   return context.setMobileTrigger

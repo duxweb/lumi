@@ -49,3 +49,18 @@ Apple Silicon (`arm64`)，Node.js `v26.14.0`，每组预热 1 次后运行 5 次
 - 构建验证：`packages/lumi`、`packages/ui`（含 `tailwindcss`）、`packages/admin`（含 `tailwindcss` 与 `vite build -c vite.base.config.ts`）全部构建通过。
 - 单元测试：新增 3 个回归测试文件（`packages/lumi/test/native/regressions.test.ts`、`packages/ui/test/regressions.test.tsx`、`packages/admin/test/regressions.test.tsx`）；`packages/lumi/test` 全量、相关 UI 与 Admin 回归/焦点/树/SKU 用例共 41 个测试文件、367 项测试全部通过。
 - 基线已知环境差异：Node.js v26.14.0 下 `packages/admin/test/shell.test.tsx` 等 15 个原有测试文件存在 `localStorage`/`AbortSignal` 与 jsdom 的基线不兼容问题，`packages/ui/test/adapter.test.tsx:640` 在 `zh-CN` 宿主环境下存在基线语言差异，`scripts/verify-ui-upstream.mjs` 在基线即存在 `src/internal/shadcn/badge.tsx` 哈希不一致（本次未改动任何 `src/internal/shadcn/*` 文件）。
+
+## 架构深度重构
+
+围绕 base 产物去重、重型可选组件按需拆分与 Shell 上下文隔离完成三项结构性改造，全部公开导出保持 100% 向后兼容：
+
+| 产物（`packages/admin/dist/base`） | 重构前 Raw | 重构后 Raw | Raw 变化 | 重构前 Gzip | 重构后 Gzip | Gzip 变化 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `lumi-admin.js` | 2,201,569 B | 2,134,308 B | -67,261 B (-3.06%) | 658,878 B | 636,741 B | -22,137 B (-3.36%) |
+| `lumi-admin.css` | 551,084 B | 541,023 B | -10,061 B (-1.83%) | 81,929 B | 79,393 B | -2,536 B (-3.10%) |
+| `chunks/designer-*.js`（新增懒加载 chunk） | 并入入口 | 67,285 B | 按需加载 | 并入入口 | 22,119 B | 按需加载 |
+
+- **单通道统一 Tailwind CSS 编译（`packages/admin/src/base-style.css`）**：将 `packages/admin/src/style.css` 的原始规则抽离至 `src/admin-core.css`，新增 `src/base-style.css` 统一导入 `packages/ui/src/style.css` 与 `./admin-core.css` 并在单次 Tailwind v4 编译中同时扫描 `ui` 与 `admin` 源码；`lumi-admin.css` 中的 `@layer theme`、`@layer properties`、`@layer base`、`@layer utilities` 均收敛为 1 份，同时保留独立的 `packages/ui/dist/style.css` 与 `packages/admin/dist/style.css` 构建产物。
+- **消除 `base.tsx` 的 `import * as ui` 重型依赖膨胀**：新增 `@duxweb/lumi-ui/base-ui` 与 `@duxweb/lumi-ui/designer` 子路径导出，从主入口剔除依赖 `@dnd-kit/*` 的 `LumiDesigner` 与 `LumiSortableList`（保留轻量的 `designer/registry` 同步导出），在 `packages/admin/src/base.tsx` 中以懒加载包装器挂回 `window.LumiAdmin.runtime.ui`，实现 67.3 KB（22.1 KB gzip）的独立按需拆分。
+- **`ShellContext` 拆分与侧栏搜索渲染隔离**：将快速变化的侧栏搜索状态拆分至独立 `ShellSearchProvider` / `ShellSearchContext`（导出 `useShellSearch`），稳定外壳状态归入 `ShellChromeContext`（导出 `useShellChrome`），`useShell()` 通过 `useMemo` 合并保持向后兼容；同时将 `ShellParts.tsx` 与双栏/单栏 Shell 静态外壳消费方切换至 `useShellChrome()` 并以 `ShellFilteredMenuGroups` 隔离菜单过滤，新增 `packages/admin/test/shell-search-isolation.test.tsx` 验证输入侧栏搜索时静态 Shell 外壳零重渲染。
+- **验证结果**：`packages/lumi`、`packages/ui`、`packages/admin` 全部通过 `tsc --noEmit` 与完整构建（`tsdown` + `tailwindcss` + `vite build -c vite.base.config.ts`）；42 个测试文件、362 项测试全部通过。

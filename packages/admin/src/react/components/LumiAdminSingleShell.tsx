@@ -1,31 +1,28 @@
 import type { PropsWithChildren, ReactElement } from 'react'
 import { useTranslate } from '@duxweb/lumi'
-import { useShell, useShellSidebarFooter } from './ShellContext.js'
+import { useShellChrome, useShellSidebarFooter } from './ShellContext.js'
 import {
   ShellAccountMenu,
   ShellAssistantPanel,
   ShellAssistantToggle,
+  ShellFilteredMenuGroups,
   ShellHeaderEnd,
   ShellMain,
-  ShellMenuGroup,
   ShellMobileButton,
   ShellMobileNavigation,
-  ShellNoResults,
   ShellSearch,
   ShellSidebarSearch,
   ShellTabs,
   ShellWorkspace,
-  useFilteredGroups,
 } from './ShellParts.js'
 
 export interface LumiAdminSingleShellProps extends PropsWithChildren {}
 
 /** The shell with one sidebar holding the whole menu. */
 export function LumiAdminSingleShell({ children }: LumiAdminSingleShellProps): ReactElement {
-  const shell = useShell()
+  const shell = useShellChrome()
   const translate = useTranslate()
   const sidebarFooter = useShellSidebarFooter()
-  const groups = useFilteredGroups(shell.groups)
   const breadcrumbs = shell.active.breadcrumbs
 
   return (
@@ -38,8 +35,7 @@ export function LumiAdminSingleShell({ children }: LumiAdminSingleShellProps): R
         <div className="flex h-14 shrink-0 items-center px-2"><ShellWorkspace /></div>
         {shell.app.search === 'sidebar' ? <div className="shrink-0 px-2 pb-2"><ShellSidebarSearch minWidth={768} /></div> : null}
         <nav data-testid="admin-sidebar" className="flex flex-1 flex-col gap-1 overflow-y-auto px-2 pb-3">
-          {groups.map(group => <ShellMenuGroup key={group.name} group={group} panel />)}
-          <ShellNoResults />
+          <ShellFilteredMenuGroups groups={shell.groups} panel />
         </nav>
         {sidebarFooter ? <div data-slot="sidebar-footer" className="shrink-0 p-2">{sidebarFooter}</div> : null}
         {shell.auth.error ? <p role="alert" className="px-3 pb-2 text-caption text-destructive">{translate('lumi.admin.authError', undefined, 'Session unavailable')}</p> : null}

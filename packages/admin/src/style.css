@@ -4880,3 +4880,271 @@ button.lumi-record-list__row:focus-visible {
   height: auto;
   aspect-ratio: 1;
 }
+
+/* ── LumiImportDialog: two-pane batch file & task queue modal ──────────────── */
+.lumi-import-dialog .lumi-overlay-body-box,
+.lumi-import-dialog [data-slot="lumi-overlay-body"] {
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.lumi-import-dialog__shell {
+  display: flex;
+  flex-direction: column;
+  height: min(68vh, 560px);
+  min-height: 360px;
+}
+.lumi-import-dialog__tabs {
+  display: flex;
+  align-items: center;
+  gap: var(--lumi-space-1);
+  padding: 0 var(--lumi-space-5);
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
+  flex: none;
+}
+.lumi-import-dialog__tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 2.5rem;
+  padding: 0 var(--lumi-space-3);
+  border: 0;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: var(--lumi-fs-label);
+  font-weight: var(--lumi-font-weight-normal);
+  cursor: pointer;
+  transition: color .15s;
+}
+.lumi-import-dialog__tab:hover:not(:disabled) {
+  color: var(--foreground);
+}
+.lumi-import-dialog__tab[data-active] {
+  color: var(--foreground);
+}
+.lumi-import-dialog__tab[data-active]::after {
+  content: '';
+  position: absolute;
+  inset-inline: var(--lumi-space-2);
+  bottom: 0;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--foreground);
+}
+.lumi-import-dialog__tab:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+.lumi-import-dialog__body {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.lumi-import-dialog__sidebar {
+  width: 18rem;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--lumi-space-4);
+  padding: var(--lumi-space-5);
+  border-inline-end: 1px solid var(--border);
+  background: var(--lumi-surface-subtle);
+  overflow-y: auto;
+}
+.lumi-import-dialog__sidebar-fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lumi-space-4);
+}
+.lumi-import-dialog__locked {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--lumi-fs-caption);
+}
+.lumi-import-dialog__main {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--lumi-space-4);
+  padding: var(--lumi-space-5);
+  background: var(--card);
+}
+.lumi-import-dialog__dropzone {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--lumi-space-3);
+  padding: var(--lumi-space-6);
+  border: 1px dashed var(--border);
+  border-radius: var(--lumi-radius-panel);
+  background: var(--lumi-surface-subtle);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color .15s, background-color .15s;
+}
+.lumi-import-dialog__dropzone:hover,
+.lumi-import-dialog__dropzone[data-dragging="true"] {
+  border-color: var(--lumi-brand-border);
+  background: var(--lumi-brand-tint);
+}
+.lumi-import-dialog__dropicon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--lumi-radius-control);
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+.lumi-import-dialog__droptitle {
+  margin: 0;
+  font-size: var(--lumi-fs-body);
+  color: var(--foreground);
+}
+.lumi-import-dialog__drophint {
+  margin: 0;
+  font-size: var(--lumi-fs-caption);
+  color: var(--muted-foreground);
+}
+.lumi-import-dialog__dropbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lumi-space-3);
+  padding: var(--lumi-space-2) var(--lumi-space-4);
+  min-height: 2.75rem;
+  flex: none;
+  border: 1px dashed var(--border);
+  border-radius: var(--lumi-radius-control);
+  background: var(--lumi-surface-subtle);
+  color: var(--muted-foreground);
+  cursor: pointer;
+  transition: border-color .15s, background-color .15s;
+}
+.lumi-import-dialog__dropbar:hover,
+.lumi-import-dialog__dropbar[data-dragging="true"] {
+  border-color: var(--lumi-brand-border);
+  background: var(--lumi-brand-tint);
+}
+.lumi-import-dialog__empty {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.lumi-import-dialog__queue {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.lumi-import-dialog__queue-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lumi-space-2);
+  padding-bottom: var(--lumi-space-2);
+  border-bottom: 1px solid var(--border);
+  flex: none;
+}
+.lumi-import-dialog__list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+.lumi-import-dialog__row {
+  display: flex;
+  align-items: center;
+  gap: var(--lumi-space-3);
+  padding: var(--lumi-space-3) var(--lumi-space-1);
+}
+.lumi-import-dialog__row + .lumi-import-dialog__row {
+  border-top: 1px solid var(--border);
+}
+.lumi-import-dialog__row-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted-foreground);
+  flex: none;
+}
+.lumi-import-dialog__row-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.lumi-import-dialog__row-status {
+  flex: none;
+  display: flex;
+  align-items: center;
+}
+.lumi-import-dialog__row-actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--lumi-space-1);
+}
+.lumi-import-dialog__progress-wrap {
+  display: flex;
+  align-items: center;
+  gap: var(--lumi-space-2);
+}
+.lumi-import-dialog__progress {
+  position: relative;
+  width: 5.5rem;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--muted);
+  overflow: hidden;
+}
+.lumi-import-dialog__progress-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--brand);
+  transition: width .15s linear;
+}
+.lumi-import-dialog__progress[data-indeterminate="true"] .lumi-import-dialog__progress-fill {
+  position: absolute;
+  width: 45%;
+  animation: lumi-import-slide 1.1s ease-in-out infinite;
+}
+@keyframes lumi-import-slide {
+  0% { left: -45%; }
+  100% { left: 100%; }
+}
+.lumi-import-dialog__summary {
+  display: flex;
+  align-items: center;
+  gap: var(--lumi-space-4);
+  font-size: var(--lumi-fs-caption);
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 768px) {
+  .lumi-import-dialog__shell {
+    height: auto;
+    max-height: 75vh;
+  }
+  .lumi-import-dialog__body {
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .lumi-import-dialog__sidebar {
+    width: 100%;
+    border-inline-end: 0;
+    border-bottom: 1px solid var(--border);
+    overflow-y: visible;
+  }
+}

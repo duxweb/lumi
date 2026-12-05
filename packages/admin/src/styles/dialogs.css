@@ -64,6 +64,7 @@
   flex: 1 1 auto;
   min-width: 0;
   min-height: 0;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   gap: var(--lumi-space-4);
@@ -75,7 +76,18 @@
 }
 .lumi-import-dialog__main > [data-slot="upload-dropzone"][data-size="sm"] {
   flex: none;
-  border-bottom: 1px solid var(--border);
+  border: 0;
+  border-radius: var(--lumi-radius-control);
+  background: var(--lumi-surface-subtle);
+  padding: var(--lumi-space-4) var(--lumi-space-5);
+  transition: background-color 140ms ease, box-shadow 140ms ease;
+}
+.lumi-import-dialog__main > [data-slot="upload-dropzone"][data-size="sm"]:hover:not(:disabled) {
+  background: var(--muted);
+}
+.lumi-import-dialog__main > [data-slot="upload-dropzone"][data-size="sm"][data-dragging] {
+  background: color-mix(in oklab, var(--brand) 10%, var(--lumi-surface-subtle));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--brand) 40%, transparent);
 }
 .lumi-import-dialog__empty {
   flex: 1 1 auto;
@@ -92,12 +104,15 @@
 .lumi-import-dialog__list {
   flex: 1 1 auto;
   min-height: 0;
+  max-height: 22rem;
   overflow-y: auto;
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
   gap: var(--lumi-space-2);
 }
 .lumi-import-dialog__row {
+  flex: 0 0 auto;
   display: flex;
   align-items: center;
   gap: var(--lumi-space-3);
@@ -226,5 +241,8 @@
     border-inline-end: 0;
     border-bottom: 1px solid var(--border);
     overflow-y: visible;
+  }
+  .lumi-import-dialog__list {
+    max-height: 18rem;
   }
 }

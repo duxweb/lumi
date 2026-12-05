@@ -18,9 +18,11 @@
   --font-weight-semibold: var(--lumi-font-weight-semibold);
   --font-weight-bold: var(--lumi-font-weight-bold);
   --color-background: var(--background);
+  --color-body: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
+  --color-subtle: var(--lumi-surface-subtle);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
@@ -45,6 +47,8 @@
   --color-success: var(--lumi-success);
   --color-info: var(--lumi-info);
   --color-warning: var(--lumi-warning);
+  --color-danger: var(--lumi-danger);
+  --color-error: var(--lumi-danger);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --radius-sm: var(--lumi-radius-sm);

@@ -10,8 +10,8 @@ const twMerge = extendTailwindMerge({
     theme: {
       spacing: ['control-xs', 'control-sm', 'control-md', 'control-lg', 'control-touch', 'inset-xs', 'inset-sm', 'inset-md', 'inset-lg'],
       radius: ['control', 'item', 'panel', 'overlay'],
-      text: ['control', 'label', 'meta'],
-      color: ['hover', 'hover-foreground', 'selected', 'selected-border', 'selected-foreground', 'selected-range', 'choice', 'choice-foreground', 'choice-border', 'focus'],
+      text: ['caption', 'control', 'label', 'meta', 'body', 'title', 'section', 'page', 'metric'],
+      color: ['body', 'subtle', 'success', 'warning', 'danger', 'error', 'info', 'hover', 'hover-foreground', 'selected', 'selected-border', 'selected-foreground', 'selected-range', 'choice', 'choice-foreground', 'choice-border', 'focus'],
     },
   },
 })

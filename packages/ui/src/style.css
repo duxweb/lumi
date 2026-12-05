@@ -15,6 +15,7 @@
 @import "./styles/content.css";
 @import "./styles/agent.css";
 @import "./styles/designer.css";
+@import "./styles/public-utilities.css";
 @import "../../../config/lumi-state-variants.css";
 
 /* Optional chart capability; all colors resolve from the host theme. */
@@ -282,9 +283,11 @@
   --font-weight-semibold: var(--lumi-font-weight-semibold);
   --font-weight-bold: var(--lumi-font-weight-bold);
   --color-background: var(--background);
+  --color-body: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
+  --color-subtle: var(--lumi-surface-subtle);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
@@ -297,6 +300,11 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-success: var(--lumi-success);
+  --color-warning: var(--lumi-warning);
+  --color-danger: var(--lumi-danger);
+  --color-error: var(--lumi-danger);
+  --color-info: var(--lumi-info);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
@@ -310,9 +318,15 @@
   --radius-item: var(--lumi-radius-item);
   --radius-panel: var(--lumi-radius-panel);
   --radius-overlay: var(--lumi-radius-overlay);
+  --text-caption: var(--lumi-fs-caption);
   --text-control: var(--lumi-fs-control);
   --text-label: var(--lumi-fs-label);
   --text-meta: var(--lumi-fs-meta);
+  --text-body: var(--lumi-fs-body);
+  --text-title: var(--lumi-fs-title);
+  --text-section: var(--lumi-fs-section);
+  --text-page: var(--lumi-fs-page);
+  --text-metric: var(--lumi-fs-metric);
   --spacing-control-xs: var(--lumi-control-xs);
   --spacing-control-sm: var(--lumi-control-sm);
   --spacing-control-md: var(--lumi-control-md);

@@ -1,0 +1,62 @@
+/* Curated public Tailwind utility safelist compiled into the standalone CSS
+   bundle so JSON Spec pages, external JS modules, plugins, and AI-generated
+   views can compose theme-aware styles without rebuilding the frontend. */
+
+/* Colors: backgrounds, text, borders, and soft status tints */
+@source inline("{bg,text,border}-{body,background,card,subtle,muted,popover,primary,brand,secondary,accent,border,input,foreground,muted-foreground,success,warning,danger,error,info}");
+@source inline("{bg,border}-{brand,primary,muted,success,warning,danger,error,info}/{10,15,20,50}");
+
+/* Layout & sizing */
+@source inline("block inline inline-block hidden flex inline-flex grid inline-grid");
+@source inline("{sm:,md:,lg:,}flex-{row,col} flex-{wrap,nowrap,1,auto,none} shrink-0 grow");
+@source inline("items-{start,center,end,stretch,baseline} justify-{start,center,end,between,around}");
+@source inline("{sm:,md:,lg:,}grid-cols-{1,2,3,4,5,6} col-span-{1,2,3,4,5,6,full}");
+@source inline("w-{full,auto,fit} h-{full,auto,fit} min-w-0 min-h-0 max-w-full");
+@source inline("overflow-{hidden,auto,x-auto,y-auto} relative");
+
+/* Spacing */
+@source inline("{p,px,py,pt,pb,pl,pr,m,mx,my,mt,mb,ml,mr,gap,gap-x,gap-y}-{0,1,2,3,4,5,6,8,10,12}");
+@source inline("mx-auto ml-auto mr-auto mt-auto");
+
+/* Typography */
+@source inline("text-{caption,meta,label,body,title,section,page,metric,xs,sm,base,left,center,right}");
+@source inline("font-{normal,medium,semibold,bold,mono} leading-{tight,normal,relaxed}");
+@source inline("truncate whitespace-nowrap break-words break-all tabular-nums");
+
+/* Borders & radius */
+@source inline("border border-{0,t,b,l,r} border-{solid,dashed}");
+@source inline("rounded-{none,sm,md,lg,xl,item,control,panel,overlay,full}");
+
+/* Contrast-safe status text utilities in both light and dark themes */
+@layer utilities {
+  .text-success { color: var(--lumi-text-success); }
+  .text-warning { color: var(--lumi-text-warning); }
+  .text-danger, .text-error { color: var(--lumi-text-danger); }
+  .text-info { color: var(--lumi-text-info); }
+}
+
+/* High-frequency semantic surface containers */
+@layer components {
+  .lumi-box {
+    border: 1px solid var(--border);
+    border-radius: var(--lumi-radius-panel);
+    background: var(--card);
+    padding: var(--lumi-space-4);
+    font-size: var(--lumi-fs-body);
+  }
+  .lumi-box-subtle {
+    border: 1px solid var(--border);
+    border-radius: var(--lumi-radius-control);
+    background: var(--lumi-surface-subtle);
+    padding: var(--lumi-space-3);
+    font-size: var(--lumi-fs-body);
+    color: var(--muted-foreground);
+  }
+  .lumi-box-dashed {
+    border: 1px dashed var(--border);
+    border-radius: var(--lumi-radius-panel);
+    background: color-mix(in oklab, var(--card) 40%, transparent);
+    padding: var(--lumi-space-6);
+    font-size: var(--lumi-fs-body);
+  }
+}

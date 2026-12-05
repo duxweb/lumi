@@ -14,7 +14,7 @@
   contain: inline-size;
   border: 1px solid var(--input);
   border-radius: var(--lumi-radius-control);
-  background: var(--lumi-repeater-surface);
+  background: transparent;
   /* A focused cell scrolls clear of the pinned columns. */
   scroll-padding-inline: var(--lumi-fixed-start-width, 0px) var(--lumi-fixed-end-width, 0px);
 }
@@ -24,7 +24,7 @@
   height: 2.25rem;
   padding: 0 0.5rem;
   border-bottom: 1px solid var(--input);
-  background: var(--lumi-table-head-bg, var(--lumi-surface-subtle));
+  background: transparent;
   color: var(--muted-foreground);
   font-size: var(--lumi-fs-body);
   font-weight: var(--lumi-font-weight-normal);
@@ -68,7 +68,7 @@ th[data-has-action] > [data-slot="tooltip-trigger"] { margin-inline-start: 0.125
 /* Pinned columns stick to their side and paint an opaque copy of the row
    behind them, so cells scrolling underneath stay hidden. */
 [data-slot="repeater-table"] [data-fixed] { position: sticky; z-index: 1; background: var(--lumi-repeater-surface); }
-[data-slot="repeater-table"] thead th[data-fixed] { z-index: 2; background: linear-gradient(var(--lumi-table-head-bg, var(--lumi-surface-subtle)), var(--lumi-table-head-bg, var(--lumi-surface-subtle))), var(--lumi-repeater-surface); }
+[data-slot="repeater-table"] thead th[data-fixed] { z-index: 2; background: var(--lumi-repeater-surface); }
 [data-slot="repeater-row"]:hover > td[data-fixed] { background: linear-gradient(var(--lumi-hover-bg), var(--lumi-hover-bg)), var(--lumi-repeater-surface); }
 /* One weak line where a pinned group meets the scrolled cells, drawn only
    while cells are hidden under that group; it takes no width. */
@@ -154,7 +154,7 @@ th[data-slot="repeater-actions"] > [data-slot="tooltip-trigger"] { vertical-alig
   gap: 0.375rem;
   padding: 0.125rem 0.375rem 0.125rem 0.5rem;
   border-bottom: 1px solid var(--input);
-  background: var(--lumi-surface-subtle);
+  background: transparent;
 }
 [data-slot="repeater-card-title"] { flex: 1; min-width: 0; color: var(--muted-foreground); font-size: var(--lumi-fs-caption); font-weight: var(--lumi-font-weight-normal); }
 [data-slot="repeater-card-body"] {

@@ -122,7 +122,7 @@
   color: var(--muted-foreground);
   background-color: color-mix(in oklab, var(--foreground) 8%, transparent);
   font-size: var(--lumi-fs-caption);
-  font-weight: var(--lumi-font-weight-medium);
+  font-weight: var(--lumi-font-weight-normal);
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
@@ -193,7 +193,7 @@ details[open] > summary.lumi-shell-workspace-head {
 }
 
 /* Three steps in the sidebar: a small faint group label, entries in near-full
-   text, and the open page lifted by a stronger fill, full text and weight. */
+   text, and the open page lifted by a stronger fill and full text (never bolded). */
 .lumi-shell-menu-group > :first-child {
   height: 1.5rem;
   margin-block-end: var(--lumi-space-2);
@@ -212,7 +212,7 @@ details[open] > summary.lumi-shell-workspace-head {
 .lumi-shell-menu-group .lumi-shell-nav-link[aria-current='page'] {
   background: var(--lumi-selected-bg);
   color: var(--lumi-selected-fg);
-  font-weight: var(--lumi-font-weight-medium, 500);
+  font-weight: var(--lumi-font-weight-normal);
 }
 
 .lumi-shell-single-sidebar,
@@ -3307,7 +3307,7 @@ details[open] > summary.lumi-shell-workspace-head {
 .lumi-settings-page__tabs[data-orientation='vertical'] [data-slot='tabs-trigger-description'] {
   color: var(--lumi-fg-placeholder);
   font-size: var(--lumi-fs-body);
-  font-weight: var(--lumi-font-weight-regular, 400);
+  font-weight: var(--lumi-font-weight-normal);
   line-height: var(--lumi-leading-body);
   white-space: normal;
 }
@@ -3329,7 +3329,7 @@ details[open] > summary.lumi-shell-workspace-head {
   background: var(--muted);
   box-shadow: none;
   color: var(--foreground);
-  font-weight: var(--lumi-font-weight-medium, 500);
+  font-weight: var(--lumi-font-weight-normal);
 }
 
 .lumi-settings-page__tabs[data-orientation='vertical'] .lumi-settings-page__panel[data-layout='rows'] {
@@ -4483,7 +4483,7 @@ button.lumi-record-list__row:focus-visible {
   margin: 0;
   color: var(--muted-foreground);
   font-size: var(--lumi-fs-meta);
-  font-weight: var(--lumi-font-weight-medium);
+  font-weight: var(--lumi-font-weight-normal);
 }
 
 .lumi-localized-input__list {

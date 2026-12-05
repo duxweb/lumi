@@ -51,7 +51,7 @@ export function LumiAdminSingleShell({ children }: LumiAdminSingleShellProps): R
             {breadcrumbs.slice(-2).map((breadcrumb, index, list) => (
               <span key={breadcrumb.key} className={index === list.length - 1 ? 'flex min-w-0 items-center gap-1.5' : 'hidden min-w-0 items-center gap-1.5 sm:flex'}>
                 {index > 0 ? <span className="text-border" aria-hidden>/</span> : null}
-                <span className={index === list.length - 1 ? 'truncate font-medium text-foreground' : 'truncate text-muted-foreground'}>{breadcrumb.label}</span>
+                <span className={index === list.length - 1 ? 'truncate text-foreground' : 'truncate text-muted-foreground'}>{breadcrumb.label}</span>
               </span>
             ))}
           </div>

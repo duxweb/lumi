@@ -46,7 +46,7 @@
   padding-inline: var(--lumi-space-1);
   color: var(--muted-foreground);
   font-size: var(--lumi-fs-caption);
-  font-weight: var(--lumi-font-weight-medium, 500);
+  font-weight: var(--lumi-font-weight-normal);
 }
 .lumi-tree-filter__all {
   display: flex;

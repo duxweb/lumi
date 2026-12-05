@@ -217,7 +217,7 @@ function TimeColumns({ value, step, seconds, min, max, onPick, fill }: TimeColum
                   role="option"
                   aria-selected={selected}
                   disabled={column.disabled(item)}
-                  className={cn(OPTION_CLASS, 'justify-center rounded-md px-0 font-normal tabular-nums aria-selected:font-medium')}
+                  className={cn(OPTION_CLASS, 'justify-center rounded-md px-0 font-normal tabular-nums')}
                   onClick={() => onPick(bounded({ ...current, [column.unit]: item }), column.unit)}
                 >
                   {pad(item)}

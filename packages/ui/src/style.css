@@ -1005,7 +1005,7 @@ textarea[data-slot="textarea"]:not([data-auto-resize="true"]) { field-sizing: fi
 }
 /* Steps: the current one is solid, done ones are a brand tint with a check,
    later ones are an outlined number; a finished stretch of the rail is brand. */
-[data-slot="stepper-indicator"] { border-color: var(--input); background: var(--card); color: var(--muted-foreground); font-size: var(--lumi-fs-caption); font-weight: var(--lumi-font-weight-medium); font-variant-numeric: tabular-nums; }
+[data-slot="stepper-indicator"] { border-color: var(--input); background: var(--card); color: var(--muted-foreground); font-size: var(--lumi-fs-caption); font-weight: var(--lumi-font-weight-normal); font-variant-numeric: tabular-nums; }
 /* One hue for progress: done is filled, current (and loading) is the ring of
    it, upcoming is grey. */
 [data-slot="stepper-item"][data-state="current"] [data-slot="stepper-indicator"] { border-color: var(--brand); background: var(--card); color: var(--brand); box-shadow: 0 0 0 3px color-mix(in oklab, var(--brand) 16%, transparent); }
@@ -1647,7 +1647,7 @@ textarea[data-slot="textarea"]:not([data-auto-resize="true"]) { field-sizing: fi
   overflow: hidden;
   margin: 0;
   font-size: var(--lumi-fs-label);
-  font-weight: var(--lumi-font-weight-medium);
+  font-weight: var(--lumi-font-weight-normal);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1927,7 +1927,7 @@ textarea[data-slot="textarea"]:not([data-auto-resize="true"]) { field-sizing: fi
   border-radius: 0;
   background: transparent;
   color: var(--muted-foreground);
-  font-weight: var(--lumi-font-weight-medium);
+  font-weight: var(--lumi-font-weight-normal);
 }
 
 [data-slot="tabs"][data-orientation="horizontal"] [data-slot="tabs-list"][data-variant="line"] [data-slot="tabs-trigger"]:hover,

@@ -70,4 +70,4 @@ export const FIELD_PLACEHOLDER_CLASS = 'text-muted-foreground hover:text-muted-f
 export const EMPTY_TEXT = '-'
 
 /** The chosen one of a set of button-like choices: raised, brand edge, soft halo. */
-export const CHOICE_CLASS = 'border-choice-border bg-choice font-medium text-choice-foreground hover:bg-choice hover:text-choice-foreground'
+export const CHOICE_CLASS = 'border-choice-border bg-choice text-choice-foreground hover:bg-choice hover:text-choice-foreground'

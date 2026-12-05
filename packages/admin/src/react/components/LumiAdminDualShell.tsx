@@ -84,7 +84,7 @@ export function LumiAdminDualShell({ children }: LumiAdminDualShellProps): React
           <div className="hidden min-w-0 items-center gap-1.5 text-label md:flex">
             <span className="truncate text-muted-foreground">{activeModuleLabel}</span>
             <span className="text-border" aria-hidden>/</span>
-            <strong className="truncate font-medium text-foreground">{shell.active.item ? text(shell.active.item.label) : translate('lumi.admin.dashboard', undefined, 'Dashboard')}</strong>
+            <span className="truncate font-normal text-foreground">{shell.active.item ? text(shell.active.item.label) : translate('lumi.admin.dashboard', undefined, 'Dashboard')}</span>
           </div>
           <span data-testid="admin-breadcrumb" className="sr-only">{shell.active.breadcrumbs.map(item => item.label).join(' / ')}</span>
           {/* The query filters the context sidebar, so it leaves with it. */}

@@ -122,7 +122,7 @@
   transition: color 120ms;
 }
 .lumi-code-tab:hover { color: var(--foreground); }
-.lumi-code-tab[data-state="active"] { color: var(--foreground); font-weight: var(--lumi-font-weight-medium); }
+.lumi-code-tab[data-state="active"] { color: var(--foreground); font-weight: var(--lumi-font-weight-normal); }
 .lumi-code-tab[data-state="active"]::after {
   position: absolute;
   inset-inline: var(--lumi-space-2);

@@ -374,7 +374,7 @@ export function ShellWorkspace(): ReactElement {
             >
               {mark(option, 'size-6')}
               <span className="min-w-0 flex-1">
-                <span className="block truncate font-medium text-foreground">{option.label}</span>
+                <span className="block truncate text-foreground">{option.label}</span>
                 {option.description ? <span className="block truncate text-caption text-muted-foreground">{option.description}</span> : null}
               </span>
               {selected ? <ShellChrome name="check" className="size-4 shrink-0 text-[color:var(--lumi-text-info)]" /> : null}
@@ -669,7 +669,7 @@ export function ShellAccountMenu({
         <div className="flex min-w-0 flex-col gap-0.5 px-2.5 py-2">
           <span
             data-testid="admin-user"
-            className="truncate text-label font-medium text-foreground"
+            className="truncate text-label text-foreground"
           >
             {name}
           </span>
@@ -1262,7 +1262,7 @@ export function ShellMobileNavigation(): ReactNode {
           <ShellAvatar className="size-9 text-label" />
           <span
             data-testid="admin-mobile-user"
-            className="min-w-0 flex-1 truncate text-label font-medium"
+            className="min-w-0 flex-1 truncate text-label"
           >
             {shell.identity.value?.name
               ?? translate('lumi.admin.user', undefined, 'User')}

@@ -1,8 +1,8 @@
 @import "../../../config/lumi.tailwind.css";
-@import "./react/pages/LumiCardList.css";
-@import "./react/pages/LumiExample.css";
-@import "./react/pages/LumiPreviewCard.css";
-@import "./react/pages/LumiArticle.css";
+@import "./styles/LumiCardList.css";
+@import "./styles/LumiExample.css";
+@import "./styles/LumiPreviewCard.css";
+@import "./styles/LumiArticle.css";
 @import "./styles/agent-workspace.css";
 @import "./styles/auth.css";
 @import "./styles/boards.css";
@@ -729,7 +729,7 @@ details[open] > summary.lumi-shell-workspace-head {
   display: flex;
   height: 20px;
   overflow: hidden;
-  border-radius: 6px;
+  border-radius: var(--lumi-radius-item);
   gap: 2px;
 }
 
@@ -1851,6 +1851,7 @@ details[open] > summary.lumi-shell-workspace-head {
 
 .lumi-data-grid td[data-kind="actions"] {
   padding-inline-start: 0;
+  padding-inline-end: var(--lumi-space-3);
 }
 
 /* Row actions stay in view when a wide table scrolls sideways: the grid pins
@@ -1865,10 +1866,6 @@ details[open] > summary.lumi-shell-workspace-head {
 
 .lumi-data-grid th[data-kind="actions"] {
   background: var(--lumi-table-head-bg);
-}
-
-.lumi-data-grid td[data-kind="actions"] {
-  padding-inline-end: var(--lumi-space-3);
 }
 
 /* The pinned cell paints its own opaque copy of the row colour, so the two
@@ -2765,7 +2762,10 @@ details[open] > summary.lumi-shell-workspace-head {
   gap: var(--lumi-space-2);
 }
 
+/* The labels share one cell sized to the widest, so a state change never moves the actions. */
 .lumi-form-page__feedback {
+  display: inline-grid;
+  align-items: center;
   min-width: 0;
   color: var(--muted-foreground);
   font-size: var(--lumi-fs-label);
@@ -2774,12 +2774,6 @@ details[open] > summary.lumi-shell-workspace-head {
 .lumi-form-page__feedback[data-save-state='dirty'],
 .lumi-form-page__feedback[data-save-state='saving'] {
   color: var(--foreground);
-}
-
-/* The labels share one cell sized to the widest, so a state change never moves the actions. */
-.lumi-form-page__feedback {
-  display: inline-grid;
-  align-items: center;
 }
 
 .lumi-form-page__feedback > [data-state] {
@@ -4545,7 +4539,7 @@ button.lumi-record-list__row:focus-visible {
   margin: 0;
   overflow: hidden;
   font-size: var(--lumi-fs-title);
-  font-weight: 600;
+  font-weight: var(--lumi-font-weight-semibold);
   line-height: 1.35;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -4593,8 +4587,8 @@ button.lumi-record-list__row:focus-visible {
 .lumi-panel-header__status[data-tone='warning']::before { background: var(--lumi-warning); }
 .lumi-panel-header__status[data-tone='danger']::before { background: var(--lumi-danger); }
 .lumi-panel-header__status[data-tone='info']::before { background: var(--lumi-info); }
-.lumi-panel-header__status[data-tone='warning'] { color: var(--lumi-warning); }
-.lumi-panel-header__status[data-tone='danger'] { color: var(--lumi-danger); }
+.lumi-panel-header__status[data-tone='warning'] { color: var(--lumi-text-warning); }
+.lumi-panel-header__status[data-tone='danger'] { color: var(--lumi-text-danger); }
 
 .lumi-panel-header__description {
   margin: 2px 0 0;
@@ -4700,7 +4694,7 @@ button.lumi-record-list__row:focus-visible {
   background: var(--destructive);
   color: var(--destructive-foreground);
   font-size: var(--lumi-fs-caption);
-  font-weight: 600;
+  font-weight: var(--lumi-font-weight-semibold);
   line-height: 1;
   font-variant-numeric: tabular-nums;
   pointer-events: none;
@@ -4747,6 +4741,7 @@ button.lumi-record-list__row:focus-visible {
   cursor: pointer;
 }
 .lumi-notice__icon {
+  position: relative;
   display: grid;
   flex: none;
   place-items: center;
@@ -4762,9 +4757,8 @@ button.lumi-record-list__row:focus-visible {
 .lumi-notice[data-kind="success"] .lumi-notice__icon { color: var(--lumi-text-success); }
 .lumi-notice__copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .lumi-notice__title { color: var(--muted-foreground); font-size: var(--lumi-fs-body); line-height: 1.4; }
-.lumi-notice[data-unread] .lumi-notice__title { color: var(--foreground); font-weight: 600; }
+.lumi-notice[data-unread] .lumi-notice__title { color: var(--foreground); font-weight: var(--lumi-font-weight-semibold); }
 /* An unread notice carries a dot on its icon's corner, inside the row. */
-.lumi-notice__icon { position: relative; }
 .lumi-notice[data-unread] .lumi-notice__icon::after {
   content: "";
   position: absolute;

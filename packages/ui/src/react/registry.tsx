@@ -91,7 +91,7 @@ import { lazyComponent } from './lazy.js'
 import { rowActionsRenderer } from './row-actions.js'
 
 const ICON_SIZE = { sm: 'size-3.5', md: 'size-4', lg: 'size-5' } as const
-const ICON_TONE = { default: 'text-current', muted: 'text-muted-foreground', brand: 'text-brand', success: 'text-[color:var(--lumi-text-success)]', warning: 'text-[color:var(--lumi-text-warning)]', danger: 'text-destructive', info: 'text-[color:var(--lumi-ui-tone-info)]' } as const
+const ICON_TONE = { default: 'text-current', muted: 'text-muted-foreground', brand: 'text-brand', success: 'text-[color:var(--lumi-text-success)]', warning: 'text-[color:var(--lumi-text-warning)]', danger: 'text-[color:var(--lumi-text-danger)]', info: 'text-[color:var(--lumi-ui-tone-info)]' } as const
 
 export const uiCatalog = defineCatalog(schema, {
   components: uiComponentDefinitions,

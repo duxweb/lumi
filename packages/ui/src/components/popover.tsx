@@ -180,7 +180,7 @@ export function LumiPopover(props: PopoverProps & HostProps & { trigger?: ReactN
 }
 
 const CONFIRM_ICON = { danger: WarningIcon, warning: WarningIcon, neutral: HelpCircleIcon } as const
-const CONFIRM_ICON_TONE = { danger: 'text-destructive', warning: 'text-[color:var(--lumi-text-warning)]', neutral: 'text-muted-foreground' } as const
+const CONFIRM_ICON_TONE = { danger: 'text-[color:var(--lumi-text-danger)]', warning: 'text-[color:var(--lumi-text-warning)]', neutral: 'text-muted-foreground' } as const
 
 /**
  * A compact "are you sure?" bubble for an inline destructive action. Opening

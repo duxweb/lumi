@@ -11,7 +11,7 @@
 @source inline("{sm:,md:,lg:,}flex-{row,col} flex-{wrap,nowrap,1,auto,none} shrink-0 grow");
 @source inline("items-{start,center,end,stretch,baseline} justify-{start,center,end,between,around}");
 @source inline("{sm:,md:,lg:,}grid-cols-{1,2,3,4,5,6} col-span-{1,2,3,4,5,6,full}");
-@source inline("w-{full,auto,fit} h-{full,auto,fit} min-w-0 min-h-0 max-w-full");
+@source inline("w-{full,auto,fit} h-{full,auto,fit} min-w-0 min-h-0 max-w-full max-h-72");
 @source inline("overflow-{hidden,auto,x-auto,y-auto} relative");
 
 /* Spacing */
@@ -21,7 +21,10 @@
 /* Typography */
 @source inline("text-{caption,meta,label,body,title,section,page,metric,xs,sm,base,left,center,right}");
 @source inline("font-{normal,medium,semibold,bold,mono} leading-{tight,normal,relaxed}");
-@source inline("truncate whitespace-nowrap break-words break-all tabular-nums");
+@source inline("truncate whitespace-nowrap whitespace-pre-wrap break-words break-all tabular-nums line-clamp-2 list-none");
+
+/* Interaction */
+@source inline("cursor-{pointer,help} hover:underline");
 
 /* Borders & radius */
 @source inline("border border-{0,t,b,l,r} border-{solid,dashed}");

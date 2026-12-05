@@ -5,16 +5,13 @@
   scroll-margin-top: var(--lumi-space-4);
 }
 
-.lumi-example > [data-slot='card'] {
-  min-width: 0;
-}
-
 /* Cards in a row end together, and so does what they show: when the result is
    one code block, or a vertical stack ending in code, the last code block that
    can grow takes the card's free height instead of leaving a gap under the
    content. A collapsible block (`<details>`) keeps its own height, so in a
    stack the open block before it grows. Past its `maxHeight` code scrolls inside. */
 .lumi-example > [data-slot='card'] {
+  min-width: 0;
   display: flex;
   flex-direction: column;
 }

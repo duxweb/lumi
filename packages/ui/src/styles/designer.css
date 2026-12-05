@@ -276,7 +276,7 @@
 .lumi-designer__segmented > button[data-active] {
   background: var(--lumi-segment-bg, var(--card));
   color: var(--lumi-segment-fg, var(--foreground));
-  box-shadow: var(--lumi-segment-shadow, 0 1px 2px rgb(0 0 0 / 8%));
+  box-shadow: var(--lumi-segment-shadow);
 }
 
 .lumi-designer__paper {
@@ -424,7 +424,7 @@
   background: var(--lumi-glass);
   -webkit-backdrop-filter: var(--lumi-glass-filter);
   backdrop-filter: var(--lumi-glass-filter);
-  box-shadow: var(--lumi-shadow-lg, 0 12px 28px rgb(0 0 0 / 24%));
+  box-shadow: var(--shadow-overlay);
   cursor: grabbing;
   pointer-events: none;
 }
@@ -485,7 +485,7 @@
   background: var(--lumi-glass);
   -webkit-backdrop-filter: var(--lumi-glass-filter);
   backdrop-filter: var(--lumi-glass-filter);
-  box-shadow: var(--lumi-shadow-md, 0 8px 20px rgb(0 0 0 / 22%));
+  box-shadow: var(--lumi-shadow-tooltip);
   cursor: grabbing;
   pointer-events: none;
 }

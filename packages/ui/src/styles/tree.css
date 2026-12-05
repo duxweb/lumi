@@ -23,6 +23,7 @@
 .lumi-tree__group > ul { padding-top: 1px; }
 .lumi-tree__item { position: relative; outline: none; }
 .lumi-tree__row {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--lumi-space-1);
@@ -31,6 +32,8 @@
   cursor: default;
   user-select: none;
   isolation: isolate;
+  --lumi-tree-tick: calc(var(--lumi-tree-indent) - var(--lumi-tree-toggle) / 2 - 1px);
+  --lumi-tree-line-color: color-mix(in oklab, var(--border), var(--muted-foreground) 12%);
 }
 /* The highlight starts at the node's own indent, so ancestors' lines stay outside it and the row's own segments paint above it. */
 .lumi-tree__row::before {
@@ -88,7 +91,7 @@
  * above the row to bridge the gap between rows; the tick stops just before the
  * chevron, or runs across a leaf's empty toggle to its content.
  */
-.lumi-tree__row { position: relative; --lumi-tree-tick: calc(var(--lumi-tree-indent) - var(--lumi-tree-toggle) / 2 - 1px); --lumi-tree-line-color: color-mix(in oklab, var(--border), var(--muted-foreground) 12%); }.lumi-tree__row[data-leaf] { --lumi-tree-tick: calc(var(--lumi-tree-indent) + var(--lumi-tree-toggle) / 2 - 3px); }
+.lumi-tree__row[data-leaf] { --lumi-tree-tick: calc(var(--lumi-tree-indent) + var(--lumi-tree-toggle) / 2 - 3px); }
 .lumi-tree__guide {
   position: absolute;
   top: -1px;
@@ -120,7 +123,7 @@
   align-items: center;
   justify-content: center;
   border: 1px solid var(--input);
-  border-radius: 4px;
+  border-radius: var(--lumi-radius-sm);
   background: transparent;
   color: var(--brand-foreground);
 }
@@ -151,10 +154,10 @@
 .lumi-tree__edit-controls input { min-width: 0; flex: 1; height: var(--lumi-control-sm); }
 .lumi-tree__action-panel { width: 18rem; max-width: calc(100vw - 1rem); max-height: var(--radix-popover-content-available-height); overflow-y: auto; }
 .lumi-tree__action-panel [role="menuitem"] { justify-content: flex-start; width: 100%; }
-.lumi-tree__action-heading { margin: 0; font-size: var(--lumi-fs-label); font-weight: 500; overflow-wrap: anywhere; }
+.lumi-tree__action-heading { margin: 0; font-size: var(--lumi-fs-label); font-weight: var(--lumi-font-weight-medium); overflow-wrap: anywhere; }
 .lumi-tree__action-hint, .lumi-tree__action-error { margin: 0; font-size: var(--lumi-fs-caption); overflow-wrap: anywhere; white-space: normal; }
 .lumi-tree__action-hint { color: var(--muted-foreground); }
-.lumi-tree__action-error { color: var(--destructive); padding-block-start: var(--lumi-space-1); }
+.lumi-tree__action-error { color: var(--lumi-text-danger); padding-block-start: var(--lumi-space-1); }
 .lumi-tree__action-footer { display: flex; justify-content: flex-end; gap: var(--lumi-space-2); }
 @media (pointer: coarse) {
   .lumi-tree__more { min-width: 2.75rem; min-height: 2.75rem; }

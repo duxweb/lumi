@@ -27,16 +27,23 @@
 /* The field surface Input wears, with a dashed edge: tinted on dark, the focus edge and tint, the disabled wash. */
 [data-slot="upload-dropzone"]:where([data-theme="dark"] *) { background: color-mix(in oklab, var(--input) 30%, transparent); }
 [data-slot="upload-dropzone"][data-appearance="filled"] { background: var(--muted); }
+[data-slot="upload-dropzone"][data-appearance="plain"],
+[data-slot="upload-dropzone"][data-appearance="plain"]:where([data-theme="dark"] *) {
+  border-color: transparent;
+  background: transparent;
+  border-radius: 0;
+}
 [data-slot="upload-dropzone"]:focus-visible { outline: none; border-color: var(--ring); box-shadow: inset 0 0 0 0.5px var(--ring); }
-[data-slot="upload-dropzone"]:focus-visible:not([data-appearance="filled"], [aria-invalid="true"]) { background: var(--lumi-focus-bg); }
-[data-slot="upload-dropzone"]:hover:not(:disabled) { border-color: var(--lumi-brand-border); }
-[data-slot="upload-dropzone"][data-dragging] {
+[data-slot="upload-dropzone"]:focus-visible:not([data-appearance="filled"], [data-appearance="plain"], [aria-invalid="true"]) { background: var(--lumi-focus-bg); }
+[data-slot="upload-dropzone"]:hover:not(:disabled):not([data-appearance="plain"]) { border-color: var(--lumi-brand-border); }
+[data-slot="upload-dropzone"][data-dragging],
+[data-slot="upload-dropzone"][data-appearance="plain"][data-dragging] {
   border-color: var(--brand);
   background: var(--lumi-brand-tint);
 }
 [data-slot="upload-dropzone"]:disabled { cursor: not-allowed; opacity: 0.5; }
-[data-slot="upload-dropzone"]:disabled:not([data-appearance="filled"]) { background: color-mix(in oklab, var(--input) 50%, transparent); }
-[data-slot="upload-dropzone"]:disabled:not([data-appearance="filled"]):where([data-theme="dark"] *) { background: color-mix(in oklab, var(--input) 80%, transparent); }
+[data-slot="upload-dropzone"]:disabled:not([data-appearance="filled"], [data-appearance="plain"]) { background: color-mix(in oklab, var(--input) 50%, transparent); }
+[data-slot="upload-dropzone"]:disabled:not([data-appearance="filled"], [data-appearance="plain"]):where([data-theme="dark"] *) { background: color-mix(in oklab, var(--input) 80%, transparent); }
 [data-slot="upload"][data-invalid] [data-slot="upload-dropzone"] { border-color: var(--destructive); }
 [data-slot="upload-dropzone-icon"] {
   display: grid;

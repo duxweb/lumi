@@ -524,15 +524,16 @@ export function LumiImportDialog({
       <div className="lumi-import-dialog__shell">
         <header className="lumi-import-dialog__header">
           <div className="lumi-import-dialog__header-start">
-            <h2 className="lumi-import-dialog__title">{resolvedTitle}</h2>
-            {resolvedModes.length > 1 && (
-              <LumiSegmented
-                ariaLabel={resolvedTitle}
-                value={activeMode.key}
-                options={resolvedModes.map(m => ({ value: m.key, label: m.label }))}
-                onChange={(next) => { if (next) switchMode(next) }}
-              />
-            )}
+            {resolvedModes.length > 1
+              ? (
+                  <LumiSegmented
+                    ariaLabel={resolvedTitle}
+                    value={activeMode.key}
+                    options={resolvedModes.map(m => ({ value: m.key, label: m.label }))}
+                    onChange={(next) => { if (next) switchMode(next) }}
+                  />
+                )
+              : <h2 className="lumi-import-dialog__title">{resolvedTitle}</h2>}
           </div>
           <LumiButton
             icon="cancel-01"
@@ -584,6 +585,7 @@ export function LumiImportDialog({
               <button
                 type="button"
                 data-slot="upload-dropzone"
+                data-appearance="plain"
                 data-size={items.length > 0 ? 'sm' : 'lg'}
                 data-dragging={dragging ? '' : undefined}
                 disabled={running}

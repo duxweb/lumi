@@ -13,7 +13,7 @@ export interface HostProps {
   'children'?: ReactNode
   'id'?: string
   'name'?: string
-  'appearance'?: ControlAppearance
+  'appearance'?: ControlAppearance | 'plain'
   'size'?: Size
   'required'?: boolean
   'aria-describedby'?: string

@@ -1037,6 +1037,8 @@ export const uiComponentDefinitions = {
         defaultValue: z.array(z.string()).optional(),
         /** `dropzone` (default) is a dashed drop target over a file list; `button` is compact; `image` is a single avatar/cover tile. */
         variant: z.enum(['dropzone', 'button', 'image']).optional(),
+        /** `plain` removes the dropzone border and background fill for embedding inside framed panels. */
+        appearance: z.enum(['outline', 'filled', 'plain']).optional(),
         /** Tile shape of the `image` variant. */
         shape: z.enum(['square', 'circle']).optional(),
         accept: z.string().optional(),

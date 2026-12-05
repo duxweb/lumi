@@ -4958,6 +4958,7 @@ button.lumi-record-list__row:focus-visible {
 }
 .lumi-import-dialog__main > [data-slot="upload-dropzone"][data-size="sm"] {
   flex: none;
+  border-bottom: 1px solid var(--border);
 }
 .lumi-import-dialog__empty {
   flex: 1 1 auto;

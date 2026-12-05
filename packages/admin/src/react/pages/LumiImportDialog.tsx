@@ -430,41 +430,35 @@ export function LumiImportDialog({
 
   const hasSidebar = Boolean(activeMode.renderSidebar)
 
-  const footerStart = (
-    <div className="lumi-import-dialog__footer-start">
-      <div className="lumi-import-dialog__summary">
-        {items.length === 0
-          ? <span>{t('lumi.import.noItems', 'No items queued')}</span>
-          : (
-              <>
-                <span>{t('lumi.import.totalCount', '{count} total', { count: items.length })}</span>
-                {doneItems.length > 0 && <span className="text-success">{t('lumi.import.doneCount', '{count} done', { count: doneItems.length })}</span>}
-                {failedItems.length > 0 && <span className="text-error">{t('lumi.import.failedCount', '{count} failed', { count: failedItems.length })}</span>}
-              </>
+  const footerStart = items.length > 0
+    ? (
+        <div className="lumi-import-dialog__footer-start">
+          <div className="lumi-import-dialog__summary">
+            <span>{t('lumi.import.totalCount', '{count} total', { count: items.length })}</span>
+            {doneItems.length > 0 && <span className="text-success">{t('lumi.import.doneCount', '{count} done', { count: doneItems.length })}</span>}
+            {failedItems.length > 0 && <span className="text-error">{t('lumi.import.failedCount', '{count} failed', { count: failedItems.length })}</span>}
+          </div>
+          <div className="flex items-center gap-1">
+            {doneItems.length > 0 && (
+              <LumiButton
+                appearance="ghost"
+                size="sm"
+                label={t('lumi.import.clearDone', 'Clear completed')}
+                onClick={clearDone}
+              />
             )}
-      </div>
-      {items.length > 0 && (
-        <div className="flex items-center gap-1">
-          {doneItems.length > 0 && (
-            <LumiButton
-              appearance="ghost"
-              size="sm"
-              label={t('lumi.import.clearDone', 'Clear completed')}
-              onClick={clearDone}
-            />
-          )}
-          {!running && (
-            <LumiButton
-              appearance="ghost"
-              size="sm"
-              label={t('lumi.import.clearAll', 'Clear queue')}
-              onClick={clearItems}
-            />
-          )}
+            {!running && (
+              <LumiButton
+                appearance="ghost"
+                size="sm"
+                label={t('lumi.import.clearAll', 'Clear queue')}
+                onClick={clearItems}
+              />
+            )}
+          </div>
         </div>
-      )}
-    </div>
-  )
+      )
+    : undefined
 
   const allCompleted = items.length > 0 && queuedItems.length === 0 && failedItems.length === 0 && !running
 

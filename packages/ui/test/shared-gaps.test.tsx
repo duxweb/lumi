@@ -402,6 +402,8 @@ describe('icon-only buttons', () => {
     const host = await mount(<LumiButton label="Settings" icon="search" shape="square" />)
     const button = host.querySelector('button')!
     expect(button.getAttribute('aria-label')).toBe('Settings')
+    expect(button.getAttribute('title')).toBeNull()
+    expect(button.getAttribute('data-state')).toBe('closed')
     expect(button.textContent).toBe('')
   })
 })

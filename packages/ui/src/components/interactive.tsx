@@ -7,6 +7,9 @@ import { POPOVER_LAYER, TOOLTIP_LAYER } from '../internal/layers.js'
 import { cn } from '../internal/utils.js'
 import { LumiButton } from './base.js'
 import { MENU_PANEL_CLASS, OPTION_CLASS } from './control.js'
+import { InsideTooltipContext, TOOLTIP_CLASS } from './tooltip-hint.js'
+
+export { TOOLTIP_CLASS }
 
 interface HostProps {
   'className'?: string
@@ -14,9 +17,6 @@ interface HostProps {
   'aria-label'?: string
   'children'?: ReactNode
 }
-
-/** The floating hint surface, shared with the field error tooltip. */
-export const TOOLTIP_CLASS = 'max-w-64 rounded-control px-2.5 py-1.5 text-[length:var(--lumi-fs-caption)] text-popover-foreground shadow-md ring-1 ring-foreground/10'
 
 /**
  * A short hint on hover and keyboard focus of its single child. The child
@@ -30,7 +30,11 @@ export function LumiTooltip(props: TooltipProps & HostProps): ReactElement {
     <TooltipPrimitive.Provider delayDuration={250}>
       <TooltipPrimitive.Root>
         <TooltipPrimitive.Trigger asChild>
-          <span data-slot="tooltip-trigger" className="inline-flex">{trigger}</span>
+          <span data-slot="tooltip-trigger" className="inline-flex">
+            <InsideTooltipContext.Provider value={true}>
+              {trigger}
+            </InsideTooltipContext.Provider>
+          </span>
         </TooltipPrimitive.Trigger>
         <TooltipPrimitive.Portal>
           <TooltipPrimitive.Content

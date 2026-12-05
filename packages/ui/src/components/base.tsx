@@ -11,8 +11,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '../internal/shadcn/tab
 import { cn } from '../internal/utils.js'
 import { OPTION_CLASS } from './control.js'
 import { LumiSegmentBar } from './segments.js'
+import { IconButtonTooltip, useInsideTooltip } from './tooltip-hint.js'
 
-interface HostProps { 'className'?: string, 'children'?: ReactNode, 'data-testid'?: string, 'aria-label'?: string }
+interface HostProps { 'className'?: string, 'children'?: ReactNode, 'data-testid'?: string, 'aria-label'?: string, 'title'?: string }
 
 const appearanceMap = {
   solid: 'default',
@@ -153,6 +154,7 @@ export function LumiHeading(props: HeadingProps & HostProps): ReactElement {
 export function LumiButton(props: ButtonProps & HostProps): ReactElement {
   // In a table's row-action cell, buttons default to quiet icon controls.
   const rowMode = useContext(RowActionsContext)
+  const insideTooltip = useInsideTooltip()
   const rowAction = rowMode === 'cell'
   const { appearance = rowAction ? 'ghost' : 'solid', size = rowAction ? 'sm' : 'md', shape = rowAction && props.icon ? 'square' : 'default', loading, icon, iconPosition = 'left', block, href, label, children, disabled, onClick, type = 'button', ...rest } = props
   const Icon = useOutlineIcon(icon)
@@ -162,7 +164,10 @@ export function LumiButton(props: ButtonProps & HostProps): ReactElement {
   // A named icon that is still loading leaves the square empty rather than
   // letting the label spill into it.
   const iconOnly = (shape === 'circle' || shape === 'square') && Boolean(icon)
-  const iconLabel = iconOnly && typeof label === 'string' && !rest['aria-label'] ? { 'aria-label': label, 'title': label } : {}
+  const tooltipText = iconOnly && typeof label === 'string' && label.trim().length > 0 && !insideTooltip && !rest.title ? label : undefined
+  const iconLabel = iconOnly && typeof label === 'string' && !rest['aria-label']
+    ? (tooltipText ? { 'aria-label': label } : { 'aria-label': label, 'title': label })
+    : {}
   // The spinner takes the leading icon's place, so a loading button keeps its width.
   const leadingIcon = Icon && !loading && (iconOnly || iconPosition === 'left')
   const trailingIcon = Icon && !iconOnly && iconPosition === 'right'
@@ -194,7 +199,7 @@ export function LumiButton(props: ButtonProps & HostProps): ReactElement {
   }
   const className = [props.className, block ? 'w-full' : undefined, shape === 'pill' ? 'rounded-full' : undefined].filter(Boolean).join(' ')
   if (href) {
-    return (
+    const linkButton = (
       <Button asChild variant={appearanceMap[appearance]} size={sizeMap[size]} className={className}>
         <a
           {...rest}
@@ -217,8 +222,10 @@ export function LumiButton(props: ButtonProps & HostProps): ReactElement {
         </a>
       </Button>
     )
+    return tooltipText ? <IconButtonTooltip label={tooltipText}>{linkButton}</IconButtonTooltip> : linkButton
   }
-  return <Button {...rest} {...iconLabel} type={type} className={className} variant={appearanceMap[appearance]} size={shape === 'circle' || shape === 'square' ? iconSizeMap[size] : sizeMap[size]} disabled={unavailable} data-lumi-control-size={size} data-lumi-shape={shape} onClick={onClick}>{content}</Button>
+  const buttonEl = <Button {...rest} {...iconLabel} type={type} className={className} variant={appearanceMap[appearance]} size={shape === 'circle' || shape === 'square' ? iconSizeMap[size] : sizeMap[size]} disabled={unavailable} data-lumi-control-size={size} data-lumi-shape={shape} onClick={onClick}>{content}</Button>
+  return tooltipText ? <IconButtonTooltip label={tooltipText}>{buttonEl}</IconButtonTooltip> : buttonEl
 }
 
 /**

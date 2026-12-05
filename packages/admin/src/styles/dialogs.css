@@ -1,0 +1,230 @@
+/* ── LumiImportDialog: two-pane batch file & task queue modal ──────────────── */
+.lumi-import-dialog .lumi-dialog-headless {
+  padding: 0;
+  overflow: hidden;
+}
+.lumi-import-dialog__shell {
+  display: flex;
+  flex-direction: column;
+  height: min(76vh, 620px);
+  min-height: 420px;
+  background: var(--card);
+}
+.lumi-import-dialog__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lumi-space-4);
+  padding: var(--lumi-space-3) var(--lumi-space-5);
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
+  flex: none;
+}
+.lumi-import-dialog__header-start {
+  display: flex;
+  align-items: center;
+  gap: var(--lumi-space-4);
+  min-width: 0;
+}
+.lumi-import-dialog__title {
+  margin: 0;
+  font-size: var(--lumi-fs-section);
+  font-weight: var(--lumi-font-weight-normal);
+  color: var(--foreground);
+  white-space: nowrap;
+}
+.lumi-import-dialog__body {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.lumi-import-dialog__sidebar {
+  width: 19.5rem;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--lumi-space-4);
+  padding: var(--lumi-space-5);
+  border-inline-end: 1px solid var(--border);
+  background: var(--lumi-surface-subtle);
+  overflow-y: auto;
+}
+.lumi-import-dialog__sidebar-fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lumi-space-4);
+}
+.lumi-import-dialog__locked {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--lumi-fs-caption);
+}
+.lumi-import-dialog__main {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--lumi-space-4);
+  padding: var(--lumi-space-5);
+  background: var(--card);
+}
+.lumi-import-dialog__main > [data-slot="upload-dropzone"][data-size="lg"] {
+  flex: 1 1 auto;
+}
+.lumi-import-dialog__main > [data-slot="upload-dropzone"][data-size="sm"] {
+  flex: none;
+  border-bottom: 1px solid var(--border);
+}
+.lumi-import-dialog__empty {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.lumi-import-dialog__queue {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.lumi-import-dialog__list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--lumi-space-2);
+}
+.lumi-import-dialog__row {
+  display: flex;
+  align-items: center;
+  gap: var(--lumi-space-3);
+  padding: var(--lumi-space-3) var(--lumi-space-4);
+  border-radius: var(--lumi-radius-control);
+  background: var(--lumi-surface-subtle);
+  transition: background-color 140ms ease, box-shadow 140ms ease;
+}
+.lumi-import-dialog__row[data-status="failed"] {
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--lumi-danger) 28%, transparent);
+}
+.lumi-import-dialog__row-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--lumi-radius-sm);
+  background: var(--muted);
+  color: var(--muted-foreground);
+  flex: none;
+}
+.lumi-import-dialog__row[data-status="running"] .lumi-import-dialog__row-icon {
+  background: color-mix(in oklab, var(--brand) 12%, transparent);
+  color: var(--brand);
+}
+.lumi-import-dialog__row[data-status="done"] .lumi-import-dialog__row-icon {
+  background: color-mix(in oklab, var(--lumi-success) 12%, transparent);
+  color: var(--lumi-success);
+}
+.lumi-import-dialog__row[data-status="failed"] .lumi-import-dialog__row-icon {
+  background: color-mix(in oklab, var(--lumi-danger) 12%, transparent);
+  color: var(--lumi-danger);
+}
+.lumi-import-dialog__row-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--lumi-space-2);
+}
+.lumi-import-dialog__row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lumi-space-3);
+  min-width: 0;
+}
+.lumi-import-dialog__row-status {
+  flex: none;
+  display: flex;
+  align-items: center;
+}
+.lumi-import-dialog__row-actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--lumi-space-1);
+}
+.lumi-import-dialog__progress {
+  position: relative;
+  width: 100%;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--muted);
+  overflow: hidden;
+}
+.lumi-import-dialog__progress-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--brand);
+  transition: width 180ms ease;
+}
+.lumi-import-dialog__progress[data-status="done"] .lumi-import-dialog__progress-fill {
+  background: var(--lumi-success);
+}
+.lumi-import-dialog__progress[data-status="failed"] .lumi-import-dialog__progress-fill {
+  background: var(--lumi-danger);
+}
+.lumi-import-dialog__progress[data-indeterminate="true"] .lumi-import-dialog__progress-fill {
+  position: absolute;
+  width: 45%;
+  animation: lumi-import-slide 1.1s ease-in-out infinite;
+}
+@keyframes lumi-import-slide {
+  0% { left: -45%; }
+  100% { left: 100%; }
+}
+.lumi-import-dialog__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lumi-space-3);
+  padding: var(--lumi-space-3) var(--lumi-space-5);
+  border-top: 1px solid var(--border);
+  background: var(--card);
+  flex: none;
+}
+.lumi-import-dialog__footer-start {
+  display: flex;
+  align-items: center;
+  gap: var(--lumi-space-3);
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.lumi-import-dialog__summary {
+  display: flex;
+  align-items: center;
+  gap: var(--lumi-space-4);
+  font-size: var(--lumi-fs-caption);
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 768px) {
+  .lumi-import-dialog__shell {
+    height: auto;
+    max-height: 75vh;
+  }
+  .lumi-import-dialog__body {
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  .lumi-import-dialog__sidebar {
+    width: 100%;
+    border-inline-end: 0;
+    border-bottom: 1px solid var(--border);
+    overflow-y: visible;
+  }
+}

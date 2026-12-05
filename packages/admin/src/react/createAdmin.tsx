@@ -1,10 +1,7 @@
 import type {
-  AuthActionResponse,
-  AuthProvider,
   CheckResponse,
   LumiContext,
   LumiJsonLoader,
-  RouterProvider,
 } from '@duxweb/lumi'
 import type { AgentCommand, LumiNotifier, LumiToaster, ThemeConfig } from '@duxweb/lumi-ui'
 import type { ActionHandler, Catalog, Spec } from '@json-render/core'
@@ -21,12 +18,10 @@ import type {
   AdminEventHandler,
   AdminLoginConfig,
   AdminManifest,
-  AdminPage,
   AdminPagesSource,
   AdminRoute,
 } from '../catalog.js'
 import type { AdminPromptMentions } from './agent-mention.js'
-import type { LumiAuthBrandProps } from './components/LumiAuthLayout.js'
 import type { ShellMenuBadge } from './components/ShellContext.js'
 import type { AdminPageModuleLoader } from './modulePage.js'
 import type { AdminRealtimeListener } from './realtime.js'
@@ -35,26 +30,14 @@ import type { LumiAdminMenuItem } from './types.js'
 import {
   createOverlayController,
   LumiDataProviderScope,
-  LumiOverlayProvider,
-  LumiProvider,
-  LumiSpecPage,
-  normalizeResource,
-  useLocale,
-  useTranslate,
 } from '@duxweb/lumi'
-import { applyLumiTheme, LumiEmbedProvider, LumiIframe, LumiNotifierViewport, LumiToasterViewport, LumiUiTextProvider, notifier, toaster, useUiText } from '@duxweb/lumi-ui'
+import { LumiIframe, notifier, toaster } from '@duxweb/lumi-ui'
 import { QueryClient } from '@tanstack/react-query'
-import { createContext, useContext, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { useSyncExternalStore } from 'react'
 import {
   createBrowserRouter,
   Navigate,
   Outlet,
-  RouterProvider as ReactRouterProvider,
-  redirect,
-  useLocation,
-  useMatches,
-  useNavigate,
-  useParams,
 } from 'react-router'
 import {
   adminActionDefinitions,
@@ -66,18 +49,40 @@ import {
   resolveAdminSource,
   withAdminMenuRoutes,
 } from '../catalog.js'
-import { useAdminHandlers } from './actions.js'
+import { createAuthRoutes } from './admin/authRoutes.js'
+import {
+  AccessBoundary,
+  AdminDrawerPage,
+  AdminIncludedPage,
+  AdminSpecRoute,
+  ManifestAuthBoundary,
+} from './admin/boundaries.js'
+import { AdminThemeRoot, createAdminRouterProxy } from './admin/providers.js'
+import {
+  ABORTED,
+  accountPath,
+  ADMIN_ROUTE_HANDLE,
+  collectHostRoutes,
+  FALLBACK_ROUTE_NAME,
+  FALLBACK_ROUTE_PATH,
+  LOGIN_ROUTE_NAME,
+  LOGIN_ROUTE_PATH,
+  NotFound,
+  protectHostRoutes,
+  raceWithAbort,
+  redirectCandidate,
+  routerPath,
+  routerTargetPath,
+  supportedAccountRoutes,
+  synchronizeCandidate,
+} from './admin/routing.js'
 import { AssistantContextProvider, createAssistantContextRegistry } from './assistant-context.js'
-import { AdminColorModeProvider, adoptBootstrapColorMode, readStoredColorMode, readStoredLocale, useAdminColorMode } from './colorMode.js'
-import { DEFAULT_DOCUMENT_TITLE, formatDocumentTitle } from './components/DocumentTitle.js'
-import { LumiAdminForgotPassword, LumiAdminRegister, LumiAdminResetPassword } from './components/LumiAdminAccount.js'
-import { LumiAdminLogin } from './components/LumiAdminLogin.js'
+import { adoptBootstrapColorMode } from './colorMode.js'
 import { LumiAdminShell } from './components/LumiAdminShell.js'
 import {
   AdminRouteLabelsContext,
   clearShellTabs,
   LumiAdminShellProvider,
-  useShellReloadKey,
 } from './components/ShellContext.js'
 import { createAdminDocuments } from './documents.js'
 import { AdminIncludeProvider } from './include.js'
@@ -91,26 +96,8 @@ import { AdminRealtime } from './realtime.js'
 import { adminCatalog, adminRegistry } from './registry.js'
 import { AdminRoutedDrawerProvider } from './routedDrawer.js'
 import { findAdminRouteMatch } from './routeMatch.js'
-import { createReactRouterProvider } from './router.js'
 
-const LOGIN_ROUTE_NAME = 'login'
-const LOGIN_ROUTE_PATH = '/login'
-/** The account pages beside sign-in, each offered when the auth provider implements its method. */
-const ACCOUNT_ROUTES = { 'register': 'register', 'forgot-password': 'forgotPassword', 'reset-password': 'updatePassword' } as const
-type AccountRouteName = keyof typeof ACCOUNT_ROUTES
-const accountPath = (name: AccountRouteName): string => `/${name}`
-function supportedAccountRoutes(provider: AuthProvider): AccountRouteName[] {
-  return (Object.keys(ACCOUNT_ROUTES) as AccountRouteName[]).filter(name => typeof provider[ACCOUNT_ROUTES[name]] === 'function')
-}
-const FALLBACK_ROUTE_NAME = 'lumi-admin-fallback'
-const FALLBACK_ROUTE_PATH = '*'
-const TRAILING_SLASH_RE = /\/$/
-const URL_SUFFIX_RE = /[?#]/
-const ADMIN_ROUTE_HANDLE = 'lumiAdminRoute'
-const ABORTED = Symbol('aborted')
-
-/** What the sign-in route needs from above the router: the app and the Shell's storage namespace. */
-const AdminLoginContext = createContext<{ app?: AdminApp, storageBase?: string }>({})
+export { safeRedirectTarget } from './admin/routing.js'
 
 export interface CreateAdminOptions {
   /** Router prefix used by a host-mounted Admin, e.g. `/admin`. */
@@ -245,42 +232,7 @@ export function createAdmin(options: CreateAdminOptions): LumiAdminReact {
   let loadIdentity = options.context.session.getSnapshot()
   let warnedOpenAccess = false
 
-  const routerProxy: RouterProvider = {
-    go(config) {
-      const router = snapshot.router
-      if (!router)
-        return
-      createReactRouterProvider(router).go(config)
-    },
-    back() {
-      void snapshot.router?.navigate(-1)
-    },
-    parse() {
-      const router = snapshot.router
-      return router
-        ? createReactRouterProvider(router).parse()
-        : { pathname: '', query: {}, params: {} }
-    },
-    getCurrentPath() {
-      const location = snapshot.router?.state.location
-      return location
-        ? `${location.pathname}${location.search}${location.hash}`
-        : ''
-    },
-    subscribe(listener) {
-      let disposeRouter = snapshot.router?.subscribe(listener)
-      const updateRouter = (): void => {
-        disposeRouter?.()
-        disposeRouter = snapshot.router?.subscribe(listener)
-        listener()
-      }
-      listeners.add(updateRouter)
-      return () => {
-        listeners.delete(updateRouter)
-        disposeRouter?.()
-      }
-    },
-  }
+  const routerProxy = createAdminRouterProxy(() => snapshot.router, listeners)
   const i18nProvider = createAdminI18nProvider(options.context.i18nProvider)
   const context: LumiContext = {
     ...options.context,
@@ -291,6 +243,27 @@ export function createAdmin(options: CreateAdminOptions): LumiAdminReact {
       i18nProvider,
       routerProvider: routerProxy,
     },
+  }
+  const pageRenderEnv = {
+    context,
+    catalog,
+    registry,
+    handlers: options.handlers,
+    queryClient,
+    pageAddress,
+    specLoader,
+    cacheKey: options.cacheKey,
+  }
+  const providersEnv = {
+    context,
+    i18nProvider,
+    registry,
+    handlers: options.handlers,
+    queryClient,
+    frameOrigins: options.frameOrigins,
+    overlays,
+    noticeQueue,
+    toastQueue,
   }
 
   // Signing out drops the manifest, but the sign-in page that follows still
@@ -310,145 +283,8 @@ export function createAdmin(options: CreateAdminOptions): LumiAdminReact {
     return () => listeners.delete(listener)
   }
 
-  /**
-   * A JSON page on a route: the path's params (`/orders/:id`) reach it as page
-   * state at `/route/params`, the way a drawer's record reaches its page at
-   * `/drawer`. Another record is another page: its state starts over.
-   */
-  function SpecRoute({ page }: { page: AdminPage }): ReactElement {
-    const handlers = useAdminHandlers(options.handlers)
-    const location = useLocation()
-    const params = useParams()
-    const reloadKey = useShellReloadKey(location.pathname)
-    const paramsKey = JSON.stringify(params)
-    const initialState = useMemo(() => ({ route: { params: JSON.parse(paramsKey) as Record<string, string> } }), [paramsKey])
-    return (
-      <LumiPage>
-        <LumiSpecPage
-          key={paramsKey}
-          initialState={initialState}
-          spec={page.spec}
-          context={context}
-          catalog={catalog}
-          registry={registry}
-          handlers={handlers}
-          queryClient={queryClient}
-          src={
-            page.src
-              ? pageAddress(page.src)
-              : undefined
-          }
-          loader={specLoader}
-          cacheKey={options.cacheKey}
-          reloadKey={reloadKey}
-        />
-      </LumiPage>
-    )
-  }
-
-  /**
-   * A JSON page opened in a drawer layer: the document loads (and caches) by
-   * its address alone; the record and params reach it as page state at
-   * `/drawer`, the way props reach a component.
-   */
-  function DrawerPage({ layer }: { layer: AdminDrawerLayer }): ReactElement {
-    const handlers = useAdminHandlers(options.handlers)
-    const initialState = useMemo(() => ({ drawer: { id: layer.id ?? null, params: layer.params ?? {} } }), [layer.id, layer.params])
-    return (
-      <LumiSpecPage
-        context={context}
-        catalog={catalog}
-        registry={registry}
-        handlers={handlers}
-        queryClient={queryClient}
-        src={pageAddress(layer.target)}
-        loader={specLoader}
-        cacheKey={options.cacheKey}
-        initialState={initialState}
-        agentTitle={layer.title}
-      />
-    )
-  }
-  const renderDrawerPage = (layer: AdminDrawerLayer): ReactNode => <DrawerPage layer={layer} />
-
-  /** A page an `Include` element shows: loaded like any page, its state its own, `params` at `/include/params`. */
-  function IncludedPage({ src, params }: { src: string, params: Record<string, unknown> }): ReactElement {
-    const handlers = useAdminHandlers(options.handlers)
-    const initialState = useMemo(() => ({ include: { params } }), [params])
-    return (
-      <LumiSpecPage
-        context={context}
-        catalog={catalog}
-        registry={registry}
-        handlers={handlers}
-        queryClient={queryClient}
-        src={pageAddress(src)}
-        loader={specLoader}
-        cacheKey={options.cacheKey}
-        initialState={initialState}
-      />
-    )
-  }
-  const renderInclude = (src: string, params: Record<string, unknown>): ReactNode => <IncludedPage src={src} params={params} />
-
-  function AccessBoundary({
-    route,
-    children,
-  }: {
-    route: AdminRoute
-    children: ReactNode
-  }): ReactElement {
-    const { t } = useUiText()
-    const state = useAccess(context, route)
-    if (state === 'checking') {
-      return (
-        <LumiPage state={{ kind: 'loading', label: t('lumi.admin.checkingAccess', 'Checking page access') }} />
-      )
-    }
-    if (state === 'denied') {
-      return (
-        <LumiPage
-          state={{
-            kind: 'permission',
-            title: t('lumi.admin.permissionRequired', 'Permission required'),
-            reason: t('lumi.admin.permissionReason', 'No access to this page'),
-            nextStep: t('lumi.admin.permissionNext', 'Ask an administrator for access or choose another page'),
-          }}
-        />
-      )
-    }
-    return <>{children}</>
-  }
-
-  function AuthBoundary({
-    auth,
-  }: {
-    auth: CheckResponse & { error?: unknown }
-  }): ReactElement {
-    const location = useLocation()
-    const currentPath = `${location.pathname}${location.search}${location.hash}`
-    if (!auth.authenticated) {
-      return (
-        <Navigate
-          to={appendRedirect(auth.redirectTo ?? LOGIN_ROUTE_PATH, currentPath)}
-          replace
-        />
-      )
-    }
-    return <Outlet />
-  }
-
-  function ManifestAuthBoundary({
-    auth,
-  }: {
-    auth: CheckResponse & { error?: unknown }
-  }): ReactElement {
-    const matches = useMatches()
-    const activeRoute = matches
-      .map(match => match.handle)
-      .findLast(isAdminRouteHandle)
-    return activeRoute?.public ? <Outlet /> : <AuthBoundary auth={auth} />
-  }
+  const renderDrawerPage = (layer: AdminDrawerLayer): ReactNode => <AdminDrawerPage layer={layer} env={pageRenderEnv} />
+  const renderInclude = (src: string, params: Record<string, unknown>): ReactNode => <AdminIncludedPage src={src} params={params} env={pageRenderEnv} />
 
   const compileRoute = (route: AdminRoute): RouteObject => {
     const children = route.children?.map(compileRoute)
@@ -467,11 +303,11 @@ export function createAdmin(options: CreateAdminOptions): LumiAdminReact {
               </LumiPage>
             )
           : route.page
-            ? () => <SpecRoute page={route.page!} />
+            ? () => <AdminSpecRoute page={route.page!} env={pageRenderEnv} />
             : Outlet
     const Guarded = route.access?.resource
       ? () => (
-          <AccessBoundary route={route}>
+          <AccessBoundary context={context} route={route}>
             <Content />
           </AccessBoundary>
         )
@@ -498,126 +334,13 @@ export function createAdmin(options: CreateAdminOptions): LumiAdminReact {
       ?? (routeObjects => createBrowserRouter(routeObjects))
     )(routes)
 
-  /** The brand and copy every account page shares, from `options.login` and the manifest's app. */
-  function useAuthBrand(): LumiAuthBrandProps {
-    const translate = useTranslate()
-    const navigate = useNavigate()
-    const { app, storageBase } = useContext(AdminLoginContext)
-    const config = options.login
-    // Configured copy doubles as its own message key, so a JSON deployment can translate it.
-    const text = (value: string | undefined): string | undefined =>
-      value === undefined ? undefined : translate(value, undefined, value)
-    const appTitle = app?.titleKey ? translate(app.titleKey, undefined, app.title) : app?.title
-    // Outside the Shell the tab names the app alone, not the page left behind.
-    const documentTitle = app?.documentTitle === false || !appTitle ? undefined : formatDocumentTitle(app?.documentTitle ?? DEFAULT_DOCUMENT_TITLE, { app: appTitle })
-    useEffect(() => {
-      if (documentTitle)
-        document.title = documentTitle
-    }, [documentTitle])
-    return {
-      title: text(config?.title) ?? appTitle,
-      logo: config?.logo ? resolveAdminSource(config.logo, options.manifest) : app?.logo ? resolveAdminSource(app.logo, options.manifest) : undefined,
-      badge: text(config?.badge),
-      heroTitle: text(config?.heroTitle),
-      heroHighlight: text(config?.heroHighlight),
-      heroDescription: text(config?.heroDescription),
-      features: config?.features?.map(feature => ({ icon: feature.icon, title: text(feature.title)!, description: text(feature.description) })),
-      help: config?.help && { label: text(config.help.label), linkLabel: text(config.help.linkLabel)!, href: config.help.href },
-      links: config?.links?.map(link => ({ href: link.href, label: text(link.label)! })),
-      copyright: text(config?.copyright),
-      locales: app?.locales,
-      storageBase,
-      navigate: to => void navigate(to),
-    }
-  }
-
-  /** Signed in, a page goes where the reader was headed, or where the provider says. */
-  const enter = async (redirect: string | null, result: AuthActionResponse): Promise<void> => {
-    await refresh()
-    routerProxy.go({ to: safeRedirectTarget(redirect) ?? result.redirectTo ?? '/', replace: true })
-  }
-
-  function Login(): ReactElement {
-    const location = useLocation()
-    const translate = useTranslate()
-    const brand = useAuthBrand()
-    if (!context.authProvider)
-      return <Navigate to="/" replace />
-    const config = options.login
-    const text = (value: string | undefined): string | undefined =>
-      value === undefined ? undefined : translate(value, undefined, value)
-    const forgotPassword = config?.forgotPassword
-    const redirect = new URLSearchParams(location.search).get('redirect')
-    // A provider that can reset passwords gets its own page; configuration may still point elsewhere or hide it.
-    const forgot = forgotPassword === false
-      ? false as const
-      : forgotPassword?.href || !context.authProvider.forgotPassword
-        ? forgotPassword && { href: forgotPassword.href, message: text(forgotPassword.message) }
-        : { href: accountPath('forgot-password') }
-    return (
-      <LumiAdminLogin
-        {...brand}
-        subtitle={text(config?.subtitle)}
-        demo={config?.demo}
-        forgotPassword={forgot}
-        register={context.authProvider.register && config?.register !== false ? { href: accountPath('register') } : undefined}
-        assignedNote={text(config?.assignedNote)}
-        remember={config?.remember}
-        onSuccess={result => enter(redirect, result)}
-      />
-    )
-  }
-
-  function Register(): ReactElement {
-    const location = useLocation()
-    const brand = useAuthBrand()
-    const redirect = new URLSearchParams(location.search).get('redirect')
-    return (
-      <LumiAdminRegister
-        {...brand}
-        loginHref={LOGIN_ROUTE_PATH}
-        onSuccess={async (result) => {
-          // A provider that does not sign the new account in sends the reader to sign in.
-          if (result.redirectTo && result.redirectTo !== '/') {
-            routerProxy.go({ to: result.redirectTo, replace: true })
-            return
-          }
-          await enter(redirect, result)
-        }}
-      />
-    )
-  }
-
-  function ForgotPassword(): ReactElement {
-    return <LumiAdminForgotPassword {...useAuthBrand()} loginHref={LOGIN_ROUTE_PATH} />
-  }
-
-  function ResetPassword(): ReactElement {
-    const location = useLocation()
-    const brand = useAuthBrand()
-    return (
-      <LumiAdminResetPassword
-        {...brand}
-        token={new URLSearchParams(location.search).get('token')}
-        loginHref={LOGIN_ROUTE_PATH}
-        forgotHref={context.authProvider?.forgotPassword ? accountPath('forgot-password') : LOGIN_ROUTE_PATH}
-      />
-    )
-  }
-
-  const ACCOUNT_PAGES: Record<AccountRouteName, () => ReactElement> = {
-    'register': Register,
-    'forgot-password': ForgotPassword,
-    'reset-password': ResetPassword,
-  }
-
-  /** The sign-in route and the account pages the auth provider supports. */
-  const authRoutes = (): RouteObject[] => context.authProvider
-    ? [
-        { id: LOGIN_ROUTE_NAME, path: LOGIN_ROUTE_PATH, element: <Login /> },
-        ...supportedAccountRoutes(context.authProvider).map(name => ({ id: name, path: accountPath(name), Component: ACCOUNT_PAGES[name] })),
-      ]
-    : []
+  const authRoutes = createAuthRoutes({
+    context,
+    manifest: options.manifest,
+    login: options.login,
+    routerProxy,
+    refresh,
+  })
 
   const createBootstrapRouter = (): DataRouter =>
     createRouter([
@@ -632,7 +355,7 @@ export function createAdmin(options: CreateAdminOptions): LumiAdminReact {
   const createRoutes = (
     manifest: AdminManifest,
     menu: LumiAdminMenuItem[],
-    theme: ThemeConfig | undefined,
+    _theme: ThemeConfig | undefined,
     auth: CheckResponse & { error?: unknown },
   ): DataRouter => {
     const app = {
@@ -739,74 +462,6 @@ export function createAdmin(options: CreateAdminOptions): LumiAdminReact {
   const isActiveLoad = (loadGeneration: number, signal: AbortSignal): boolean =>
     !disposed && loadGeneration === generation && !signal.aborted && loadIdentity === context.session.getSnapshot()
 
-  const routerPath = (router: DataRouter): string => {
-    const { pathname, search, hash } = router.state.location
-    return stripRouterBasename(`${pathname}${search}${hash}`, options.basename)
-  }
-
-  const routerTargetPath = (router: DataRouter): string => {
-    const location = router.state.navigation.location ?? router.state.location
-    return stripRouterBasename(`${location.pathname}${location.search}${location.hash}`, options.basename)
-  }
-
-  const navigateCandidate = async (
-    router: DataRouter,
-    path: string,
-    signal: AbortSignal,
-  ): Promise<boolean> => {
-    const result = await raceWithAbort(
-      router.navigate(path, { replace: true }),
-      signal,
-    )
-    return result !== ABORTED
-  }
-
-  const synchronizeCandidate = async (
-    router: DataRouter,
-    source: DataRouter | undefined,
-    signal: AbortSignal,
-  ): Promise<boolean> => {
-    if (!source)
-      return !signal.aborted
-    for (;;) {
-      const sourcePath = routerTargetPath(source)
-      if (
-        routerPath(router) !== sourcePath
-        && !(await navigateCandidate(router, sourcePath, signal))
-      ) {
-        return false
-      }
-      if (signal.aborted)
-        return false
-      if (routerTargetPath(source) === sourcePath)
-        return true
-    }
-  }
-
-  const redirectCandidate = async (
-    router: DataRouter,
-    source: DataRouter | undefined,
-    redirectTo: string,
-    signal: AbortSignal,
-  ): Promise<boolean> => {
-    for (;;) {
-      const sourcePath = source ? routerTargetPath(source) : routerPath(router)
-      const target = samePathname(sourcePath, redirectTo)
-        ? sourcePath
-        : appendRedirect(redirectTo, sourcePath || '/')
-      if (
-        routerPath(router) !== target
-        && !(await navigateCandidate(router, target, signal))
-      ) {
-        return false
-      }
-      if (signal.aborted)
-        return false
-      if (!source || routerTargetPath(source) === sourcePath)
-        return true
-    }
-  }
-
   /** Drops what was loaded for the reader; `signedOut` also forgets their open tabs, which a plain teardown keeps for the next mount. */
   const invalidateLoadedState = (signedOut = true): void => {
     // Every page the reader opened, drawers and included pages too: the next
@@ -831,6 +486,7 @@ export function createAdmin(options: CreateAdminOptions): LumiAdminReact {
           router,
           source,
           redirectTo ?? LOGIN_ROUTE_PATH,
+          options.basename,
           signal,
         ))
       ) {
@@ -928,11 +584,11 @@ export function createAdmin(options: CreateAdminOptions): LumiAdminReact {
     let committed = false
     try {
       for (;;) {
-        if (!(await synchronizeCandidate(router, source, signal)))
+        if (!(await synchronizeCandidate(router, source, options.basename, signal)))
           return
         if (!isActiveLoad(loadGeneration, signal))
           return
-        if (source && routerPath(router) !== routerTargetPath(source))
+        if (source && routerPath(router, options.basename) !== routerTargetPath(source, options.basename))
           continue
         emit({ manifest, menu, router, theme, auth })
         committed = true
@@ -1115,89 +771,8 @@ export function createAdmin(options: CreateAdminOptions): LumiAdminReact {
         theme={current.manifest ? current.theme : lastLoaded?.theme}
         app={app}
         storageBase={storageBase}
+        env={providersEnv}
       />
-    )
-  }
-
-  function AdminThemeRoot({
-    router,
-    theme,
-    app,
-    storageBase,
-  }: {
-    router: DataRouter
-    theme?: ThemeConfig
-    app?: AdminApp
-    storageBase: string
-  }): ReactElement {
-    // The saved language applies before the first paint of the app.
-    useState(() => {
-      const stored = readStoredLocale(storageBase, app?.locales?.map(item => item.value) ?? [])
-      if (stored)
-        void i18nProvider.changeLocale(stored)
-      return stored
-    })
-    const [initialPreference] = useState(() =>
-      readStoredColorMode(storageBase, theme?.mode ?? 'system'),
-    )
-    const login = useMemo(() => ({ app, storageBase }), [app, storageBase])
-    return (
-      <AdminColorModeProvider initialPreference={initialPreference} storageBase={storageBase}>
-        <AdminLoginContext value={login}>
-          <AdminProviders router={router} themeConfig={theme} />
-        </AdminLoginContext>
-      </AdminColorModeProvider>
-    )
-  }
-
-  /** UI components take their strings and locale from the app's i18n. */
-  function AdminUiText({ children }: { children: ReactNode }): ReactElement {
-    const translate = useTranslate()
-    const locale = useLocale()
-    useEffect(() => {
-      document.documentElement.lang = locale
-      const direction = i18nProvider.getDirection?.()
-      if (direction)
-        document.documentElement.dir = direction
-    }, [locale])
-    return <LumiUiTextProvider translate={translate} locale={locale}>{children}</LumiUiTextProvider>
-  }
-
-  function AdminProviders({
-    router,
-    themeConfig,
-  }: {
-    router: DataRouter
-    themeConfig?: ThemeConfig
-  }): ReactElement {
-    const colorMode = useAdminColorMode()
-    if (!colorMode)
-      throw new Error('[lumi-admin] missing Admin color mode root')
-    const theme = useMemo<ThemeConfig>(
-      () => ({
-        ...themeConfig,
-        mode: colorMode.resolved,
-      }),
-      [colorMode.resolved, themeConfig],
-    )
-    useEffect(() => applyLumiTheme(theme).dispose, [theme])
-    return (
-      <LumiProvider
-        context={context}
-        registry={registry}
-        handlers={options.handlers}
-        queryClient={queryClient}
-      >
-        <AdminUiText>
-          <LumiEmbedProvider origins={options.frameOrigins}>
-            <LumiOverlayProvider controller={overlays}>
-              <ReactRouterProvider router={router} />
-            </LumiOverlayProvider>
-          </LumiEmbedProvider>
-          <LumiNotifierViewport notifier={noticeQueue} />
-          <LumiToasterViewport toaster={toastQueue} />
-        </AdminUiText>
-      </LumiProvider>
     )
   }
 
@@ -1235,178 +810,4 @@ export function createAdmin(options: CreateAdminOptions): LumiAdminReact {
     clear,
     dispose,
   }
-}
-
-function isAdminRouteHandle(
-  handle: unknown,
-): handle is { [ADMIN_ROUTE_HANDLE]: true, public: boolean } {
-  return (
-    typeof handle === 'object'
-    && handle !== null
-    && (handle as Record<string, unknown>)[ADMIN_ROUTE_HANDLE] === true
-    && typeof (handle as Record<string, unknown>).public === 'boolean'
-  )
-}
-
-function useAccess(
-  context: LumiContext,
-  route: AdminRoute,
-): 'checking' | 'allowed' | 'denied' {
-  const resource = route.access?.resource
-  const action = route.access?.action ?? 'list'
-  const targetKey = resource && context.accessProvider
-    ? `${normalizeResource(resource)}\0${action}`
-    : ''
-  const [result, setResult] = useState<{ key: string, accessProvider: typeof context.accessProvider, status: 'checking' | 'allowed' | 'denied' }>(() => ({
-    key: targetKey,
-    accessProvider: context.accessProvider,
-    status: targetKey ? 'checking' : 'allowed',
-  }))
-  useEffect(() => {
-    if (!targetKey || !context.accessProvider)
-      return
-    let active = true
-    void context.accessProvider
-      .can({ resource: normalizeResource(resource!), action })
-      .then(res => active && setResult({ key: targetKey, accessProvider: context.accessProvider, status: res.can ? 'allowed' : 'denied' }))
-      .catch(() => active && setResult({ key: targetKey, accessProvider: context.accessProvider, status: 'denied' }))
-    return () => {
-      active = false
-    }
-  }, [context.accessProvider, targetKey, resource, action])
-  if (!targetKey)
-    return 'allowed'
-  return result.key === targetKey && result.accessProvider === context.accessProvider ? result.status : 'checking'
-}
-
-// eslint-disable-next-line no-control-regex
-const REDIRECT_CONTROL_RE = /[\u0000-\u001F\u007F]/
-
-/** Accepts only relative in-app paths (`/…`, not `//…` or `/\…`) so `?redirect=` cannot open-redirect or throw `SecurityError`. */
-export function safeRedirectTarget(value: string | null | undefined): string | undefined {
-  if (!value)
-    return undefined
-  if (!value.startsWith('/') || value.startsWith('//') || value.startsWith('/\\') || REDIRECT_CONTROL_RE.test(value))
-    return undefined
-  return value
-}
-
-function NotFound(): ReactElement {
-  const translate = useTranslate()
-  return (
-    <div role="alert">
-      {translate('lumi.admin.notFound', undefined, 'Page not found')}
-    </div>
-  )
-}
-
-function appendRedirect(target: string, redirect: string): string {
-  const hashIndex = target.indexOf('#')
-  const path = hashIndex === -1 ? target : target.slice(0, hashIndex)
-  const hash = hashIndex === -1 ? '' : target.slice(hashIndex)
-  return `${path}${path.includes('?') ? '&' : '?'}redirect=${encodeURIComponent(redirect)}${hash}`
-}
-
-function stripRouterBasename(path: string, basename: string | undefined): string {
-  const base = basename?.replace(TRAILING_SLASH_RE, '')
-  if (!base)
-    return path
-  if (path === base)
-    return '/'
-  return path.startsWith(`${base}/`) ? path.slice(base.length) || '/' : path
-}
-
-function samePathname(left: string, right: string): boolean {
-  return left.split(URL_SUFFIX_RE, 1)[0] === right.split(URL_SUFFIX_RE, 1)[0]
-}
-
-async function raceWithAbort<T>(
-  promise: Promise<T>,
-  signal: AbortSignal,
-): Promise<T | typeof ABORTED> {
-  const observed = promise.then(
-    value => ({ status: 'fulfilled', value }) as const,
-    error => ({ status: 'rejected', error }) as const,
-  )
-  if (signal.aborted)
-    return ABORTED
-  let abort: (() => void) | undefined
-  const aborted = new Promise<typeof ABORTED>((resolve) => {
-    abort = () => resolve(ABORTED)
-    signal.addEventListener('abort', abort, { once: true })
-  })
-  try {
-    const result = await Promise.race([observed, aborted])
-    if (result === ABORTED)
-      return ABORTED
-    if (result.status === 'rejected')
-      throw result.error
-    return result.value
-  }
-  finally {
-    if (abort)
-      signal.removeEventListener('abort', abort)
-  }
-}
-
-function collectHostRoutes(
-  routes: RouteObject[],
-  parent = '/',
-): { names: Set<string>, paths: Set<string> } {
-  const names = new Set<string>()
-  const paths = new Set<string>()
-  for (const route of routes) {
-    if (route.id)
-      names.add(route.id)
-    const path = route.path ? joinHostRoutePath(parent, route.path) : parent
-    if (route.path)
-      paths.add(path)
-    if (route.children) {
-      const children = collectHostRoutes(route.children, path)
-      children.names.forEach(name => names.add(name))
-      children.paths.forEach(childPath => paths.add(childPath))
-    }
-  }
-  return { names, paths }
-}
-
-function joinHostRoutePath(parent: string, path: string): string {
-  if (path.startsWith('/'))
-    return path
-  return `${parent === '/' ? '' : parent.replace(TRAILING_SLASH_RE, '')}/${path}`
-}
-
-function protectHostRoutes(
-  routes: RouteObject[],
-  loginPath: string,
-): RouteObject[] {
-  const requireAuthentication = ({
-    request,
-  }: {
-    request: Request
-  }): Response => {
-    const url = new URL(request.url)
-    return redirect(
-      appendRedirect(loginPath, `${url.pathname}${url.search}${url.hash}`),
-    )
-  }
-  return routes.map((route): RouteObject => {
-    const protectedElement = <Outlet />
-    if (route.index) {
-      return {
-        index: true,
-        action: requireAuthentication,
-        element: protectedElement,
-      }
-    }
-    return {
-      path: route.path,
-      caseSensitive: route.caseSensitive,
-      action: requireAuthentication,
-      element: protectedElement,
-      children: route.children
-        ? protectHostRoutes(route.children, loginPath)
-        : undefined,
-    }
-  })
 }

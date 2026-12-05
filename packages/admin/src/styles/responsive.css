@@ -1,0 +1,195 @@
+/* Use the space left by the shell, not the browser width. A desktop drawer
+   or an expanded navigation can make an otherwise wide viewport narrow. */
+@container form-page (width < 640px) {
+  .lumi-form-page > .lumi-page-header,
+  .lumi-form-page__page-tabs {
+    align-items: stretch;
+    flex-direction: column;
+    gap: var(--lumi-space-4);
+  }
+
+  .lumi-form-page__page-tabs .lumi-form-page__tabs {
+    max-width: 100%;
+  }
+
+  .lumi-form-page__page-tabs-actions {
+    max-width: 100%;
+    flex: 1 1 auto;
+  }
+
+  .lumi-form-page .lumi-page-header__actions {
+    justify-content: flex-end;
+  }
+
+  .lumi-form-page__toolbar,
+  .lumi-form-page__body,
+  .lumi-form-page__surface .lumi-form-section {
+    padding: var(--lumi-space-5) var(--lumi-space-4);
+  }
+
+  .lumi-form-page__publish,
+  .lumi-form-page__publish > .lumi-form-page__main,
+  .lumi-form-page__aside {
+    gap: var(--lumi-space-4);
+  }
+
+  .lumi-form-page__step-text small {
+    display: none;
+  }
+
+  .lumi-form-page__step-text b {
+    white-space: normal;
+  }
+
+  .lumi-form-page__step-dot {
+    width: 44px;
+    height: var(--lumi-control-touch);
+  }
+
+  .lumi-form-page__stepfoot {
+    flex-wrap: wrap;
+    padding: var(--lumi-space-3) var(--lumi-space-4);
+  }
+
+  .lumi-form-page__stepfoot-actions {
+    flex: 1 1 100%;
+  }
+
+  .lumi-form-page__stepfoot-actions > * {
+    flex: 1 1 0;
+  }
+}
+
+@container settings-page (width < 640px) {
+  .lumi-settings-page__tabs > [data-slot='tabs-list'] {
+    gap: var(--lumi-space-3);
+  }
+
+  .lumi-settings-row__inner,
+  .lumi-settings-page__content {
+    padding: var(--lumi-space-5) var(--lumi-space-4);
+  }
+
+  .lumi-settings-page__section-header-inner {
+    padding: var(--lumi-space-5) var(--lumi-space-4) 0;
+  }
+
+  .lumi-settings-row__actions,
+  .lumi-settings-page__footer-actions-inner {
+    padding: var(--lumi-space-3) var(--lumi-space-4);
+  }
+
+  .lumi-settings-row__actions > [role='status'],
+  .lumi-settings-page__footer-actions-inner > [role='status'] {
+    flex-basis: 100%;
+  }
+}
+
+@keyframes lumi-page-pulse {
+  from { opacity: 0.52; }
+  to { opacity: 0.9; }
+}
+
+@media (width < 1200px) {
+  .lumi-metric-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  [data-slot='frame'] {
+    flex-direction: column;
+  }
+
+  [data-slot='frame'] > div:has(> [data-slot='frame-aside']) {
+    flex-direction: column;
+  }
+
+}
+
+@media (width < 768px) {
+  .lumi-admin-page {
+    padding: var(--lumi-space-4) var(--lumi-space-3) max(var(--lumi-space-5), env(safe-area-inset-bottom));
+  }
+
+  /* The title and its actions share a row; actions drop below only when the
+     two no longer fit side by side. */
+  .lumi-page-header {
+    flex-wrap: wrap;
+    gap: var(--lumi-space-3);
+  }
+
+  .lumi-page-header__copy {
+    flex: 1 1 12rem;
+  }
+
+  .lumi-filter-bar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .lumi-page-header__actions > * {
+    min-height: var(--lumi-control-touch);
+  }
+
+  .lumi-admin-page :is(button, a, input, select, textarea, [role='tab']):not(
+    /* Single-choice tag chips are radios to assistive tech but buttons to the eye; they grow like the multi-choice ones. */
+    [role='radio']:not([data-slot='toggle-group-item']),
+    [role='checkbox'],
+    [role='switch'],
+    [role='radio'] *,
+    [role='checkbox'] *,
+    [data-slot='number-stepper'] *,
+    /* The add tile keeps its swatches' size; a coarse pointer grows them all together. */
+    [data-slot='color-swatch-add'],
+    [data-slot='image-grid-tile'] *,
+    /* Controls inside a line of text or a chip keep their size and carry their own hit area. */
+    [data-hit-area]
+  ) {
+    min-height: var(--lumi-control-touch);
+  }
+
+  /* The options grow to the touch target; their track grows with them instead
+     of clipping them, as it does under a coarse pointer. */
+  .lumi-admin-page :is(.lumi-segmented, [data-slot='tabs-list']) {
+    height: auto;
+  }
+
+  /* A stepper's taller triggers move the indicator's centre down; its rule follows. */
+  .lumi-admin-page [data-slot='stepper'][data-orientation='horizontal'] [data-slot='stepper-separator'] {
+    margin-top: calc(var(--lumi-control-touch) / 2);
+  }
+
+  .lumi-metric-cards,
+  .lumi-dashboard-content,
+  .lumi-detail-page__fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lumi-filter-bar__copy {
+    flex-basis: auto;
+  }
+}
+
+@media (pointer: coarse) {
+  /* Number steppers are a pointer convenience stacked inside one control
+     height; touch and keyboard edit the value itself. */
+  .lumi-admin-page :is(button, a, input, select, textarea, [role='tab']):not(
+    /* Single-choice tag chips are radios to assistive tech but buttons to the eye; they grow like the multi-choice ones. */
+    [role='radio']:not([data-slot='toggle-group-item']),
+    [role='checkbox'],
+    [role='switch'],
+    [role='radio'] *,
+    [role='checkbox'] *,
+    [data-slot='number-stepper'] *,
+    [data-slot='color-swatch-add'],
+    [data-slot='image-grid-tile'] *,
+    [data-hit-area]
+  ) {
+    min-height: var(--lumi-control-touch);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lumi-page-loading__line {
+    animation: none;
+  }
+}

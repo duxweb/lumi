@@ -1,0 +1,349 @@
+/* Document base for an Admin app: the Shell owns the whole page. :where() keeps it overridable. */
+:where(*, *::before, *::after) {
+  box-sizing: border-box;
+}
+
+:where(html, body) {
+  min-height: 100%;
+}
+
+:where(body) {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-family, var(--lumi-font-sans));
+}
+
+/* Cards ride on a 10% hairline ring rather than a border, so a card never
+   thickens the line where it meets a bordered neighbour. Derived from
+   `--foreground`, so it follows the theme instead of pinning a second grey. */
+:root,
+[data-theme] {
+  --lumi-hairline: color-mix(in oklab, var(--foreground) 10%, transparent);
+}
+
+/*
+ * The Shell consumes the shadcn sidebar/border tokens only; it never defines a
+ * second palette. The module rail rests on the canvas; navigation, workspace
+ * and assistant are separate panels, so columns are divided by the canvas
+ * gap rather than a shared rule. There are no bevels, double rules or
+ * brand-tinted states.
+ */
+.lumi-shell-frame {
+  gap: var(--lumi-space-2);
+  padding: var(--lumi-space-2);
+  background-color: var(--lumi-surface-canvas);
+}
+
+.lumi-shell-frame[data-layout='dual'] {
+  padding-left: 0;
+}
+
+/* The rail's own inset already separates its icons from the sidebar; the frame
+   gap on top of it doubled the distance. */
+.lumi-shell-frame[data-layout='dual'] > .lumi-shell-dual-rail {
+  margin-inline-end: calc(-1 * var(--lumi-space-2) + 2px);
+}
+
+.lumi-export-dialog {
+  display: grid;
+  gap: var(--lumi-space-4);
+}
+
+.lumi-export-dialog__range {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--lumi-space-2);
+}
+
+.lumi-shell-column {
+  min-height: 0;
+}
+
+.lumi-shell-surface {
+  min-height: 0;
+  border: 1px solid var(--sidebar-border);
+  border-radius: var(--lumi-radius-xl);
+}
+
+.lumi-shell-panel {
+  color: var(--sidebar-foreground);
+  background-color: var(--sidebar);
+}
+
+.lumi-shell-workspace,
+.lumi-shell-assistant {
+  color: var(--foreground);
+  background-color: var(--lumi-surface-workspace);
+}
+
+.lumi-shell-dual-rail {
+  color: var(--sidebar-foreground);
+}
+
+.lumi-shell-module {
+  color: var(--muted-foreground);
+}
+
+.lumi-shell-module:hover {
+  color: var(--foreground);
+  background-color: color-mix(in oklab, var(--foreground) 5%, var(--lumi-surface-canvas));
+}
+
+/* The current module is a quiet grey tile with a full-strength glyph: located, not shouted. */
+.lumi-shell-module[data-active='true'] {
+  color: var(--foreground);
+  background-color: color-mix(in oklab, var(--foreground) 10%, var(--lumi-surface-canvas));
+}
+
+/* A menu count: a small pill that stays one step quieter than the label. */
+[data-slot='menu-badge'] {
+  display: inline-flex;
+  min-width: 18px;
+  height: 18px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 5px;
+  border-radius: var(--lumi-radius-full);
+  color: var(--muted-foreground);
+  background-color: color-mix(in oklab, var(--foreground) 8%, transparent);
+  font-size: var(--lumi-fs-caption);
+  font-weight: var(--lumi-font-weight-normal);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+[data-slot='menu-badge'][data-tone='warning'] {
+  color: var(--lumi-text-warning);
+  background-color: color-mix(in oklab, var(--warning) 14%, transparent);
+}
+
+/* A shell toggle that is on (the assistant panel): an info tint and glyph. */
+.lumi-shell-icon-button[aria-pressed='true'],
+.lumi-shell-icon-button[aria-pressed='true']:hover {
+  color: var(--lumi-text-info);
+  background-color: color-mix(in oklab, var(--lumi-info) 12%, transparent);
+}
+
+/* The sidebar head: a workspace (switchable from two up) or the menu search. */
+.lumi-shell-workspace-head {
+  transition: background-color 150ms;
+}
+
+summary.lumi-shell-workspace-head:hover,
+details[open] > summary.lumi-shell-workspace-head {
+  background-color: var(--sidebar-accent);
+}
+
+.lumi-shell-header-search.lumi-shell-sidebar-search {
+  width: 100%;
+  /* A faint tint of the sidebar itself, not a darker well cut into it. */
+  background-color: color-mix(in oklab, var(--foreground) 5%, transparent);
+  border-color: transparent;
+  transition: background-color 120ms;
+}
+
+.lumi-shell-header-search.lumi-shell-sidebar-search:hover:not(:focus-within) {
+  background-color: color-mix(in oklab, var(--foreground) 8%, transparent);
+}
+
+
+.lumi-shell-header,
+.lumi-shell-tab-strip {
+  border-bottom: 1px solid var(--border);
+}
+
+.lumi-shell-header-search {
+  display: flex;
+  align-items: center;
+  gap: var(--lumi-space-2);
+  width: min(17rem, 32vw);
+  height: var(--lumi-control-md);
+  padding-inline: var(--lumi-space-2) 6px;
+  color: var(--muted-foreground);
+  background-color: var(--muted);
+  border: 1px solid transparent;
+  border-radius: var(--lumi-radius-control);
+}
+
+.lumi-shell-header-search:focus-within {
+  /* The same focus as any field: an info edge over the faint tint. */
+  background-color: var(--lumi-focus-bg);
+  border-color: var(--ring);
+  box-shadow: inset 0 0 0 0.5px var(--ring);
+}
+
+/* Menu groups are separated by their label and by whitespace, never a rule. */
+.lumi-shell-menu-group + .lumi-shell-menu-group {
+  padding-top: var(--lumi-space-5);
+}
+
+/* Three steps in the sidebar: a small faint group label, entries in near-full
+   text, and the open page lifted by a stronger fill and full text (never bolded). */
+.lumi-shell-menu-group > :first-child {
+  height: 1.5rem;
+  margin-block-end: var(--lumi-space-2);
+  color: color-mix(in oklab, var(--muted-foreground) 80%, transparent);
+  font-size: var(--lumi-fs-label);
+}
+
+.lumi-shell-menu-group .lumi-shell-nav-link:not([aria-current='page']) {
+  color: color-mix(in oklab, var(--foreground) 82%, transparent);
+}
+
+.lumi-shell-menu-group .lumi-shell-nav-link:not([aria-current='page']):hover {
+  color: var(--foreground);
+}
+
+.lumi-shell-menu-group .lumi-shell-nav-link[aria-current='page'] {
+  background: var(--lumi-selected-bg);
+  color: var(--lumi-selected-fg);
+  font-weight: var(--lumi-font-weight-normal);
+}
+
+.lumi-shell-single-sidebar,
+.lumi-shell-dual-rail,
+.lumi-shell-dual-context,
+.lumi-shell-assistant {
+  display: flex;
+}
+
+@media (width < 1200px) {
+  .lumi-shell-dual-context,
+  .lumi-shell-dual-collapse-control,
+  .lumi-shell-dual-search,
+  .lumi-shell-assistant,
+  .lumi-shell-assistant-toggle {
+    display: none;
+  }
+}
+
+@media (width >= 1200px) {
+  .lumi-shell-mobile-trigger[data-layout='dual'] {
+    display: none;
+  }
+}
+
+@media (width < 768px) {
+  .lumi-shell-single-sidebar,
+  .lumi-shell-dual-rail,
+  .lumi-shell-single-search {
+    display: none;
+  }
+
+  /* Phones get the whole screen: the workspace stops floating. */
+  .lumi-shell-frame,
+  .lumi-shell-frame[data-layout='dual'] {
+    padding: 0;
+  }
+
+  .lumi-shell-workspace {
+    border: 0;
+    border-radius: 0;
+  }
+}
+
+@media (width >= 768px) {
+  .lumi-shell-mobile-trigger[data-layout='single'] {
+    display: none;
+  }
+}
+
+@media (pointer: coarse) {
+  /* The swatch add tile, number steppers, an image tile's buttons and `data-hit-area` controls (inline citations, chip remove buttons) reach the target through their own hit areas, keeping their size. */
+  [data-lumi-shell] :is(button, a):not([role='radio'], [role='checkbox'], [role='switch'], [data-slot='number-stepper'] *, [data-slot='color-swatch-add'], [data-slot='image-grid-tile'] *, [data-hit-area]) {
+    min-width: var(--lumi-control-touch);
+    min-height: var(--lumi-control-touch);
+  }
+}
+
+.lumi-admin-bootstrap-skeleton {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-columns: min(22vw, 20rem) 1fr;
+  gap: 1px;
+  background: var(--border);
+}
+
+.lumi-admin-bootstrap-skeleton::before,
+.lumi-admin-bootstrap-skeleton::after {
+  background: var(--background);
+  content: '';
+}
+
+/* The app mark's default monogram: the title's initial on the info colour,
+   white in both themes. Dark lifts --info to read as text, so the fill steps
+   back down to seed depth there — the solid info badge's rule — and the white
+   initial keeps 4.5:1. A logo image is drawn as it is. */
+.lumi-brand-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  color: white;
+  background: var(--info);
+  font-weight: var(--lumi-font-weight-semibold);
+  line-height: 1;
+}
+
+[data-theme='dark'] .lumi-brand-mark {
+  background: oklch(from var(--info) 0.52 c h);
+}
+
+/* A route that shows another site: the frame takes the whole region below the header. */
+.lumi-admin-page--embed {
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+}
+
+/* Open-page tabs: a short rule between tabs. Close floats over the end of the
+   label on hover, so a tab keeps its width and the strip never shifts. */
+.lumi-shell-tab + .lumi-shell-tab::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  top: 50%;
+  width: 1px;
+  height: 14px;
+  translate: 0 -50%;
+  background: var(--border);
+  pointer-events: none;
+}
+
+/* The button sits on the strip's own surface, with a soft edge that fades the
+   label out beneath it instead of cutting it off. */
+.lumi-shell-tab__close {
+  position: absolute;
+  inset-inline-end: 4px;
+  top: 50%;
+  translate: 0 -50%;
+  background: var(--lumi-surface-workspace);
+  box-shadow: -6px 0 6px 2px var(--lumi-surface-workspace);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease;
+}
+
+[dir='rtl'] .lumi-shell-tab__close {
+  box-shadow: 6px 0 6px 2px var(--lumi-surface-workspace);
+}
+
+.lumi-shell-tab__close:hover {
+  background: color-mix(in oklab, var(--accent) 100%, var(--lumi-surface-workspace));
+}
+
+.lumi-shell-tab:hover .lumi-shell-tab__close,
+.lumi-shell-tab:focus-within .lumi-shell-tab__close {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (hover: none) {
+  .lumi-shell-tab[data-current] .lumi-shell-tab__close {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}

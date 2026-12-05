@@ -24,7 +24,7 @@
       "upstreamPath": "apps/v4/registry/new-york-v4/ui/badge.tsx",
       "destination": "src/internal/shadcn/badge.tsx",
       "upstreamSha256": "46a0de5224f6a5d5d63d45246534288518dce888f031064bff925bbc7fe6ad97",
-      "localSha256": "fc8a563635dd9611f17f7d232c3db5053873b999f1866eda7a616f6839550d68"
+      "localSha256": "f7e77c449e94bc59c63ba4ad15a00a13a89b1d51a10cac448070cb411a8dc28c"
     },
     {
       "repository": "https://github.com/shadcn-ui/ui",
@@ -48,7 +48,7 @@
       "upstreamPath": "apps/v4/registry/new-york-v4/ui/button.tsx",
       "destination": "src/internal/shadcn/button.tsx",
       "upstreamSha256": "cc36af0f8b5019c33cc039fbf03bb952a513072b15b55b53c592b78af3e5f4c4",
-      "localSha256": "0cf7b86d01d75d804a7c1fca5f1999af535475122abf3cb2abe0b2f4737c6fa1"
+      "localSha256": "5f100624183898a41d63a8cd684b4d7e704d75379eb38940af0b7c807eed23ce"
     },
     {
       "repository": "https://github.com/shadcn-ui/ui",
@@ -96,7 +96,7 @@
       "upstreamPath": "apps/v4/registry/new-york-v4/ui/checkbox.tsx",
       "destination": "src/internal/shadcn/checkbox.tsx",
       "upstreamSha256": "b23ab9d4deeedf2ac8f512c368361ede681aa383437ef48563a6f9b7dbe95f27",
-      "localSha256": "6a22b60353077c9d07a60952716aace0463655838fc66ce7c6189fc8d671336a"
+      "localSha256": "a84757386a3e12e796b8ee4396c3e1ce20d61cada7a1cc035e9f75b6b2d387cb"
     },
     {
       "repository": "https://github.com/shadcn-ui/ui",
@@ -132,7 +132,7 @@
       "upstreamPath": "apps/v4/registry/new-york-v4/ui/empty.tsx",
       "destination": "src/internal/shadcn/empty.tsx",
       "upstreamSha256": "ae95bdcf367a076ae02e7925f14522a148798f72d9651749c6d55497dba584c0",
-      "localSha256": "c6447c158970b6f258d767b1e0ee8cbae6e9b6c05d7bb2e19e6821eb67b304ac"
+      "localSha256": "644ce43a97773eab775c3325c2eff98b55eb300600ed61c13d2bd602ac799ed6"
     },
     {
       "repository": "https://github.com/shadcn-ui/ui",
@@ -144,7 +144,7 @@
       "upstreamPath": "apps/v4/registry/new-york-v4/ui/field.tsx",
       "destination": "src/internal/shadcn/field.tsx",
       "upstreamSha256": "37f60b671549593f09c6c44d7a0c4147c4e8eaffefd49786fe7cda01456e0c65",
-      "localSha256": "553aadb67cdc5fd25f4a3f36c57378b47ed5d8164f343a2f8c5da5c09399848f"
+      "localSha256": "2a484f903fca66c3ed00a77884362351477662b6d99af5e12d74b084d0c95f98"
     },
     {
       "repository": "https://github.com/shadcn-ui/ui",
@@ -168,7 +168,7 @@
       "upstreamPath": "apps/v4/registry/new-york-v4/ui/kbd.tsx",
       "destination": "src/internal/shadcn/kbd.tsx",
       "upstreamSha256": "6088c3a5432338b1719c17e9b5d0e1fa74fd1f66060f248fc88909d33a82cd13",
-      "localSha256": "c8bd054ac5718c7c6055e7efa9331cff25c40ec6821e42a6e23ca1b247682386"
+      "localSha256": "40575767922e8d76f7163af098fa9207755e75decda0ecdd8bfb4d4eb6168b08"
     },
     {
       "repository": "https://github.com/shadcn-ui/ui",
@@ -180,7 +180,7 @@
       "upstreamPath": "apps/v4/registry/new-york-v4/ui/label.tsx",
       "destination": "src/internal/shadcn/label.tsx",
       "upstreamSha256": "a476e41f08b9de5bd447de66a33d8bc2ad18f2fa6b96c064778bab4b6f439f4c",
-      "localSha256": "c1c16039214a3428d40aabb6c49e8fc291abb0bf59376fa06bf49ed861b7223e"
+      "localSha256": "3818719a4a51ce082b7de4a74575dc5ee07d8a2d85ecb9ebc953128882fc819e"
     },
     {
       "repository": "https://github.com/shadcn-ui/ui",
@@ -300,7 +300,7 @@
       "upstreamPath": "apps/v4/registry/new-york-v4/ui/table.tsx",
       "destination": "src/internal/shadcn/table.tsx",
       "upstreamSha256": "20e5a7f224959c6b75802995706a97e9da171f693d4b6b1b436388fcd9df96f3",
-      "localSha256": "2414247b763dbaf7286048df10066b3f9f08011f9f60b1b2f27009cfc717a08b"
+      "localSha256": "cc2000ee67bcfd2e8605ee8f0d56e21eda5421f55b3d2c6eaaa2004959ec5774"
     },
     {
       "repository": "https://github.com/shadcn-ui/ui",

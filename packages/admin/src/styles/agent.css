@@ -1,0 +1,137 @@
+/* Assistant panel (createAdmin `assistant`): the Shell frame around the Lumi
+   UI agent components — header, context, thread, history and composer dock. */
+.lumi-assistant {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  font-size: var(--lumi-fs-body);
+}
+
+.lumi-assistant svg {
+  flex: none;
+}
+
+.lumi-assistant__header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--lumi-space-2);
+  height: 3.25rem;
+  padding: 0 var(--lumi-space-2) 0 var(--lumi-space-4);
+  border-bottom: 1px solid var(--border);
+}
+
+.lumi-assistant__header strong {
+  font-weight: var(--lumi-font-weight-semibold);
+}
+
+.lumi-assistant__model {
+  color: var(--muted-foreground);
+  font-size: var(--lumi-fs-caption);
+}
+
+.lumi-assistant__spacer {
+  flex: 1;
+}
+
+.lumi-assistant__icon-button {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: var(--lumi-control-md);
+  border: 0;
+  border-radius: var(--lumi-radius-control);
+  background: transparent;
+  color: var(--lumi-fg-secondary);
+  cursor: pointer;
+}
+
+.lumi-assistant__icon-button svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.lumi-assistant__icon-button:hover {
+  background: var(--accent);
+  color: var(--foreground);
+}
+
+.lumi-assistant__icon-button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+
+.lumi-assistant__context {
+  flex: none;
+  margin: var(--lumi-space-3) var(--lumi-space-3) 0;
+}
+
+.lumi-assistant__thread {
+  flex: 1;
+  min-height: 0;
+  padding: var(--lumi-space-4) var(--lumi-space-3) var(--lumi-space-2);
+}
+
+.lumi-assistant__history-box {
+  flex: 1;
+  min-height: 0;
+  padding: var(--lumi-space-3);
+}
+
+.lumi-assistant__thread[data-empty] {
+  align-content: center;
+}
+
+.lumi-assistant__dock {
+  flex: none;
+  padding: var(--lumi-space-2) var(--lumi-space-3) var(--lumi-space-3);
+}
+
+.lumi-assistant__history {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--lumi-space-1);
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lumi-assistant__history button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: var(--lumi-space-2);
+  padding: var(--lumi-space-2);
+  border: 0;
+  border-radius: var(--lumi-radius-control);
+  background: transparent;
+  color: var(--foreground);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.lumi-assistant__history button:hover {
+  background: var(--accent);
+}
+
+.lumi-assistant__history button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+
+.lumi-assistant__history button span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lumi-assistant__history button svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  color: var(--muted-foreground);
+}

@@ -211,6 +211,7 @@ export const COMPONENT_PROPS: Readonly<Record<string, Readonly<Record<string, Pr
     label: { text: '开关旁的文字。' },
     value: { text: `是否打开。${BIND}` },
     defaultValue: { text: '初始是否打开。', default: 'false' },
+    variant: { text: '外观样式：`"default"` 为行内开关，`"card"` 为带边框的整行卡片开关。', default: '"default"' },
   },
   DatePicker: {
     value: { text: `选中的日期，格式 \`yyyy-MM-dd\`。${BIND}` },

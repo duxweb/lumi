@@ -64,3 +64,20 @@ Apple Silicon (`arm64`)，Node.js `v26.14.0`，每组预热 1 次后运行 5 次
 - **消除 `base.tsx` 的 `import * as ui` 重型依赖膨胀**：新增 `@duxweb/lumi-ui/base-ui` 与 `@duxweb/lumi-ui/designer` 子路径导出，从主入口剔除依赖 `@dnd-kit/*` 的 `LumiDesigner` 与 `LumiSortableList`（保留轻量的 `designer/registry` 同步导出），在 `packages/admin/src/base.tsx` 中以懒加载包装器挂回 `window.LumiAdmin.runtime.ui`，实现 67.3 KB（22.1 KB gzip）的独立按需拆分。
 - **`ShellContext` 拆分与侧栏搜索渲染隔离**：将快速变化的侧栏搜索状态拆分至独立 `ShellSearchProvider` / `ShellSearchContext`（导出 `useShellSearch`），稳定外壳状态归入 `ShellChromeContext`（导出 `useShellChrome`），`useShell()` 通过 `useMemo` 合并保持向后兼容；同时将 `ShellParts.tsx` 与双栏/单栏 Shell 静态外壳消费方切换至 `useShellChrome()` 并以 `ShellFilteredMenuGroups` 隔离菜单过滤，新增 `packages/admin/test/shell-search-isolation.test.tsx` 验证输入侧栏搜索时静态 Shell 外壳零重渲染。
 - **验证结果**：`packages/lumi`、`packages/ui`、`packages/admin` 全部通过 `tsc --noEmit` 与完整构建（`tsdown` + `tailwindcss` + `vite build -c vite.base.config.ts`）；42 个测试文件、362 项测试全部通过。
+
+## 大文件模块化与全量测试/上游校验收口
+
+- **样式模块化（`packages/admin/src/admin-core.css`）**：将 5,111 行单文件拆分为 `packages/admin/src/styles/` 下的 6 个职责单一模块——`shell.css`（349 行）、`pages.css`（3,019 行）、`charts.css`（1,164 行）、`agent.css`（137 行）、`dialogs.css`（230 行）、`responsive.css`（195 行），`admin-core.css` 精简为 17 行入口，保持级联顺序不变；`dist/style.css`（164.7 KB raw / 24.9 KB gzip）与 `dist/base-style.css`（530.4 KB raw / 76.5 KB gzip）均零回归编译通过。
+- **Shell 组件拆分（`packages/admin/src/react/components/ShellParts.tsx`）**：将 1,456 行单文件拆分为 `packages/admin/src/react/components/shell/` 下的 6 个子模块——`primitives.tsx`（191 行）、`ShellSearch.tsx`（191 行）、`ShellAccountMenu.tsx`（346 行）、`ShellNav.tsx`（241 行）、`ShellTabs.tsx`（166 行）、`ShellChrome.tsx`（354 行），`ShellParts.tsx` 缩减为 36 行聚合重导出，全部公开导出保持 100% 兼容。
+- **Admin 工厂拆分（`packages/admin/src/react/createAdmin.tsx`）**：将 1,412 行单文件提取出 `packages/admin/src/react/admin/` 下的 4 个内聚模块——`routing.tsx`（236 行）、`boundaries.tsx`（193 行）、`authRoutes.tsx`（153 行）、`providers.tsx`（161 行），`createAdmin.tsx` 精简至 813 行，全部公开导出保持不变。
+- **全量测试与上游清单修复**：
+  - `test/setup.ts`：补齐 Node v26 + jsdom 下缺失的 `Storage.prototype` 内存实现（支持 `vi.spyOn(Storage.prototype, ...)`）以及 undici `Request` 对 jsdom `AbortSignal` 的 WebIDL 兼容包装。
+  - `packages/admin/src/react/components/ShellContext.tsx`：恢复 `useShell().navigation` 属性顺序与公开契约一致；`packages/admin/test/shell.test.tsx` 递归解析 `src/style.css` 的 `@import` 链路。
+  - `packages/ui/test/adapter.test.tsx`：显式固定 `'en-US'` 区域设置，消除宿主 OS locale 导致的断言波动。
+  - `apps/site/src/docs/reference/prop-docs.ts`：补充 `Switch.variant` 参数文档。
+  - `packages/ui/upstream-manifest.json` & `scripts/verify-ui-upstream.mjs`：同步已提交的 Lumi 样式定制（`badge`、`button`、`checkbox`、`empty`、`field`、`kbd`、`label`、`table`）的 `localSha256`，使上游校验 32/32 全量通过。
+- **最终全量验证**：
+  - 类型检查：`packages/{lumi,ui,admin}` `tsc --noEmit` 全部通过。
+  - 完整构建：`packages/lumi`、`packages/ui`（`tsdown` + `tailwindcss`）、`packages/admin`（`tsdown` + `build:css` + `vite build -c vite.base.config.ts`）全部通过；`lumi-admin.js` 2,085.1 KB raw / 620.3 KB gzip（31 个 chunks），`lumi-admin.css` 528.3 KB raw / 76.5 KB gzip。
+  - 全量单元测试：`vitest run` **145/145 测试文件、1,199/1,199 测试用例 100% 通过**。
+  - 上游校验：`node scripts/verify-ui-upstream.mjs` 退出码 0（32 fixed owned sources passed）。

@@ -1,0 +1,3019 @@
+/* Every page shares one responsive measure and a constant gutter. Hosts may
+   override the measure once; page archetypes never introduce their own cap. */
+[data-lumi-shell-main] {
+  background: var(--lumi-surface-workspace);
+}
+
+.lumi-admin-page {
+  width: 100%;
+  max-width: var(--lumi-admin-content-max-width, 1280px);
+  min-width: 0;
+  margin-inline: auto;
+  /* The title needs more air above it than the gutter beside it, or it reads
+     as attached to the tab strip. */
+  padding: var(--lumi-space-6) var(--lumi-space-5) var(--lumi-space-5);
+  color: var(--foreground);
+}
+
+.lumi-admin-page[data-stack] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lumi-space-5);
+}
+
+/* The header sits a step further from the content than content blocks sit
+   from each other. */
+.lumi-admin-page[data-stack] > .lumi-page-header {
+  padding-block-end: var(--lumi-space-1);
+}
+
+.lumi-admin-page[data-stack] > :is(.lumi-page-header, .lumi-stat-strip) {
+  margin-block-end: 0;
+}
+
+.lumi-admin-page[data-width='content'] {
+  max-width: 880px;
+  margin-inline: auto;
+}
+
+.lumi-admin-page[data-width='full'] {
+  width: 100%;
+  max-width: none;
+}
+
+/* Native Spec routes may contain another page. Apply the gutter only once;
+   all default page types inherit the same available content axis. */
+.lumi-admin-page .lumi-admin-page {
+  width: 100%;
+  padding: 0;
+}
+
+.lumi-admin-page .lumi-admin-page[data-width='full'] {
+  max-width: none;
+}
+
+/*
+ * A stretched page claims the region the shell gives it, so a panel whose foot
+ * is part of the design — a wizard's step controls — lands at the bottom of the
+ * region instead of floating halfway up an empty well. Nothing here shrinks
+ * below its content, so a form taller than the viewport still scrolls the shell.
+ */
+/* A filled page is exactly as tall as the workspace, so its panels scroll
+   and the workspace never does. The route's own page wrapper passes the
+   height down. */
+@media (width >= 900px) {
+  [data-lumi-shell-main]:has(> .lumi-admin-page[data-fill]),
+  [data-lumi-shell-main]:has(> .lumi-admin-page > .lumi-admin-page[data-fill]) {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .lumi-admin-page:has(> .lumi-admin-page[data-fill]) {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    flex-direction: column;
+  }
+
+  .lumi-admin-page[data-fill] {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    flex-direction: column;
+  }
+
+  .lumi-admin-page[data-fill] > :last-child {
+    flex: 1;
+    min-height: 0;
+  }
+}
+
+.lumi-admin-page:has(> .lumi-admin-page[data-stretch]) {
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+}
+
+.lumi-admin-page:has(> .lumi-admin-page[data-stretch]) > .lumi-admin-page,
+.lumi-admin-page[data-stretch] > .lumi-page-frame,
+.lumi-admin-page[data-stretch] > .lumi-page-frame > [data-slot='frame'],
+.lumi-admin-page[data-stretch] > .lumi-list-page__surface {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+/* The panel becomes the column so the body flexes against it: a percentage
+   height would resolve against a block box the flex layout leaves indefinite. */
+.lumi-admin-page[data-stretch] [data-slot='frame-panel'] {
+  display: flex;
+  flex-direction: column;
+}
+
+.lumi-admin-page[data-stretch] .lumi-page-frame__fill {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.lumi-admin-page[data-stretch] .lumi-page-frame__fill > form {
+  flex: 1;
+}
+
+/* The pager belongs at the foot of the panel, not directly under the last row:
+   a short page of results should not move the control that pages them. */
+.lumi-admin-page[data-stretch] .lumi-data-grid {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+.lumi-admin-page[data-stretch] .lumi-data-grid__scroll {
+  flex: 1;
+}
+
+/*
+ * A page that is only a state — a result, an exception, a page that failed to
+ * load — sits at the optical centre of the region the shell gives it instead of
+ * at the top of an otherwise empty well.
+ */
+.lumi-admin-page:has(> .lumi-admin-page[data-page-state]),
+.lumi-admin-page[data-page-state] {
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+}
+
+.lumi-admin-page[data-page-state] {
+  flex: 1;
+  justify-content: center;
+  padding-block-end: min(10vh, 6rem);
+}
+
+/* Actions sit on the vertical centre of the title block, description included. */
+.lumi-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lumi-space-4);
+  /* A header without actions keeps the height of one with them. */
+  min-height: var(--lumi-control-md);
+  margin-block-end: var(--lumi-space-6);
+}
+
+.lumi-page-header__copy {
+  min-width: 0;
+}
+
+.lumi-page-header__title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.lumi-page-header h1 {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--lumi-fs-page);
+  font-weight: var(--lumi-font-weight-semibold);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.lumi-page-header p {
+  max-width: 72ch;
+  margin: var(--lumi-space-2) 0 0;
+  color: var(--muted-foreground);
+  overflow-wrap: anywhere;
+}
+
+.lumi-page-header[data-has-center] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--lumi-space-4);
+}
+
+.lumi-page-header__center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+
+.lumi-page-header[data-has-center] .lumi-page-header__actions {
+  justify-self: end;
+}
+
+@media (max-width: 640px) {
+  .lumi-page-header[data-has-center] {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .lumi-page-header[data-has-center] .lumi-page-header__center {
+    order: 3;
+    width: 100%;
+    justify-content: flex-start;
+  }
+}
+
+.lumi-page-header__actions {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--lumi-space-2);
+}
+
+.lumi-data-grid__scroll > .lumi-scroll-area__viewport:focus-visible {
+  border-radius: var(--lumi-radius-control);
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.lumi-page-frame + .lumi-page-frame,
+.lumi-metric-cards + .lumi-dashboard-content {
+  margin-block-start: var(--lumi-space-4);
+}
+
+.lumi-page-frame {
+  min-width: 0;
+}
+
+/* The well is the page header, and a page header is one row: what this page is
+   on the left, what you can do to it on the right. */
+.lumi-page-frame [data-slot='frame-header'] {
+  min-height: var(--lumi-band-height);
+  padding-block: var(--lumi-space-2);
+  /* 13 + the well's own 3px inset = 16 from the frame edge. */
+  padding-inline: 13px;
+}
+
+.lumi-page-frame [data-slot='frame-title'] {
+  font-size: var(--lumi-fs-title);
+  font-weight: var(--lumi-font-weight-medium);
+  line-height: 1.35;
+}
+
+.lumi-page-frame [data-slot='frame-description'] {
+  font-size: var(--lumi-fs-label);
+}
+
+/* The tool row belongs to the table under it, so no rule separates the two. */
+.lumi-page-frame__tools {
+  padding: var(--lumi-space-3) var(--lumi-space-4);
+}
+
+/* The well is one row: presets or title on the left, actions on the right. */
+.lumi-preset-tabs {
+  --lumi-radius-item: max(var(--lumi-radius-sm), calc(var(--lumi-radius-control) - 3px));
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: var(--lumi-radius-control);
+  background: var(--muted);
+  gap: 2px;
+}
+
+.lumi-preset-tabs button {
+  display: inline-flex;
+  align-items: center;
+  height: calc(var(--lumi-control-md) - 8px);
+  padding: 0 calc(var(--lumi-space-2) + 2px);
+  border-radius: var(--lumi-radius-item);
+  color: var(--lumi-fg-secondary);
+  font-size: var(--lumi-fs-label);
+  /* Regular in every state: a bolder selection would widen it and shift its neighbours. */
+  font-weight: var(--lumi-font-weight-normal);
+  white-space: nowrap;
+}
+
+.lumi-preset-tabs button:hover {
+  color: var(--foreground);
+}
+
+.lumi-preset-tabs button[data-active] {
+  background: var(--lumi-segment-bg);
+  box-shadow: var(--lumi-segment-shadow);
+  color: var(--lumi-segment-fg);
+}
+
+.lumi-preset-tabs button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+
+/* Each summary is an independent surface above filters and results. */
+.lumi-stat-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  margin: 0 0 var(--lumi-space-5);
+  gap: var(--lumi-space-4);
+}
+
+.lumi-stat-strip__item {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--lumi-space-3) var(--lumi-space-4) 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--lumi-radius-panel);
+  background: var(--card);
+  gap: var(--lumi-space-1);
+}
+
+.lumi-stat-strip__item[data-series] {
+  display: grid;
+  align-items: center;
+  column-gap: var(--lumi-space-3);
+  grid-template-columns: minmax(0, 1fr) 68px;
+  grid-template-rows: repeat(3, auto);
+}
+
+.lumi-stat-strip__item[data-series] > :not(.lumi-stat-strip__spark) {
+  grid-column: 1;
+}
+
+.lumi-stat-strip__label {
+  display: flex;
+  align-items: center;
+  color: var(--muted-foreground);
+  font-size: var(--lumi-fs-label);
+  gap: var(--lumi-space-2);
+  line-height: 1.4;
+}
+
+.lumi-stat-strip__icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: color-mix(in oklab, var(--muted-foreground) 75%, transparent);
+}
+
+.lumi-stat-strip__value {
+  display: flex;
+  align-items: baseline;
+  margin: 0;
+  font-size: var(--lumi-fs-metric-sm);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--lumi-font-weight-medium);
+  gap: var(--lumi-space-2);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+/* A short chip beside the figure, in the figure's own tone. */
+.lumi-stat-strip__badge {
+  padding: 1px 6px;
+  border-radius: var(--lumi-radius-sm);
+  background: var(--muted);
+  color: var(--muted-foreground);
+  font-size: var(--lumi-fs-caption);
+  font-weight: var(--lumi-font-weight-medium);
+  letter-spacing: 0;
+  line-height: 1.5;
+}
+
+.lumi-stat-strip__badge[data-tone='warning'] {
+  background: color-mix(in oklab, var(--warning) 12%, transparent);
+  color: var(--lumi-text-warning);
+}
+
+.lumi-stat-strip__badge[data-tone='danger'] {
+  background: color-mix(in oklab, var(--destructive) 12%, transparent);
+  color: var(--destructive);
+}
+
+/* A figure that is itself the problem carries its tone; a plain total does not,
+   because colouring every number leaves nothing for the one that matters. */
+.lumi-stat-strip__value[data-tone='warning'] {
+  color: var(--lumi-text-warning);
+}
+
+.lumi-stat-strip__value[data-tone='danger'] {
+  color: var(--destructive);
+}
+
+.lumi-stat-strip__foot {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--lumi-fs-caption);
+  gap: 6px;
+  line-height: 1.4;
+}
+
+.lumi-stat-strip__spark {
+  display: flex;
+  width: 68px;
+  height: 28px;
+  align-items: flex-end;
+  align-self: center;
+  grid-column: 2;
+  grid-row: 1 / -1;
+  gap: 3px;
+  margin: 0;
+}
+
+.lumi-stat-strip__spark i {
+  display: block;
+  max-width: 10px;
+  min-height: 3px;
+  flex: 1 1 0;
+  border-radius: 2px;
+  background: color-mix(in oklab, var(--muted-foreground) 30%, transparent);
+}
+
+.lumi-stat-strip__spark i[data-last] {
+  background: var(--brand);
+}
+
+.lumi-stat-strip__item[data-tone='success'] .lumi-stat-strip__spark i[data-last] {
+  background: var(--lumi-success);
+}
+
+.lumi-stat-strip__item[data-tone='warning'] .lumi-stat-strip__spark i[data-last] {
+  background: var(--lumi-warning);
+}
+
+.lumi-stat-strip__item[data-tone='danger'] .lumi-stat-strip__spark i[data-last] {
+  background: var(--destructive);
+}
+
+.lumi-stat-strip__item[data-tone='info'] .lumi-stat-strip__spark i[data-last] {
+  background: var(--lumi-info);
+}
+
+/* Filters live on the surrounding surface: no second card, no second outline. */
+.lumi-filter-bar {
+  display: grid;
+  gap: var(--lumi-space-2);
+  min-width: 0;
+}
+
+.lumi-filter-bar__copy p {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--lumi-fs-caption);
+}
+
+/* The header band is tinted one step off the card so it reads as a separate
+   layer above the rows. Standalone grids own their card surface and border;
+   when already hosted inside a framed surface, drop the duplicate frame. */
+.lumi-data-grid {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--lumi-radius-panel);
+  background: var(--card);
+  --lumi-table-head-bg: var(--lumi-surface-subtle);
+}
+
+.lumi-list-page__surface .lumi-data-grid,
+.lumi-page-frame .lumi-data-grid,
+.lumi-dashboard-card[data-flush] [data-slot='card-content'] > .lumi-data-grid:only-child {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.lumi-data-grid__scroll {
+  width: 100%;
+  min-width: 0;
+}
+
+.lumi-data-grid__scroll > .lumi-scroll-area__viewport {
+  overscroll-behavior-inline: contain;
+}
+
+.lumi-data-grid__scroll > .lumi-scroll-area__viewport > * {
+  min-width: 720px;
+}
+
+/* One-line rows sit at the shared row height; a two-line entity keeps 12px
+   above and below so stacked rows never touch their rules. */
+.lumi-data-grid tbody td {
+  height: var(--lumi-row-height);
+  padding-block: var(--lumi-space-3);
+}
+
+.lumi-data-grid thead th {
+  height: 44px;
+  border-top-width: 0;
+  background: var(--lumi-table-head-bg);
+}
+
+/* 8px gutters keep a nine-column table inside a 760px column without clipping
+   its text columns; the row-action column is all button and needs none. */
+.lumi-data-grid th[data-slot="table-head"],
+.lumi-data-grid td[data-slot="table-cell"] {
+  padding-inline: 8px;
+}
+
+.lumi-data-grid td[data-kind="actions"] {
+  padding-inline-start: 0;
+  padding-inline-end: var(--lumi-space-3);
+}
+
+/* Row actions stay in view when a wide table scrolls sideways: the grid pins
+   the column (`fixed`, the end unless the page says otherwise) and the shared
+   pin contract sets its offset; it covers the cells passing beneath it. */
+.lumi-data-grid th[data-kind="actions"],
+.lumi-data-grid td[data-kind="actions"] {
+  position: sticky;
+  z-index: 1;
+  background: var(--card);
+}
+
+.lumi-data-grid th[data-kind="actions"] {
+  background: var(--lumi-table-head-bg);
+}
+
+/* The pinned cell paints its own opaque copy of the row colour, so the two
+   change at one pace; out of step, the cell trails a hover as a pale block.
+   That pace is quick, so a row left behind does not linger. */
+.lumi-data-grid [data-slot="table-row"],
+.lumi-data-grid td[data-kind="actions"] {
+  transition: background-color 120ms ease, box-shadow 600ms ease;
+}
+
+.lumi-data-grid td[data-fixed]:not([data-kind="actions"]) {
+  transition: --lumi-table-fixed-tint 120ms ease;
+}
+
+.lumi-data-grid tr:hover > td[data-kind="actions"],
+.lumi-data-grid tr:has([aria-expanded="true"]:not(.lumi-table-tree__toggle)) > td[data-kind="actions"] {
+  background: color-mix(in oklab, var(--muted) 50%, var(--card));
+}
+
+.lumi-data-grid tr[data-state="selected"] > td[data-kind="actions"] {
+  background: color-mix(in oklab, var(--color-selected) 100%, var(--card));
+}
+
+/* The grid's own wrapper scrolls; the inner table container must not, or the
+   pinned column would stick to that container's far edge, out of view. */
+.lumi-data-grid [data-slot="table-container"] {
+  overflow: visible;
+}
+
+.lumi-data-grid th[data-slot="table-head"]:first-child,
+.lumi-data-grid td[data-slot="table-cell"]:first-child {
+  padding-inline-start: var(--lumi-space-4);
+}
+
+.lumi-data-grid th[data-slot="table-head"]:last-child,
+.lumi-data-grid td[data-slot="table-cell"]:last-child {
+  padding-inline-end: var(--lumi-space-3);
+}
+
+/* The selection box column carries no gutter on its far side. */
+.lumi-data-grid [data-slot="table-head"]:has([role="checkbox"]),
+.lumi-data-grid [data-slot="table-cell"]:has([role="checkbox"]) {
+  padding-inline-end: 0;
+}
+
+.lumi-data-grid[data-busy='true'] .lumi-data-grid__scroll {
+  pointer-events: none;
+}
+
+/* One row: table chrome and the count on the left, the controls on the right. */
+.lumi-data-grid__pagination {
+  display: flex;
+  align-items: center;
+  border-top: 1px solid var(--border);
+}
+
+.lumi-data-grid__pagination > [data-slot="pagination-controls"] {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  padding: var(--lumi-space-3) var(--lumi-space-4);
+  color: var(--muted-foreground);
+  font-size: var(--lumi-fs-label);
+  gap: var(--lumi-space-3);
+}
+
+.lumi-data-grid__footer-start {
+  display: flex;
+  flex: none;
+  align-items: center;
+  padding-inline-start: var(--lumi-space-3);
+}
+
+.lumi-data-grid__footer-start + [data-slot="pagination-controls"] {
+  padding-inline-start: var(--lumi-space-2);
+}
+
+.lumi-data-grid__pagination nav {
+  width: auto;
+  margin: 0;
+}
+
+/* Column visibility: a named control, because three stacked bars read as
+   "menu" or "sort" just as easily as "columns". */
+.lumi-columns-menu {
+  position: relative;
+  flex: none;
+}
+
+.lumi-columns-menu__trigger {
+  display: inline-flex;
+  align-items: center;
+  height: var(--lumi-control-md);
+  padding-inline: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--lumi-radius-control);
+  color: var(--foreground);
+  font-size: var(--lumi-fs-label);
+  gap: 6px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.lumi-columns-menu__trigger::-webkit-details-marker {
+  display: none;
+}
+
+.lumi-columns-menu__trigger:hover {
+  background: var(--accent);
+}
+
+.lumi-columns-menu__trigger svg {
+  width: 14px;
+  height: 14px;
+  fill: currentcolor;
+}
+
+/* A footer trigger is a quiet icon: no frame until it is hovered or open. */
+.lumi-columns-menu__trigger[data-icon-only] {
+  justify-content: center;
+  width: var(--lumi-control-sm);
+  height: var(--lumi-control-sm);
+  padding: 0;
+  border-color: transparent;
+  color: var(--muted-foreground);
+}
+
+.lumi-columns-menu__trigger[data-icon-only]:hover,
+.lumi-columns-menu[open] > .lumi-columns-menu__trigger[data-icon-only] {
+  background: var(--accent);
+  color: var(--foreground);
+}
+
+/* Fixed to the viewport and placed from the trigger in script, so a surface
+   that clips its overflow cannot cut the panel off. */
+.lumi-columns-menu__panel {
+  position: fixed;
+  z-index: var(--lumi-z-popover);
+  --lumi-radius-item: max(var(--lumi-radius-sm), calc(var(--lumi-radius-overlay) - var(--lumi-menu-padding)));
+  min-width: var(--lumi-menu-min-width);
+  overflow-y: auto;
+  padding: var(--lumi-menu-padding);
+}
+
+.lumi-columns-menu__item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: var(--lumi-control-md);
+  padding-inline: var(--lumi-control-px-sm);
+  border-radius: var(--lumi-radius-item);
+  font-size: var(--lumi-fs-control);
+  gap: var(--lumi-space-2);
+  text-align: start;
+}
+
+.lumi-columns-menu__item:hover:not(:disabled),
+.lumi-columns-menu__item:focus-visible {
+  background: var(--lumi-hover-bg);
+  outline: none;
+}
+
+.lumi-columns-menu__item:disabled {
+  opacity: 0.5;
+}
+
+.lumi-columns-menu__mark {
+  display: grid;
+  width: 14px;
+  height: 14px;
+  flex: none;
+  place-items: center;
+}
+
+.lumi-columns-menu__mark svg {
+  width: 14px;
+  height: 14px;
+}
+
+.lumi-list-page__surface {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--lumi-radius-panel);
+  background: var(--card);
+}
+
+/* On a list the header sits a step closer to the filter row or the table
+   than on other pages, a little more than the filter row keeps to the table. */
+.lumi-list-page > .lumi-page-header {
+  margin-block-end: var(--lumi-space-5);
+}
+
+.lumi-list-page__bar {
+  /* Views, search and filters sit on the page itself, with no card of their
+     own: only the results are a card. */
+  container: list-bar / inline-size;
+  min-width: 0;
+  margin-block-end: var(--lumi-space-4);
+}
+
+.lumi-list-page__main {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.lumi-list-page__toolbar {
+  /* Like the views row: on the page, no card. Views lead, the filters and
+     their actions sit together at the end. */
+  min-width: 0;
+  margin-block-end: var(--lumi-space-4);
+}
+
+.lumi-list-page__toolbar [data-slot="filters-toolbar-start"] {
+  margin-inline-end: auto;
+}
+
+.lumi-list-page__toolbar [data-slot="filters-toolbar"] > :last-child {
+  margin-inline-start: 0;
+}
+
+/* An opened filter panel is a block of rows, so it gets a card that holds
+   them together; the row of controls above it stays on the page. */
+.lumi-list-page__toolbar [data-slot="filters-advanced"],
+.lumi-list-page__filters {
+  max-width: none;
+  margin-block-start: var(--lumi-space-3);
+  padding: var(--lumi-space-2) var(--lumi-space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--lumi-radius-panel);
+  background: var(--card);
+}
+
+
+.lumi-list-page__views {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-height: var(--lumi-control-md);
+  padding: 0;
+  gap: var(--lumi-space-2);
+}
+
+/* Kept whole: when tabs, search and filters do not fit on one line, the band
+   moves this group to its own line and the search box gives way. A narrow
+   card (below) lets the group wrap instead, so nothing runs past its edge. */
+.lumi-list-page__views-end {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-end;
+  margin-left: auto;
+  gap: var(--lumi-space-2);
+}
+
+/* With no views before it, the search box leads the band instead of trailing it. */
+.lumi-list-page__views > .lumi-list-page__views-end:first-child {
+  margin-left: 0;
+}
+
+/* A list with only a search box puts it in the header, on one line with the
+   column menu and the primary action; the search box gives way first. */
+.lumi-page-header__actions:has(> .lumi-list-page__search) {
+  flex: 0 1 auto;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.lumi-page-header__actions > .lumi-list-page__columns {
+  margin-inline-start: 0;
+}
+
+@media (width < 768px) {
+  .lumi-page-header:has(> .lumi-page-header__actions > .lumi-list-page__search) {
+    flex-wrap: wrap;
+  }
+
+  .lumi-page-header__actions:has(> .lumi-list-page__search) {
+    flex: 1 1 100%;
+  }
+
+  .lumi-page-header__actions > .lumi-list-page__search {
+    flex: 1 1 auto;
+  }
+
+  .lumi-page-header__actions > .lumi-list-page__columns > .lumi-columns-menu__trigger[data-icon-only] {
+    width: var(--lumi-control-touch);
+    height: var(--lumi-control-touch);
+  }
+}
+
+/* The column menu ends the filter row: a framed square as tall as the search
+   box, at the far right whatever comes before it. */
+.lumi-list-page__columns {
+  margin-inline-start: auto;
+}
+
+/* In a row of views or filters the menu is pinned to the top right corner and
+   the row keeps room for it, so a wrapping row never leaves it on a line of
+   its own. */
+:is(.lumi-list-page__toolbar, .lumi-list-page__views)[data-columns] {
+  position: relative;
+}
+
+:is(.lumi-list-page__toolbar, .lumi-list-page__views)[data-columns] > .lumi-list-page__columns {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  margin: 0;
+}
+
+.lumi-list-page__toolbar[data-columns] [data-slot="filters-toolbar"],
+.lumi-list-page__views[data-columns] {
+  padding-inline-end: calc(var(--lumi-control-md) + var(--lumi-space-2));
+}
+
+.lumi-list-page__toolbar[data-columns] {
+  container: list-toolbar / inline-size;
+}
+
+/* Narrow: only the first line makes room for the menu; the lines below it
+   use the full width, and the filters share each line. */
+@container list-toolbar (width < 640px) {
+  .lumi-list-page__toolbar[data-columns] [data-slot="filters-toolbar"] {
+    padding-inline-end: 0;
+  }
+
+  .lumi-list-page__toolbar[data-columns] [data-slot="filters-toolbar"] > :first-child {
+    flex: 1 1 100%;
+    max-width: calc(100% - var(--lumi-control-md) - var(--lumi-space-2));
+  }
+
+  .lumi-list-page__toolbar [data-slot="filters-toolbar"] > [data-slot="filters-field"] {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+}
+
+.lumi-list-page__columns > .lumi-columns-menu__trigger[data-icon-only] {
+  width: var(--lumi-control-md);
+  height: var(--lumi-control-md);
+  border-color: var(--border);
+}
+
+.lumi-list-page__search {
+  position: relative;
+  /* The search box gives way first, so the filters beside it keep one line
+     for as long as they can. */
+  flex: 0 1 15rem;
+  min-width: 8rem;
+}
+
+.lumi-list-page__search > svg {
+  position: absolute;
+  inset-inline-start: var(--lumi-space-2);
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  translate: 0 -50%;
+  /* Above the input, which is positioned and paints its focus fill over a
+     sibling drawn before it. */
+  z-index: 1;
+  color: var(--muted-foreground);
+  pointer-events: none;
+}
+
+.lumi-list-page__search input {
+  padding-inline-start: calc(var(--lumi-space-2) + 14px + var(--lumi-space-2));
+}
+
+/* Opens the filter panel; its count stays when the panel is closed. */
+.lumi-list-page__filter-toggle {
+  display: inline-flex;
+  align-items: center;
+  height: var(--lumi-control-md);
+  padding-inline: var(--lumi-space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--lumi-radius-control);
+  color: var(--muted-foreground);
+  font-size: var(--lumi-fs-label);
+  gap: 6px;
+}
+
+.lumi-list-page__filter-toggle:hover,
+.lumi-list-page__filter-toggle[data-state='open'],
+.lumi-list-page__filter-toggle[data-active] {
+  color: var(--foreground);
+}
+
+.lumi-list-page__filter-toggle[data-state='open'] {
+  border-color: var(--foreground);
+}
+
+.lumi-list-page__filter-toggle svg {
+  width: 14px;
+  height: 14px;
+}
+
+.lumi-list-page__filter-count {
+  display: grid;
+  min-width: 1.125rem;
+  height: 1.125rem;
+  padding-inline: 4px;
+  place-items: center;
+  border-radius: var(--lumi-radius-sm);
+  background: var(--foreground);
+  color: var(--background);
+  font-size: var(--lumi-fs-micro, 10px);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Reset sits right after the toggle, in reach while the panel is shut. */
+.lumi-list-page__filter-reset {
+  height: var(--lumi-control-md);
+  padding-inline: var(--lumi-space-3);
+  border-radius: var(--lumi-radius-control);
+  color: var(--muted-foreground);
+  font-size: var(--lumi-fs-label);
+}
+
+.lumi-list-page__filter-reset:hover {
+  background: var(--accent);
+  color: var(--foreground);
+}
+
+/* A few filters ride the band beside the search box, sized like it. */
+.lumi-list-page__inline-filters {
+  display: flex;
+  flex: none;
+  flex-direction: row;
+}
+
+
+@container list-bar (width < 640px) {
+  .lumi-list-page__views-end {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    margin-left: 0;
+  }
+
+  .lumi-list-page__search {
+    flex: 1 1 100%;
+  }
+}
+
+
+
+/* Columns of fixed content take the width they need, so the text columns
+   share what is left instead of every column stretching alike. */
+.lumi-data-grid :is(th, td):is([data-kind='switch'], [data-kind='badge'], [data-kind='code'], [data-kind='date'], [data-kind='datetime'], [data-kind='currency']) {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.lumi-data-grid :is(th, td):is([data-kind='switch'], [data-kind='badge'], [data-kind='code'], [data-kind='date'], [data-kind='datetime'], [data-kind='currency']):not(:last-child) {
+  padding-inline-end: var(--lumi-space-8);
+}
+
+/* A view's row count trails its name, one step quieter. */
+.lumi-preset-tabs__count {
+  margin-inline-start: 6px;
+  color: var(--lumi-fg-secondary);
+  font-size: var(--lumi-fs-caption);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--lumi-font-weight-normal);
+}
+
+/* The selected pill inverts in dark mode, so its count is mixed from the pill's
+   own colours rather than read from the page's secondary grey. */
+.lumi-preset-tabs button[data-active] .lumi-preset-tabs__count {
+  color: color-mix(in oklab, var(--lumi-segment-fg) 65%, var(--lumi-segment-bg));
+}
+
+.lumi-list-page__batch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lumi-space-2);
+  min-height: var(--lumi-control-md);
+  padding: 0;
+}
+
+/* The results card starts at the table header; its own edge draws the line. */
+.lumi-list-page__surface [data-slot="table-head"] {
+  border-top-width: 0;
+}
+
+.lumi-list-page__results {
+  flex: 1;
+  min-width: 0;
+  padding: var(--lumi-space-4);
+}
+
+.lumi-page-loading {
+  display: grid;
+  gap: var(--lumi-space-3);
+  min-height: 240px;
+  align-content: start;
+  padding: var(--lumi-space-1);
+}
+
+.lumi-page-loading__line {
+  display: block;
+  height: 42px;
+  border: 1px solid var(--border);
+  border-radius: var(--lumi-radius-control);
+  background: var(--muted);
+  animation: lumi-page-pulse 1.2s ease-in-out infinite alternate;
+}
+
+.lumi-page-loading__line:first-child {
+  width: min(42%, 360px);
+  height: 30px;
+}
+
+.lumi-page-loading__line:last-child {
+  height: 132px;
+}
+
+.lumi-admin-page__notice {
+  margin-block-end: var(--lumi-space-4);
+}
+
+.lumi-form-page__surface {
+  min-width: 0;
+}
+
+/* Form columns respond to the same container used by every page type. */
+.lumi-form-page {
+  container: form-page / inline-size;
+}
+
+.lumi-form-page > .lumi-page-header {
+  margin-block: var(--lumi-space-2) var(--lumi-space-6);
+}
+
+/* Form and settings pages read as one header: title, then a one-line subtitle. */
+:is(.lumi-form-page, .lumi-settings-page) .lumi-page-header p {
+  margin-block-start: 2px;
+  font-size: var(--lumi-fs-label);
+}
+
+.lumi-form-page__page-tabs {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  margin-block-end: var(--lumi-space-6);
+  gap: var(--lumi-space-4);
+}
+
+.lumi-form-page__page-tabs-actions {
+  display: flex;
+  min-width: 0;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  margin-inline-start: auto;
+  gap: var(--lumi-space-2);
+}
+
+.lumi-form-page__toolbar {
+  display: flex;
+  min-height: var(--lumi-band-height);
+  align-items: center;
+  padding: var(--lumi-space-5) var(--lumi-space-6);
+  margin-block-end: var(--lumi-space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--lumi-radius-panel);
+  background: var(--card);
+  gap: var(--lumi-space-4);
+}
+
+.lumi-form-page__surface-copy {
+  min-width: 0;
+}
+
+.lumi-form-page__surface-copy h2 {
+  margin: 0;
+  font-size: var(--lumi-fs-title);
+  font-weight: var(--lumi-font-weight-semibold);
+}
+
+.lumi-form-page__surface-copy p {
+  max-width: 60ch;
+  margin: 3px 0 0;
+  color: var(--muted-foreground);
+  font-size: var(--lumi-fs-label);
+}
+
+.lumi-form-page__toolbar > .lumi-form-page__steps {
+  min-width: 0;
+  flex: 1;
+  padding: 0;
+  border-bottom: 0;
+}
+
+/* Ungrouped native fields get one surface; explicit sections own their cards. */
+.lumi-form-page__body {
+  min-width: 0;
+  padding: var(--lumi-space-6);
+  border: 1px solid var(--border);
+  border-radius: var(--lumi-radius-panel);
+  background: var(--card);
+}
+
+/* Fields placed straight in a form share one rhythm, like a section's fields. */
+.lumi-form-page__body:not(:has(.lumi-form-section)),
+.lumi-form-page__main:not(:has(.lumi-form-section)) {
+  display: grid;
+  align-content: start;
+  gap: var(--lumi-space-5);
+}
+
+/* In a drawer or modal the layer is the surface: no page padding, no card. */
+.lumi-admin-page.lumi-form-page--in-layer {
+  max-width: none;
+  padding: 0;
+}
+
+.lumi-form-page--in-layer .lumi-form-page__body {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.lumi-form-page__body:has(.lumi-form-section) {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.lumi-form-page__surface .lumi-form-section {
+  min-width: 0;
+  padding: var(--lumi-space-5) var(--lumi-space-6) var(--lumi-space-6);
+  border: 1px solid var(--border);
+  border-radius: var(--lumi-radius-panel);
+  background: var(--card);
+}
+
+.lumi-form-page__surface .lumi-form-section + .lumi-form-section {
+  margin-block-start: var(--lumi-space-5);
+  padding-block-start: var(--lumi-space-5);
+  border-top-style: solid;
+}
+
+/* Supporting information sits beside the editor for every layout. */
+.lumi-form-page__publish {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--lumi-layout-aside);
+  align-items: start;
+  gap: var(--lumi-space-5);
+}
+
+.lumi-form-page__main {
+  min-width: 0;
+}
+
+.lumi-form-page__publish > .lumi-form-page__main,
+.lumi-form-page__aside {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  gap: var(--lumi-space-5);
+}
+
+.lumi-form-page__publish > :is(.lumi-form-page__main, .lumi-form-page__aside) > .lumi-form-section {
+  margin: 0;
+}
+
+.lumi-form-page__aside .lumi-form-section {
+  padding: var(--lumi-space-4);
+}
+
+/* Aside cards are metadata, one step quieter than the editor's groups. */
+.lumi-form-page__aside .lumi-form-section__title {
+  font-size: var(--lumi-fs-title);
+}
+
+.lumi-form-page__aside .lumi-form-section__fields {
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--lumi-space-3) + 2px);
+  margin-block-start: calc(var(--lumi-space-3) + 2px);
+}
+
+.lumi-form-page__aside .lumi-toggle-row__title {
+  font-size: var(--lumi-fs-label);
+  font-weight: var(--lumi-font-weight-normal);
+}
+
+/* Same floor as the detail page: an editor keeps its side column beside an open Agent panel. */
+@container form-page (width < 680px) {
+  .lumi-form-page__publish {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Tabs lead the page and share their band with the form actions. */
+.lumi-form-page__tabs {
+  display: flex;
+  min-width: 0;
+  width: fit-content;
+  flex: 0 1 auto;
+  align-items: stretch;
+  padding: 0;
+  gap: var(--lumi-space-6);
+  overflow-x: auto;
+}
+
+.lumi-form-page__tab {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--lumi-tabbar-height);
+  padding: var(--lumi-space-2) 0;
+  border-bottom: 2px solid transparent;
+  color: var(--muted-foreground);
+  font-size: var(--lumi-fs-label);
+  /* Regular in every state: a bolder selection would widen it and shift its neighbours. */
+  font-weight: var(--lumi-font-weight-normal);
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.lumi-form-page__tab[data-active] {
+  border-color: var(--foreground);
+  color: var(--foreground);
+}
+
+.lumi-form-page__tab:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+
+.lumi-form-page__tab:not(:disabled):hover {
+  color: var(--foreground);
+}
+
+.lumi-form-page__tab:disabled {
+  opacity: 0.5;
+}
+
+.lumi-form-page__tab-dot {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: var(--lumi-radius-full);
+  background: var(--destructive);
+}
+
+/* Steps read as progress: filled behind you, outlined where you stand. */
+.lumi-form-page__steps {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: var(--lumi-space-4) var(--lumi-space-5);
+  border-bottom: 1px solid var(--border);
+  gap: var(--lumi-space-2);
+  list-style: none;
+}
+
+.lumi-form-page__step {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+}
+
+.lumi-form-page__step:last-child {
+  flex: none;
+}
+
+.lumi-form-page__step-dot {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border: 1px solid var(--border);
+  border-radius: var(--lumi-radius-full);
+  background: var(--background);
+  color: var(--muted-foreground);
+  font-size: var(--lumi-fs-caption);
+  font-weight: var(--lumi-font-weight-semibold);
+  place-items: center;
+}
+
+.lumi-form-page__step[data-state='done'] .lumi-form-page__step-dot {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.lumi-form-page__step[data-state='now'] .lumi-form-page__step-dot {
+  border-color: var(--foreground);
+  color: var(--foreground);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--foreground) 12%, transparent);
+}
+
+.lumi-form-page__step-text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.lumi-form-page__step-text b {
+  color: var(--muted-foreground);
+  font-size: var(--lumi-fs-label);
+  font-weight: var(--lumi-font-weight-normal);
+  white-space: nowrap;
+}
+
+.lumi-form-page__step:is([data-state='now'], [data-state='done']) .lumi-form-page__step-text b {
+  color: var(--foreground);
+}
+
+.lumi-form-page__step-text small {
+  color: var(--muted-foreground);
+  font-size: var(--lumi-fs-caption);
+  white-space: nowrap;
+}
+
+.lumi-form-page__step-line {
+  height: 1px;
+  min-width: 16px;
+  flex: 1;
+  background: var(--border);
+}
+
+.lumi-form-page__step-line[data-done] {
+  background: var(--primary);
+}
+
+.lumi-form-page__step-panel {
+  min-width: 0;
+}
+
+/* Step actions are the footer band of the form card above them, the same band
+   a settings section closes with. Content that is not a section card keeps a
+   bordered bar of its own. */
+.lumi-form-page__stepfoot {
+  display: flex;
+  min-width: 0;
+  min-height: calc(var(--lumi-control-md) + 2 * var(--lumi-space-3));
+  align-items: center;
+  padding: var(--lumi-space-3) var(--lumi-space-6);
+  margin-block-start: var(--lumi-space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--lumi-radius-panel);
+  background: color-mix(in oklab, var(--card) 70%, var(--muted));
+  gap: var(--lumi-space-3);
+}
+
+.lumi-form-page__surface .lumi-form-section:has(+ .lumi-form-page__stepfoot) {
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.lumi-form-page__surface .lumi-form-section + .lumi-form-page__stepfoot {
+  margin-block-start: 0;
+  border-block-start: 0;
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+}
+
+/* Ungrouped fields already sit on one card: the actions close it with a rule. */
+.lumi-form-page__body:not(:has(.lumi-form-section)) .lumi-form-page__stepfoot {
+  min-height: 0;
+  padding: var(--lumi-space-4) 0 0;
+  margin-block-start: var(--lumi-space-6);
+  border-width: 1px 0 0;
+  border-radius: 0;
+  background: none;
+}
+
+.lumi-form-page__stepcount {
+  min-width: 0;
+  color: var(--muted-foreground);
+  font-size: var(--lumi-fs-label);
+}
+
+.lumi-form-page__stepfoot-actions {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: flex-end;
+  margin-inline-start: auto;
+  gap: var(--lumi-space-2);
+}
+
+/* The labels share one cell sized to the widest, so a state change never moves the actions. */
+.lumi-form-page__feedback {
+  display: inline-grid;
+  align-items: center;
+  min-width: 0;
+  color: var(--muted-foreground);
+  font-size: var(--lumi-fs-label);
+}
+
+.lumi-form-page__feedback[data-save-state='dirty'],
+.lumi-form-page__feedback[data-save-state='saving'] {
+  color: var(--foreground);
+}
+
+.lumi-form-page__feedback > [data-state] {
+  grid-area: 1 / 1;
+  justify-self: end;
+  visibility: hidden;
+  white-space: nowrap;
+}
+
+.lumi-form-page__feedback[data-save-state='dirty'] > [data-state='dirty'],
+.lumi-form-page__feedback[data-save-state='saving'] > [data-state='saving'],
+.lumi-form-page__feedback[data-save-state='success'] > [data-state='success'] {
+  visibility: visible;
+}
+
+.lumi-form-page__dirty {
+  display: inline-flex;
+  align-items: center;
+  margin-inline-end: var(--lumi-space-1);
+  color: var(--lumi-text-warning);
+  gap: 6px;
+  font-size: var(--lumi-fs-meta);
+}
+
+.lumi-form-page__dirty::before {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--lumi-radius-full);
+  background: var(--lumi-warning);
+  content: '';
+}
+
+.lumi-form-section {
+  min-width: 0;
+  container: form-section / inline-size;
+}
+
+/* Sentence case and a clear size step make section headings easy to scan. */
+.lumi-form-section__title {
+  margin: 0;
+  color: var(--foreground);
+  font-size: var(--lumi-fs-section);
+  font-weight: var(--lumi-font-weight-semibold);
+  line-height: 1.4;
+}
+
+.lumi-form-section__description {
+  max-width: 60ch;
+  margin: 2px 0 0;
+  color: var(--lumi-fg-placeholder);
+  font-size: var(--lumi-fs-body);
+  line-height: 1.5;
+}
+
+.lumi-form-section + .lumi-form-section {
+  margin-block-start: var(--lumi-space-8);
+  padding-block-start: var(--lumi-space-8);
+  border-top: 1px dashed var(--border);
+}
+
+.lumi-form-section__fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--lumi-space-4);
+  margin-block-start: var(--lumi-space-5);
+  min-width: 0;
+}
+
+.lumi-form-section > .lumi-form-section__fields:first-child {
+  margin-block-start: 0;
+}
+
+/* A label-line action rides the trailing edge of the field's own label. */
+.lumi-form-row[data-action] {
+  position: relative;
+}
+
+.lumi-form-row__action {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 0;
+  display: flex;
+  min-height: 20px;
+  align-items: center;
+  color: var(--brand);
+  font-size: var(--lumi-fs-caption);
+  gap: var(--lumi-space-1);
+}
+
+.lumi-form-section__fields > [data-span='full'] {
+  grid-column: 1 / -1;
+}
+
+.lumi-form-section__fields > * {
+  min-width: 0;
+}
+
+@container form-section (width < 480px) {
+  .lumi-form-section__fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Toggle rows stack under one shared rule instead of the field grid's gaps. */
+.lumi-form-section__fields[data-variant='rows'] {
+  display: block;
+  margin-block-start: var(--lumi-space-2);
+}
+
+.lumi-form-section__fields[data-variant='rows'] > * {
+  padding-block: var(--lumi-space-3);
+  border-bottom: 1px solid var(--border);
+}
+
+.lumi-form-section__fields[data-variant='rows'] > *:last-child {
+  border-bottom: 0;
+  padding-block-end: 0;
+}
+
+/* Two ends, one line between rows: the sentence on the left, the answer on the
+   right. */
+.lumi-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lumi-space-4);
+}
+
+.lumi-toggle-row__copy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.lumi-toggle-row__title {
+  display: flex;
+  align-items: center;
+  font-size: var(--lumi-fs-body);
+  font-weight: var(--lumi-font-weight-medium);
+  gap: var(--lumi-space-2);
+}
+
+.lumi-toggle-row__icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: var(--muted-foreground);
+}
+
+.lumi-toggle-row__copy small {
+  color: var(--muted-foreground);
+  font-size: var(--lumi-fs-label);
+  line-height: var(--lumi-leading-body);
+}
+
+.lumi-toggle-row__copy .lumi-toggle-row__error {
+  color: var(--destructive);
+}
+
+/* Compact selects and short inputs answer at a fixed width, like a switch. */
+.lumi-toggle-row__control > :is([data-slot='lumi-input'], [data-slot='lumi-input-affix'], [data-slot='select-trigger'], button[role='combobox'], input) {
+  width: 160px;
+}
+
+/* Save feedback: warning dot while dirty, success check once saved. */
+.lumi-save-status {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  color: var(--muted-foreground);
+  gap: var(--lumi-space-1);
+}
+
+.lumi-save-status[data-state='dirty'] {
+  color: var(--lumi-text-warning);
+  gap: 6px;
+}
+
+.lumi-save-status[data-state='dirty']::before {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: var(--lumi-radius-full);
+  background: var(--lumi-warning);
+  content: '';
+}
+
+.lumi-save-status[data-state='success'] {
+  color: var(--lumi-text-success);
+}
+
+.lumi-settings-row__clean {
+  font-size: var(--lumi-fs-body);
+  color: var(--lumi-fg-placeholder);
+}
+
+.lumi-save-status[data-state='error'] {
+  color: var(--destructive);
+}
+
+.lumi-save-status__icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+.lumi-toggle-row__control {
+  flex: none;
+}
+
+/* Rows stacked straight into a card body keep the one line between rows: the
+   body's gap sits above it and an equal inset below. */
+[data-slot='card-content'] > .lumi-toggle-row + .lumi-toggle-row {
+  padding-block-start: var(--lumi-space-4);
+  border-block-start: 1px solid var(--border);
+}
+
+.lumi-detail-page {
+  container: detail-page / inline-size;
+}
+
+/* Summary, content and activity keep their own natural height. */
+.lumi-detail-page__layout {
+  display: grid;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--lumi-space-4);
+}
+
+.lumi-detail-page__layout[data-aside] {
+  grid-template-columns: minmax(0, 1fr) 320px;
+}
+
+.lumi-detail-page__main,
+.lumi-detail-page__aside {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--lumi-space-4);
+}
+
+.lumi-detail-page__panel {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--lumi-radius-panel);
+  background: var(--card);
+  background-clip: padding-box;
+}
+
+.lumi-detail-page__items {
+  display: flex;
+  flex-direction: column;
+}
+
+.lumi-detail-page__band {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  padding: var(--lumi-space-5) var(--lumi-space-5) var(--lumi-space-3);
+  gap: var(--lumi-space-2);
+}
+
+.lumi-detail-page__band h2 {
+  margin: 0;
+  color: var(--foreground);
+  font-size: var(--lumi-fs-title);
+  font-weight: var(--lumi-font-weight-semibold);
+  line-height: 1.4;
+}
+
+.lumi-detail-page__band p {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--lumi-fs-caption);
+}
+
+.lumi-detail-page__band[data-action] {
+  align-items: center;
+  padding-block: var(--lumi-space-3);
+  min-height: var(--lumi-band-height);
+}
+
+.lumi-detail-page__band-action {
+  display: flex;
+  align-items: center;
+  margin-inline-start: auto;
+  gap: var(--lumi-space-2);
+}
+
+.lumi-detail-page__block[data-flush] {
+  padding: 0;
+}
+
+/* A timeline block sits one step in from the panel edge, like the design's feed. */
+.lumi-detail-page__block > [data-slot="timeline"][data-marker="dot"] {
+  font-size: var(--lumi-fs-body);
+}
+
+.lumi-detail-page__block {
+  padding: 0 var(--lumi-space-5) var(--lumi-space-5);
+  overflow-wrap: anywhere;
+}
+
+.lumi-detail-page__block > :first-child { margin-block-start: 0; }
+.lumi-detail-page__block > :last-child { margin-block-end: 0; }
+
+/* Fields wrap without leaving a separator at the start of the next row. */
+.lumi-detail-page__fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+  margin: 0;
+  padding: var(--lumi-space-4) var(--lumi-space-5);
+  gap: var(--lumi-space-4);
+}
+
+.lumi-detail-page__fields > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.lumi-detail-page__fields dt {
+  color: var(--muted-foreground);
+  font-size: var(--lumi-fs-caption);
+}
+
+.lumi-detail-page__fields dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--lumi-fs-body);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--lumi-font-weight-semibold);
+}
+
+.lumi-detail-page__fields dd.lumi-detail-page__hint {
+  color: var(--muted-foreground);
+  font-size: var(--lumi-fs-caption);
+  font-weight: var(--lumi-font-weight-normal, 400);
+}
+
+/* Money hangs under the amount column, the way an invoice reads — not stretched
+   across the whole table with a thousand pixels of nothing in the middle. */
+.lumi-detail-page__summary {
+  display: flex;
+  width: min(300px, calc(100% - 2 * var(--lumi-space-4)));
+  flex-direction: column;
+  margin: 0 var(--lumi-space-4) 0 auto;
+  padding-block: 14px;
+  border-block-start: 1px solid var(--border);
+  gap: var(--lumi-space-2);
+}
+
+.lumi-detail-page__summary > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--muted-foreground);
+  font-size: var(--lumi-fs-label);
+  gap: var(--lumi-space-4);
+}
+
+.lumi-detail-page__summary > div[data-total] {
+  padding-block-start: var(--lumi-space-2);
+  border-block-start: 1px solid var(--border);
+  color: var(--foreground);
+  font-size: var(--lumi-fs-title);
+  font-weight: var(--lumi-font-weight-semibold);
+}
+
+.lumi-detail-page__summary dt,
+.lumi-detail-page__summary dd {
+  margin: 0;
+}
+
+.lumi-detail-page__summary dd {
+  font-variant-numeric: tabular-nums;
+}
+
+@container detail-page (width < 680px) {
+  .lumi-detail-page__layout[data-aside] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.lumi-settings-page {
+  container: settings-page / inline-size;
+}
+
+.lumi-settings-page__measure {
+  width: 100%;
+  min-width: 0;
+  margin-inline: auto;
+}
+
+.lumi-settings-page__top {
+  padding-block: var(--lumi-space-2) var(--lumi-space-5);
+}
+
+.lumi-settings-page__top > .lumi-page-header {
+  margin-block-end: 0;
+}
+
+.lumi-settings-page__tabs {
+  width: 100%;
+  min-width: 0;
+  gap: 0;
+}
+
+.lumi-settings-page__tabs > [data-slot='tabs-list'] {
+  width: 100%;
+  max-width: none;
+  height: var(--lumi-tabbar-height);
+  justify-content: flex-start;
+  margin-inline: auto;
+  padding: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  gap: var(--lumi-space-1);
+  overflow-x: auto;
+}
+
+.lumi-settings-page__tabs > [data-slot='tabs-list'] > [data-slot='tabs-trigger'] {
+  height: var(--lumi-tabbar-height);
+  flex: 0 0 auto;
+  padding: 0 10px;
+  font-size: calc((var(--lumi-fs-label) + var(--lumi-fs-body)) / 2);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted-foreground);
+}
+
+.lumi-settings-page__tabs > [data-slot='tabs-list'] > [data-slot='tabs-trigger']::after {
+  inset-inline: 0;
+  bottom: 0;
+  height: 2px;
+}
+
+.lumi-settings-page__tabs > [data-slot='tabs-list'] > [data-slot='tabs-trigger']:is([data-state='active'], [data-active]) {
+  background: transparent;
+  box-shadow: none;
+  color: var(--foreground);
+}
+
+.lumi-settings-page__tabs > [data-slot='tabs-list'] > [data-slot='tabs-trigger']:is([data-state='active'], [data-active])::after {
+  opacity: 1;
+}
+
+.lumi-settings-page__tabs > [data-slot='tabs-content'] {
+  min-width: 0;
+}
+
+/* With room for it, the sections are a quiet list down the left and the
+   active section's groups sit beside it as cards, set at a generous size:
+   roomy padding, a section-sized title, tall rows. A narrow page keeps the
+   tab bar above; LumiSettingsPage picks the orientation at 768px. */
+.lumi-settings-page__tabs[data-orientation='vertical'] {
+  --lumi-settings-pad: var(--lumi-space-6);
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 1fr);
+  align-items: start;
+  column-gap: var(--lumi-space-8, 2rem);
+}
+
+/* Wide, the page is one centred column, its header over the list and the groups. */
+.lumi-settings-page:has(> * > .lumi-settings-page__tabs[data-orientation='vertical'], > .lumi-settings-page__tabs[data-orientation='vertical']) {
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+}
+
+/* A zero-height probe measures the page width for the list/tab-bar switch. */
+.lumi-settings-page__probe {
+  height: 0;
+}
+
+.lumi-settings-page__tabs[data-orientation='vertical'] > [data-slot='tabs-list'] {
+  position: sticky;
+  top: var(--lumi-space-4);
+  height: auto;
+  justify-content: flex-start;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  overflow: visible;
+}
+
+.lumi-settings-page__tabs[data-orientation='vertical'] > [data-slot='tabs-list'] > [data-slot='tabs-trigger'] {
+  height: auto;
+  min-height: 2.5rem;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--lumi-space-3);
+  padding: var(--lumi-space-2) var(--lumi-space-3);
+  border-radius: var(--lumi-radius-md);
+  color: var(--muted-foreground);
+  font-size: var(--lumi-fs-body);
+}
+
+.lumi-settings-page__tabs[data-orientation='vertical'] > [data-slot='tabs-list'] > [data-slot='tabs-trigger']::after {
+  display: none;
+}
+
+/* A section with a description reads as two lines, its name then what it
+   holds, with the icon centred against both. */
+
+.lumi-settings-page__tabs[data-orientation='vertical'] [data-slot='tabs-trigger-text'] {
+  gap: 1px;
+}
+
+/* Names read as titles, descriptions as the quieter line under them. */
+.lumi-settings-page__tabs[data-orientation='vertical'] [data-slot='tabs-trigger-label'] {
+  color: var(--foreground);
+}
+
+/* On the chosen item's muted fill the quiet line steps up to stay above 4.5:1. */
+.lumi-settings-page__tabs[data-orientation='vertical'] [data-slot='tabs-trigger']:is([data-state='active'], [data-active]) [data-slot='tabs-trigger-description'] {
+  color: color-mix(in oklab, var(--muted-foreground) 75%, var(--foreground));
+}
+
+.lumi-settings-page__tabs[data-orientation='vertical'] [data-slot='tabs-trigger-description'] {
+  color: var(--lumi-fg-placeholder);
+  font-size: var(--lumi-fs-body);
+  font-weight: var(--lumi-font-weight-normal);
+  line-height: var(--lumi-leading-body);
+  white-space: normal;
+}
+
+.lumi-settings-page__tabs[data-orientation='vertical'] > [data-slot='tabs-list'] > [data-slot='tabs-trigger'] > [data-icon] {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  color: currentColor;
+}
+
+.lumi-settings-page__tabs[data-orientation='vertical'] > [data-slot='tabs-list'] > [data-slot='tabs-trigger']:hover {
+  background: color-mix(in oklab, var(--muted) 60%, transparent);
+  color: var(--foreground);
+}
+
+/* The chosen section is a neutral fill and full-strength text, not a coloured block. */
+.lumi-settings-page__tabs[data-orientation='vertical'] > [data-slot='tabs-list'] > [data-slot='tabs-trigger']:is([data-state='active'], [data-active]) {
+  background: var(--muted);
+  box-shadow: none;
+  color: var(--foreground);
+  font-weight: var(--lumi-font-weight-normal);
+}
+
+.lumi-settings-page__tabs[data-orientation='vertical'] .lumi-settings-page__panel[data-layout='rows'] {
+  gap: var(--lumi-space-6);
+}
+
+.lumi-settings-page__tabs[data-orientation='vertical'] .lumi-settings-page__workspace[data-layout='content'] {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+/* Each group is a Card: the card's ring, header, padding and footer band
+   (packages/ui card.tsx), with a hairline between its settings. */
+.lumi-settings-page__tabs[data-orientation='vertical'] .lumi-settings-row {
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--lumi-radius-panel);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent);
+}
+
+.lumi-settings-page__tabs[data-orientation='vertical'] .lumi-settings-row__inner {
+  padding: 0;
+}
+
+/* The group's title leads its card at section size. */
+.lumi-settings-page__tabs[data-orientation='vertical'] .lumi-settings-row__copy {
+  display: grid;
+  min-height: 3.5rem;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: 'label status' 'desc status';
+  align-items: center;
+  column-gap: var(--lumi-space-4);
+  margin-block-end: 0;
+  padding: var(--lumi-space-5) var(--lumi-settings-pad) var(--lumi-space-2);
+}
+
+/* The heading is the card's header band, ruled off from the settings below. */
+.lumi-settings-page__tabs[data-orientation='vertical'] .lumi-settings-row__copy {
+  margin-inline: 0;
+  padding-block-end: var(--lumi-space-4);
+  border-bottom: 1px solid var(--border);
+}
+
+.lumi-settings-page__tabs[data-orientation='vertical'] .lumi-settings-row__copy:has(> .lumi-settings-row__icon) {
+  grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+  grid-template-areas: 'icon label status' 'icon desc status';
+  column-gap: var(--lumi-space-3);
+}
+
+.lumi-settings-page__tabs[data-orientation='vertical'] .lumi-settings-row__label {
+  color: var(--foreground);
+  font-size: var(--lumi-fs-section);
+  font-weight: var(--lumi-font-weight-semibold, 600);
+}
+
+.lumi-settings-page__tabs[data-orientation='vertical'] .lumi-settings-row__control {
+  padding-inline: var(--lumi-settings-pad);
+}
+
+.lumi-settings-page__tabs[data-orientation='vertical'] .lumi-settings-row__description {
+  margin-block-start: 0;
+  color: var(--lumi-fg-placeholder);
+  font-size: var(--lumi-fs-body);
+}
+
+.lumi-settings-page__tabs[data-orientation='vertical'] .lumi-settings-form .lumi-settings-row__control [data-slot='field-label'] {
+  font-weight: var(--lumi-font-weight-normal, 400);
+}
+
+.lumi-settings-page__tabs[data-orientation='vertical'] .lumi-settings-form .lumi-settings-row__control > [data-slot='field'],
+.lumi-settings-page__tabs[data-orientation='vertical'] .lumi-settings-form .lumi-settings-row__control > [data-slot='field']:is(:first-child, :last-child) {
+  min-height: 4.5rem;
+  padding: var(--lumi-space-5) 0;
+}
+
+.lumi-settings-page__tabs[data-orientation='vertical'] .lumi-settings-form .lumi-settings-row__control > [data-slot='field']:last-child {
+  padding-block-end: var(--lumi-settings-pad);
+}
+
+.lumi-settings-page__tabs[data-orientation='vertical'] .lumi-settings-form .lumi-settings-row__control [data-slot='field-label'] {
+  color: var(--foreground);
+  font-size: var(--lumi-fs-body);
+}
+
+.lumi-settings-page__tabs[data-orientation='vertical'] .lumi-settings-form .lumi-settings-row__control [data-slot='field-description'] {
+  color: var(--lumi-fg-placeholder);
+  font-size: var(--lumi-fs-body);
+}
+
+/* Controls are one step taller than in a dense form. */
+.lumi-settings-page__tabs[data-orientation='vertical'] .lumi-settings-form .lumi-settings-row__control :is([data-slot='input'], [data-slot='select-trigger'], [data-slot='lumi-input-affix']) {
+  min-height: var(--lumi-control-lg);
+}
+
+/* A logo or avatar is a small tile at the start of the control column, its
+   hint after it. */
+.lumi-settings-form [data-slot='upload-image'] {
+  --upload-tile: 3rem;
+}
+
+.lumi-settings-form [data-slot='upload'][data-variant='image'] [data-slot='upload-image-row'] {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--lumi-space-3);
+}
+
+.lumi-settings-form [data-slot='upload'][data-variant='image'] [data-slot='upload-hint'] {
+  color: var(--lumi-fg-placeholder);
+  font-size: var(--lumi-fs-body);
+}
+
+.lumi-settings-form [data-slot='upload-image-empty'] span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Reset the narrow layout's bands; the card footer below draws its own. */
+.lumi-settings-page__tabs[data-orientation='vertical'] .lumi-settings-row__actions,
+.lumi-settings-page__tabs[data-orientation='vertical'] .lumi-settings-page__footer-actions {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+/* Save and discard sit in the card footer's band. It keeps the shared
+   footer height, so the band does not jump when Discard and Save appear. */
+.lumi-settings-page__tabs[data-orientation='vertical'] .lumi-settings-row__actions {
+  padding: var(--lumi-space-3) var(--lumi-settings-pad);
+  border-top: 1px solid var(--border);
+}
+
+.lumi-settings-page__tabs[data-orientation='vertical'] > .lumi-settings-page__workspace,
+.lumi-settings-page__tabs[data-orientation='vertical'] > [data-slot='tabs-content'] > .lumi-settings-page__workspace {
+  margin-block-start: 0;
+}
+
+.lumi-settings-page__workspace {
+  min-width: 0;
+  margin-block-start: var(--lumi-space-6);
+}
+
+.lumi-settings-page__workspace[data-layout='content'],
+.lumi-settings-row {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--lumi-radius-panel);
+  /* Groups share the table header's fill, one step off the page. */
+  background: var(--lumi-surface-subtle);
+}
+
+.lumi-settings-page__section-header-inner {
+  padding: var(--lumi-space-6) var(--lumi-space-6) 0;
+}
+
+.lumi-settings-page__workspace[data-layout='rows'] > .lumi-settings-page__section-header {
+  margin-block-end: var(--lumi-space-5);
+}
+
+.lumi-settings-page__workspace[data-layout='rows'] .lumi-settings-page__section-header-inner {
+  padding: 0;
+}
+
+.lumi-settings-page__section-copy,
+.lumi-settings-row__copy,
+.lumi-settings-row__control {
+  min-width: 0;
+}
+
+.lumi-settings-page__section-copy h2,
+.lumi-settings-row__label {
+  margin: 0;
+  color: var(--foreground);
+  font-size: var(--lumi-fs-section);
+  font-weight: var(--lumi-font-weight-semibold);
+  line-height: var(--lumi-leading-body);
+}
+
+.lumi-settings-page__section-copy p,
+.lumi-settings-row__description {
+  max-width: 68ch;
+  margin: 2px 0 0;
+  line-height: var(--lumi-leading-body);
+}
+
+.lumi-settings-page__section-copy p {
+  color: var(--muted-foreground);
+  font-size: var(--lumi-fs-label);
+}
+
+.lumi-settings-page__panel {
+  width: 100%;
+  min-width: 0;
+}
+
+.lumi-settings-page__panel[data-layout='rows'] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lumi-space-5);
+}
+
+.lumi-settings-page__content,
+.lumi-settings-row__inner {
+  padding: var(--lumi-space-5) var(--lumi-space-6) var(--lumi-space-6);
+}
+
+/* A group made of setting rows ends on its last hairline, not a field gap. */
+.lumi-settings-row__inner:has(> .lumi-settings-row__control > .lumi-toggle-row:last-child) {
+  padding-block-end: var(--lumi-space-2);
+}
+
+.lumi-settings-page__content > * {
+  max-width: 65ch;
+}
+
+.lumi-settings-row__copy {
+  margin-block-end: var(--lumi-space-5);
+}
+
+/* A card's heading is ruled off edge to edge from its settings. */
+:where(.lumi-settings-row > .lumi-settings-row__inner) > .lumi-settings-row__copy {
+  margin-inline: calc(-1 * var(--lumi-space-6));
+  padding: 0 var(--lumi-space-6) var(--lumi-space-4);
+  border-bottom: 1px solid var(--border);
+}
+
+.lumi-settings-row__copy:has(+ .lumi-settings-row__control > .lumi-toggle-row:first-child) {
+  margin-block-end: var(--lumi-space-1);
+}
+
+/* Save feedback sits on the title line in a fixed column, so the heading keeps
+   its width whether the card is idle, saving, saved or failed. */
+.lumi-settings-row__copy:has(> .lumi-settings-row__status) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 9rem;
+  grid-template-areas: 'label status' 'desc desc';
+  column-gap: var(--lumi-space-4);
+}
+
+/* An icon tile leads the heading and spans its title and description. */
+.lumi-settings-row__copy:has(> .lumi-settings-row__icon) {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+  grid-template-areas: 'icon label status' 'icon desc status';
+  align-items: center;
+  column-gap: var(--lumi-space-3);
+}
+
+/* Without a description the title takes both rows, centred on the icon tile. */
+.lumi-settings-row__copy:has(> .lumi-settings-row__icon):not(:has(> .lumi-settings-row__description)),
+.lumi-settings-page__tabs[data-orientation='vertical'] .lumi-settings-row__copy:has(> .lumi-settings-row__icon):not(:has(> .lumi-settings-row__description)) {
+  grid-template-areas: 'icon label status';
+}
+
+.lumi-settings-row__copy > .lumi-settings-row__label {
+  grid-area: label;
+}
+
+.lumi-settings-row__copy > .lumi-settings-row__description {
+  grid-area: desc;
+}
+
+.lumi-settings-row__copy > .lumi-settings-row__status {
+  grid-area: status;
+}
+
+.lumi-settings-row__icon {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  grid-area: icon;
+  place-items: center;
+  border-radius: var(--lumi-radius-md);
+  /* A brand tint marks the group's icon without a solid block. */
+  background: color-mix(in oklab, var(--brand) 14%, transparent);
+  color: var(--brand);
+}
+
+.lumi-settings-row__icon > svg {
+  width: 18px;
+  height: 18px;
+}
+
+.lumi-settings-row__status {
+  display: flex;
+  min-width: 0;
+  min-height: calc(var(--lumi-fs-section) * var(--lumi-leading-body));
+  align-items: center;
+  justify-content: flex-end;
+  font-size: var(--lumi-fs-label);
+  line-height: var(--lumi-leading-body);
+  white-space: nowrap;
+}
+
+.lumi-settings-row__save[data-state='success'] {
+  animation: lumi-settings-saved 2s ease-in forwards;
+}
+
+.lumi-settings-row__retry {
+  margin-inline-start: var(--lumi-space-2);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--primary);
+  cursor: pointer;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.lumi-settings-row__retry:focus-visible {
+  border-radius: var(--lumi-radius-sm);
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+@keyframes lumi-settings-saved {
+  0%, 70% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lumi-settings-row__save[data-state='success'] {
+    animation: none;
+  }
+}
+
+/* A touch-sized Retry overhangs the title line instead of making it taller. */
+@media (width < 768px), (pointer: coarse) {
+  .lumi-settings-row__retry {
+    margin-block: calc((var(--lumi-control-touch) - 1lh) / -2);
+  }
+}
+
+.lumi-settings-row__control {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--lumi-space-5) var(--lumi-space-6);
+}
+
+.lumi-settings-row__control[data-columns='2'] {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(240px, calc((100% - var(--lumi-space-6)) / 2))), 1fr));
+}
+
+.lumi-settings-row__control > * {
+  min-width: 0;
+}
+
+.lumi-settings-row__label > span {
+  color: var(--primary);
+}
+
+.lumi-settings-form > fieldset > [data-slot='field-group'] {
+  gap: var(--lumi-space-5);
+}
+
+.lumi-settings-form__full {
+  grid-column: 1 / -1;
+}
+
+/* Form pages set a field's help at body size like settings, so a label and
+   its help differ by colour and weight, not by size. */
+.lumi-form-page [data-slot='field-description'] {
+  font-size: var(--lumi-fs-body);
+}
+
+/* In every layout a setting's name and help share one size; colour and weight
+   carry the hierarchy. */
+.lumi-settings-form .lumi-settings-row__control [data-slot='field-label'] {
+  color: var(--foreground);
+  font-size: var(--lumi-fs-body);
+  font-weight: var(--lumi-font-weight-normal, 400);
+}
+
+.lumi-settings-form .lumi-settings-row__control [data-slot='field-description'],
+.lumi-settings-row__description {
+  color: var(--lumi-fg-placeholder);
+  font-size: var(--lumi-fs-body);
+}
+
+/* A setting is a row: its label and help on the left, the control on the
+   right, one hairline between rows. A large editor (upload, image grid, code,
+   rich text, a repeater list or a table; a textarea stays a row) keeps its
+   label above it and takes the full width, as does a field marked
+   `lumi-settings-form__full`. Narrow cards stack every field. */
+.lumi-settings-form .lumi-settings-row__control:has(> [data-slot='field']) {
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 0;
+}
+
+.lumi-settings-form .lumi-settings-row__control > [data-slot='field'] {
+  padding-block: var(--lumi-space-4);
+}
+
+.lumi-settings-form .lumi-settings-row__control > [data-slot='field']:first-child {
+  padding-block-start: 0;
+}
+
+.lumi-settings-form .lumi-settings-row__control > [data-slot='field']:last-child {
+  padding-block-end: 0;
+}
+
+.lumi-settings-form .lumi-settings-row__control > [data-slot='field'] + [data-slot='field'] {
+  border-top: 1px solid var(--border);
+}
+
+@container settings-page (width >= 640px) {
+  /* A setting's label takes the row's start and its control one fixed width
+     against the end, so every row lines up at both edges; label and control
+     sit centred against each other. */
+  .lumi-settings-form [data-slot='field'][data-orientation='vertical']:not(.lumi-settings-form__full, :has([contenteditable='true'], [data-slot='upload']:not([data-variant='image']), [data-slot='image-grid'], [data-slot='code-editor'], [data-slot='repeater'], [data-slot='table'])) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(14rem, 24rem);
+    /* The outer rows take any extra height, so label and help stay centred. */
+    grid-template-rows: 1fr auto auto 1fr;
+    column-gap: var(--lumi-space-8, 2rem);
+    row-gap: 0;
+    align-items: start;
+  }
+
+  .lumi-settings-form [data-slot='field'][data-orientation='vertical']:not(.lumi-settings-form__full, :has([contenteditable='true'], [data-slot='upload']:not([data-variant='image']), [data-slot='image-grid'], [data-slot='code-editor'], [data-slot='repeater'], [data-slot='table'])) > * {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    align-self: center;
+    min-width: 0;
+  }
+
+  /* A switch or checkbox keeps its own size at the row's end. */
+  .lumi-settings-form [data-slot='field'][data-orientation='vertical']:not(.lumi-settings-form__full, :has([contenteditable='true'], [data-slot='upload']:not([data-variant='image']), [data-slot='image-grid'], [data-slot='code-editor'], [data-slot='repeater'], [data-slot='table'])) > :is([data-slot='switch'], [data-slot='checkbox']) {
+    justify-self: end;
+  }
+
+  /* Label and help read as one group. */
+  .lumi-settings-form [data-slot='field'][data-orientation='vertical']:not(.lumi-settings-form__full, :has([contenteditable='true'], [data-slot='upload']:not([data-variant='image']), [data-slot='image-grid'], [data-slot='code-editor'], [data-slot='repeater'], [data-slot='table'])) > [data-slot='field-label'] {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .lumi-settings-form [data-slot='field'][data-orientation='vertical']:not(.lumi-settings-form__full, :has([contenteditable='true'], [data-slot='upload']:not([data-variant='image']), [data-slot='image-grid'], [data-slot='code-editor'], [data-slot='repeater'], [data-slot='table'])) > [data-slot='field-description'] {
+    grid-column: 1;
+    grid-row: 3;
+    margin-block-start: var(--lumi-space-1);
+  }
+
+  .lumi-settings-form [data-slot='field'][data-orientation='vertical']:not(.lumi-settings-form__full, :has([contenteditable='true'], [data-slot='upload']:not([data-variant='image']), [data-slot='image-grid'], [data-slot='code-editor'], [data-slot='repeater'], [data-slot='table'])) > [data-slot='field-error'] {
+    grid-column: 2;
+    grid-row: 5;
+    margin-block-start: var(--lumi-space-2);
+  }
+
+}
+
+/* Setting rows: icon + title + one muted line on the left, the control on the
+   right, one hairline between rows instead of the field grid's gaps. */
+.lumi-settings-row__control:has(> .lumi-toggle-row) {
+  row-gap: 0;
+}
+
+.lumi-settings-row__control > .lumi-toggle-row {
+  padding-block: calc(var(--lumi-space-3) + 2px);
+}
+
+.lumi-settings-row__control > * + .lumi-toggle-row {
+  border-top: 1px solid var(--border);
+}
+
+.lumi-settings-row__control > :not(.lumi-toggle-row) + .lumi-toggle-row {
+  margin-block-start: var(--lumi-space-5);
+}
+
+.lumi-settings-row__actions,
+.lumi-settings-page__footer-actions {
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 var(--lumi-radius-panel) var(--lumi-radius-panel);
+  background: color-mix(in oklab, var(--card) 70%, var(--muted));
+}
+
+/* A group's footer shares the group's fill; the rule above it is the divide. */
+.lumi-settings-row > .lumi-settings-row__actions {
+  background: transparent;
+}
+
+/* One md control plus the band's padding, whatever the save state shows, so a
+   footer keeps its height as a group turns dirty, saves or fails. */
+.lumi-settings-row__actions,
+.lumi-settings-page__footer-actions-inner {
+  display: flex;
+  min-width: 0;
+  min-height: calc(var(--lumi-control-md) + 2 * var(--lumi-space-3));
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  padding: var(--lumi-space-3) var(--lumi-space-6);
+  gap: var(--lumi-space-2);
+}
+
+.lumi-settings-row__actions > [role='status'],
+.lumi-settings-page__footer-actions-inner > [role='status'] {
+  flex: 1 1 200px;
+  margin-inline-end: auto;
+  font-size: var(--lumi-fs-label);
+  overflow-wrap: anywhere;
+}
+
+.lumi-settings-row__actions > [role='status']:empty,
+.lumi-settings-page__footer-actions-inner > [role='status']:empty {
+  display: none;
+}
+
+/* Record list: compact rows for feeds, drawers and dashboard side panels. */
+.lumi-record-list {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--lumi-space-1);
+}
+
+.lumi-record-list + .lumi-record-list {
+  margin-top: var(--lumi-space-3);
+}
+
+.lumi-record-list__title {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--lumi-fs-caption);
+  font-weight: var(--lumi-font-weight-semibold);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.lumi-record-list__rows {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  flex-direction: column;
+  list-style: none;
+}
+
+.lumi-record-list__rows > li + li {
+  border-top: 1px solid var(--border);
+}
+
+.lumi-record-list__row {
+  display: grid;
+  width: 100%;
+  padding: var(--lumi-space-3) 0;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas: "name status value" "description meta meta";
+  align-items: center;
+  gap: var(--lumi-space-1) var(--lumi-space-2);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+button.lumi-record-list__row {
+  cursor: pointer;
+  border-radius: var(--lumi-radius-control);
+}
+
+button.lumi-record-list__row:hover {
+  background: var(--muted);
+}
+
+button.lumi-record-list__row:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+
+.lumi-record-list__name {
+  grid-area: name;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--lumi-fs-body);
+  font-weight: var(--lumi-font-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lumi-record-list__row > [data-slot='badge'] {
+  grid-area: status;
+  flex: none;
+}
+
+/* Without a figure the status takes the trailing column, so it ends on the
+   same edge as the figures in the rows around it rather than a gap short. */
+.lumi-record-list__row:not(:has(> .lumi-record-list__value)) > [data-slot='badge'] {
+  grid-area: value;
+}
+
+.lumi-record-list__value {
+  grid-area: value;
+  font-size: var(--lumi-fs-body);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--lumi-font-weight-medium);
+  white-space: nowrap;
+}
+
+.lumi-record-list__description {
+  grid-area: description;
+  min-width: 0;
+  color: var(--muted-foreground);
+  font-size: var(--lumi-fs-meta);
+  overflow-wrap: anywhere;
+}
+
+.lumi-record-list__meta {
+  grid-area: meta;
+  justify-self: end;
+  color: var(--muted-foreground);
+  font-size: var(--lumi-fs-meta);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.lumi-record-list__row:has(> .lumi-record-list__progress) {
+  grid-template-areas: "name status value" "progress progress progress" "description meta meta";
+}
+
+.lumi-record-list__progress {
+  grid-area: progress;
+  margin-block: var(--lumi-space-1);
+}
+
+.lumi-record-list__rows > li[data-check] {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--lumi-space-3);
+}
+
+.lumi-record-list__rows > li[data-check] > [data-slot='checkbox'] {
+  flex: none;
+  margin-top: calc(var(--lumi-space-3) + 3px);
+}
+
+/* A list that is a card's whole body runs edge to edge: every row, the first
+   included, carries a full-width rule under the header, and the rows take the
+   card's inset instead of the body's. */
+[data-slot='card-content'] > .lumi-record-list:only-child {
+  margin: 0 calc(-1 * var(--card-spacing)) calc(-1 * var(--card-spacing));
+}
+
+[data-slot='card-content'] > .lumi-record-list:only-child .lumi-record-list__rows > li {
+  padding-inline: var(--card-spacing);
+  border-top: 1px solid var(--border);
+}
+
+[data-slot='card-content'] > .lumi-record-list:only-child button.lumi-record-list__row {
+  border-radius: 0;
+}
+
+/* A flush card has already dropped its body inset; the list stays put and
+   only its rows and title take the card inset. */
+.lumi-dashboard-card[data-flush] [data-slot='card-content'] > .lumi-record-list:only-child {
+  margin: 0;
+}
+
+/* The list's own title keeps the card inset its rows take. */
+[data-slot='card-content'] > .lumi-record-list:only-child > .lumi-record-list__title {
+  padding-inline: var(--card-spacing);
+}
+
+.lumi-record-list__rows > li[data-check] > .lumi-record-list__row {
+  flex: 1;
+}
+
+.lumi-record-list__rows > li[data-done] .lumi-record-list__name {
+  color: var(--muted-foreground);
+  text-decoration: line-through;
+}
+
+.lumi-record-list__note {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--lumi-fs-caption);
+}
+
+/* One text in several languages: the interface language in place, the rest
+   in a panel behind a button that counts the filled ones. */
+.lumi-localized-input {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: var(--lumi-space-2);
+}
+
+.lumi-localized-input__main {
+  flex: 1;
+  min-width: 0;
+}
+
+.lumi-localized-input > [data-slot="button"] {
+  flex: none;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.lumi-localized-input__title {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--lumi-fs-meta);
+  font-weight: var(--lumi-font-weight-normal);
+}
+
+.lumi-localized-input__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lumi-space-3);
+}
+
+.lumi-localized-input__row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lumi-space-1);
+  font-size: var(--lumi-fs-label);
+}
+
+/* Panel heads: title, one muted description line, actions on the right. */
+.lumi-panel-header {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lumi-space-3) var(--lumi-space-4);
+  min-width: 0;
+  padding: var(--lumi-space-4) var(--lumi-space-5);
+  border-bottom: 1px solid var(--border);
+}
+
+.lumi-panel-header__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--lumi-radius-control);
+  background: var(--muted);
+  color: var(--foreground);
+}
+
+.lumi-panel-header__icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.lumi-panel-header__copy {
+  display: flex;
+  flex: 1 1 220px;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.lumi-panel-header__title {
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--lumi-fs-title);
+  font-weight: var(--lumi-font-weight-semibold);
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lumi-panel-header__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--lumi-space-2);
+  min-width: 0;
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--lumi-fs-label);
+  line-height: 1.5;
+}
+
+.lumi-panel-header__part {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lumi-panel-header__sep {
+  opacity: 0.6;
+}
+
+.lumi-panel-header__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.lumi-panel-header__status::before {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--lumi-radius-full);
+  background: var(--muted-foreground);
+  content: '';
+}
+
+.lumi-panel-header__status[data-tone='success']::before { background: var(--lumi-success); }
+.lumi-panel-header__status[data-tone='warning']::before { background: var(--lumi-warning); }
+.lumi-panel-header__status[data-tone='danger']::before { background: var(--lumi-danger); }
+.lumi-panel-header__status[data-tone='info']::before { background: var(--lumi-info); }
+.lumi-panel-header__status[data-tone='warning'] { color: var(--lumi-text-warning); }
+.lumi-panel-header__status[data-tone='danger'] { color: var(--lumi-text-danger); }
+
+.lumi-panel-header__description {
+  margin: 2px 0 0;
+  color: var(--muted-foreground);
+  font-size: var(--lumi-fs-label);
+  line-height: 1.5;
+}
+
+.lumi-panel-header__actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--lumi-space-1);
+  margin-left: auto;
+}
+
+/* An empty state that stands in for a panel's content sits in the middle of
+   the panel's height, not at its top. Auto margins centre it in a column that
+   has room to spare and do nothing anywhere else. */
+.lumi-admin-page [data-slot="empty"][data-surface="plain"] {
+  margin-block: auto;
+}
+
+/*
+ * A table list is as tall as the workspace at most: a short page of rows keeps
+ * its own height, a long one stops at the bottom of the workspace and its rows
+ * scroll inside the card, so the header, filters, column titles and pager stay
+ * in view. A list with a side panel, and narrow or very short screens, keep
+ * page scrolling.
+ */
+@media (width >= 900px) and (height >= 600px) {
+  .lumi-admin-page:has(> .lumi-list-page > .lumi-list-page__surface[data-layout='table']) {
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+  }
+
+  .lumi-list-page:has(> .lumi-list-page__surface[data-layout='table']) {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    flex-direction: column;
+  }
+
+  .lumi-list-page:has(> .lumi-list-page__surface[data-layout='table']) > * {
+    flex: none;
+  }
+
+  .lumi-list-page > .lumi-list-page__surface[data-layout='table'] {
+    display: flex;
+    flex: 0 1 auto;
+    min-height: 0;
+    flex-direction: column;
+  }
+
+  .lumi-list-page > .lumi-list-page__surface[data-layout='table'] .lumi-data-grid {
+    display: flex;
+    flex: 0 1 auto;
+    min-height: 0;
+    flex-direction: column;
+  }
+
+  .lumi-list-page > .lumi-list-page__surface[data-layout='table'] .lumi-data-grid__scroll {
+    flex: 0 1 auto;
+    min-height: 0;
+  }
+
+  .lumi-list-page > .lumi-list-page__surface[data-layout='table'] .lumi-data-grid__pagination {
+    flex: none;
+  }
+
+  .lumi-list-page > .lumi-list-page__surface[data-layout='table'] thead th {
+    position: sticky;
+    z-index: 2;
+    top: 0;
+  }
+
+  /* The pinned actions heading stays above both the rows and the other headings. */
+  .lumi-list-page > .lumi-list-page__surface[data-layout='table'] thead th[data-kind='actions'] {
+    z-index: 3;
+  }
+}
+
+/* The search box in the filter row gives way before anything wraps: it starts
+   from a compact width and grows back to its full width when there is room. */
+.lumi-list-page__toolbar [data-slot="filters-toolbar"] > [data-widget="search"] {
+  flex: 1 1 10rem;
+  width: auto;
+  max-width: 16.25rem;
+}
+
+/* Notices: the header bell, its panel and the notices page share one row. */
+.lumi-notice-bell__count {
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-end: 2px;
+  display: grid;
+  place-items: center;
+  min-width: 16px;
+  height: 16px;
+  padding-inline: 4px;
+  border-radius: var(--lumi-radius-full);
+  background: var(--destructive);
+  color: var(--destructive-foreground);
+  font-size: var(--lumi-fs-caption);
+  font-weight: var(--lumi-font-weight-semibold);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.lumi-notice-bell__list { margin-inline: calc(var(--lumi-space-2) * -1); }
+.lumi-notice-bell__list ul, .lumi-notices-page__list ul { margin: 0; padding: 0; list-style: none; }
+.lumi-notice-bell__foot {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lumi-space-3);
+  padding-block-start: var(--lumi-space-2);
+  border-block-start: 1px solid var(--border);
+}
+.lumi-notice-bell__desktop {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--lumi-space-2);
+  color: var(--muted-foreground);
+  font-size: var(--lumi-fs-label);
+  cursor: pointer;
+}
+.lumi-notice-bell__links { display: inline-flex; gap: var(--lumi-space-1); }
+.lumi-notice {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--lumi-space-2);
+  border-radius: var(--lumi-radius-control);
+}
+.lumi-notice:hover { background: var(--lumi-hover-bg, var(--muted)); }
+.lumi-notice__main {
+  display: flex;
+  flex: 1;
+  align-items: flex-start;
+  gap: var(--lumi-space-3);
+  min-width: 0;
+  padding: var(--lumi-space-2) var(--lumi-space-2);
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.lumi-notice__icon {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--lumi-radius-control);
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+.lumi-notice__icon svg { width: 16px; height: 16px; }
+.lumi-notice[data-kind="action"] .lumi-notice__icon { color: var(--lumi-text-info, var(--primary)); }
+.lumi-notice[data-kind="warning"] .lumi-notice__icon { color: var(--lumi-text-warning); }
+.lumi-notice[data-kind="success"] .lumi-notice__icon { color: var(--lumi-text-success); }
+.lumi-notice__copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.lumi-notice__title { color: var(--muted-foreground); font-size: var(--lumi-fs-body); line-height: 1.4; }
+.lumi-notice[data-unread] .lumi-notice__title { color: var(--foreground); font-weight: var(--lumi-font-weight-semibold); }
+/* An unread notice carries a dot on its icon's corner, inside the row. */
+.lumi-notice[data-unread] .lumi-notice__icon::after {
+  content: "";
+  position: absolute;
+  inset-block-start: -2px;
+  inset-inline-end: -2px;
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--popover, var(--card));
+  border-radius: var(--lumi-radius-full);
+  background: var(--primary);
+}
+.lumi-notice__body {
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font-size: var(--lumi-fs-label);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lumi-notice__time { color: var(--muted-foreground); font-size: var(--lumi-fs-caption); }
+.lumi-notice__actions { display: inline-flex; flex: none; gap: var(--lumi-space-1); padding: var(--lumi-space-2); opacity: 0; transition: opacity .15s; }
+.lumi-notice:hover .lumi-notice__actions, .lumi-notice:focus-within .lumi-notice__actions { opacity: 1; }
+.lumi-notices-page__list {
+  display: flex;
+  flex-direction: column;
+  padding: var(--lumi-space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--lumi-radius-panel);
+  background: var(--card);
+}
+.lumi-notices-page__list .lumi-notice + .lumi-notice { margin-block-start: 1px; }
+.lumi-notices-page__pager { padding: var(--lumi-space-3) var(--lumi-space-2) var(--lumi-space-1); border-block-start: 1px solid var(--border); margin-block-start: var(--lumi-space-2); }

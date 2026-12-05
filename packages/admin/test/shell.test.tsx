@@ -1853,10 +1853,16 @@ describe('lumi Admin Shell M2', () => {
     const root = process.cwd().endsWith('/packages/admin')
       ? resolve(process.cwd(), '../..')
       : process.cwd()
-    const packageCss = readFileSync(
-      resolve(root, 'packages/admin/src/style.css'),
-      'utf8',
-    )
+    const readLocalCss = (filePath: string, seen = new Set<string>()): string => {
+      const abs = resolve(filePath)
+      if (seen.has(abs))
+        return ''
+      seen.add(abs)
+      const content = readFileSync(abs, 'utf8')
+      const dir = resolve(abs, '..')
+      return content.replace(/@import\s+["'](\.[^"']+)["'];?/g, (_match, rel: string) => readLocalCss(resolve(dir, rel), seen))
+    }
+    const packageCss = readLocalCss(resolve(root, 'packages/admin/src/style.css'))
     expect(packageCss).toContain('.lumi-shell-column')
     expect(packageCss).toContain('.lumi-shell-panel')
     expect(packageCss).toContain('.lumi-shell-mobile-trigger')

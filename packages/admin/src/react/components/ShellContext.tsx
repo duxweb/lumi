@@ -881,9 +881,14 @@ export function useShell(): ShellContextValue {
     () => ({
       ...chrome.facade,
       navigation: {
-        ...chrome.facade.navigation,
         query: search.query,
+        collapsed: chrome.facade.navigation.collapsed,
+        mobileOpen: chrome.facade.navigation.mobileOpen,
         setQuery: search.setQuery,
+        toggleCollapsed: chrome.facade.navigation.toggleCollapsed,
+        openMobile: chrome.facade.navigation.openMobile,
+        closeMobile: chrome.facade.navigation.closeMobile,
+        navigate: chrome.facade.navigation.navigate,
       },
     }),
     [chrome.facade, search.query, search.setQuery],

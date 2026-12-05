@@ -628,16 +628,16 @@ describe('shadcn renderer adapter', () => {
       />,
     )
     const cells = container.querySelectorAll<HTMLTableCellElement>('tbody td')
-    expect(container.querySelector('[data-slot="table-currency"]')?.textContent).toBe(new Intl.NumberFormat(undefined, { style: 'currency', currency: 'EUR' }).format(1234.5))
+    expect(container.querySelector('[data-slot="table-currency"]')?.textContent).toBe(new Intl.NumberFormat('en-US', { style: 'currency', currency: 'EUR' }).format(1234.5))
     expect(cells[0].style.textAlign).toBe('right')
     expect(container.querySelector<HTMLTableCellElement>('thead th')?.style.textAlign).toBe('right')
     expect(container.querySelector('time')?.getAttribute('datetime')).toBe('2026-08-10T09:30:00.000Z')
     // A table stamp is scanned down the column, so it drops the year and the
     // meridiem and keeps the full value in the title.
-    const stampParts = new Intl.DateTimeFormat(undefined, { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date('2026-08-10T09:30:00.000Z'))
+    const stampParts = new Intl.DateTimeFormat('en-US', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date('2026-08-10T09:30:00.000Z'))
     const stampPart = (type: Intl.DateTimeFormatPartTypes): string => stampParts.find(entry => entry.type === type)?.value ?? ''
     expect(container.querySelector('time')?.textContent).toBe(`${stampPart('month')}/${stampPart('day')} ${stampPart('hour')}:${stampPart('minute')}`)
-    expect(container.querySelector('time')?.getAttribute('title')).toBe(new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date('2026-08-10T09:30:00.000Z')))
+    expect(container.querySelector('time')?.getAttribute('title')).toBe(new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date('2026-08-10T09:30:00.000Z')))
     expect(cells[2].textContent).toBe('n/a')
     await act(async () => root.unmount())
     container.remove()

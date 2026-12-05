@@ -57,6 +57,9 @@ If the app needs something the Catalog lacks, stop and add it to `src/catalog.mj
 
 ### Admin page rules
 
+- **Every list or search page uses `LumiListPage` in one of two layouts only:**
+  1. **Top `FilterBar` + results (default):** `LumiListPage` with `filters` (two-tier `LumiFilterBar`: `primary: true` controls in the toolbar, secondary fields in the expandable panel where ≤6-option enums use `chips` rather than `select`) or `panel`, paired with `grid` or `results` (`card-list` / `search-list`). Never hand-roll custom multi-row top filter boxes.
+  2. **Left sidebar filter + right list:** `LumiListPage` with `aside` (fixed-width `TreeFilter` or persistent filter form that stacks on narrow screens) paired with `grid` or `results`. Never invent custom CSS Grid split layouts or stack glowing card switches in a filter sidebar.
 - **Create and edit open over the list.** Use a modal (`openDrawer` with `mode: "modal"`) for up to about 5 short fields. Use a drawer (`mode: "drawer"`) for larger forms or any form with a textarea. Only long content such as an article or a product gets its own page. Close the layer with `closeDrawer` in `on.saved`.
 - **Fields go inside `FormPage`, `SettingsForm` or `FormSection`.** They own spacing, labels and errors, so never add gaps or wrappers between fields.
 - **Form controls always use default (`md`) size and full (`100%`) width.** Never use `size="sm"` or compact toolbar filter widgets inside forms, modals or drawers; segmented controls (`LumiSegmented`) inside modals/drawers must use `fullWidth`. Multi-level/hierarchical choices (menu groups, departments, categories, folders, regions) must use `Cascader` (`ui.LumiCascader`, with `changeOnSelect` when non-leaf groups are selectable) backed by tree `{ value, label, children }` options — never flatten paths with `" / "` in `Select`.

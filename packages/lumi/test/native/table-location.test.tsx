@@ -109,4 +109,16 @@ describe('useTable syncWithLocation', () => {
     await act(async () => table.current!.setPage(2))
     expect(router.entries).toEqual(['/orders?page=3'])
   })
+
+  it('memoizes setPage, setPageSize, and setSorters across re-renders', async () => {
+    const router = memoryRouter('/orders')
+    const { table } = await mount(router)
+    const firstSetPage = table.current!.setPage
+    const firstSetPageSize = table.current!.setPageSize
+    const firstSetSorters = table.current!.setSorters
+    await act(async () => table.current!.setPage(2))
+    expect(table.current!.setPage).toBe(firstSetPage)
+    expect(table.current!.setPageSize).toBe(firstSetPageSize)
+    expect(table.current!.setSorters).toBe(firstSetSorters)
+  })
 })

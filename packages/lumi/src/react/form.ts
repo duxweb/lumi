@@ -101,6 +101,29 @@ const EMPTY_ERRORS: FormValidationIssue[] = []
 function stable(value: unknown): string {
   if (value === undefined)
     return 'null'
+  if (value && typeof value === 'object') {
+    const tag = Object.prototype.toString.call(value)
+    if (value instanceof Date || tag === '[object Date]') {
+      const date = value as Date
+      return `Date(${Number.isNaN(date.getTime()) ? 'NaN' : date.toISOString()})`
+    }
+    if ((typeof File !== 'undefined' && value instanceof File) || tag === '[object File]') {
+      const file = value as File
+      return `File(${JSON.stringify(file.name)},${file.size},${file.lastModified},${JSON.stringify(file.type)})`
+    }
+    if ((typeof Blob !== 'undefined' && value instanceof Blob) || tag === '[object Blob]') {
+      const blob = value as Blob
+      return `Blob(${blob.size},${JSON.stringify(blob.type)})`
+    }
+    if (value instanceof Map || tag === '[object Map]') {
+      const entries = Array.from((value as Map<unknown, unknown>).entries(), ([k, v]) => `${stable(k)}=>${stable(v)}`).sort()
+      return `Map(${entries.join(',')})`
+    }
+    if (value instanceof Set || tag === '[object Set]') {
+      const entries = Array.from((value as Set<unknown>).values(), v => stable(v)).sort()
+      return `Set(${entries.join(',')})`
+    }
+  }
   if (Array.isArray(value))
     return `[${value.map(stable).join(',')}]`
   if (value && typeof value === 'object') {

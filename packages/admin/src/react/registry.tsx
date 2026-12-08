@@ -148,6 +148,24 @@ const { registry: pages } = defineRegistry(pageCatalog, {
         props.activeAction,
         bindings?.activeAction,
       )
+      const gridCallbacksRef = useRef({ row, action, emit, rowActions: slots?.rowActions, rowsPath: bindings?.rows })
+      gridCallbacksRef.current = { row, action, emit, rowActions: slots?.rowActions, rowsPath: bindings?.rows }
+      const handleRowClick = useCallback((next: Record<string, unknown>) => {
+        gridCallbacksRef.current.row(next)
+        gridCallbacksRef.current.emit('rowClick')
+      }, [])
+      const handleRowAction = useCallback((next: { action: string, row: Record<string, unknown> }) => {
+        gridCallbacksRef.current.row(next.row)
+        gridCallbacksRef.current.action(next.action)
+        gridCallbacksRef.current.emit('rowAction')
+      }, [])
+      const hasRowActions = Boolean(slots?.rowActions)
+      const renderRowActions = useMemo(() => {
+        if (!hasRowActions)
+          return undefined
+        return (item: Record<string, unknown>, index: number) =>
+          rowActionsRenderer(gridCallbacksRef.current.rowActions, gridCallbacksRef.current.row, gridCallbacksRef.current.rowsPath)?.(item, index)
+      }, [hasRowActions])
       return (
         <LumiDataGrid
           {...props}
@@ -174,20 +192,13 @@ const { registry: pages } = defineRegistry(pageCatalog, {
             select(next)
             emit('selectionChange')
           }}
-          onRowClick={(next) => {
-            row(next)
-            emit('rowClick')
-          }}
-          onRowAction={(next) => {
-            row(next.row)
-            action(next.action)
-            emit('rowAction')
-          }}
+          onRowClick={handleRowClick}
+          onRowAction={handleRowAction}
           onBulkAction={(next) => {
             action(next.action)
             emit('bulkAction')
           }}
-          renderRowActions={rowActionsRenderer(slots?.rowActions, row, bindings?.rows)}
+          renderRowActions={renderRowActions}
         />
       )
     },
@@ -276,22 +287,6 @@ const { registry: pages } = defineRegistry(pageCatalog, {
         ...filterConditionsToQueryFilters(conditions),
       ], [props.filters, views, view, search, keyword, searchField, conditions])
       const table = useTable({ ...rest, filters, ...(pageSize ? { pagination: { pageSize } } : {}) })
-      const rawStorePage = basePath ? store.get(`${basePath}/page`) : undefined
-      const storePage = typeof rawStorePage === 'number' && Number.isFinite(rawStorePage) && rawStorePage >= 1
-        ? Math.floor(rawStorePage)
-        : undefined
-      const prevStorePageRef = useRef<number | undefined>(undefined)
-      useEffect(() => {
-        if (storePage !== prevStorePageRef.current) {
-          prevStorePageRef.current = storePage
-          if (storePage && storePage !== table.page)
-            table.setPage(storePage)
-        }
-        else if (basePath && storePage !== undefined && table.page !== storePage) {
-          prevStorePageRef.current = table.page
-          store.set(`${basePath}/page`, table.page)
-        }
-      }, [basePath, store, storePage, table.page, table.setPage])
       const summaryRef = useRef({ rows: table.rows, total: table.total, page: table.page, pageSize: table.pageSize, rowKey: props.rowKey ?? 'id', columns })
       summaryRef.current = { rows: table.rows, total: table.total, page: table.page, pageSize: table.pageSize, rowKey: props.rowKey ?? 'id', columns }
       useEffect(() => lumi.agentBridge?.registerState('listSummary', () => {
@@ -334,6 +329,70 @@ const { registry: pages } = defineRegistry(pageCatalog, {
         props.activeAction,
         bindings?.activeAction,
       )
+      const listCallbacksRef = useRef({
+        row,
+        action,
+        emit,
+        lumi,
+        t,
+        table,
+        dataProviderName: props.dataProviderName,
+        resource: props.resource,
+        rowKey: props.rowKey,
+        meta: props.meta,
+        rowActions: slots?.rowActions,
+      })
+      listCallbacksRef.current = {
+        row,
+        action,
+        emit,
+        lumi,
+        t,
+        table,
+        dataProviderName: props.dataProviderName,
+        resource: props.resource,
+        rowKey: props.rowKey,
+        meta: props.meta,
+        rowActions: slots?.rowActions,
+      }
+      const handleCellEdit = useCallback(async ({ row: edited, field, value }: { row: Record<string, unknown>, field: string, value: unknown }) => {
+        const cur = listCallbacksRef.current
+        try {
+          await cur.lumi.getDataProvider(cur.dataProviderName).update({
+            resource: cur.resource,
+            id: edited[cur.rowKey ?? 'id'] as string | number,
+            variables: { [field]: value },
+            meta: cur.meta,
+          })
+        }
+        catch (error) {
+          cur.lumi.notificationProvider?.open({
+            tone: 'danger',
+            title: cur.t('lumi.table.saveFailed', 'The change could not be saved'),
+            description: error instanceof Error ? error.message : undefined,
+          })
+          throw error
+        }
+        finally {
+          await Promise.all([cur.table.query.refetch(), cur.table.aggregateQuery?.refetch()])
+        }
+      }, [])
+      const handleRowClick = useCallback((value: Record<string, unknown>) => {
+        listCallbacksRef.current.row(value)
+        listCallbacksRef.current.emit('rowClick')
+      }, [])
+      const handleRowAction = useCallback((value: { action: string, row: Record<string, unknown> }) => {
+        listCallbacksRef.current.row(value.row)
+        listCallbacksRef.current.action(value.action)
+        listCallbacksRef.current.emit('rowAction')
+      }, [])
+      const hasRowActions = Boolean(slots?.rowActions)
+      const renderRowActions = useMemo(() => {
+        if (!hasRowActions)
+          return undefined
+        return (item: Record<string, unknown>, index: number) =>
+          rowActionsRenderer(listCallbacksRef.current.rowActions, listCallbacksRef.current.row)?.(item, index)
+      }, [hasRowActions])
       return (
         <LumiListPage
           title={props.title}
@@ -364,18 +423,7 @@ const { registry: pages } = defineRegistry(pageCatalog, {
             childrenField: props.childrenField,
             defaultExpandDepth: props.defaultExpandDepth,
             // A value changed in its cell is saved as an update of that one field.
-            onCellEdit: async ({ row: edited, field, value }) => {
-              try {
-                await lumi.getDataProvider(props.dataProviderName).update({ resource: props.resource, id: edited[props.rowKey ?? 'id'] as string | number, variables: { [field]: value }, meta: props.meta })
-              }
-              catch (error) {
-                lumi.notificationProvider?.open({ tone: 'danger', title: t('lumi.table.saveFailed', 'The change could not be saved'), description: error instanceof Error ? error.message : undefined })
-                throw error
-              }
-              finally {
-                await table.query.refetch()
-              }
-            },
+            onCellEdit: handleCellEdit,
             page: table.page,
             pageSize: table.pageSize,
             total: table.total,
@@ -384,11 +432,7 @@ const { registry: pages } = defineRegistry(pageCatalog, {
             selectedKeys,
             selectable: props.selectable,
             bulkActions: props.bulkActions,
-            onPageChange: (next) => {
-              table.setPage(next)
-              if (basePath)
-                store.set(`${basePath}/page`, next)
-            },
+            onPageChange: table.setPage,
             pageSizeOptions: pageSizeOptions || undefined,
             onPageSizeChange: table.setPageSize,
             onSort: table.setSorters,
@@ -396,20 +440,13 @@ const { registry: pages } = defineRegistry(pageCatalog, {
               select(values)
               emit('selectionChange')
             },
-            onRowClick: (value) => {
-              row(value)
-              emit('rowClick')
-            },
-            onRowAction: (value) => {
-              row(value.row)
-              action(value.action)
-              emit('rowAction')
-            },
+            onRowClick: handleRowClick,
+            onRowAction: handleRowAction,
             onBulkAction: (value) => {
               action(value.action)
               emit('bulkAction')
             },
-            renderRowActions: rowActionsRenderer(slots?.rowActions, row),
+            renderRowActions,
             state: table.query.error
               ? {
                   kind: 'error',

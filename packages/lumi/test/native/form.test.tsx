@@ -677,4 +677,48 @@ describe('useForm callbacks kept from another record', () => {
     expect(mounted.form.values).toEqual({ name: 'User draft' })
     expect(mounted.form.isDirty).toBe(true)
   })
+
+  it('tracks dirty state accurately for Date, Blob, File, Map, and Set values', async () => {
+    const d1 = new Date('2026-01-01T00:00:00.000Z')
+    const d2 = new Date('2026-02-02T00:00:00.000Z')
+    const f1 = new File(['abc'], 'a.txt', { type: 'text/plain', lastModified: 1000 })
+    const b1 = new Blob(['xy'], { type: 'text/plain' })
+    const mounted = await mountForm({
+      initialValues: {
+        name: 'Rich',
+        when: d1,
+        file: {},
+        blob: {},
+        tags: new Set(['a']),
+        meta: new Map([['k', 1]]),
+      } as never,
+    })
+    expect(mounted.form.isDirty).toBe(false)
+
+    await act(async () => mounted.form.setValue('when' as never, d2 as never))
+    expect(mounted.form.isDirty).toBe(true)
+    await act(async () => mounted.form.setValue('when' as never, new Date(d1.getTime()) as never))
+    expect(mounted.form.isDirty).toBe(false)
+
+    // Previously stable(File) and stable(Blob) collapsed to '{}', matching plain `{}`!
+    await act(async () => mounted.form.setValue('file' as never, f1 as never))
+    expect(mounted.form.isDirty).toBe(true)
+    await act(async () => mounted.form.setValue('file' as never, {} as never))
+    expect(mounted.form.isDirty).toBe(false)
+
+    await act(async () => mounted.form.setValue('blob' as never, b1 as never))
+    expect(mounted.form.isDirty).toBe(true)
+    await act(async () => mounted.form.setValue('blob' as never, {} as never))
+    expect(mounted.form.isDirty).toBe(false)
+
+    await act(async () => mounted.form.setValue('tags' as never, new Set(['a', 'b']) as never))
+    expect(mounted.form.isDirty).toBe(true)
+    await act(async () => mounted.form.setValue('tags' as never, new Set(['a']) as never))
+    expect(mounted.form.isDirty).toBe(false)
+
+    await act(async () => mounted.form.setValue('meta' as never, new Map([['k', 2]]) as never))
+    expect(mounted.form.isDirty).toBe(true)
+    await act(async () => mounted.form.setValue('meta' as never, new Map([['k', 1]]) as never))
+    expect(mounted.form.isDirty).toBe(false)
+  })
 })

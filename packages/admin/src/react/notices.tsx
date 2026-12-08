@@ -4,7 +4,7 @@ import { useCustomMutation, useList, useSubscription } from '@duxweb/lumi'
 import { LumiButton, LumiPagination, LumiPopover, LumiScrollArea, LumiSwitch, LumiTabs, useUiText } from '@duxweb/lumi-ui'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { requestAssistantSession } from './assistant-session.js'
-import { useShell } from './components/ShellContext.js'
+import { useShellChrome } from './components/ShellContext.js'
 import { ShellIcon } from './components/ShellIcon.js'
 import { LumiPage, LumiPageHeader } from './pages/LumiPage.js'
 import { LumiEmptyState } from './pages/state.js'
@@ -45,7 +45,7 @@ const DESKTOP_KEY = 'lumi:notices:desktop'
 
 /** A notice's link: an admin path, or `assistant:<conversation>` to open that conversation in the assistant panel. */
 export function useOpenNoticeLink(): (link: string | undefined) => void {
-  const shell = useShell()
+  const shell = useShellChrome()
   return useCallback((link) => {
     if (!link)
       return
@@ -182,7 +182,7 @@ function NoticeRow({ notice, onOpen, actions }: { notice: AdminNotice, onOpen: (
  */
 export function LumiNoticeBell({ config }: { config: AdminNoticesConfig }): ReactElement {
   const { t } = useUiText()
-  const shell = useShell()
+  const shell = useShellChrome()
   const [open, setOpen] = useState(false)
   const desktop = useDesktopPreference()
   useDesktopNotices(config.resource, desktop.enabled)

@@ -25,26 +25,83 @@ import '../dist/base-style.css'
 export type { AdminExtensionContext } from './react/mountAdmin.js'
 
 let agentUiModule: Promise<typeof import('@duxweb/lumi-ui/agent')> | undefined
-const loadAgentUi = (): Promise<typeof import('@duxweb/lumi-ui/agent')> => (agentUiModule ??= import('@duxweb/lumi-ui/agent'))
+const loadAgentUi = (): Promise<typeof import('@duxweb/lumi-ui/agent')> => {
+  agentUiModule ??= import('@duxweb/lumi-ui/agent').catch((error: unknown) => {
+    agentUiModule = undefined
+    throw error
+  })
+  return agentUiModule
+}
 
 let chartsUiModule: Promise<typeof import('@duxweb/lumi-ui/charts')> | undefined
-const loadChartsUi = (): Promise<typeof import('@duxweb/lumi-ui/charts')> => (chartsUiModule ??= import('@duxweb/lumi-ui/charts'))
+const loadChartsUi = (): Promise<typeof import('@duxweb/lumi-ui/charts')> => {
+  chartsUiModule ??= import('@duxweb/lumi-ui/charts').catch((error: unknown) => {
+    chartsUiModule = undefined
+    throw error
+  })
+  return chartsUiModule
+}
 
 let designerUiModule: Promise<typeof import('@duxweb/lumi-ui/designer')> | undefined
-const loadDesignerUi = (): Promise<typeof import('@duxweb/lumi-ui/designer')> => (designerUiModule ??= import('@duxweb/lumi-ui/designer'))
+const loadDesignerUi = (): Promise<typeof import('@duxweb/lumi-ui/designer')> => {
+  designerUiModule ??= import('@duxweb/lumi-ui/designer').catch((error: unknown) => {
+    designerUiModule = undefined
+    throw error
+  })
+  return designerUiModule
+}
+
+class LazyChunkRetryBoundary extends React.Component<{ onRetry: () => void, children: React.ReactNode }, { failed: boolean }> {
+  override state = { failed: false }
+
+  static getDerivedStateFromError(): { failed: boolean } {
+    return { failed: true }
+  }
+
+  handleRetry = (): void => {
+    this.props.onRetry()
+    this.setState({ failed: false })
+  }
+
+  override render(): React.ReactNode {
+    if (this.state.failed) {
+      return React.createElement(
+        'div',
+        { role: 'alert', 'data-slot': 'lazy-chunk-error', className: 'flex items-center justify-center gap-2 p-4 text-sm text-muted-foreground' },
+        React.createElement('span', null, 'Failed to load module.'),
+        React.createElement('button', {
+          type: 'button',
+          onClick: this.handleRetry,
+          className: 'rounded-md border border-border px-2.5 py-1 text-xs font-medium text-foreground hover:bg-accent',
+        }, 'Retry'),
+      )
+    }
+    return this.props.children
+  }
+}
 
 function createLazyComponent<P extends object = any>(load: () => Promise<ComponentType<P>>): ComponentType<P> {
   let Resolved: ComponentType<P> | undefined
-  const Lazy = React.lazy(async () => {
+  const createLazy = () => React.lazy(async () => {
     const component = await load()
     Resolved = component
     return { default: component }
   })
+  let CurrentLazy = createLazy()
   return function LazyComponent(props: P): React.ReactElement {
+    const [attempt, setAttempt] = React.useState(0)
     const direct = React.useRef(Resolved !== undefined)
+    const handleRetry = React.useCallback(() => {
+      CurrentLazy = createLazy()
+      setAttempt(n => n + 1)
+    }, [])
     if (direct.current && Resolved)
       return React.createElement(Resolved, props)
-    return React.createElement(React.Suspense, { fallback: null }, React.createElement(Lazy, props))
+    const Lazy = CurrentLazy
+    return React.createElement(
+      LazyChunkRetryBoundary,
+      { onRetry: handleRetry, children: React.createElement(React.Suspense, { key: attempt, fallback: null }, React.createElement(Lazy, props)) },
+    )
   }
 }
 

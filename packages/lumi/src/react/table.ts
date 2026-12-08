@@ -4,7 +4,7 @@ import type { Filter, RequestMethod, Sorter } from '../core/index.js'
 import type { LiveOptions } from './live.js'
 import { useStateStore } from '@json-render/react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect, useId, useMemo, useRef, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useId, useMemo, useRef, useSyncExternalStore } from 'react'
 import { aggregateQueryKey, executeRequest } from '../core/index.js'
 import { useLumi } from './context.js'
 import { useScopedTarget } from './data-scope.js'
@@ -205,18 +205,26 @@ export function useTable<T = any>(input: UseTableOptions): UseTableReturn<T> {
   const pageSize = (store.get(`${path}/pageSize`) ?? fromLocation.pageSize ?? defaultPageSize) as number
   const sorters = (store.get(`${path}/sorters`) ?? fromLocation.sorters ?? []) as Sorter[]
   useLocationSync({ router, store, path, names, fromLocation, location, page, pageSize, sorters, defaultPageSize })
-  const setter = <V>(key: string, fallback: V): Dispatch<SetStateAction<V>> => next => store.set(`${path}/${key}`, typeof next === 'function' ? (next as (current: V) => V)((store.get(`${path}/${key}`) ?? fallback) as V) : next)
-  const setPage = setter('page', 1)
+  const storeRef = useRef(store)
+  storeRef.current = store
+  const setPage = useCallback<Dispatch<SetStateAction<number>>>((next) => {
+    const currentStore = storeRef.current
+    currentStore.set(`${path}/page`, typeof next === 'function' ? next((currentStore.get(`${path}/page`) ?? 1) as number) : next)
+  }, [path])
   // A new page size starts again on the first page, written in one update so
   // the list asks once, with the same filters and sort.
-  const setPageSize: Dispatch<SetStateAction<number>> = (next) => {
-    const current = (store.get(`${path}/pageSize`) ?? defaultPageSize) as number
+  const setPageSize = useCallback<Dispatch<SetStateAction<number>>>((next) => {
+    const currentStore = storeRef.current
+    const current = (currentStore.get(`${path}/pageSize`) ?? defaultPageSize) as number
     const value = typeof next === 'function' ? next(current) : next
-    if (value === current && store.get(`${path}/page`) === 1)
+    if (value === current && currentStore.get(`${path}/page`) === 1)
       return
-    store.update({ [`${path}/pageSize`]: value, [`${path}/page`]: 1 })
-  }
-  const setSorters = setter<Sorter[]>('sorters', [])
+    currentStore.update({ [`${path}/pageSize`]: value, [`${path}/page`]: 1 })
+  }, [path, defaultPageSize])
+  const setSorters = useCallback<Dispatch<SetStateAction<Sorter[]>>>((next) => {
+    const currentStore = storeRef.current
+    currentStore.set(`${path}/sorters`, typeof next === 'function' ? next((currentStore.get(`${path}/sorters`) ?? []) as Sorter[]) : next)
+  }, [path])
   useEffect(() => {
     if (previousFilters.current !== filterSignature) {
       previousFilters.current = filterSignature

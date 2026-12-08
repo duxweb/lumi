@@ -164,7 +164,7 @@ export function LumiCascader(given: CascaderProps & HostProps): ReactElement {
             id={id}
             type="button"
             variant="outline"
-            className={cn('w-full min-w-0 justify-between px-inset-md font-normal', FIELD_TRIGGER_CLASS, CONTROL_HEIGHT[size], !text && FIELD_PLACEHOLDER_CLASS, clearable && text && 'pr-8')}
+            className={cn('w-full min-w-0 justify-between px-inset-md font-normal', FIELD_TRIGGER_CLASS, CONTROL_HEIGHT[size], !text && FIELD_PLACEHOLDER_CLASS, clearable && selected.length > 0 && 'pr-8')}
             disabled={disabled || readonly}
             aria-label={ariaLabel}
             aria-invalid={invalid}
@@ -178,7 +178,7 @@ export function LumiCascader(given: CascaderProps & HostProps): ReactElement {
             <ChevronDownIcon data-icon="inline-end" className="text-muted-foreground" aria-hidden />
           </Button>
         </PopoverTrigger>
-        {clearable && text && !disabled && !readonly && (
+        {clearable && selected.length > 0 && !disabled && !readonly && (
           <Button type="button" variant="ghost" size="icon-xs" className="absolute top-1/2 right-1.5 -translate-y-1/2" aria-label={t('lumi.common.clear', 'Clear')} onClick={() => setSelected([])}>
             <XIcon />
           </Button>
@@ -216,6 +216,9 @@ export function LumiCascader(given: CascaderProps & HostProps): ReactElement {
                         <Spinner aria-hidden role="presentation" />
                         {t('lumi.select.loading', 'Loading…')}
                       </p>
+                    )}
+                    {column && column.length === 0 && (
+                      <LumiEmpty size="xs" role="status" title={t('lumi.select.empty', 'No options found')} />
                     )}
                     {column?.map((option) => {
                       const onPath = trail[level]?.value === option.value

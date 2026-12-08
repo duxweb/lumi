@@ -127,4 +127,86 @@ describe('agent bridge DOM interactions', () => {
     tools.ui_fill!.execute({ field: 'role', value: 'Editor' })
     expect(select.value).toBe('2')
   })
+
+  it('keeps stable cN ids across snapshots, enforces activeWorkspaceRoots, rejects fuzzy fallback on explicit id, and survives missing CSS.escape', async () => {
+    let currentPath = '/items'
+    const main = document.createElement('main')
+    main.innerHTML = `
+      <label for='weird"id'>Special Field</label>
+      <input id='weird"id' name="special" />
+      <button type="button">Target Action</button>
+    `
+    document.body.append(main)
+    stubVisible(main)
+
+    const clicked: string[] = []
+    const targetBtn = main.querySelector('button')!
+    targetBtn.addEventListener('click', () => clicked.push('target'))
+
+    const bridge = createAgentBridge({
+      navigation: () => ({ current: () => ({ path: currentPath }), routes: () => [], navigate: (p) => { currentPath = p } }),
+    })
+    const state: Record<string, unknown> = { filters: { q: '' } }
+    bridge.registerPage({
+      id: 'items',
+      spec: {
+        root: 'p',
+        elements: { p: { type: 'Page', props: { statePath: '/filters' } } },
+      },
+      getState: () => state,
+      setState: (path, value) => {
+        if (path === '/filters/q')
+          (state.filters as Record<string, unknown>).q = value
+      },
+      trigger: async () => {},
+    })
+
+    // Survive missing global CSS.escape when reading labels.
+    const originalCss = globalThis.CSS
+    try {
+      // @ts-expect-error testing missing CSS global
+      globalThis.CSS = undefined
+      const snap1 = bridge.snapshot()
+      const btnControl1 = snap1.page?.controls?.find(c => c.label === 'Target Action')
+      expect(btnControl1).toBeTruthy()
+      const originalId = btnControl1!.id
+
+      // Prepend a new button before targetBtn: targetBtn must keep its original stable ID!
+      const newBtn = document.createElement('button')
+      newBtn.type = 'button'
+      newBtn.textContent = 'New First Button'
+      main.prepend(newBtn)
+      stubVisible(newBtn)
+
+      const snap2 = bridge.snapshot()
+      const btnControl2 = snap2.page?.controls?.find(c => c.label === 'Target Action')
+      const newControl = snap2.page?.controls?.find(c => c.label === 'New First Button')
+      expect(btnControl2?.id).toBe(originalId)
+      expect(newControl?.id).not.toBe(originalId)
+
+      // Explicit id that does not exist must NOT fall back to fuzzy label matching.
+      await expect(bridge.tools().ui_click!.execute({ id: 'nonexistent-id', label: 'Target Action' }))
+        .rejects.toThrow('Could not find a visible clickable control')
+
+      // Opening a modal dialog scopes activeWorkspaceRoots to the dialog; cached ref behind dialog must be rejected.
+      const dialog = document.createElement('div')
+      dialog.setAttribute('role', 'dialog')
+      dialog.innerHTML = '<button type="button">Modal Confirm</button>'
+      document.body.append(dialog)
+      stubVisible(dialog)
+      await expect(bridge.tools().ui_click!.execute({ id: originalId }))
+        .rejects.toThrow('Could not find a visible clickable control')
+      dialog.remove()
+
+      // ui_set_state must preserve seen.routePath so route drift still blocks ui_click.
+      bridge.snapshot()
+      bridge.tools().ui_set_state!.execute({ path: '/filters/q', value: 'hello' })
+      currentPath = '/other-route'
+      await expect(bridge.tools().ui_click!.execute({ id: originalId }))
+        .rejects.toThrow('Call ui_snapshot before acting')
+    }
+    finally {
+      globalThis.CSS = originalCss
+    }
+  })
 })

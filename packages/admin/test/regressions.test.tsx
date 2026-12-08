@@ -4,6 +4,7 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { describe, expect, it, vi } from 'vitest'
 import { safeRedirectTarget } from '../src/react/createAdmin.js'
+import { lazyPanel } from '../src/react/lazy-panel.js'
 import { LumiImportDialog } from '../src/react/pages/LumiImportDialog.js'
 import { buildSkuVariants, variantKey } from '../src/react/pages/skuMatrix.js'
 import { adminRegistry } from '../src/react/registry.js'
@@ -118,5 +119,39 @@ describe('admin security, state, and algorithm regressions', () => {
     })
     host.remove()
     expect(abortedSignals.length).toBeGreaterThan(0)
+  })
+
+  it('lazyPanel catches transient chunk failure and re-attempts import on Retry', async () => {
+    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    let attempts = 0
+    const Panel = lazyPanel(async () => {
+      attempts += 1
+      if (attempts === 1)
+        throw new Error('Chunk load failed')
+      return { Demo: ({ label }: { label: string }) => <div data-testid="loaded-panel">{label}</div> }
+    }, 'Demo')
+
+    const host = document.createElement('div')
+    document.body.appendChild(host)
+    const root = createRoot(host)
+    try {
+      await act(async () => {
+        root.render(<Panel label="Recovered!" />)
+      })
+      await vi.waitFor(() => expect(host.querySelector('[data-slot="lazy-panel-error"]')).not.toBeNull())
+      expect(attempts).toBe(1)
+
+      const retryBtn = host.querySelector<HTMLButtonElement>('[data-slot="lazy-panel-error"] button')!
+      await act(async () => {
+        retryBtn.click()
+      })
+      await vi.waitFor(() => expect(host.querySelector('[data-testid="loaded-panel"]')?.textContent).toBe('Recovered!'))
+      expect(attempts).toBe(2)
+    }
+    finally {
+      await act(async () => root.unmount())
+      host.remove()
+      consoleSpy.mockRestore()
+    }
   })
 })

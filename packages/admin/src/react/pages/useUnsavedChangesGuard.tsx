@@ -53,7 +53,15 @@ const UnsavedChangesScopeContext = createContext<UnsavedChangesScope>('page')
 
 /** The drawer stack up to and including `layer`, as the location names it. */
 function drawerKey(search: string, layer: number): string {
-  return new URLSearchParams(search).getAll('drawer').slice(0, layer + 1).join('\n')
+  const params = new URLSearchParams(search)
+  const slice = (key: string): string => {
+    const values = params.getAll(key)
+    const out: string[] = []
+    for (let i = 0; i <= layer; i++)
+      out.push(values[i] ?? '')
+    return out.join('\n')
+  }
+  return [slice('drawer'), slice('record'), slice('drawerParams')].join('\0')
 }
 
 const DRAWER_SCOPE_RE = /^routed-drawer:(\d+)$/

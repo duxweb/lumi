@@ -318,6 +318,48 @@ describe('routed drawers and unsaved overlay changes', () => {
     container.remove()
     admin.dispose()
   })
+
+  it('blocks switching ?record= or ?drawerParams= in the same routed drawer when dirty', async () => {
+    const admin = createAdmin({
+      context: createLumi({ dataProvider }),
+      registry,
+      manifest,
+      shell: Shell,
+      drawers: {
+        dirty: {
+          title: 'Edit record',
+          component: () => {
+            useUnsavedChangesGuard({ dirty: true, owner: 'drawer-form' })
+            return <div>Dirty form</div>
+          },
+        },
+      },
+      routes: [{ id: 'orders', path: '/orders', element: <div>Orders</div> }],
+      createRouter: memoryRouter('/orders?drawer=dirty&record=1'),
+    })
+    await admin.ready()
+    const container = document.createElement('div')
+    document.body.append(container)
+    const root = createRoot(container)
+    await act(async () => root.render(<admin.App />))
+
+    expect(findDialog('Edit record')).not.toBeNull()
+    // Switching ?record=1 -> ?record=2 in the same drawer must trigger the unsaved changes guard.
+    await act(async () => admin.context.routerProvider!.go({ to: '/orders?drawer=dirty&record=2' }))
+    expect(findDialog('Discard unsaved changes?')).not.toBeNull()
+    await click(buttonByText(container, 'Keep editing'))
+    expect(admin.context.routerProvider?.getCurrentPath()).toBe('/orders?drawer=dirty&record=1')
+
+    // Switching ?drawerParams= in the same drawer must also trigger the guard.
+    await act(async () => admin.context.routerProvider!.go({ to: '/orders?drawer=dirty&record=1&drawerParams=%7B%22tab%22%3A%22b%22%7D' }))
+    expect(findDialog('Discard unsaved changes?')).not.toBeNull()
+    await click(buttonByText(container, 'Discard and leave'))
+    expect(admin.context.routerProvider?.getCurrentPath()).toBe('/orders?drawer=dirty&record=1&drawerParams=%7B%22tab%22%3A%22b%22%7D')
+
+    await act(async () => root.unmount())
+    container.remove()
+    admin.dispose()
+  })
 })
 
 function findDialog(title: string): Element | null {

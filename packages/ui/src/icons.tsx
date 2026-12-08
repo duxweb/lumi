@@ -249,6 +249,18 @@ const EXPORT_NAME_RE = /^[A-Z][A-Za-z0-9]*Icon$/
 let fullSet: Promise<IconModule> | undefined
 const lazyIcons = new Map<string, OutlineIconComponent | null>()
 
+function loadExtendedSet(): Promise<IconModule> {
+  if (!fullSet) {
+    const pending = import('./icons-extended.js') as unknown as Promise<IconModule>
+    fullSet = pending
+    pending.catch(() => {
+      if (fullSet === pending)
+        fullSet = undefined
+    })
+  }
+  return fullSet
+}
+
 /** `delivery-truck-01` → `DeliveryTruck01Icon`; `DeliveryTruck01Icon` passes through. */
 export function hugeiconsExportName(name: string): string {
   const key = name.replace(ICON_PREFIX_RE, '')
@@ -271,8 +283,14 @@ export async function loadOutlineIcon(name?: string): Promise<OutlineIconCompone
   const exportName = hugeiconsExportName(name)
   if (lazyIcons.has(exportName))
     return lazyIcons.get(exportName) ?? undefined
-  fullSet ??= import('./icons-extended.js') as unknown as Promise<IconModule>
-  const set = await fullSet.catch(() => ({}) as IconModule)
+  let set: IconModule
+  try {
+    set = await loadExtendedSet()
+  }
+  catch {
+    return undefined
+  }
+  loadedSet = set
   const data = Object.hasOwn(set, exportName) ? set[exportName] : undefined
   const icon = Array.isArray(data) ? createOutlineIcon(data as IconSvgElement) : null
   lazyIcons.set(exportName, icon)
@@ -291,11 +309,20 @@ function iconNameOf(exportName: string): string {
 
 /** Every HugeIcons free icon name, as `loadOutlineIcon` accepts it. Loads the full set once. */
 export function loadOutlineIconNames(): Promise<string[]> {
-  fullSet ??= import('./icons-extended.js') as unknown as Promise<IconModule>
-  iconNames ??= fullSet.catch(() => ({}) as IconModule).then((set) => {
-    loadedSet = set
-    return [...new Set(Object.keys(set).filter(key => EXPORT_NAME_RE.test(key) && Array.isArray(set[key])).map(iconNameOf))]
-  })
+  if (!iconNames) {
+    const pending = loadExtendedSet().then(
+      (set) => {
+        loadedSet = set
+        return [...new Set(Object.keys(set).filter(key => EXPORT_NAME_RE.test(key) && Array.isArray(set[key])).map(iconNameOf))]
+      },
+      () => {
+        if (iconNames === pending)
+          iconNames = undefined
+        return []
+      },
+    )
+    iconNames = pending
+  }
   return iconNames
 }
 

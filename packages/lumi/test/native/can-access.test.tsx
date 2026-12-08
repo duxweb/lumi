@@ -3,12 +3,12 @@ import type { Spec } from '@json-render/core'
 import { createLumi } from '@duxweb/lumi'
 import { createStateStore } from '@json-render/core'
 import { defineRegistry, Renderer } from '@json-render/react'
-import { QueryClient } from '@tanstack/react-query'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as canDirective from '../../src/core/can-directive'
-import { canQuery } from '../../src/react/access'
+import { canQuery, useAccessCheck } from '../../src/react/access'
 import { LumiCanAccess, lumiCatalog, LumiProvider, lumiRegistry, useSpecAccess } from '../../src/react/index'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
@@ -128,6 +128,64 @@ describe('canAccess', () => {
     finally {
       await act(async () => root.unmount())
       resolveSpy.mockRestore()
+    }
+  })
+
+  it('sets gcTime: Infinity on canQuery and refetches in background on invalidateQueries without flickering', async () => {
+    let allow = true
+    let resolveNext: ((res: { can: boolean }) => void) | undefined
+    const can = vi.fn(async () => {
+      if (can.mock.calls.length === 1)
+        return { can: allow }
+      return new Promise<{ can: boolean }>((resolve) => {
+        resolveNext = resolve
+      })
+    })
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const context = createLumi({
+      dataProvider: { getList: vi.fn(), getOne: vi.fn(), create: vi.fn(), update: vi.fn(), deleteOne: vi.fn() },
+      accessProvider: { can },
+    })
+
+    expect(canQuery(context, { resource: 'orders', action: 'edit' }).gcTime).toBe(Number.POSITIVE_INFINITY)
+
+    const seenValues: boolean[] = []
+    function Probe(): null {
+      const check = useAccessCheck(context, queryClient, [{ resource: 'orders', action: 'edit' }])
+      seenValues.push(check({ resource: 'orders', action: 'edit' }))
+      return null
+    }
+
+    const host = document.createElement('div')
+    const root = createRoot(host)
+    try {
+      await act(async () => {
+        root.render(<QueryClientProvider client={queryClient}><Probe /></QueryClientProvider>)
+      })
+      await act(async () => {
+        await new Promise(resolve => setTimeout(resolve, 0))
+      })
+      expect(seenValues.at(-1)).toBe(true)
+      expect(can).toHaveBeenCalledTimes(1)
+
+      // Invalidate the query: must keep returning true during background refetch (no flicker) and trigger refetch.
+      allow = false
+      const beforeInvalidateLen = seenValues.length
+      await act(async () => {
+        await queryClient.invalidateQueries({ queryKey: ['lumi', 'access'] })
+        await new Promise(resolve => setTimeout(resolve, 0))
+      })
+      expect(can).toHaveBeenCalledTimes(2)
+      expect(seenValues.slice(beforeInvalidateLen).every(v => v === true)).toBe(true)
+
+      await act(async () => {
+        resolveNext?.({ can: false })
+        await new Promise(resolve => setTimeout(resolve, 0))
+      })
+      expect(seenValues.at(-1)).toBe(false)
+    }
+    finally {
+      await act(async () => root.unmount())
     }
   })
 })

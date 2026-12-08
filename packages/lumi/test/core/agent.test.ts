@@ -475,4 +475,45 @@ describe('client tools that take time', () => {
     expect(snap.messages[1]).toMatchObject({ status: 'error', errorText: 'failed to load from checkpoint: unexpected EOF' })
     expect(snap.messages[1]!.parts[0]).toMatchObject({ type: 'tool-call', status: 'error' })
   })
+
+  it('re-evaluates approvalMode per tool inside runClientTools', async () => {
+    let mode: 'auto' | 'ask' = 'auto'
+    const executed: string[] = []
+    const transport: AgentTransport = {
+      send() {
+        return (async function* () {
+          yield { type: 'start', messageId: 'm1' }
+          yield { type: 'tool-input-available', toolCallId: 'c1', toolName: 'step1', input: {} }
+          yield { type: 'tool-input-available', toolCallId: 'c2', toolName: 'step2', input: {} }
+          yield { type: 'finish' }
+        })()
+      },
+    }
+    const session = createAgentSession({
+      transport,
+      approvalMode: () => mode,
+      clientTools: () => ({
+        step1: {
+          execute: async () => {
+            executed.push('step1')
+            mode = 'ask'
+            return { ok: true }
+          },
+        },
+        step2: {
+          approval: () => ({ title: 'Approve step 2', tone: 'warning' }),
+          execute: async () => {
+            executed.push('step2')
+            return { ok: true }
+          },
+        },
+      }),
+    })
+    await session.send({ text: 'Run two steps' })
+    for (let i = 0; i < 5; i++)
+      await new Promise(resolve => setTimeout(resolve, 0))
+    expect(executed).toEqual(['step1'])
+    const parts = session.getSnapshot().messages[1]!.parts
+    expect(parts.some(p => p.type === 'approval' && p.toolCallId === 'c2' && p.status === 'pending')).toBe(true)
+  })
 })

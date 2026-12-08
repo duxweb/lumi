@@ -67,17 +67,25 @@ export function SelectPopover(props: SelectPopoverProps): ReactElement {
   const visible = remote ? rows : rows.filter(option => !normalized || `${option.label} ${option.description ?? ''}`.toLocaleLowerCase().includes(normalized))
   const enabled = visible.filter(option => !option.disabled)
   const active = enabled.find(option => optionKey(option.value) === activeKey) ?? enabled[0]
+  const rowIndex = new Map<Option, number>()
+  rows.forEach((option, index) => rowIndex.set(option, index))
   const labelOf = (value: OptionValue): string | undefined => rows.find(option => option.value === value)?.label ?? selectionLabels.current.get(value)
   const selectedOption = !multiple && selected.length === 1 ? rows.find(option => option.value === selected[0]) : undefined
   const labels = selected.map(value => labelOf(value) ?? String(value))
   const resolving = loading && selected.some(value => labelOf(value) === undefined)
-  const optionId = (option: Option): string => `${listId}-${rows.indexOf(option)}`
+  const optionId = (option: Option): string => `${listId}-${rowIndex.get(option) ?? -1}`
   const activeId = active ? optionId(active) : undefined
   const canClear = clearable && selected.length > 0
 
   useEffect(() => {
-    selectionLabels.current = new Map(selected.map((value, index) => [value, labels[index]!]))
-  }, [selected, labels])
+    const next = new Map<OptionValue, string>()
+    for (const value of selected) {
+      const resolved = rows.find(option => option.value === value)?.label ?? selectionLabels.current.get(value)
+      if (resolved !== undefined)
+        next.set(value, resolved)
+    }
+    selectionLabels.current = next
+  }, [selected, rows])
 
   useEffect(() => {
     if (open && activeId)

@@ -12,17 +12,18 @@ function canQueryKey(params: CanParams): readonly unknown[] {
 }
 
 /** One cache entry per check, shared by `useCan`, `CanAccess` and `$can`. */
-export function canQuery(lumi: Pick<LumiContext, 'accessProvider'>, params: CanParams): { queryKey: readonly unknown[], queryFn: () => Promise<CanResponse> } {
+export function canQuery(lumi: Pick<LumiContext, 'accessProvider'>, params: CanParams): { queryKey: readonly unknown[], queryFn: () => Promise<CanResponse>, gcTime: number } {
   const normalized = { ...params, resource: normalizeResource(params.resource) }
   return {
     queryKey: ['lumi', 'access', normalized],
     queryFn: async () => lumi.accessProvider?.can(normalized) ?? { can: true },
+    gcTime: Number.POSITIVE_INFINITY,
   }
 }
 
-/** What the access cache holds, as one string: it changes when an answer arrives or the session resets. */
+/** What the access cache holds, as one string: it changes when an answer arrives, is invalidated, or the session resets. */
 function accessSnapshot(client: QueryClient): string {
-  return client.getQueryCache().findAll({ queryKey: ['lumi', 'access'] }).map(query => `${query.queryHash}=${(query.state.data as CanResponse | undefined)?.can ?? ''}`).join('|')
+  return client.getQueryCache().findAll({ queryKey: ['lumi', 'access'] }).map(query => `${query.queryHash}=${(query.state.data as CanResponse | undefined)?.can ?? ''}${query.state.isInvalidated && query.state.status !== 'error' ? '!' : ''}`).join('|')
 }
 
 interface ScopedAccessQuery {
@@ -74,7 +75,10 @@ export function useAccessCheck(lumi: Pick<LumiContext, 'accessProvider'>, client
     if (scoped.queries.length === 0)
       return ''
     return scoped.queries
-      .map(query => `${query.queryHash}=${client.getQueryState<CanResponse>(query.queryKey)?.data?.can ?? ''}`)
+      .map((query) => {
+        const state = client.getQueryState<CanResponse>(query.queryKey)
+        return `${query.queryHash}=${state?.data?.can ?? ''}${state?.isInvalidated && state.status !== 'error' ? '!' : ''}`
+      })
       .join('|')
   }, [client, scoped])
 
@@ -86,7 +90,11 @@ export function useAccessCheck(lumi: Pick<LumiContext, 'accessProvider'>, client
     const unknown = (): boolean => {
       const state = client.getQueryState<CanResponse>(query.queryKey)
       // A refused request is not asked again on every render; a session reset clears it.
-      return state?.data === undefined && state?.fetchStatus !== 'fetching' && state?.status !== 'error'
+      if (state?.fetchStatus === 'fetching' || state?.status === 'error')
+        return false
+      if (state?.isInvalidated)
+        return true
+      return state?.data === undefined
     }
     // The cache tells its listeners at once, and this runs while a component
     // renders: the request starts after the render instead.

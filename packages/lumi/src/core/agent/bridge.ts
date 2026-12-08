@@ -271,6 +271,12 @@ function buildLabelForMap(doc: Document): Map<string, string> {
   return map
 }
 
+function escapeCssAttr(value: string): string {
+  if (typeof CSS !== 'undefined' && typeof CSS.escape === 'function')
+    return CSS.escape(value)
+  return value.replace(/\\/g, '\\\\').replace(/"/g, '\\"')
+}
+
 function controlText(el: HTMLElement, labelMap?: Map<string, string>): string {
   const aria = el.getAttribute('aria-label')?.trim()
   if (aria)
@@ -281,7 +287,7 @@ function controlText(el: HTMLElement, labelMap?: Map<string, string>): string {
   if (el.id) {
     const text = labelMap
       ? labelMap.get(el.id)
-      : document.querySelector(`label[for="${CSS?.escape ? CSS.escape(el.id) : el.id}"]`)?.textContent?.replace(WHITESPACE_RE, ' ').trim()
+      : document.querySelector(`label[for="${escapeCssAttr(el.id)}"]`)?.textContent?.replace(WHITESPACE_RE, ' ').trim()
     if (text)
       return text.slice(0, 80)
   }
@@ -337,7 +343,16 @@ function rowContextText(el: HTMLElement): string | undefined {
   return undefined
 }
 
-function discoverDomControls(roots: Element[], controlRefs: Map<string, HTMLElement>): AgentDomControl[] {
+interface ControlIdRegistry {
+  assigned: WeakMap<HTMLElement, string>
+  seq: number
+}
+
+function discoverDomControls(
+  roots: Element[],
+  controlRefs: Map<string, WeakRef<HTMLElement>>,
+  controlIds: ControlIdRegistry,
+): AgentDomControl[] {
   controlRefs.clear()
   if (!roots.length || !hasDom())
     return []
@@ -345,20 +360,23 @@ function discoverDomControls(roots: Element[], controlRefs: Map<string, HTMLElem
   const seenNodes = new Set<Element>()
   const usedIds = new Set<string>()
   const labelMap = buildLabelForMap(document)
-  let seq = 0
 
-  const nextId = (preferred?: string): string => {
-    seq += 1
-    const base = preferred || `c${seq}`
-    if (!usedIds.has(base)) {
-      usedIds.add(base)
-      return base
+  const assignId = (node: HTMLElement, preferred?: string): string => {
+    const existing = controlIds.assigned.get(node)
+    if (existing && !usedIds.has(existing)) {
+      usedIds.add(existing)
+      return existing
     }
-    let suffix = 2
-    while (usedIds.has(`${base}~${suffix}`))
-      suffix += 1
-    const unique = `${base}~${suffix}`
+    const base = preferred || `c${++controlIds.seq}`
+    let unique = base
+    if (usedIds.has(unique)) {
+      let suffix = 2
+      while (usedIds.has(`${base}~${suffix}`))
+        suffix += 1
+      unique = `${base}~${suffix}`
+    }
     usedIds.add(unique)
+    controlIds.assigned.set(node, unique)
     return unique
   }
 
@@ -392,8 +410,8 @@ function discoverDomControls(roots: Element[], controlRefs: Map<string, HTMLElem
         const placeholder = 'placeholder' in node ? ((node as HTMLInputElement).placeholder?.trim() || undefined) : undefined
         if (!label && !name && !placeholder)
           continue
-        const id = nextId(node.id || name)
-        controlRefs.set(id, node)
+        const id = assignId(node, node.id || name)
+        controlRefs.set(id, new WeakRef(node))
         const rawValue = node.isContentEditable
           ? (node.textContent ?? '').trim()
           : (node as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement).value
@@ -429,8 +447,8 @@ function discoverDomControls(roots: Element[], controlRefs: Map<string, HTMLElem
                     : tag === 'a'
                       ? 'link'
                       : 'button'
-      const id = nextId(node.id || node.getAttribute('name') || undefined)
-      controlRefs.set(id, node)
+      const id = assignId(node, node.id || node.getAttribute('name') || undefined)
+      controlRefs.set(id, new WeakRef(node))
       const active = node.getAttribute('aria-selected') === 'true' || node.getAttribute('aria-current') === 'page' || node.getAttribute('data-state') === 'active'
       const checked = kind === 'checkbox' || kind === 'radio'
         ? (isCheckInput ? (node as HTMLInputElement).checked : node.getAttribute('aria-checked') === 'true')
@@ -479,41 +497,39 @@ function collectClickableItems(roots: Element[]): HTMLElement[] {
   return items
 }
 
-function findDomClickable(wantedLabel: string, wantedId: string, controlRefs: Map<string, HTMLElement>): HTMLElement | undefined {
+function findDomClickable(wantedLabel: string, wantedId: string, controlRefs: Map<string, WeakRef<HTMLElement>>): HTMLElement | undefined {
   if (!hasDom())
     return undefined
+  const roots = activeWorkspaceRoots()
   if (wantedId) {
-    const cached = controlRefs.get(wantedId)
-    if (cached && cached.isConnected && isVisibleControl(cached) && !isDisabledControl(cached))
+    const cached = controlRefs.get(wantedId)?.deref()
+    if (cached && cached.isConnected && roots.some(root => root.contains(cached)) && isVisibleControl(cached) && !isDisabledControl(cached))
       return cached
-    const items = collectClickableItems(activeWorkspaceRoots())
-    const byDomId = items.find(el => el.id === wantedId)
-    if (byDomId)
-      return byDomId
-    if (!wantedLabel)
-      return undefined
+    const items = collectClickableItems(roots)
+    return items.find(el => el.id === wantedId)
   }
   const target = wantedLabel.trim().toLowerCase()
   if (!target)
     return undefined
-  const items = collectClickableItems(activeWorkspaceRoots())
+  const items = collectClickableItems(roots)
   return items.find(el => controlText(el).toLowerCase() === target)
     ?? items.find(el => controlText(el).toLowerCase().includes(target))
 }
 
-function findDomFillable(field: string, controlRefs: Map<string, HTMLElement>): HTMLElement | undefined {
+function findDomFillable(field: string, controlRefs: Map<string, WeakRef<HTMLElement>>): HTMLElement | undefined {
   if (!hasDom())
     return undefined
   const trimmed = field.trim()
   if (!trimmed)
     return undefined
-  const cached = controlRefs.get(trimmed)
-  if (cached && cached.isConnected && isVisibleControl(cached) && !isDisabledControl(cached) && cached.matches(DOM_FILLABLE_SELECTOR))
+  const roots = activeWorkspaceRoots()
+  const cached = controlRefs.get(trimmed)?.deref()
+  if (cached && cached.isConnected && roots.some(root => root.contains(cached)) && isVisibleControl(cached) && !isDisabledControl(cached) && cached.matches(DOM_FILLABLE_SELECTOR))
     return cached
   const target = trimmed.toLowerCase()
   const items: HTMLElement[] = []
   const seenNodes = new Set<Element>()
-  for (const root of activeWorkspaceRoots()) {
+  for (const root of roots) {
     for (const el of root.querySelectorAll(DOM_FILLABLE_SELECTOR)) {
       if (seenNodes.has(el))
         continue
@@ -841,7 +857,8 @@ export function createAgentBridge(options: AgentBridgeOptions = {}): AgentBridge
   let pendingReferences: AgentChatContextItem[] = []
   const navigations: AgentNavigation[] = []
   const stateReaders = new Map<string, Array<() => Record<string, unknown> | undefined>>()
-  const controlRefs = new Map<string, HTMLElement>()
+  const controlRefs = new Map<string, WeakRef<HTMLElement>>()
+  const controlIds: ControlIdRegistry = { assigned: new WeakMap(), seq: 0 }
   const safe = new Set(options.safeActions ?? AGENT_SAFE_ACTIONS)
   const translator = (): AgentBridgeOptions['translate'] => pages.at(-1)?.translate ?? options.translate
   // Read on first use: storage may be blocked, and nothing needs the mode until a reply or the switch does.
@@ -919,7 +936,7 @@ export function createAgentBridge(options: AgentBridgeOptions = {}): AgentBridge
   const buildPageSnapshot = (route?: AgentUiRoute): AgentUiPage | undefined => {
     const current = page()
     seen = { page: current, routePath: route?.path, state: current?.getState() }
-    const controls = hasDom() ? discoverDomControls(activeWorkspaceRoots(), controlRefs) : []
+    const controls = hasDom() ? discoverDomControls(activeWorkspaceRoots(), controlRefs, controlIds) : []
     if (current) {
       const elements = describeAgentElements(current.spec, translator(), [...safe])
       return {
@@ -1009,7 +1026,7 @@ export function createAgentBridge(options: AgentBridgeOptions = {}): AgentBridge
           current.setState(path, value)
         // The agent's own write is part of what it knows now; only this path moves.
         if (seen.page === current)
-          seen = { page: current, state: writePath(seen.state, path, readPath(current.getState(), path)) }
+          seen = { ...seen, page: current, state: writePath(seen.state, path, readPath(current.getState(), path)) }
         return {
           set: path,
           value: readPath(current.getState(), path),
@@ -1104,14 +1121,29 @@ export function createAgentBridge(options: AgentBridgeOptions = {}): AgentBridge
         if (rawRowId !== undefined && rawRowId !== null && String(rawRowId) !== '') {
           const wanted = String(rawRowId)
           const elements = describeAgentElements(current.spec, translator(), [...safe])
-          const listEl = elements.find(el => el.bind?.row || el.bind?.activeRow)
+          const listEl = elements.find(el => el.id === element && (el.bind?.row || el.bind?.activeRow))
+            ?? elements.find(el => el.bind?.row || el.bind?.activeRow)
           const rowPath = listEl?.bind?.activeRow ?? listEl?.bind?.row
           if (rowPath) {
-            const stateObj = record(mergedState(current.getState()))
-            const summary = record(stateObj?.listSummary)
-            const listObj = record(stateObj?.list)
-            const rowKey = typeof summary?.rowKey === 'string' ? summary.rowKey : 'id'
-            const rows = (Array.isArray(summary?.rows) ? summary.rows : Array.isArray(listObj?.rows) ? listObj.rows : []) as unknown[]
+            const liveState = record(current.getState())
+            const liveSummary = record(stateReaders.get('listSummary')?.at(-1)?.())
+            const summary = liveSummary ?? record(liveState?.listSummary)
+            const stateList = listEl?.bind?.statePath ? record(readPath(liveState, listEl.bind.statePath)) : undefined
+            const listObj = stateList ?? record(liveState?.list)
+            const rowKey = typeof stateList?.rowKey === 'string'
+              ? stateList.rowKey
+              : typeof summary?.rowKey === 'string'
+                ? summary.rowKey
+                : typeof listObj?.rowKey === 'string'
+                  ? listObj.rowKey
+                  : 'id'
+            const rows = (Array.isArray(stateList?.rows)
+              ? stateList.rows
+              : Array.isArray(summary?.rows)
+                ? summary.rows
+                : Array.isArray(listObj?.rows)
+                  ? listObj.rows
+                  : []) as unknown[]
             const matched = rows.find((item) => {
               const r = record(item)
               return r && String(r[rowKey] ?? r.id ?? '') === wanted

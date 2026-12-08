@@ -1,25 +1,65 @@
 import type { Config, DOMPurify } from 'dompurify'
 import type { ComponentType, ReactElement, ReactNode } from 'react'
 import type { HtmlProps, MarkdownProps, ProseProps } from '../catalog/props.js'
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { cn } from '../internal/utils.js'
 
 type LazyMarkdownProps = Parameters<typeof import('./agent/markdown.js').LumiMarkdown>[0]
 let ResolvedMarkdown: ComponentType<LazyMarkdownProps> | undefined
-const LazyLumiMarkdown = lazy(async () => {
+const createLazyMarkdown = () => lazy(async () => {
   const component = (await import('./agent/markdown.js')).LumiMarkdown
   ResolvedMarkdown = component
   return { default: component }
 })
+let LazyLumiMarkdown = createLazyMarkdown()
+
+class MarkdownRetryBoundary extends Component<{ onRetry: () => void, children: ReactNode }, { failed: boolean }> {
+  override state = { failed: false }
+
+  static getDerivedStateFromError(): { failed: boolean } {
+    return { failed: true }
+  }
+
+  handleRetry = (): void => {
+    this.props.onRetry()
+    this.setState({ failed: false })
+  }
+
+  override render(): ReactNode {
+    if (this.state.failed) {
+      return (
+        <div role="alert" data-slot="markdown-error" className="flex items-center gap-2 py-2 text-sm text-muted-foreground">
+          <span>Failed to load markdown renderer.</span>
+          <button
+            type="button"
+            onClick={this.handleRetry}
+            className="rounded-md border border-border px-2 py-0.5 text-xs font-medium text-foreground hover:bg-accent"
+          >
+            Retry
+          </button>
+        </div>
+      )
+    }
+    return this.props.children
+  }
+}
 
 function DeferredMarkdown(props: LazyMarkdownProps): ReactElement {
+  const [attempt, setAttempt] = useState(0)
   const direct = useRef(ResolvedMarkdown !== undefined)
+  const handleRetry = useCallback(() => {
+    LazyLumiMarkdown = createLazyMarkdown()
+    setAttempt(n => n + 1)
+  }, [])
   if (direct.current && ResolvedMarkdown)
     return <ResolvedMarkdown {...props} />
+  const LazyComponent = LazyLumiMarkdown
   return (
-    <Suspense fallback={null}>
-      <LazyLumiMarkdown {...props} />
-    </Suspense>
+    <MarkdownRetryBoundary onRetry={handleRetry}>
+      <Suspense key={attempt} fallback={null}>
+        <LazyComponent {...props} />
+      </Suspense>
+    </MarkdownRetryBoundary>
   )
 }
 

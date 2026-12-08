@@ -182,4 +182,36 @@ describe('lists that have not loaded', () => {
     ])
       expect(() => renderToStaticMarkup(node)).not.toThrow()
   })
+
+  it('LumiCascader renders empty state when empty and not loading, and allows clearing stale paths', async () => {
+    const host = document.createElement('div')
+    document.body.append(host)
+    const root = createRoot(host)
+    let cleared: unknown = 'unchanged'
+    try {
+      await act(async () => {
+        root.render(
+          <LumiCascader
+            ariaLabel="Region"
+            options={[]}
+            value={['stale-id']}
+            clearable
+            onChange={(next) => { cleared = next }}
+          />,
+        )
+      })
+      const clearBtn = host.querySelector<HTMLButtonElement>('button[aria-label="Clear"]')
+      expect(clearBtn).not.toBeNull()
+      await act(async () => clearBtn!.click())
+      expect(cleared).toBeNull()
+
+      const trigger = host.querySelector<HTMLButtonElement>('button[aria-label="Region"]')!
+      await act(async () => trigger.click())
+      expect(document.querySelector('[data-slot="cascader-columns"] [role="status"]')?.textContent).toContain('No options found')
+    }
+    finally {
+      await act(async () => root.unmount())
+      host.remove()
+    }
+  })
 })

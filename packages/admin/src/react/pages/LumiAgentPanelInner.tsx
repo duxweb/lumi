@@ -10,7 +10,7 @@ import { useAgentConversation } from '../agent-conversation.js'
 import { mergeAssistantAdditions } from '../assistant-additions.js'
 import { useAssistantContextItems } from '../assistant-context.js'
 import { takeAssistantSession, useAssistantSessionRequests } from '../assistant-session.js'
-import { useShell } from '../components/ShellContext.js'
+import { useShellChrome } from '../components/ShellContext.js'
 import { useShellText } from '../components/ShellParts.js'
 import { LumiAssistantPanelInner } from './LumiAssistantPanelInner.js'
 
@@ -31,7 +31,7 @@ export interface LumiAgentPanelProps extends Pick<UseAgentConversationOptions, '
  */
 export function LumiAgentPanelInner(props: LumiAgentPanelProps): ReactElement {
   const { title, placeholder, suggestions, shareContext = true, ...service } = props
-  const shell = useShell()
+  const shell = useShellChrome()
   const text = useShellText()
   const { t } = useUiText()
   const { pathname } = useLocation()

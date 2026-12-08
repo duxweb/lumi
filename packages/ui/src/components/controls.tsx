@@ -10,6 +10,7 @@ import { Field, FieldContent, FieldDescription, FieldLabel, FieldSet } from '../
 import { Input } from '../internal/shadcn/input.js'
 import { RadioGroup, RadioGroupItem } from '../internal/shadcn/radio-group.js'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '../internal/shadcn/select.js'
+import { Spinner } from '../internal/shadcn/spinner.js'
 import { Switch } from '../internal/shadcn/switch.js'
 import { Textarea } from '../internal/shadcn/textarea.js'
 import { cn } from '../internal/utils.js'
@@ -279,8 +280,23 @@ export function LumiSelect(given: SelectProps & HostProps & SelectHostProps): Re
   const options = inputOptions ?? NO_OPTIONS
   const [selected, setSelected] = useControllableValue(value, defaultValue, onChange)
   const values = new Map(options.map(option => [optionKey(option.value), option.value]))
+  const hasRichOption = (list?: readonly { avatar?: unknown, image?: unknown, icon?: unknown }[]): boolean =>
+    Boolean(list?.some(option => option.avatar !== undefined || Boolean(option.image) || Boolean(option.icon)))
+  const explicitPopover = Boolean(filterable || props.onLoadMore || props.hasMore)
+  const richPopover = hasRichOption(props.selectedOptions) || hasRichOption(options)
+  const surfaceRef = useRef<'popover' | 'native' | null>(null)
+  if (explicitPopover) {
+    surfaceRef.current = 'popover'
+  }
+  else if (surfaceRef.current === null) {
+    surfaceRef.current = richPopover ? 'popover' : 'native'
+  }
+  else if (surfaceRef.current === 'native' && richPopover && !loading) {
+    // Keep the native Select mounted across loading transitions so arriving
+    // async options do not unmount <Select> into <SelectPopover>.
+  }
   // Paging and media rows need the list surface the native select cannot host.
-  if (filterable || props.onLoadMore || props.hasMore || options.some(option => option.avatar !== undefined || option.image || option.icon)) {
+  if (surfaceRef.current === 'popover') {
     return (
       <SelectPopover
         {...props}
@@ -294,11 +310,16 @@ export function LumiSelect(given: SelectProps & HostProps & SelectHostProps): Re
       />
     )
   }
+  const selectedKey = selected === null ? '' : optionKey(selected)
+  const hasSelectedOption = selected !== null && values.has(selectedKey)
+  const fallbackLabel = selected !== null && !hasSelectedOption
+    ? (props.selectedOptions?.find(option => option.value === selected)?.label ?? (loading ? t('lumi.select.loading', 'Loading…') : String(selected)))
+    : undefined
   return (
     <div className={cn('lumi-select-control relative w-full min-w-0', className)} data-clearable={(clearable && selected !== null) || undefined}>
       {name && <input type="hidden" name={name} value={selected === null ? '' : String(selected)} disabled={disabled} />}
       <Select
-        value={selected === null ? '' : optionKey(selected)}
+        value={hasSelectedOption ? selectedKey : ''}
         defaultOpen={defaultOpen}
         disabled={disabled || readonly || loading}
         onOpenChange={onOpenChange}
@@ -323,29 +344,36 @@ export function LumiSelect(given: SelectProps & HostProps & SelectHostProps): Re
           data-lumi-control-size={controlSize(size)}
         >
           {labelPrefix && <span className="shrink-0 text-muted-foreground" data-slot="select-prefix">{labelPrefix}</span>}
-          <SelectValue placeholder={loading ? t('lumi.select.loading', 'Loading…') : placeholder} />
+          <SelectValue placeholder={fallbackLabel ?? (loading ? t('lumi.select.loading', 'Loading…') : placeholder)} />
         </SelectTrigger>
         <SelectContent position="popper">
-          {options.length > 0
+          {loading && options.length === 0
             ? (
-                <SelectGroup>
-                  {options.map(option => (
-                    <SelectItem key={optionKey(option.value)} value={optionKey(option.value)} disabled={option.disabled}>
-                      <span>
-                        {option.label}
-                        {option.description && <span className="block text-xs text-muted-foreground">{option.description}</span>}
-                      </span>
-                    </SelectItem>
-                  ))}
-                </SelectGroup>
+                <div className="lumi-select-empty m-0 flex items-center justify-center gap-2 py-3 text-sm text-muted-foreground" role="status">
+                  <Spinner />
+                  {t('lumi.select.loading', 'Loading…')}
+                </div>
               )
-            : (
-                <LumiEmpty
-                  size="xs"
-                  role="status"
-                  title={t('lumi.select.empty', 'No options found')}
-                />
-              )}
+            : options.length > 0
+              ? (
+                  <SelectGroup>
+                    {options.map(option => (
+                      <SelectItem key={optionKey(option.value)} value={optionKey(option.value)} disabled={option.disabled}>
+                        <span>
+                          {option.label}
+                          {option.description && <span className="block text-xs text-muted-foreground">{option.description}</span>}
+                        </span>
+                      </SelectItem>
+                    ))}
+                  </SelectGroup>
+                )
+              : (
+                  <LumiEmpty
+                    size="xs"
+                    role="status"
+                    title={t('lumi.select.empty', 'No options found')}
+                  />
+                )}
         </SelectContent>
       </Select>
       {clearable && selected !== null && (

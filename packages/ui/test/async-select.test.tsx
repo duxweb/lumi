@@ -286,4 +286,33 @@ describe('transfer', () => {
     expect(list('source').querySelector('[role="listbox"] [role="status"]')).toBeNull()
     expect(requests).toBeGreaterThan(0)
   })
+
+  it('handles non-searchable LumiSelect loading, stale fallback label, and stable surface without unmounting into SelectPopover', async () => {
+    const { host, rerender } = await mount(
+      <LumiSelect ariaLabel="Status" loading value="archived" options={[]} clearable />,
+    )
+    const triggerBefore = host.querySelector('[data-slot="select-trigger"]')
+    expect(triggerBefore).not.toBeNull()
+    expect(triggerBefore?.textContent).toContain('Loading')
+
+    // Stale value when not loading shows fallback instead of blank trigger.
+    await rerender(<LumiSelect ariaLabel="Status" loading={false} value="archived" options={[{ label: 'Active', value: 'active' }]} clearable />)
+    expect(host.querySelector('[data-slot="select-trigger"]')?.textContent).toContain('archived')
+
+    // Arriving options with icon must not unmount native <Select> into <SelectPopover>.
+    await rerender(<LumiSelect ariaLabel="Status" loading={false} value="active" options={[{ label: 'Active', value: 'active', icon: 'check' }]} clearable />)
+    expect(triggerBefore?.isConnected).toBe(true)
+    expect(host.querySelector('[data-slot="search-select"]')).toBeNull()
+  })
+
+  it('SelectPopover does not poison selectionLabels with raw String(value) while loading', async () => {
+    const { host, rerender } = await mount(
+      <LumiSelect ariaLabel="Owner" filterable loading value={1} options={[]} onSearch={() => {}} />,
+    )
+    expect(host.querySelector('[role="combobox"]')?.textContent).toContain('Loading')
+    await rerender(
+      <LumiSelect ariaLabel="Owner" filterable loading={false} value={1} options={people} onSearch={() => {}} />,
+    )
+    expect(host.querySelector('[role="combobox"]')?.textContent).toContain('Ada Chen')
+  })
 })

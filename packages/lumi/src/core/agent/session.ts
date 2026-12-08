@@ -128,6 +128,15 @@ export function createAgentSession(options: AgentChatSessionOptions): AgentChatS
   }
   const busy = (): boolean => snapshot.status === 'submitted' || snapshot.status === 'streaming'
   const streamBusy = (): boolean => controller !== null
+  let rafId: number | null = null
+  let pendingTextCommit = false
+  const cancelPendingRaf = (): void => {
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId)
+      rafId = null
+    }
+    pendingTextCommit = false
+  }
   // Where the reply being streamed sits in `messages`.
   let slot = -1
   // A decision taken while its reply still streams; sent once that reply ends.
@@ -161,15 +170,6 @@ export function createAgentSession(options: AgentChatSessionOptions): AgentChatS
       && typeof cancelAnimationFrame === 'function'
       && typeof window !== 'undefined'
       && !(typeof process !== 'undefined' && Boolean(process.env?.VITEST))
-    let rafId: number | null = null
-    let pendingTextCommit = false
-    const cancelPendingRaf = (): void => {
-      if (rafId !== null) {
-        cancelAnimationFrame(rafId)
-        rafId = null
-      }
-      pendingTextCommit = false
-    }
     const flushPendingText = (): void => {
       if (rafId !== null) {
         cancelAnimationFrame(rafId)
@@ -296,7 +296,6 @@ export function createAgentSession(options: AgentChatSessionOptions): AgentChatS
       messages[index] = { ...current, parts: current.parts.map(part => part.type === 'tool-call' && part.toolCallId === toolCallId ? change(part) : part) }
       commit({ messages })
     }
-    const ask = (options.approvalMode?.() ?? 'ask') === 'ask'
     const token = {}
     toolRun = token
     // Sending, stopping or switching the conversation ends this pass: what a
@@ -315,6 +314,7 @@ export function createAgentSession(options: AgentChatSessionOptions): AgentChatS
             update(call.toolCallId, part => ({ ...part, status: 'error', errorText: 'The reader declined.' }) as AgentChatPart)
             continue
           }
+          const ask = (options.approvalMode?.() ?? 'ask') === 'ask'
           const approval = !card && ask ? tool.approval?.(call.input) : undefined
           if (approval) {
             const current = snapshot.messages[index]!
@@ -369,12 +369,22 @@ export function createAgentSession(options: AgentChatSessionOptions): AgentChatS
     const decided: AgentChatMessage = { ...message, parts: message.parts.map(entry => entry === part ? change(entry) : entry) }
     if (streamBusy()) {
       // The card can arrive before its reply ends: keep the decision in the
-      // streaming message and send it when the reply is done.
+      // streaming message (preserving any rAF-buffered text deltas) and send it
+      // when the reply is done.
       if (index !== slot || !merge)
         return false
-      merge = { ...merge, message: decided }
-      commit({ messages: withMessage(decided) })
-      if (!waiting(decided))
+      cancelPendingRaf()
+      const liveMessage = merge.message
+      const livePart = liveMessage.parts.find(entry => entry.type === type && entry.id === id)
+      if (!livePart || (livePart.type !== 'approval' && livePart.type !== 'question') || livePart.status !== 'pending')
+        return false
+      const liveDecided: AgentChatMessage = {
+        ...liveMessage,
+        parts: liveMessage.parts.map(entry => entry === livePart ? change(entry) : entry),
+      }
+      merge = { ...merge, message: liveDecided }
+      commit({ messages: withMessage(liveDecided) })
+      if (!waiting(liveDecided))
         deferred = { trigger }
       return true
     }

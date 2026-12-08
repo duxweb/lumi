@@ -590,3 +590,63 @@ it('supports ui_snapshot, stacked registerState isolation, valuesPath/ListPage b
   expect((state.list as Record<string, unknown>).page).toBe(3)
   offParent()
 })
+
+it('ui_trigger(rowId) reads uncompacted rows beyond compaction cap and ui_set_state preserves routePath', async () => {
+  let currentPath = '/orders'
+  const bridge = createAgentBridge({
+    navigation: () => ({
+      current: () => ({ path: currentPath }),
+      routes: () => [],
+      navigate: (path) => { currentPath = path },
+    }),
+  })
+  const state: Record<string, unknown> = {
+    listA: { row: null, page: 1, rows: [{ id: 1, name: 'A-1' }] },
+    listB: { row: null, page: 1, rows: Array.from({ length: 20 }, (_, i) => ({ id: i + 1, name: `B-${i + 1}`, secret: `full-${i + 1}` })) },
+  }
+  const fired: Array<{ element: string, event: string, rowA: unknown, rowB: unknown }> = []
+  const spec: AgentPageSpec = {
+    root: 'page',
+    elements: {
+      page: { type: 'Page', children: ['listA', 'listB'] },
+      listA: { type: 'ListPage', props: { statePath: '/listA', resource: 'a' }, on: { rowAction: { action: 'openDrawer', params: { target: 'a' } } } },
+      listB: { type: 'ListPage', props: { statePath: '/listB', resource: 'b' }, on: { rowAction: { action: 'openDrawer', params: { target: 'b' } } } },
+    },
+  }
+  bridge.registerPage({
+    id: 'orders',
+    spec,
+    getState: () => state,
+    setState: (path, value) => {
+      const parts = path.split('/').filter(Boolean)
+      let cursor = state
+      for (const seg of parts.slice(0, -1))
+        cursor = cursor[seg] as Record<string, unknown>
+      cursor[parts.at(-1)!] = value
+    },
+    trigger: async (element, event) => {
+      fired.push({
+        element,
+        event,
+        rowA: (state.listA as Record<string, unknown>).row,
+        rowB: (state.listB as Record<string, unknown>).row,
+      })
+    },
+  })
+
+  bridge.snapshot()
+  // Triggering row 18 (beyond compactAgentState array cap of 12) on listB resolves listB's uncompacted row.
+  await bridge.tools().ui_trigger!.execute({ element: 'listB', event: 'rowAction', rowId: '18' })
+  expect(fired[0]).toEqual({
+    element: 'listB',
+    event: 'rowAction',
+    rowA: null,
+    rowB: { id: 18, name: 'B-18', secret: 'full-18' },
+  })
+
+  // ui_set_state preserves seen.routePath.
+  bridge.tools().ui_set_state!.execute({ path: '/listB/page', value: 2 })
+  currentPath = '/other'
+  expect(() => bridge.tools().ui_set_state!.execute({ path: '/listB/page', value: 3 })).not.toThrow()
+  // Route drift is still detected on ui_click/ui_fill when DOM is present (tested in DOM suite).
+})

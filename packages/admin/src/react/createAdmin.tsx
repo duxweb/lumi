@@ -379,16 +379,16 @@ export function createAdmin(options: CreateAdminOptions): LumiAdminReact {
           auth.redirectTo ?? LOGIN_ROUTE_PATH,
         )
     const ShellComponent = options.shell ?? LumiAdminShell
-    const routeSources = flattenAdminRoutes(manifest.routes).map(
-      ({ route, path }) => ({
+    const routeSources = flattenAdminRoutes(manifest.routes)
+      .filter(({ route }) => !route.redirect)
+      .map(({ route, path }) => ({
         name: route.name,
         path,
         menu: route.menu,
         source: route.page?.src
           ? pageAddress(route.page.src)
           : undefined,
-      }),
-    )
+      }))
     const hostRoutePaths = [...collectHostRoutes(options.routes ?? []).paths]
 
     function ShellRoot(): ReactElement {

@@ -1753,6 +1753,78 @@ describe('createAdmin React', () => {
     admin.dispose()
   })
 
+  it('skips redirect routes and deduplicates normalized tab paths', async () => {
+    const storageKey = 'lumi:redirect-tabs-test:shell'
+    window.sessionStorage.setItem(`${storageKey}:tabs`, JSON.stringify([
+      { key: '/security', path: '/security' },
+      { key: '/', path: '/' },
+      { key: '/dashboard/', path: '/dashboard/?days=7' },
+      { key: '/dashboard', path: '/dashboard' },
+    ]))
+    const manifest: AdminManifest = {
+      app: { id: 'redirect-tabs-test', title: 'Desk', layout: 'single', tabs: true, home: '/security' },
+      routes: [
+        { path: '/', redirect: '/security' },
+        {
+          name: 'security.overview',
+          path: '/security',
+          menu: { label: 'Security Overview', group: { name: 'main', label: 'Main' } },
+          page: { spec: { root: 'p', elements: { p: { type: 'Badge', props: { label: 'Security Overview' }, children: [] } } } },
+        },
+        {
+          name: 'system.dashboard',
+          path: '/dashboard',
+          menu: { label: 'Dashboard', group: { name: 'main', label: 'Main' } },
+          page: { spec: { root: 'p', elements: { p: { type: 'Badge', props: { label: 'Dashboard' }, children: [] } } } },
+        },
+      ],
+    }
+    const admin = createAdmin({
+      context: createLumi({ dataProvider }),
+      registry,
+      manifest,
+      shellStorageKey: storageKey,
+      createRouter: memoryRouter(['/']),
+    })
+    await admin.ready()
+    const container = document.createElement('div')
+    document.body.append(container)
+    const root = createRoot(container)
+    await act(async () => root.render(<admin.App />))
+
+    // Landing on redirect route '/' redirects to '/security' without keeping a phantom '/' Dashboard tab,
+    // and deduplicates pre-existing '/dashboard/' + '/dashboard' entries into one tab.
+    await vi.waitFor(() => {
+      const tabLinks = Array.from(container.querySelectorAll('[data-testid="admin-tabs"] a')).map(el => el.textContent?.trim())
+      expect(tabLinks).toEqual(['Security Overview', 'Dashboard'])
+    })
+
+    // Navigating to '/dashboard/' with trailing slash & query updates the existing Dashboard tab without duplicating it.
+    await act(async () => {
+      await admin.getRouter()?.navigate('/dashboard/?days=30')
+    })
+    await vi.waitFor(() => {
+      const tabLinks = Array.from(container.querySelectorAll('[data-testid="admin-tabs"] a'))
+      expect(tabLinks.map(el => el.textContent?.trim())).toEqual(['Security Overview', 'Dashboard'])
+      expect(tabLinks[1]?.getAttribute('data-active')).toBe('true')
+    })
+
+    // Navigating back to redirect route '/' lands on '/security' and still keeps exactly 2 tabs.
+    await act(async () => {
+      await admin.getRouter()?.navigate('/')
+    })
+    await vi.waitFor(() => {
+      const tabLinks = Array.from(container.querySelectorAll('[data-testid="admin-tabs"] a'))
+      expect(tabLinks.map(el => el.textContent?.trim())).toEqual(['Security Overview', 'Dashboard'])
+      expect(tabLinks[0]?.getAttribute('data-active')).toBe('true')
+    })
+
+    await act(async () => root.unmount())
+    container.remove()
+    admin.dispose()
+    window.sessionStorage.removeItem(`${storageKey}:tabs`)
+  })
+
   it('checks authentication once at bootstrap and only rechecks on refresh', async () => {
     const check = vi.fn(async () => ({ authenticated: true as const }))
     const context = createLumi({

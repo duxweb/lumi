@@ -23,6 +23,7 @@ import { AdminDocumentTitle } from './DocumentTitle.js'
 import { ShellContextPanelProvider } from './ShellContextPanel.js'
 
 const STORAGE_WARNING_PREFIX = '[lumi-admin] shell storage:'
+const MULTI_SLASHES_RE = /\/{2,}/g
 const TRAILING_SLASHES_RE = /\/+$/
 const LUMI_QUERY_KEY = ['lumi'] as const
 const PATH_SUFFIX_RE = /[?#]/
@@ -229,13 +230,16 @@ function reducer(state: ShellState, action: ShellAction): ShellState {
     case 'close-mobile':
       return { ...state, mobileOpen: false }
     case 'visit': {
-      const withHome = state.tabs.some(tab => tab.key === action.homePath)
+      const homeKey = normalizePathname(action.homePath)
+      const visitKey = normalizePathname(action.key)
+      const visitPath = normalizeTabPath(action.path)
+      const withHome = state.tabs.some(tab => normalizePathname(tab.key) === homeKey)
         ? state.tabs
-        : [{ key: action.homePath, path: action.homePath }, ...state.tabs]
-      const exists = withHome.some(tab => tab.key === action.key)
+        : [{ key: homeKey, path: homeKey }, ...state.tabs]
+      const exists = withHome.some(tab => normalizePathname(tab.key) === visitKey)
       const tabs = exists
-        ? withHome.map(tab => tab.key === action.key ? { ...tab, path: action.path } : tab)
-        : [...withHome, { key: action.key, path: action.path }]
+        ? withHome.map(tab => normalizePathname(tab.key) === visitKey ? { key: visitKey, path: visitPath } : tab)
+        : [...withHome, { key: visitKey, path: visitPath }]
       return { ...state, tabs }
     }
     case 'tabs':
@@ -288,14 +292,33 @@ function pathnameOf(path: string): string {
   return path.split(PATH_SUFFIX_RE, 1)[0] ?? path
 }
 
+function normalizePathname(path: string): string {
+  const raw = pathnameOf(path).trim()
+  if (!raw || raw === '/')
+    return '/'
+  const collapsed = raw.replace(MULTI_SLASHES_RE, '/')
+  const prefixed = collapsed.startsWith('/') ? collapsed : `/${collapsed}`
+  const trimmed = prefixed.replace(TRAILING_SLASHES_RE, '')
+  return trimmed || '/'
+}
+
+function normalizeTabPath(path: string): string {
+  const match = PATH_SUFFIX_RE.exec(path)
+  const suffix = match ? path.slice(match.index) : ''
+  return `${normalizePathname(path)}${suffix}`
+}
+
 function sanitizeTabs(tabs: readonly PersistedTab[], routePatterns: readonly { path: string }[], homePath: string): PersistedTab[] {
+  const normalizedHome = normalizePathname(homePath)
   const keys = new Set<string>()
   return tabs.flatMap((tab) => {
-    const routeExists = tab.key === homePath || findAdminRouteMatch(routePatterns, pathnameOf(tab.key)) !== undefined
-    if (!routeExists || pathnameOf(tab.path) !== tab.key || keys.has(tab.key))
+    const key = normalizePathname(tab.key)
+    const path = normalizeTabPath(tab.path)
+    const routeExists = key === normalizedHome || findAdminRouteMatch(routePatterns, key) !== undefined
+    if (!routeExists || pathnameOf(path) !== key || keys.has(key))
       return []
-    keys.add(tab.key)
-    return [{ key: tab.key, path: tab.path }]
+    keys.add(key)
+    return [{ key, path }]
   })
 }
 
@@ -446,10 +469,11 @@ function LumiAdminShellProviderContent(props: LumiAdminShellProviderProps & { co
       : undefined,
     [activeItem, activeModule, groups],
   )
-  const configuredHome = props.app.home && findAdminRouteMatch(routePatterns, props.app.home)
-    ? props.app.home
+  const currentKey = normalizePathname(location.pathname)
+  const configuredHome = props.app.home && findAdminRouteMatch(routePatterns, normalizePathname(props.app.home))
+    ? normalizePathname(props.app.home)
     : undefined
-  const homePath = configuredHome ?? pageItems[0]?.path ?? '/'
+  const homePath = configuredHome ?? (pageItems[0]?.path ? normalizePathname(pageItems[0].path) : '/')
   const activeDirectories = useMemo(
     () => (activeItem ? findMenuDirectoryAncestors(allItems, activeItem.name) : []),
     [allItems, activeItem],
@@ -463,22 +487,25 @@ function LumiAdminShellProviderContent(props: LumiAdminShellProviderProps & { co
   // is on the next one, so "keep editing" on unsaved changes keeps the tab too.
   const closing = useRef<{ pathname: string, tabs: PersistedTab[] } | undefined>(undefined)
   const leaveThenClose = useCallback((tabs: PersistedTab[], target: PersistedTab): void => {
-    closing.current = { pathname: pathnameOf(target.path), tabs }
+    closing.current = { pathname: normalizePathname(target.path), tabs }
     void navigateRouter(target.path)
   }, [navigateRouter])
   useEffect(() => {
     const pending = closing.current
     closing.current = undefined
-    if (pending?.pathname === location.pathname)
+    if (pending?.pathname === currentKey)
       dispatch({ type: 'tabs', tabs: pending.tabs })
-  }, [location.pathname])
+  }, [currentKey])
 
   useEffect(() => {
     if (props.app.tabs === false)
       return
-    const fullPath = `${location.pathname}${location.search}${location.hash}`
-    dispatch({ type: 'visit', key: location.pathname, path: fullPath, homePath })
-  }, [homePath, location.hash, location.pathname, location.search, props.app.tabs])
+    const routeExists = currentKey === homePath || findAdminRouteMatch(routePatterns, currentKey) !== undefined
+    if (!routeExists)
+      return
+    const fullPath = `${currentKey}${location.search}${location.hash}`
+    dispatch({ type: 'visit', key: currentKey, path: fullPath, homePath })
+  }, [currentKey, homePath, location.hash, location.search, props.app.tabs, routePatterns])
 
   useEffect(() => {
     if (!sameTabs(state.tabs, sanitizedTabs))
@@ -626,12 +653,13 @@ function LumiAdminShellProviderContent(props: LumiAdminShellProviderProps & { co
   }, [basename, go])
 
   const closeTabs = useCallback((next: PersistedTab[], closedActiveKey?: string): void => {
-    if (closedActiveKey !== location.pathname) {
+    const normalizedClosed = closedActiveKey ? normalizePathname(closedActiveKey) : undefined
+    if (normalizedClosed !== currentKey) {
       dispatch({ type: 'tabs', tabs: next })
       return
     }
-    leaveThenClose(next, next.findLast(tab => tab.key !== closedActiveKey) ?? { key: homePath, path: homePath })
-  }, [homePath, leaveThenClose, location.pathname])
+    leaveThenClose(next, next.findLast(tab => tab.key !== normalizedClosed) ?? { key: homePath, path: homePath })
+  }, [currentKey, homePath, leaveThenClose])
 
   const logout = useCallback(async (): Promise<void> => {
     if (!context.authProvider)
@@ -731,37 +759,41 @@ function LumiAdminShellProviderContent(props: LumiAdminShellProviderProps & { co
     tabs: {
       enabled: props.app.tabs !== false,
       items: tabItems,
-      activeKey: props.app.tabs === false ? undefined : location.pathname,
+      activeKey: props.app.tabs === false ? undefined : currentKey,
       activate: (key) => {
-        const tab = sanitizedTabs.find(item => item.key === key)
+        const normalized = normalizePathname(key)
+        const tab = sanitizedTabs.find(item => item.key === normalized)
         if (tab)
           go(tab.path)
       },
       close: (key) => {
-        if (key === homePath)
+        const normalized = normalizePathname(key)
+        if (normalized === homePath)
           return
-        const index = sanitizedTabs.findIndex(item => item.key === key)
+        const index = sanitizedTabs.findIndex(item => item.key === normalized)
         if (index < 0)
           return
-        const next = sanitizedTabs.filter(item => item.key !== key)
-        if (key === location.pathname)
+        const next = sanitizedTabs.filter(item => item.key !== normalized)
+        if (normalized === currentKey)
           leaveThenClose(next, next[Math.max(0, index - 1)] ?? next.at(-1) ?? { key: homePath, path: homePath })
         else
           dispatch({ type: 'tabs', tabs: next })
       },
       closeOthers: (key) => {
-        const next = sanitizedTabs.filter(tab => tab.key === homePath || tab.key === key)
-        closeTabs(next, next.some(tab => tab.key === location.pathname) ? undefined : location.pathname)
+        const normalized = normalizePathname(key)
+        const next = sanitizedTabs.filter(tab => tab.key === homePath || tab.key === normalized)
+        closeTabs(next, next.some(tab => tab.key === currentKey) ? undefined : currentKey)
       },
-      closeAll: () => closeTabs(sanitizedTabs.filter(tab => tab.key === homePath), location.pathname === homePath ? undefined : location.pathname),
+      closeAll: () => closeTabs(sanitizedTabs.filter(tab => tab.key === homePath), currentKey === homePath ? undefined : currentKey),
       reload: (key) => {
-        if (!sanitizedTabs.some(tab => tab.key === key))
+        const normalized = normalizePathname(key)
+        if (!sanitizedTabs.some(tab => tab.key === normalized))
           return
-        const active = key === location.pathname
-        props.onReloadTab?.(key, active)
+        const active = normalized === currentKey
+        props.onReloadTab?.(normalized, active)
         void queryClient.invalidateQueries({ queryKey: LUMI_QUERY_KEY, refetchType: active ? 'active' : 'none' })
         if (active)
-          dispatch({ type: 'reload', key })
+          dispatch({ type: 'reload', key: normalized })
       },
     },
     identity: { value: identity.data ?? undefined, pending: identity.isPending, error: identity.error ?? undefined },
@@ -789,6 +821,7 @@ function LumiAdminShellProviderContent(props: LumiAdminShellProviderProps & { co
     closeMobile,
     changeLocale,
     closeTabs,
+    currentKey,
     currentWorkspace,
     search,
     selectWorkspace,

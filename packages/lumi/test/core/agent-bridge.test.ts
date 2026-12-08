@@ -71,7 +71,7 @@ describe('agent bridge', () => {
     const snapshot = bridge.snapshot()
     expect(snapshot).toMatchObject({ route: routes[0], routes, approvalMode: 'ask', page: { id: 'p1', title: 'Orders', state: { filters: { status: 'paid' } } } })
     expect(snapshot.page!.elements).toHaveLength(5)
-    expect(bridge.toolDefinitions().map(tool => tool.name)).toEqual(['ui_navigate', 'ui_set_state', 'ui_highlight', 'ui_trigger', 'ui_click', 'ui_fill'])
+    expect(bridge.toolDefinitions().map(tool => tool.name)).toEqual(['ui_navigate', 'ui_set_state', 'ui_highlight', 'ui_snapshot', 'ui_trigger', 'ui_click', 'ui_fill'])
     off()
     expect(bridge.snapshot().page).toBeUndefined()
   })
@@ -442,4 +442,74 @@ it('waits for a drawer page after ui_trigger openDrawer, merges registerState, a
   const highlightDef = bridge.toolDefinitions().find(tool => tool.name === 'ui_highlight')
   expect((highlightDef?.inputSchema as any).properties.keys.items.type).toBe('string')
   offState()
+})
+
+it('supports ui_snapshot, stacked registerState isolation, valuesPath/ListPage bindings, and rowId in ui_trigger', async () => {
+  const bridge = createAgentBridge()
+  const state: Record<string, unknown> = { list: {} }
+  const fired: unknown[] = []
+  const listSpec: AgentPageSpec = {
+    root: 'list',
+    elements: {
+      list: {
+        type: 'ListPage',
+        props: {
+          title: 'Admins',
+          statePath: '/list',
+          selectable: true,
+        },
+      },
+      edit: {
+        type: 'Button',
+        props: { label: 'Edit' },
+        on: { press: { action: 'openDrawer', params: { src: '/edit.json' } } },
+      },
+      form: {
+        type: 'FormPage',
+        props: { title: 'Profile', valuesPath: '/values' },
+      },
+    },
+  }
+  bridge.registerPage({
+    id: 'admins',
+    title: 'Admins',
+    spec: listSpec,
+    getState: () => ({ ...state }),
+    setState: (path, value) => {
+      if (path === '/list/row')
+        state.list = { ...(state.list as object), row: value }
+      if (path === '/list/page')
+        state.list = { ...(state.list as object), page: value }
+    },
+    trigger: async (element, event) => {
+      fired.push({ element, event, row: (state.list as Record<string, unknown>).row })
+    },
+  })
+
+  const elements = describeAgentElements(listSpec)
+  expect(elements.find(el => el.id === 'list')?.bind).toMatchObject({
+    statePath: '/list',
+    keyword: '/list/keyword',
+    page: '/list/page',
+    row: '/list/row',
+    selectedKeys: '/list/selectedKeys',
+  })
+  expect(elements.find(el => el.id === 'form')?.bind).toMatchObject({ valuesPath: '/values' })
+
+  const offParent = bridge.registerState('listSummary', () => ({ total: 2, rowKey: 'id', rows: [{ id: 7, name: 'Bob' }] }))
+  const offChild = bridge.registerState('listSummary', () => ({ total: 1, rowKey: 'id', rows: [{ id: 99, name: 'Nested' }] }))
+  expect(bridge.snapshot().page?.state).toMatchObject({ listSummary: { total: 1, rows: [{ id: 99, name: 'Nested' }] } })
+  // Closing the nested drawer restores parent listSummary cleanly.
+  offChild()
+  const snap = await bridge.tools().ui_snapshot!.execute({})
+  expect(snap).toMatchObject({ page: { state: { listSummary: { total: 2, rows: [{ id: 7, name: 'Bob' }] } } } })
+
+  // ui_trigger with rowId pre-populates /list/row from listSummary before firing the event.
+  await bridge.tools().ui_trigger!.execute({ element: 'edit', event: 'press', rowId: '7' })
+  expect(fired).toEqual([{ element: 'edit', event: 'press', row: { id: 7, name: 'Bob' } }])
+
+  // ui_set_state can write /list/page directly.
+  expect(bridge.tools().ui_set_state!.execute({ path: '/list/page', value: 3 })).toEqual({ set: '/list/page', value: 3 })
+  expect((state.list as Record<string, unknown>).page).toBe(3)
+  offParent()
 })

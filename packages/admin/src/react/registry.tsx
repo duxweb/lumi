@@ -289,6 +289,14 @@ const { registry: pages } = defineRegistry(pageCatalog, {
         ...filterConditionsToQueryFilters(conditions),
       ], [props.filters, views, view, search, keyword, searchField, conditions])
       const table = useTable({ ...rest, filters, ...(pageSize ? { pagination: { pageSize } } : {}) })
+      const rawStorePage = basePath ? store.get(`${basePath}/page`) : undefined
+      const storePage = typeof rawStorePage === 'number' && Number.isFinite(rawStorePage) && rawStorePage >= 1
+        ? Math.floor(rawStorePage)
+        : undefined
+      useEffect(() => {
+        if (storePage && storePage !== table.page)
+          table.setPage(storePage)
+      }, [storePage, table.page, table.setPage])
       const summaryRef = useRef({ rows: table.rows, total: table.total, page: table.page, pageSize: table.pageSize, rowKey: props.rowKey ?? 'id', columns })
       summaryRef.current = { rows: table.rows, total: table.total, page: table.page, pageSize: table.pageSize, rowKey: props.rowKey ?? 'id', columns }
       useEffect(() => lumi.agentBridge?.registerState('listSummary', () => {
@@ -307,12 +315,32 @@ const { registry: pages } = defineRegistry(pageCatalog, {
         })
         return { total: cur.total, page: cur.page, pageSize: cur.pageSize, rowKey: cur.rowKey, rows }
       }), [lumi.agentBridge])
-      const [selectedKeys, select] = useBoundProp(
+      const [boundSelectedKeys, boundSelect] = useBoundProp(
         props.selectedKeys,
         bindings?.selectedKeys,
       )
+      const rawStoreSelected = basePath && !bindings?.selectedKeys ? store.get(`${basePath}/selectedKeys`) : undefined
+      const selectedKeys = bindings?.selectedKeys
+        ? boundSelectedKeys
+        : (Array.isArray(rawStoreSelected) ? rawStoreSelected as Array<string | number> : boundSelectedKeys)
+      const select = useCallback((values: Array<string | number>) => {
+        if (bindings?.selectedKeys)
+          boundSelect(values)
+        else if (basePath)
+          store.set(`${basePath}/selectedKeys`, values)
+        else
+          boundSelect(values)
+      }, [bindings?.selectedKeys, boundSelect, basePath, store])
       const { t } = useUiText()
-      const [, row] = useBoundProp(props.activeRow, bindings?.activeRow)
+      const [, boundRow] = useBoundProp(props.activeRow, bindings?.activeRow)
+      const row = useCallback((value: Record<string, unknown>) => {
+        if (bindings?.activeRow)
+          boundRow(value)
+        else if (basePath)
+          store.set(`${basePath}/row`, value)
+        else
+          boundRow(value)
+      }, [bindings?.activeRow, boundRow, basePath, store])
       const [, action] = useBoundProp(
         props.activeAction,
         bindings?.activeAction,
@@ -367,7 +395,11 @@ const { registry: pages } = defineRegistry(pageCatalog, {
             selectedKeys,
             selectable: props.selectable,
             bulkActions: props.bulkActions,
-            onPageChange: table.setPage,
+            onPageChange: (next) => {
+              table.setPage(next)
+              if (basePath)
+                store.set(`${basePath}/page`, next)
+            },
             pageSizeOptions: pageSizeOptions || undefined,
             onPageSizeChange: table.setPageSize,
             onSort: table.setSorters,

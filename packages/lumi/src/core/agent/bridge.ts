@@ -31,19 +31,23 @@ export interface AgentUiElement {
   info?: Record<string, unknown>
 }
 
-/** A visible interactive DOM control on the active page or open dialog. */
+/** A visible interactive DOM control on the active page, dialog or popover. */
 export interface AgentDomControl {
   id: string
-  kind: 'button' | 'tab' | 'link' | 'switch' | 'input' | 'textarea' | 'select'
+  kind: 'button' | 'tab' | 'link' | 'switch' | 'checkbox' | 'radio' | 'combobox' | 'option' | 'menuitem' | 'input' | 'textarea' | 'select'
   label?: string
+  context?: string
   name?: string
   placeholder?: string
   inputType?: string
   value?: string | boolean
   active?: boolean
   checked?: boolean
+  expanded?: boolean
+  selected?: boolean
   disabled?: boolean
   write?: boolean
+  risk?: 'safe' | 'write' | 'danger'
 }
 
 export interface AgentUiPage {
@@ -193,12 +197,16 @@ const NAVIGATE_SETTLE = 500
 const MAX_ITEMS = 10
 const MAX_TEXT = 300
 const MAX_DEPTH = 6
-const MAX_DOM_CONTROLS = 40
+const MAX_DOM_CONTROLS = 80
+const MAX_PAGE_TEXT = 2400
 const AGENT_SURFACE_SELECTOR = '[data-agent-surface], [data-slot="chat-thread"], [data-slot="prompt-input"]'
-const DOM_CLICKABLE_SELECTOR = 'button, [role="tab"], [role="switch"], a[href]'
-const DOM_FILLABLE_SELECTOR = 'input:not([type="hidden"]):not([type="file"]):not([type="checkbox"]):not([type="radio"]), textarea, select'
+const DOM_CLICKABLE_SELECTOR = 'button, [role="tab"], [role="switch"], [role="checkbox"], [role="radio"], [role="combobox"], [role="option"], [role="menuitem"], a[href], input[type="checkbox"], input[type="radio"]'
+const DOM_FILLABLE_SELECTOR = 'input:not([type="hidden"]):not([type="file"]):not([type="checkbox"]):not([type="radio"]), textarea, select, [contenteditable="true"]'
 const DOM_CONTROL_SELECTOR = `${DOM_CLICKABLE_SELECTOR}, ${DOM_FILLABLE_SELECTOR}`
-const DANGEROUS_CLICK_RE = /删除|清空|重置|确认删除|移除|停用|撤销|delete|remove|clear all|reset|submit|保存|提交/i
+const POPOVER_SELECTOR = '[role="listbox"], [role="menu"], [data-radix-popper-content-wrapper], [data-slot="popover-content"], [data-slot="select-content"], [data-slot="dropdown-menu-content"]'
+const DANGER_CLICK_RE = /删除|清空|移除|彻底|销毁|撤销会话|踢下线|delete|remove|purge|revoke/i
+const WRITE_CLICK_RE = /保存|提交|确定|确认|启用|停用|禁用|发布|下线|立即执行|重新索引|同步|导入|submit|save|confirm|enable|disable|publish|execute|reindex/i
+const FILTER_RESET_RE = /^(?:重置|清空筛选|清除筛选|reset|clear)$/i
 const WHITESPACE_RE = /\s+/g
 const FLASH_MS = 2400
 
@@ -220,6 +228,12 @@ function visibleDialogs(): HTMLElement[] {
   return [...document.querySelectorAll('[role="dialog"]')].filter(isVisibleControl)
 }
 
+function visiblePopovers(): HTMLElement[] {
+  if (!hasDom())
+    return []
+  return [...document.querySelectorAll(POPOVER_SELECTOR)].filter(isVisibleControl)
+}
+
 function activeWorkspaceRoot(): Element | null {
   if (!hasDom())
     return null
@@ -227,6 +241,21 @@ function activeWorkspaceRoot(): Element | null {
   if (dialogs.length)
     return dialogs.at(-1)!
   return document.querySelector('main') ?? document.body
+}
+
+function activeWorkspaceRoots(): Element[] {
+  if (!hasDom())
+    return []
+  const candidates: Element[] = [...visiblePopovers()]
+  const primary = activeWorkspaceRoot()
+  if (primary)
+    candidates.push(primary)
+  const roots: Element[] = []
+  for (const candidate of candidates) {
+    if (!roots.some(existing => existing === candidate || existing.contains(candidate)))
+      roots.push(candidate)
+  }
+  return roots
 }
 
 function controlText(el: HTMLElement): string {
@@ -264,113 +293,298 @@ function isDisabledControl(el: HTMLElement): boolean {
   )
 }
 
-function discoverDomControls(root: Element | null): AgentDomControl[] {
-  if (!root || !hasDom())
+function classifyControlRisk(el: HTMLElement, label: string): 'safe' | 'write' | 'danger' {
+  const explicit = el.getAttribute('data-agent-risk')
+  if (explicit === 'safe' || explicit === 'write' || explicit === 'danger')
+    return explicit
+  if (el.getAttribute('data-tone') === 'danger')
+    return 'danger'
+  const inFilterOrSearch = Boolean(el.closest('[data-slot="filter-bar"], .lumi-filter-bar, [role="search"]'))
+  if (inFilterOrSearch && (FILTER_RESET_RE.test(label) || el.getAttribute('type') === 'submit'))
+    return 'safe'
+  if (DANGER_CLICK_RE.test(label))
+    return 'danger'
+  if (el.getAttribute('type') === 'submit' || WRITE_CLICK_RE.test(label))
+    return 'write'
+  return 'safe'
+}
+
+function rowContextText(el: HTMLElement): string | undefined {
+  const row = el.closest('tr')
+  if (!row)
+    return undefined
+  for (const cell of row.querySelectorAll('td, th')) {
+    if (cell.contains(el))
+      continue
+    const text = (cell.textContent ?? '').replace(WHITESPACE_RE, ' ').trim()
+    if (text)
+      return text.slice(0, 40)
+  }
+  return undefined
+}
+
+function discoverDomControls(roots: Element[], controlRefs: Map<string, HTMLElement>): AgentDomControl[] {
+  controlRefs.clear()
+  if (!roots.length || !hasDom())
     return []
   const controls: AgentDomControl[] = []
+  const seenNodes = new Set<Element>()
+  const usedIds = new Set<string>()
   let seq = 0
-  for (const node of root.querySelectorAll(DOM_CONTROL_SELECTOR)) {
+
+  const nextId = (preferred?: string): string => {
+    seq += 1
+    const base = preferred || `c${seq}`
+    if (!usedIds.has(base)) {
+      usedIds.add(base)
+      return base
+    }
+    let suffix = 2
+    while (usedIds.has(`${base}~${suffix}`))
+      suffix += 1
+    const unique = `${base}~${suffix}`
+    usedIds.add(unique)
+    return unique
+  }
+
+  for (const root of roots) {
     if (controls.length >= MAX_DOM_CONTROLS)
       break
-    if (!isVisibleControl(node))
-      continue
-    const tag = node.tagName.toLowerCase()
-    const role = node.getAttribute('role')
-    const disabled = isDisabledControl(node)
-    const label = controlText(node)
-    if (tag === 'input' || tag === 'textarea' || tag === 'select') {
-      const input = node as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-      const name = input.getAttribute('name') || undefined
-      const placeholder = 'placeholder' in input ? (input.placeholder?.trim() || undefined) : undefined
-      const inputType = tag === 'input' ? ((input as HTMLInputElement).type || 'text') : undefined
-      if (!label && !name && !placeholder)
+    const primary: HTMLElement[] = []
+    const inTableBody: HTMLElement[] = []
+    for (const node of root.querySelectorAll(DOM_CONTROL_SELECTOR)) {
+      if (seenNodes.has(node) || !isVisibleControl(node))
         continue
-      seq += 1
-      controls.push({
-        id: node.id || name || `c${seq}`,
-        kind: tag as 'input' | 'textarea' | 'select',
-        ...(label ? { label } : {}),
-        ...(name ? { name } : {}),
-        ...(placeholder ? { placeholder } : {}),
-        ...(inputType ? { inputType } : {}),
-        ...(inputType !== 'password' && input.value ? { value: input.value.slice(0, 120) } : {}),
-        ...(disabled ? { disabled: true } : {}),
-      })
-      continue
+      seenNodes.add(node)
+      if (node.closest('tbody'))
+        inTableBody.push(node)
+      else
+        primary.push(node)
     }
-    if (!label)
-      continue
-    seq += 1
-    const kind: AgentDomControl['kind'] = role === 'tab' ? 'tab' : role === 'switch' ? 'switch' : tag === 'a' ? 'link' : 'button'
-    const active = node.getAttribute('aria-selected') === 'true' || node.getAttribute('aria-current') === 'page' || node.getAttribute('data-state') === 'active'
-    const checked = role === 'switch' ? node.getAttribute('aria-checked') === 'true' : undefined
-    const write = node.getAttribute('data-tone') === 'danger' || node.getAttribute('type') === 'submit' || DANGEROUS_CLICK_RE.test(label)
-    controls.push({
-      id: node.id || `c${seq}`,
-      kind,
-      label,
-      ...(active ? { active: true } : {}),
-      ...(checked !== undefined ? { checked } : {}),
-      ...(disabled ? { disabled: true } : {}),
-      ...(write ? { write: true } : {}),
-    })
+    for (const node of [...primary, ...inTableBody]) {
+      if (controls.length >= MAX_DOM_CONTROLS)
+        break
+      const tag = node.tagName.toLowerCase()
+      const role = node.getAttribute('role')
+      const disabled = isDisabledControl(node)
+      const label = controlText(node)
+      const inputType = tag === 'input' ? ((node as HTMLInputElement).type || 'text').toLowerCase() : undefined
+      const isCheckInput = tag === 'input' && (inputType === 'checkbox' || inputType === 'radio')
+      const isFillable = (tag === 'input' && !isCheckInput) || tag === 'textarea' || tag === 'select' || node.isContentEditable
+
+      if (isFillable) {
+        const name = node.getAttribute('name') || undefined
+        const placeholder = 'placeholder' in node ? ((node as HTMLInputElement).placeholder?.trim() || undefined) : undefined
+        if (!label && !name && !placeholder)
+          continue
+        const id = nextId(node.id || name)
+        controlRefs.set(id, node)
+        const rawValue = node.isContentEditable
+          ? (node.textContent ?? '').trim()
+          : (node as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement).value
+        controls.push({
+          id,
+          kind: tag === 'textarea' ? 'textarea' : tag === 'select' ? 'select' : 'input',
+          ...(label ? { label } : {}),
+          ...(name ? { name } : {}),
+          ...(placeholder ? { placeholder } : {}),
+          ...(inputType ? { inputType } : {}),
+          ...(inputType !== 'password' && rawValue ? { value: rawValue.slice(0, 120) } : {}),
+          ...(disabled ? { disabled: true } : {}),
+        })
+        continue
+      }
+
+      if (!label && !isCheckInput)
+        continue
+      const kind: AgentDomControl['kind'] = role === 'tab'
+        ? 'tab'
+        : role === 'switch'
+          ? 'switch'
+          : role === 'checkbox' || inputType === 'checkbox'
+            ? 'checkbox'
+            : role === 'radio' || inputType === 'radio'
+              ? 'radio'
+              : role === 'combobox'
+                ? 'combobox'
+                : role === 'option'
+                  ? 'option'
+                  : role === 'menuitem'
+                    ? 'menuitem'
+                    : tag === 'a'
+                      ? 'link'
+                      : 'button'
+      const id = nextId(node.id || node.getAttribute('name') || undefined)
+      controlRefs.set(id, node)
+      const active = node.getAttribute('aria-selected') === 'true' || node.getAttribute('aria-current') === 'page' || node.getAttribute('data-state') === 'active'
+      const checked = kind === 'checkbox' || kind === 'radio'
+        ? (isCheckInput ? (node as HTMLInputElement).checked : node.getAttribute('aria-checked') === 'true')
+        : kind === 'switch'
+          ? node.getAttribute('aria-checked') === 'true'
+          : undefined
+      const expanded = kind === 'combobox' || node.hasAttribute('aria-expanded')
+        ? node.getAttribute('aria-expanded') === 'true'
+        : undefined
+      const selected = kind === 'option'
+        ? node.getAttribute('aria-selected') === 'true' || node.getAttribute('data-state') === 'checked'
+        : undefined
+      const risk = classifyControlRisk(node, label)
+      const context = (kind === 'button' || kind === 'link' || kind === 'switch' || kind === 'checkbox')
+        ? rowContextText(node)
+        : undefined
+      controls.push({
+        id,
+        kind,
+        ...(label ? { label } : {}),
+        ...(context ? { context } : {}),
+        ...(active ? { active: true } : {}),
+        ...(checked !== undefined ? { checked } : {}),
+        ...(expanded !== undefined ? { expanded } : {}),
+        ...(selected !== undefined ? { selected } : {}),
+        ...(disabled ? { disabled: true } : {}),
+        ...(risk !== 'safe' ? { write: true, risk } : {}),
+      })
+    }
   }
   return controls
 }
 
-function findDomClickable(root: Element | null, wantedLabel: string, wantedId: string): HTMLElement | undefined {
-  if (!root || !hasDom())
+function collectClickableItems(roots: Element[]): HTMLElement[] {
+  const items: HTMLElement[] = []
+  const seenNodes = new Set<Element>()
+  for (const root of roots) {
+    for (const el of root.querySelectorAll(DOM_CLICKABLE_SELECTOR)) {
+      if (seenNodes.has(el))
+        continue
+      seenNodes.add(el)
+      if (isVisibleControl(el) && !isDisabledControl(el))
+        items.push(el)
+    }
+  }
+  return items
+}
+
+function findDomClickable(wantedLabel: string, wantedId: string, controlRefs: Map<string, HTMLElement>): HTMLElement | undefined {
+  if (!hasDom())
     return undefined
-  const items = [...root.querySelectorAll(DOM_CLICKABLE_SELECTOR)].filter(el => isVisibleControl(el) && !isDisabledControl(el)) as HTMLElement[]
   if (wantedId) {
+    const cached = controlRefs.get(wantedId)
+    if (cached && cached.isConnected && isVisibleControl(cached) && !isDisabledControl(cached))
+      return cached
+    const items = collectClickableItems(activeWorkspaceRoots())
     const byDomId = items.find(el => el.id === wantedId)
     if (byDomId)
       return byDomId
-    const controls = discoverDomControls(root)
-    const matchedControl = controls.find(c => c.id === wantedId && c.label)
-    if (matchedControl?.label)
-      wantedLabel = matchedControl.label
+    if (!wantedLabel)
+      return undefined
   }
   const target = wantedLabel.trim().toLowerCase()
   if (!target)
     return undefined
+  const items = collectClickableItems(activeWorkspaceRoots())
   return items.find(el => controlText(el).toLowerCase() === target)
     ?? items.find(el => controlText(el).toLowerCase().includes(target))
 }
 
-function findDomFillable(root: Element | null, field: string): HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement | undefined {
-  if (!root || !hasDom())
+function findDomFillable(field: string, controlRefs: Map<string, HTMLElement>): HTMLElement | undefined {
+  if (!hasDom())
     return undefined
-  const target = field.trim().toLowerCase()
-  if (!target)
+  const trimmed = field.trim()
+  if (!trimmed)
     return undefined
-  const items = [...root.querySelectorAll(DOM_FILLABLE_SELECTOR)].filter(el => isVisibleControl(el) && !isDisabledControl(el)) as Array<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+  const cached = controlRefs.get(trimmed)
+  if (cached && cached.isConnected && isVisibleControl(cached) && !isDisabledControl(cached) && cached.matches(DOM_FILLABLE_SELECTOR))
+    return cached
+  const target = trimmed.toLowerCase()
+  const items: HTMLElement[] = []
+  const seenNodes = new Set<Element>()
+  for (const root of activeWorkspaceRoots()) {
+    for (const el of root.querySelectorAll(DOM_FILLABLE_SELECTOR)) {
+      if (seenNodes.has(el))
+        continue
+      seenNodes.add(el)
+      if (isVisibleControl(el) && !isDisabledControl(el))
+        items.push(el)
+    }
+  }
   return items.find(el => (el.getAttribute('name') ?? '').toLowerCase() === target)
     ?? items.find(el => controlText(el).toLowerCase() === target)
-    ?? items.find(el => ('placeholder' in el ? (el.placeholder ?? '').toLowerCase() === target : false))
+    ?? items.find(el => ('placeholder' in el ? ((el as HTMLInputElement).placeholder ?? '').toLowerCase() === target : false))
     ?? items.find(el => el.id.toLowerCase() === target)
     ?? items.find(el => controlText(el).toLowerCase().includes(target))
 }
 
-function setNativeControlValue(el: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement, value: string): void {
-  const proto = el instanceof HTMLTextAreaElement
-    ? HTMLTextAreaElement.prototype
-    : el instanceof HTMLSelectElement
-      ? HTMLSelectElement.prototype
-      : HTMLInputElement.prototype
+function setNativeControlValue(el: HTMLElement, value: string): void {
+  if (el.isContentEditable) {
+    el.textContent = value
+    el.dispatchEvent(new Event('input', { bubbles: true }))
+    el.dispatchEvent(new Event('change', { bubbles: true }))
+    return
+  }
+  if (el instanceof HTMLSelectElement) {
+    let resolved = value
+    const hasValue = [...el.options].some(opt => opt.value === value)
+    if (!hasValue) {
+      const lower = value.trim().toLowerCase()
+      const byLabel = [...el.options].find(opt => (opt.textContent ?? '').trim().toLowerCase() === lower)
+      if (byLabel)
+        resolved = byLabel.value
+    }
+    const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value')?.set
+    if (setter)
+      setter.call(el, resolved)
+    else
+      el.value = resolved
+    el.dispatchEvent(new Event('input', { bubbles: true }))
+    el.dispatchEvent(new Event('change', { bubbles: true }))
+    return
+  }
+  const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype
   const setter = Object.getOwnPropertyDescriptor(proto, 'value')?.set
   if (setter)
     setter.call(el, value)
   else
-    el.value = value
+    (el as HTMLInputElement | HTMLTextAreaElement).value = value
   el.dispatchEvent(new Event('input', { bubbles: true }))
   el.dispatchEvent(new Event('change', { bubbles: true }))
+}
+
+function extractPageSummary(): string {
+  if (!hasDom())
+    return ''
+  const root = activeWorkspaceRoot()
+  if (!root)
+    return ''
+  const lines: string[] = []
+  let total = 0
+  const skipTags = new Set(['SCRIPT', 'STYLE', 'SVG', 'NOSCRIPT', 'TEMPLATE'])
+  const walk = (node: Node): void => {
+    if (total >= MAX_PAGE_TEXT)
+      return
+    if (node.nodeType === 3) {
+      const text = (node.textContent ?? '').replace(WHITESPACE_RE, ' ').trim()
+      if (!text || lines.at(-1) === text)
+        return
+      lines.push(text)
+      total += text.length + 1
+      return
+    }
+    if (!(node instanceof HTMLElement))
+      return
+    if (skipTags.has(node.tagName) || node.matches(AGENT_SURFACE_SELECTOR) || node.getAttribute('aria-hidden') === 'true' || node.hasAttribute('hidden'))
+      return
+    for (const child of node.childNodes)
+      walk(child)
+  }
+  walk(root)
+  const joined = lines.join('\n')
+  return joined.length > MAX_PAGE_TEXT ? `${joined.slice(0, MAX_PAGE_TEXT)}…` : joined
 }
 
 function flashDomControl(label: string): boolean {
   if (!hasDom())
     return false
-  const target = findDomClickable(activeWorkspaceRoot(), label, '')
+  const target = findDomClickable(label, '', new Map())
   if (!target)
     return false
   target.scrollIntoView?.({ block: 'nearest' })
@@ -485,14 +699,22 @@ export function describeAgentElements(spec: AgentPageSpec, translate?: AgentBrid
       if (typeof path === 'string')
         bind[name] = path
     }
+    if (typeof props.valuesPath === 'string' && props.valuesPath.startsWith('/'))
+      bind.valuesPath = props.valuesPath
     if (typeof props.statePath === 'string' && props.statePath.startsWith('/')) {
       bind.statePath = props.statePath
       if (Array.isArray(props.filterFields) && props.filterFields.length)
         bind.filters = `${props.statePath}/filters`
       if (Array.isArray(props.views) && props.views.length)
         bind.view = `${props.statePath}/view`
-      if (element.type === 'ListPage' && props.search !== false)
-        bind.keyword = `${props.statePath}/keyword`
+      if (element.type === 'ListPage') {
+        if (props.search !== false)
+          bind.keyword = `${props.statePath}/keyword`
+        bind.page = `${props.statePath}/page`
+        bind.row = `${props.statePath}/row`
+        if (props.selectable || (Array.isArray(props.bulkActions) && props.bulkActions.length))
+          bind.selectedKeys = `${props.statePath}/selectedKeys`
+      }
     }
     const all = Object.keys(element.on ?? {})
     const light = (event: string): boolean => {
@@ -603,7 +825,8 @@ export function createAgentBridge(options: AgentBridgeOptions = {}): AgentBridge
   const referenceListeners = new Set<(items: AgentChatContextItem[]) => void>()
   let pendingReferences: AgentChatContextItem[] = []
   const navigations: AgentNavigation[] = []
-  const stateReaders = new Map<string, () => Record<string, unknown> | undefined>()
+  const stateReaders = new Map<string, Array<() => Record<string, unknown> | undefined>>()
+  const controlRefs = new Map<string, HTMLElement>()
   const safe = new Set(options.safeActions ?? AGENT_SAFE_ACTIONS)
   const translator = (): AgentBridgeOptions['translate'] => pages.at(-1)?.translate ?? options.translate
   // Read on first use: storage may be blocked, and nothing needs the mode until a reply or the switch does.
@@ -637,12 +860,17 @@ export function createAgentBridge(options: AgentBridgeOptions = {}): AgentBridge
   // The page and state the last request showed the agent: tool calls answer
   // that snapshot, so they must not land on another page or undo what the
   // reader changed while the agent was thinking.
-  let seen: { page?: AgentPageHandle, state?: unknown } = {}
+  let seen: { page?: AgentPageHandle, routePath?: string, state?: unknown } = {}
   const requireSeenPage = (): AgentPageHandle => {
     const current = requirePage()
     if (seen.page && seen.page !== current)
-      throw new Error('The reader is on another page than the one in your UI snapshot. Read the new snapshot before acting.')
+      throw new Error('The reader is on another page than the one in your UI snapshot. Call ui_snapshot before acting.')
     return current
+  }
+  const requireSeenRoute = (): void => {
+    const currentRoute = navigation()?.current()?.path
+    if (seen.routePath && currentRoute && seen.routePath !== currentRoute)
+      throw new Error('The reader is on another page than the one in your UI snapshot. Call ui_snapshot before acting.')
   }
   /** The state paths of the field the reader is typing in, as forms and bound fields name it. */
   const editingPaths = (current: AgentPageHandle): string[] => {
@@ -650,7 +878,7 @@ export function createAgentBridge(options: AgentBridgeOptions = {}): AgentBridge
     if (!name)
       return []
     return describeAgentElements(current.spec).flatMap(element => Object.entries(element.bind ?? {}).flatMap(([prop, bound]) =>
-      prop === 'statePath' ? [`${bound}/${escapeSegment(name)}`] : bound.endsWith(`/${escapeSegment(name)}`) ? [bound] : []))
+      (prop === 'statePath' || prop === 'valuesPath') ? [`${bound}/${escapeSegment(name)}`] : bound.endsWith(`/${escapeSegment(name)}`) ? [bound] : []))
   }
   const isLight = (actions: { names: string[], confirm: boolean }): boolean => !actions.confirm && actions.names.every(name => safe.has(name))
   const writable = (current: AgentPageHandle, path: string): boolean =>
@@ -661,8 +889,9 @@ export function createAgentBridge(options: AgentBridgeOptions = {}): AgentBridge
     if (!stateReaders.size)
       return compacted
     const extra: Record<string, unknown> = {}
-    for (const [key, reader] of stateReaders) {
-      const value = reader()
+    for (const [key, readers] of stateReaders) {
+      const reader = readers.at(-1)
+      const value = reader?.()
       if (value && Object.keys(value).length)
         extra[key] = compactAgentState(value)
     }
@@ -674,12 +903,10 @@ export function createAgentBridge(options: AgentBridgeOptions = {}): AgentBridge
 
   const buildPageSnapshot = (route?: AgentUiRoute): AgentUiPage | undefined => {
     const current = page()
-    seen = { page: current, state: current?.getState() }
-    const dialogsOpen = visibleDialogs().length > 0
+    seen = { page: current, routePath: route?.path, state: current?.getState() }
+    const controls = hasDom() ? discoverDomControls(activeWorkspaceRoots(), controlRefs) : []
     if (current) {
       const elements = describeAgentElements(current.spec, translator(), [...safe])
-      const needControls = hasDom() && (dialogsOpen || !elements.some(el => el.events?.length || el.type === 'FormField' || el.type === 'Button'))
-      const controls = needControls ? discoverDomControls(activeWorkspaceRoot()) : []
       return {
         id: current.id,
         ...(current.title ? { title: current.title } : {}),
@@ -690,7 +917,6 @@ export function createAgentBridge(options: AgentBridgeOptions = {}): AgentBridge
     }
     if (!hasDom())
       return undefined
-    const controls = discoverDomControls(activeWorkspaceRoot())
     const extra = mergedState({})
     const hasExtra = Boolean(record(extra) && Object.keys(record(extra)!).length)
     if (!controls.length && !hasExtra)
@@ -816,9 +1042,40 @@ export function createAgentBridge(options: AgentBridgeOptions = {}): AgentBridge
         throw new Error('Nothing to highlight on this page.')
       },
     },
+    ui_snapshot: {
+      description: 'Read the current live page UI snapshot (route, elements, visible controls including open popovers/dialogs, and page state). Pass `includeText: true` to also extract compact visible text (e.g. KPIs or read-only details on custom JS pages), or `waitMs` (0-1000) to wait briefly for async data to settle.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          includeText: { type: 'boolean', description: 'Also extract compact visible text from the active page or dialog' },
+          waitMs: { type: 'number', description: 'Optional brief wait (0-1000ms) for async UI/list updates before snapshotting' },
+        },
+        additionalProperties: false,
+      },
+      async execute(input) {
+        const rawWait = Number(record(input)?.waitMs ?? 0)
+        const waitMs = Number.isFinite(rawWait) ? Math.min(1000, Math.max(0, Math.round(rawWait))) : 0
+        if (waitMs > 0)
+          await new Promise(resolve => setTimeout(resolve, waitMs))
+        const includeText = Boolean(record(input)?.includeText)
+        return {
+          ...currentUiResult(),
+          ...(includeText ? { text: extractPageSummary() } : {}),
+        }
+      },
+    },
     ui_trigger: {
-      description: 'Fire a light event of an element in the UI snapshot, one of its `events`, as if the reader pressed it: switching a tab, opening a drawer, refreshing a list. Events that change data are listed under `writes` and are refused here: do business writes with your backend tools, or leave the button to the reader. When opening a drawer or changing the view, returns the updated UI snapshot.',
-      inputSchema: { type: 'object', properties: { element: { type: 'string', description: 'The element id' }, event: { type: 'string', description: 'One of its `events`' } }, required: ['element', 'event'], additionalProperties: false },
+      description: 'Fire a light event of an element in the UI snapshot, one of its `events`, as if the reader pressed it: switching a tab, opening a drawer, refreshing a list. For row-level actions (such as opening an edit drawer), pass `rowId` to select that row first. Events that change data are listed under `writes` and are refused here: do business writes with your backend tools, or leave the button to the reader. When opening a drawer or changing the view, returns the updated UI snapshot.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          element: { type: 'string', description: 'The element id' },
+          event: { type: 'string', description: 'One of its `events`' },
+          rowId: { type: 'string', description: 'Optional row id (stringified) to set as the active row before firing a row action' },
+        },
+        required: ['element', 'event'],
+        additionalProperties: false,
+      },
       async execute(input) {
         const current = requireSeenPage()
         const element = String(record(input)?.element ?? '')
@@ -828,8 +1085,29 @@ export function createAgentBridge(options: AgentBridgeOptions = {}): AgentBridge
           throw new Error(`${element} has no ${event} event on this page.`)
         if (!isLight(actions))
           throw new Error(`${event} on ${element} changes data. The front end only fills and points; use a backend tool, or ask the reader to press it.`)
+        const rawRowId = record(input)?.rowId
+        if (rawRowId !== undefined && rawRowId !== null && String(rawRowId) !== '') {
+          const wanted = String(rawRowId)
+          const elements = describeAgentElements(current.spec, translator(), [...safe])
+          const listEl = elements.find(el => el.bind?.row || el.bind?.activeRow)
+          const rowPath = listEl?.bind?.activeRow ?? listEl?.bind?.row
+          if (rowPath) {
+            const stateObj = record(mergedState(current.getState()))
+            const summary = record(stateObj?.listSummary)
+            const listObj = record(stateObj?.list)
+            const rowKey = typeof summary?.rowKey === 'string' ? summary.rowKey : 'id'
+            const rows = (Array.isArray(summary?.rows) ? summary.rows : Array.isArray(listObj?.rows) ? listObj.rows : []) as unknown[]
+            const matched = rows.find((item) => {
+              const r = record(item)
+              return r && String(r[rowKey] ?? r.id ?? '') === wanted
+            })
+            const fallbackId = /^\d+$/.test(wanted) ? Number(wanted) : wanted
+            current.setState(rowPath, matched ?? { [rowKey]: fallbackId })
+          }
+        }
         const before = page()
         const beforeDialogs = visibleDialogs().length
+        const beforePopovers = visiblePopovers().length
         await current.trigger(element, event)
         const opensView = actions.names.some(name => name === 'openDrawer' || name === 'closeDrawer' || name === 'navigate')
         if (opensView) {
@@ -837,14 +1115,16 @@ export function createAgentBridge(options: AgentBridgeOptions = {}): AgentBridge
           for (let waited = 0; waited < NAVIGATE_WAIT; waited += NAVIGATE_STEP) {
             if (page() !== before)
               break
-            if (changedAt === undefined && visibleDialogs().length !== beforeDialogs)
+            if (changedAt === undefined && (visibleDialogs().length !== beforeDialogs || visiblePopovers().length !== beforePopovers))
               changedAt = waited
             if (changedAt !== undefined && waited - changedAt >= NAVIGATE_SETTLE)
               break
             await new Promise(resolve => setTimeout(resolve, NAVIGATE_STEP))
           }
         }
-        const changed = page() !== before || visibleDialogs().length !== beforeDialogs
+        const changed = page() !== before || visibleDialogs().length !== beforeDialogs || visiblePopovers().length !== beforePopovers
+        if (!changed && seen.page === current)
+          seen = { ...seen, state: current.getState() }
         return {
           fired: event,
           element,
@@ -853,12 +1133,12 @@ export function createAgentBridge(options: AgentBridgeOptions = {}): AgentBridge
       },
     },
     ui_click: {
-      description: 'Click a visible button, tab, switch or link on the current page or open dialog (from `page.controls`) by its `label` or `id`. Useful on custom JS pages and open drawers/modals. Destructive or form-submit buttons ask for approval in ask mode.',
+      description: 'Click a visible button, tab, switch, checkbox, radio, combobox, option, menuitem or link on the current page, open dialog or open popover (from `page.controls`) by its `id` (preferred when multiple controls share a label) or `label`. Destructive or data-mutating buttons ask for approval in ask mode.',
       inputSchema: {
         type: 'object',
         properties: {
-          label: { type: 'string', description: 'Visible label or aria-label of the button, tab, switch or link' },
-          id: { type: 'string', description: 'Optional control id from page.controls' },
+          label: { type: 'string', description: 'Visible label or aria-label of the control' },
+          id: { type: 'string', description: 'Control id from page.controls (preferred for exact targeting)' },
         },
         additionalProperties: false,
       },
@@ -867,37 +1147,44 @@ export function createAgentBridge(options: AgentBridgeOptions = {}): AgentBridge
           return undefined
         const label = String(record(input)?.label ?? '')
         const id = String(record(input)?.id ?? '')
-        const target = findDomClickable(activeWorkspaceRoot(), label, id)
+        const target = findDomClickable(label, id, controlRefs)
         if (!target)
           return undefined
         const text = controlText(target) || label || id
-        const danger = target.getAttribute('data-tone') === 'danger'
-        const submit = target.getAttribute('type') === 'submit'
-        if (!danger && !submit && !DANGEROUS_CLICK_RE.test(text))
+        const risk = classifyControlRisk(target, text)
+        if (risk === 'safe')
           return undefined
         return {
           title: `Click "${text}"`,
-          tone: danger ? 'danger' : 'neutral',
+          tone: risk === 'danger' ? 'danger' : 'warning',
         }
       },
       async execute(input) {
         if (!hasDom())
           throw new Error('DOM interaction is not available in this environment.')
+        requireSeenRoute()
         const label = String(record(input)?.label ?? '')
         const id = String(record(input)?.id ?? '')
-        const root = activeWorkspaceRoot()
-        const target = findDomClickable(root, label, id)
+        const target = findDomClickable(label, id, controlRefs)
         if (!target)
-          throw new Error(`Could not find a visible clickable control matching "${label || id}".`)
+          throw new Error(`Could not find a visible clickable control matching "${id || label}".`)
         const clickedLabel = controlText(target) || label || id
         const before = page()
+        const beforeRoute = navigation()?.current()?.path
         const beforeDialogs = visibleDialogs().length
+        const beforePopovers = visiblePopovers().length
         target.click()
-        // Wait briefly for React state updates or async drawers/modals to mount.
         await new Promise(resolve => setTimeout(resolve, 150))
-        if (visibleDialogs().length !== beforeDialogs && page() === before) {
-          for (let waited = 0; waited < NAVIGATE_SETTLE; waited += NAVIGATE_STEP) {
+        const routeChanged = Boolean(beforeRoute && navigation()?.current()?.path !== beforeRoute)
+        const overlayChanged = visibleDialogs().length !== beforeDialogs || visiblePopovers().length !== beforePopovers
+        if ((routeChanged || overlayChanged) && page() === before) {
+          let settledAt: number | undefined
+          for (let waited = 150; waited < NAVIGATE_WAIT; waited += NAVIGATE_STEP) {
             if (page() !== before)
+              break
+            if (settledAt === undefined && (navigation()?.current()?.path !== beforeRoute || visibleDialogs().length !== beforeDialogs || visiblePopovers().length !== beforePopovers))
+              settledAt = waited
+            if (settledAt !== undefined && waited - settledAt >= NAVIGATE_SETTLE)
               break
             await new Promise(resolve => setTimeout(resolve, NAVIGATE_STEP))
           }
@@ -906,12 +1193,13 @@ export function createAgentBridge(options: AgentBridgeOptions = {}): AgentBridge
       },
     },
     ui_fill: {
-      description: 'Fill a visible input, search box, textarea or select field on the current page or open dialog by its `name`, `label` or `placeholder` from `page.controls`. Leaves the field the reader is currently typing in untouched.',
+      description: 'Fill a visible input, search box, textarea, contenteditable or native select field on the current page or open dialog by its `id`, `name`, `label` or `placeholder` from `page.controls`. Pass `submit: true` to press Enter after filling (useful for search boxes). Leaves the field the reader is currently typing in untouched.',
       inputSchema: {
         type: 'object',
         properties: {
-          field: { type: 'string', description: 'Input name, label, placeholder or id from page.controls' },
-          value: { type: 'string', description: 'Text or option value to enter' },
+          field: { type: 'string', description: 'Control id, name, label or placeholder from page.controls' },
+          value: { type: 'string', description: 'Text or option value/label to enter' },
+          submit: { type: 'boolean', description: 'Optional: dispatch Enter key after filling (e.g. search inputs)' },
         },
         required: ['field', 'value'],
         additionalProperties: false,
@@ -919,14 +1207,20 @@ export function createAgentBridge(options: AgentBridgeOptions = {}): AgentBridge
       execute(input) {
         if (!hasDom())
           throw new Error('DOM interaction is not available in this environment.')
+        requireSeenRoute()
         const field = String(record(input)?.field ?? '')
         const value = String(record(input)?.value ?? '')
-        const target = findDomFillable(activeWorkspaceRoot(), field)
+        const submit = Boolean(record(input)?.submit)
+        const target = findDomFillable(field, controlRefs)
         if (!target)
           throw new Error(`Could not find a visible input matching "${field}".`)
         if (document.activeElement === target)
           return { field, kept: true, note: 'The reader is currently editing this field.' }
         setNativeControlValue(target, value)
+        if (submit) {
+          target.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true }))
+          target.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', code: 'Enter', bubbles: true }))
+        }
         const masked = target instanceof HTMLInputElement && target.type === 'password'
         return { filled: target.getAttribute('name') || controlText(target) || field, value: masked ? '***' : value }
       },
@@ -989,9 +1283,17 @@ export function createAgentBridge(options: AgentBridgeOptions = {}): AgentBridge
       }
     },
     registerState(key, reader) {
-      stateReaders.set(key, reader)
+      const stack = stateReaders.get(key) ?? []
+      stack.push(reader)
+      stateReaders.set(key, stack)
       return () => {
-        if (stateReaders.get(key) === reader)
+        const list = stateReaders.get(key)
+        if (!list)
+          return
+        const index = list.lastIndexOf(reader)
+        if (index !== -1)
+          list.splice(index, 1)
+        if (!list.length)
           stateReaders.delete(key)
       }
     },

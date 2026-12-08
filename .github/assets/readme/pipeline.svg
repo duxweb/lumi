@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 390" role="img" aria-labelledby="lumi-pipe-title lumi-pipe-desc">
+  <title id="lumi-pipe-title">Lumi Architecture Pipeline</title>
+  <desc id="lumi-pipe-desc">Four-stage architecture pipeline from JSON Spec and Zod Catalog through Lumi Runtime and Admin Shell to AI UI Bridge.</desc>
+  <rect x="0" y="0" width="1200" height="390" rx="16" fill="#09090B" />
+  <rect x="1" y="1" width="1198" height="388" rx="15" fill="none" stroke="#27272A" stroke-width="1.5" />
+
+  <!-- Header -->
+  <text x="48" y="54" fill="#FAFAFA" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="24" font-weight="700">Lumi Runtime &amp; AI Authoring Pipeline</text>
+  <text x="1152" y="54" text-anchor="end" fill="#60A5FA" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18">json-render native</text>
+
+  <!-- Stage 1: JSON Spec & Backend -->
+  <rect x="48" y="88" width="246" height="196" rx="12" fill="#18181B" stroke="#3F3F46" stroke-width="1.5" />
+  <rect x="48" y="88" width="246" height="6" rx="3" fill="#52525B" />
+  <text x="68" y="130" fill="#FAFAFA" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="20" font-weight="700">1. JSON Spec</text>
+  <text x="68" y="164" fill="#A1A1AA" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18">config.json</text>
+  <text x="68" y="194" fill="#A1A1AA" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18">manifest.json</text>
+  <text x="68" y="224" fill="#A1A1AA" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18">page.json / HTTP</text>
+  <text x="68" y="260" fill="#71717A" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18">Go · PHP · Node.js</text>
+
+  <!-- Arrow 1->2 -->
+  <line x1="300" y1="186" x2="328" y2="186" stroke="#2563EB" stroke-width="2.5" />
+  <polygon points="326,178 340,186 326,194" fill="#2563EB" />
+
+  <!-- Stage 2: Shared Zod Catalog -->
+  <rect x="344" y="88" width="246" height="196" rx="12" fill="#18181B" stroke="#2563EB" stroke-width="1.5" />
+  <rect x="344" y="88" width="246" height="6" rx="3" fill="#2563EB" />
+  <text x="364" y="130" fill="#FAFAFA" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="20" font-weight="700">2. Zod Catalog</text>
+  <text x="364" y="164" fill="#93C5FD" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18">LumiUI + Admin</text>
+  <text x="364" y="194" fill="#A1A1AA" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18">/catalog (no React)</text>
+  <text x="364" y="224" fill="#A1A1AA" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18">lumi-check CLI</text>
+  <text x="364" y="260" fill="#71717A" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18">Same schema at runtime</text>
+
+  <!-- Arrow 2->3 -->
+  <line x1="596" y1="186" x2="624" y2="186" stroke="#2563EB" stroke-width="2.5" />
+  <polygon points="622,178 636,186 622,194" fill="#2563EB" />
+
+  <!-- Stage 3: Native Runtime & Shell -->
+  <rect x="640" y="88" width="246" height="196" rx="12" fill="#18181B" stroke="#3F3F46" stroke-width="1.5" />
+  <rect x="640" y="88" width="246" height="6" rx="3" fill="#FAFAFA" />
+  <text x="660" y="130" fill="#FAFAFA" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="20" font-weight="700">3. Admin Runtime</text>
+  <text x="660" y="164" fill="#E4E4E7" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18">4.8 MB dist/base</text>
+  <text x="660" y="194" fill="#A1A1AA" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18">WeakMap $can</text>
+  <text x="660" y="224" fill="#A1A1AA" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18">useSpecAccess</text>
+  <text x="660" y="260" fill="#71717A" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18">Lazy chunks · 48px shell</text>
+
+  <!-- Arrow 3->4 -->
+  <line x1="892" y1="186" x2="920" y2="186" stroke="#2563EB" stroke-width="2.5" />
+  <polygon points="918,178 932,186 918,194" fill="#2563EB" />
+
+  <!-- Stage 4: AI UI Bridge -->
+  <rect x="936" y="88" width="216" height="196" rx="12" fill="#18181B" stroke="#2563EB" stroke-width="1.5" />
+  <rect x="936" y="88" width="216" height="6" rx="3" fill="#3B82F6" />
+  <text x="954" y="130" fill="#FAFAFA" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="20" font-weight="700">4. AI UI Bridge</text>
+  <text x="954" y="164" fill="#93C5FD" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18">ui_snapshot</text>
+  <text x="954" y="194" fill="#A1A1AA" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18">id / rowId target</text>
+  <text x="954" y="224" fill="#A1A1AA" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18">registerState</text>
+  <text x="954" y="260" fill="#71717A" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18">lumi:data-mutated</text>
+
+  <!-- Bottom strip: Verified Footprint Bar -->
+  <rect x="48" y="308" width="1104" height="52" rx="10" fill="#18181B" stroke="#27272A" stroke-width="1.2" />
+  <text x="72" y="340" fill="#E4E4E7" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="600">Prebuilt Base:</text>
+  <text x="206" y="340" fill="#60A5FA" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18">10.7 MB → 4.8 MB</text>
+  <text x="416" y="340" fill="#52525B" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18">|</text>
+  <text x="440" y="340" fill="#E4E4E7" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="600">Icon Barrel:</text>
+  <text x="556" y="340" fill="#60A5FA" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18">6.0 MB → 134 KB</text>
+  <text x="758" y="340" fill="#52525B" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18">|</text>
+  <text x="782" y="340" fill="#A1A1AA" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18">Lazy Markdown &amp; ImportDialog</text>
+</svg>

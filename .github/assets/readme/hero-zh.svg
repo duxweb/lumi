@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" role="img" aria-labelledby="lumi-hero-zh-title lumi-hero-zh-desc">
+  <title id="lumi-hero-zh-title">Lumi — JSON 驱动的 React 后台框架</title>
+  <desc id="lumi-hero-zh-desc">单色建筑感横幅，展示从 JSON Spec 到 Zod Catalog 再到 Lumi Admin 界面的渲染流程。</desc>
+  <defs>
+    <linearGradient id="lumi-zh-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#09090B" />
+      <stop offset="100%" stop-color="#141418" />
+    </linearGradient>
+    <linearGradient id="lumi-zh-blue" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2563EB" />
+      <stop offset="100%" stop-color="#3B82F6" />
+    </linearGradient>
+    <pattern id="lumi-zh-grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#27272A" stroke-width="0.75" opacity="0.55" />
+    </pattern>
+  </defs>
+
+  <rect x="0" y="0" width="1200" height="420" rx="16" fill="url(#lumi-zh-bg)" />
+  <rect x="1" y="1" width="1198" height="418" rx="15" fill="url(#lumi-zh-grid)" stroke="#27272A" stroke-width="1.5" />
+
+  <rect x="56" y="48" width="128" height="4" rx="2" fill="url(#lumi-zh-blue)" />
+
+  <text x="56" y="106" fill="#FAFAFA" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="56" font-weight="800" letter-spacing="-1.2">Lumi</text>
+  <rect x="206" y="68" width="152" height="34" rx="8" fill="#18181B" stroke="#2563EB" stroke-width="1.5" />
+  <text x="282" y="91" text-anchor="middle" fill="#93C5FD" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" font-weight="600">json-render</text>
+
+  <text x="56" y="156" fill="#E4E4E7" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="26" font-weight="600">用 JSON 构建 React 后台，为 AI 开发而生</text>
+  <text x="56" y="196" fill="#A1A1AA" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="20">原生 Spec 与共享 Zod Catalog，4.8 MB 预构建基座，</text>
+  <text x="56" y="226" fill="#A1A1AA" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="20">内置 AI UI Bridge 实现页面实时快照与协同操控。</text>
+
+  <rect x="56" y="264" width="206" height="40" rx="8" fill="#18181B" stroke="#3F3F46" stroke-width="1.2" />
+  <text x="159" y="290" text-anchor="middle" fill="#FAFAFA" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18">4.8 MB 预构建基座</text>
+
+  <rect x="276" y="264" width="212" height="40" rx="8" fill="#18181B" stroke="#3F3F46" stroke-width="1.2" />
+  <text x="382" y="290" text-anchor="middle" fill="#FAFAFA" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18">Zod Catalogs</text>
+
+  <rect x="56" y="318" width="218" height="40" rx="8" fill="#18181B" stroke="#2563EB" stroke-width="1.2" />
+  <text x="165" y="344" text-anchor="middle" fill="#93C5FD" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18">AI UI Bridge</text>
+
+  <rect x="288" y="318" width="200" height="40" rx="8" fill="#18181B" stroke="#3F3F46" stroke-width="1.2" />
+  <text x="388" y="344" text-anchor="middle" fill="#FAFAFA" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18">lumi-check 校验</text>
+
+  <!-- Right column: JSON-Spec-to-UI Architectural Motif -->
+  <rect x="560" y="54" width="268" height="312" rx="12" fill="#18181B" stroke="#3F3F46" stroke-width="1.5" />
+  <rect x="560" y="54" width="268" height="42" rx="12" fill="#27272A" />
+  <rect x="560" y="84" width="268" height="12" fill="#27272A" />
+  <circle cx="584" cy="75" r="5" fill="#52525B" />
+  <circle cx="602" cy="75" r="5" fill="#52525B" />
+  <circle cx="620" cy="75" r="5" fill="#2563EB" />
+  <text x="642" y="81" fill="#E4E4E7" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" font-weight="600">page.json</text>
+
+  <text x="580" y="132" fill="#93C5FD" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18">"root": "orders",</text>
+  <text x="580" y="164" fill="#A1A1AA" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18">"elements": {</text>
+  <text x="596" y="196" fill="#FAFAFA" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18">"type": "Table",</text>
+  <text x="596" y="228" fill="#93C5FD" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18">"$state": "/rows",</text>
+  <text x="596" y="260" fill="#A1A1AA" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18">"$can": "edit"</text>
+  <text x="580" y="292" fill="#A1A1AA" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18">}</text>
+
+  <rect x="580" y="314" width="228" height="34" rx="6" fill="#09090B" stroke="#2563EB" stroke-width="1.2" />
+  <text x="694" y="337" text-anchor="middle" fill="#60A5FA" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18">Catalog 校验通过</text>
+
+  <line x1="836" y1="210" x2="876" y2="210" stroke="#2563EB" stroke-width="3" />
+  <polygon points="874,200 892,210 874,220" fill="#2563EB" />
+
+  <rect x="896" y="54" width="250" height="312" rx="12" fill="#FAFAFA" stroke="#E4E4E7" stroke-width="1.5" />
+  <rect x="896" y="54" width="250" height="44" rx="12" fill="#F4F4F5" />
+  <rect x="896" y="86" width="250" height="12" fill="#F4F4F5" />
+  <line x1="896" y1="98" x2="1146" y2="98" stroke="#E4E4E7" stroke-width="1.2" />
+  <rect x="914" y="68" width="16" height="16" rx="4" fill="#2563EB" />
+  <text x="940" y="82" fill="#09090B" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="18" font-weight="700">Lumi 外壳</text>
+
+  <rect x="914" y="114" width="102" height="58" rx="8" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1.2" />
+  <rect x="926" y="128" width="44" height="8" rx="4" fill="#A1A1AA" />
+  <rect x="926" y="146" width="72" height="12" rx="4" fill="#09090B" />
+
+  <rect x="1028" y="114" width="102" height="58" rx="8" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1.2" />
+  <rect x="1040" y="128" width="52" height="8" rx="4" fill="#A1A1AA" />
+  <rect x="1040" y="146" width="66" height="12" rx="4" fill="#2563EB" />
+
+  <rect x="914" y="186" width="216" height="162" rx="8" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="1.2" />
+  <rect x="914" y="186" width="216" height="32" rx="8" fill="#F4F4F5" />
+  <rect x="928" y="198" width="54" height="8" rx="4" fill="#71717A" />
+  <rect x="1004" y="198" width="46" height="8" rx="4" fill="#71717A" />
+  <rect x="1072" y="198" width="42" height="8" rx="4" fill="#71717A" />
+
+  <line x1="914" y1="252" x2="1130" y2="252" stroke="#F4F4F5" stroke-width="1.2" />
+  <rect x="928" y="232" width="64" height="10" rx="4" fill="#18181B" />
+  <rect x="1004" y="232" width="44" height="10" rx="4" fill="#71717A" />
+  <rect x="1072" y="229" width="44" height="16" rx="4" fill="#DBEAFE" />
+
+  <line x1="914" y1="286" x2="1130" y2="286" stroke="#F4F4F5" stroke-width="1.2" />
+  <rect x="928" y="266" width="58" height="10" rx="4" fill="#18181B" />
+  <rect x="1004" y="266" width="52" height="10" rx="4" fill="#71717A" />
+  <rect x="1072" y="263" width="44" height="16" rx="4" fill="#E4E4E7" />
+
+  <rect x="928" y="302" width="68" height="10" rx="4" fill="#18181B" />
+  <rect x="1004" y="302" width="40" height="10" rx="4" fill="#71717A" />
+  <rect x="1072" y="299" width="44" height="16" rx="4" fill="#DBEAFE" />
+
+  <text x="1022" y="338" text-anchor="middle" fill="#2563EB" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" font-weight="600">UI Snapshot</text>
+</svg>

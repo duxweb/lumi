@@ -6,7 +6,7 @@ plain JavaScript extension; the front end is the prebuilt base from
 
 ```sh
 pnpm -F @duxweb/lumi-admin build      # once: produces dist/base
-node apps/admin/mock/server.ts  # the demo API on :3002
+pnpm --dir apps/admin mock            # the demo API on :3002
 node examples/base-admin/serve.mjs    # http://127.0.0.1:5182
 ```
 

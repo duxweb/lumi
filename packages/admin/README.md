@@ -6,7 +6,7 @@ The `@duxweb/lumi-admin` root exports createAdmin, Shell, page components, admin
 
 createAdmin receives a Lumi context, manifest, optional theme, and optional native catalog/registry/handlers. A route's page is one of `{ spec }` (inline), `{ src }` (a JSON page, loaded and validated), `{ module }` (an ES module from your own site, loaded with `import()`) or `{ iframe }` (another site, limited by `frameOrigins`). Custom components use upstream registration; a JSON page never carries executable code.
 
-No-build deployments use the prebuilt base in `dist/base` (`lumi-admin.js` and `lumi-admin.css`, served from your backend or a CDN): one `config.json` describes the backends, sign-ins, permission rules and one or several panels, and plain ES extension modules add components, actions and providers. Compiled hosts call the same `mountAdmin(config, extensions)`.
+No-build deployments use the slimmed 4.8 MB prebuilt base in `dist/base` (`lumi-admin.js`, `lumi-admin.css`, and lazy chunks, served from your backend or a CDN): one `config.json` describes the backends, sign-ins, permission rules and one or several panels, and plain ES extension modules add components, actions and providers. Compiled hosts call the same `mountAdmin(config, extensions)`. The built-in AI UI Bridge exposes `ui_snapshot`, portal controls, exact `id` / `rowId` targeting, stacked `registerState`, and automatic `lumi:data-mutated` refresh.
 
 Admin UI includes Dashboard, List, Form, Detail and Settings pages, shared grids/filters/states, guarded routed drawers, login, menu search, tabs and theme selection. Shell state is separate from native editable page StateStore and remote QueryClient cache. Apps can directly compose public React components or render the native Admin registry.
 

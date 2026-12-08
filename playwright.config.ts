@@ -53,6 +53,8 @@ function webServers(projects: readonly E2eProject[]) {
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: false,
+  // react-admin spec files share one stateful mock server on port 3002 with /__reset.
+  workers: 1,
   retries: process.env.CI ? 2 : 0,
   reporter: [['list']],
   // Font rasterisation differs per OS; baselines are kept per platform. Linux

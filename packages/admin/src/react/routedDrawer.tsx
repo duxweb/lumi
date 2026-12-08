@@ -265,8 +265,8 @@ export function AdminRoutedDrawerProvider({ drawers, renderPage, children }: Pro
       {children}
       {visible.map((layer, index) => (
         <DrawerLayer
-          // The target is part of the key, so another page in the same layer starts afresh.
-          key={`${index}:${layer.target}:${layer.id ?? ''}`}
+          // The target and params are part of the key, so another page or param set in the same layer starts afresh.
+          key={`${index}:${layer.target}:${layer.id ?? ''}:${JSON.stringify(layer.params ?? null)}`}
           layer={layer}
           index={index}
           definition={registry[layer.target]}

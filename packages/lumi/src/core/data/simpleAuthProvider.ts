@@ -158,6 +158,48 @@ function memoryStorage(): TokenStorage {
   return { getItem: key => map.get(key) ?? null, setItem: (key, value) => void map.set(key, value), removeItem: key => void map.delete(key) }
 }
 
+function safeStorage(target: TokenStorage): TokenStorage {
+  const fallback = memoryStorage()
+  return {
+    getItem(key) {
+      try {
+        return target.getItem(key)
+      }
+      catch {
+        return fallback.getItem(key)
+      }
+    },
+    setItem(key, value) {
+      try {
+        target.setItem(key, value)
+      }
+      catch {
+        fallback.setItem(key, value)
+      }
+    },
+    removeItem(key) {
+      try {
+        target.removeItem(key)
+      }
+      catch {
+        fallback.removeItem(key)
+      }
+    },
+  }
+}
+
+function defaultStorage(): TokenStorage {
+  try {
+    const local = (globalThis as { localStorage?: TokenStorage }).localStorage
+    if (local)
+      return safeStorage(local)
+  }
+  catch {
+    // Fall back to memory storage when accessing localStorage throws.
+  }
+  return memoryStorage()
+}
+
 function documentCookie(name: string): string | undefined {
   const source = (globalThis as { document?: { cookie?: string } }).document?.cookie ?? ''
   for (const part of source.split(';')) {
@@ -185,7 +227,7 @@ export function createSimpleAuthProvider(options: SimpleAuthProviderOptions): Si
   const endpoints = { login: '/login', logout: '/logout', me: '/me', ...options.endpoints }
   const tokenKey = options.tokenKey ?? 'lumi_token'
   const loginPath = options.loginPath ?? '/login'
-  const storage = options.storage ?? (globalThis as { localStorage?: TokenStorage }).localStorage ?? memoryStorage()
+  const storage = options.storage ?? defaultStorage()
   const readCookie = options.readCookie ?? documentCookie
   const session: SimpleAuthSession = { user: null, permissions: [] }
   const token = (): string | null => (mode === 'bearer' ? storage.getItem(tokenKey) : null)

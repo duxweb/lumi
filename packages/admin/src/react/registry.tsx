@@ -293,10 +293,18 @@ const { registry: pages } = defineRegistry(pageCatalog, {
       const storePage = typeof rawStorePage === 'number' && Number.isFinite(rawStorePage) && rawStorePage >= 1
         ? Math.floor(rawStorePage)
         : undefined
+      const prevStorePageRef = useRef<number | undefined>(undefined)
       useEffect(() => {
-        if (storePage && storePage !== table.page)
-          table.setPage(storePage)
-      }, [storePage, table.page, table.setPage])
+        if (storePage !== prevStorePageRef.current) {
+          prevStorePageRef.current = storePage
+          if (storePage && storePage !== table.page)
+            table.setPage(storePage)
+        }
+        else if (basePath && storePage !== undefined && table.page !== storePage) {
+          prevStorePageRef.current = table.page
+          store.set(`${basePath}/page`, table.page)
+        }
+      }, [basePath, store, storePage, table.page, table.setPage])
       const summaryRef = useRef({ rows: table.rows, total: table.total, page: table.page, pageSize: table.pageSize, rowKey: props.rowKey ?? 'id', columns })
       summaryRef.current = { rows: table.rows, total: table.total, page: table.page, pageSize: table.pageSize, rowKey: props.rowKey ?? 'id', columns }
       useEffect(() => lumi.agentBridge?.registerState('listSummary', () => {

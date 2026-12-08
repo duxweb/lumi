@@ -145,7 +145,7 @@ function useLocationSync({ router, store, path, names, fromLocation, location, p
     if (!sameSorters((store.get(`${path}/sorters`) ?? []) as Sorter[], next.sorters))
       store.set(`${path}/sorters`, next.sorters)
     written.current = location
-  }, [router, location])
+  }, [router, location, fromLocation, defaultPageSize, store, path])
   // The store moved: write it to the address, leaving defaults out.
   const sort = formatSort(sorters)
   useEffect(() => {
@@ -177,7 +177,7 @@ function useLocationSync({ router, store, path, names, fromLocation, location, p
     // Not there yet: the router navigates asynchronously.
     if (written.current === before)
       pending.current.add(`${page}|${pageSize}|${sort}`)
-  }, [router, page, pageSize, sort])
+  }, [router, page, pageSize, defaultPageSize, sort, names.page, names.pageSize, names.sort])
 }
 
 /** The state of a list page: page, page size, sorters, the rows of the current page and an optional aggregate. The JSON `ListPage` is built on it. */
@@ -191,7 +191,7 @@ export function useTable<T = any>(input: UseTableOptions): UseTableReturn<T> {
   const defaultPageSize = options.pagination?.pageSize ?? 10
   const router = options.syncWithLocation ? lumi.routerProvider : undefined
   const prefix = typeof options.syncWithLocation === 'string' ? options.syncWithLocation : ''
-  const names = { page: `${prefix}page`, pageSize: `${prefix}pageSize`, sort: `${prefix}sort` }
+  const names = useMemo(() => ({ page: `${prefix}page`, pageSize: `${prefix}pageSize`, sort: `${prefix}sort` }), [prefix])
   const location = useSyncExternalStore(router?.subscribe ?? noSubscribe, () => router?.getCurrentPath() ?? '', () => '')
   const fromLocation = useMemo<LocationTableState>(() => {
     const query = router?.parse().query ?? {}

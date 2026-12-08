@@ -127,6 +127,7 @@ export function createAgentSession(options: AgentChatSessionOptions): AgentChatS
       listener()
   }
   const busy = (): boolean => snapshot.status === 'submitted' || snapshot.status === 'streaming'
+  const streamBusy = (): boolean => controller !== null
   // Where the reply being streamed sits in `messages`.
   let slot = -1
   // A decision taken while its reply still streams; sent once that reply ends.
@@ -183,8 +184,14 @@ export function createAgentSession(options: AgentChatSessionOptions): AgentChatS
         commit({ messages: withMessage(merge.message) })
       }
       const failed = merge.message.status === 'error'
-      commit({ status: failed ? 'error' : 'ready', error: failed ? merge.message.errorText ?? null : null })
-      options.onFinish?.({ sessionId: snapshot.id, message: merge.message, ...(merge.finishReason ? { finishReason: merge.finishReason } : {}) })
+      const finishedMessage = merge.message
+      const finishReason = merge.finishReason
+      if (controller === own) {
+        controller = null
+        merge = null
+      }
+      commit({ status: failed ? 'error' : 'ready', error: failed ? finishedMessage.errorText ?? null : null })
+      options.onFinish?.({ sessionId: snapshot.id, message: finishedMessage, ...(finishReason ? { finishReason } : {}) })
       const next = deferred
       deferred = null
       const last = snapshot.messages.at(-1)
@@ -206,8 +213,10 @@ export function createAgentSession(options: AgentChatSessionOptions): AgentChatS
       return true
     }
     finally {
-      if (controller === own)
+      if (controller === own) {
         controller = null
+        merge = null
+      }
     }
   }
 
@@ -309,7 +318,7 @@ export function createAgentSession(options: AgentChatSessionOptions): AgentChatS
     if (!part || (part.type !== 'approval' && part.type !== 'question') || part.status !== 'pending')
       return false
     const decided: AgentChatMessage = { ...message, parts: message.parts.map(entry => entry === part ? change(entry) : entry) }
-    if (busy()) {
+    if (streamBusy()) {
       // The card can arrive before its reply ends: keep the decision in the
       // streaming message and send it when the reply is done.
       if (index !== slot || !merge)
@@ -323,6 +332,10 @@ export function createAgentSession(options: AgentChatSessionOptions): AgentChatS
     const messages = snapshot.messages.slice()
     messages[index] = decided
     commit({ messages })
+    // While client tools are running, the pass re-reads snapshot.messages after
+    // each call settles, so do not start a duplicate run here.
+    if (toolRun !== null)
+      return true
     // A client tool's card: the front end runs the call itself, then the reply goes on.
     if (part.type === 'approval' && part.client === true)
       return index === messages.length - 1 ? runClientTools() : true
@@ -380,13 +393,15 @@ export function createAgentSession(options: AgentChatSessionOptions): AgentChatS
         return
       // Stopped before anything arrived: there is no reply to keep.
       if (snapshot.messages.length <= slot) {
+        merge = null
         commit({ status: 'ready', error: null })
         return
       }
       // Stopped calls the front end would have run end with the reply.
-      merge = applyAgentChunk({ ...merge, clientTool: undefined }, { type: 'abort' }, now())
-      commit({ messages: withMessage(merge.message), status: 'ready', error: null })
-      options.onFinish?.({ sessionId: snapshot.id, message: merge.message, finishReason: 'interrupted' })
+      const aborted = applyAgentChunk({ ...merge, clientTool: undefined }, { type: 'abort' }, now())
+      merge = null
+      commit({ messages: withMessage(aborted.message), status: 'ready', error: null })
+      options.onFinish?.({ sessionId: snapshot.id, message: aborted.message, finishReason: 'interrupted' })
     },
     async retry(messageId?: string) {
       if (busy())

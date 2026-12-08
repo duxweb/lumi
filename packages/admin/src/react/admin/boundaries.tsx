@@ -1,4 +1,4 @@
-import type { CheckResponse, LumiContext, LumiJsonLoader } from '@duxweb/lumi'
+import type { CanResponse, CheckResponse, LumiContext, LumiJsonLoader } from '@duxweb/lumi'
 import type { ActionHandler, Catalog, Spec } from '@json-render/core'
 import type { ComponentRegistry } from '@json-render/react'
 import type { QueryClient } from '@tanstack/react-query'
@@ -7,7 +7,8 @@ import type { AdminPage, AdminRoute } from '../../catalog.js'
 import type { AdminDrawerLayer } from '../routedDrawer.js'
 import { LumiSpecPage, normalizeResource } from '@duxweb/lumi'
 import { useUiText } from '@duxweb/lumi-ui'
-import { Component, useEffect, useMemo, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { Component, useMemo } from 'react'
 import { Navigate, Outlet, useLocation, useMatches, useParams } from 'react-router'
 import { useAdminHandlers } from '../actions.js'
 import { useShellReloadKey } from '../components/ShellContext.js'
@@ -183,6 +184,7 @@ export function AdminIncludedPage({ src, params, env }: { src: string, params: R
   const initialState = useMemo(() => ({ include: { params } }), [params])
   return (
     <LumiSpecPage
+      key={`${src}:${JSON.stringify(params ?? null)}`}
       context={env.context}
       catalog={env.catalog}
       registry={env.registry}
@@ -204,29 +206,21 @@ export function useAccess(
 ): 'checking' | 'allowed' | 'denied' {
   const resource = route.access?.resource
   const action = route.access?.action ?? 'list'
-  const targetKey = resource && context.accessProvider
-    ? `${normalizeResource(resource)}\0${action}`
-    : ''
-  const [result, setResult] = useState<{ key: string, accessProvider: typeof context.accessProvider, status: 'checking' | 'allowed' | 'denied' }>(() => ({
-    key: targetKey,
-    accessProvider: context.accessProvider,
-    status: targetKey ? 'checking' : 'allowed',
-  }))
-  useEffect(() => {
-    if (!targetKey || !context.accessProvider)
-      return
-    let active = true
-    void context.accessProvider
-      .can({ resource: normalizeResource(resource!), action })
-      .then(res => active && setResult({ key: targetKey, accessProvider: context.accessProvider, status: res.can ? 'allowed' : 'denied' }))
-      .catch(() => active && setResult({ key: targetKey, accessProvider: context.accessProvider, status: 'denied' }))
-    return () => {
-      active = false
-    }
-  }, [context.accessProvider, targetKey, resource, action])
-  if (!targetKey)
+  const normalized = resource ? normalizeResource(resource) : ''
+  const enabled = Boolean(normalized && context.accessProvider)
+  const query = useQuery<CanResponse, Error>({
+    queryKey: ['lumi', 'access', { resource: normalized, action }],
+    queryFn: async () => context.accessProvider!.can({ resource: normalized, action }),
+    enabled,
+    retry: false,
+  })
+  if (!enabled)
     return 'allowed'
-  return result.key === targetKey && result.accessProvider === context.accessProvider ? result.status : 'checking'
+  if (query.isError)
+    return 'denied'
+  if (query.isPending)
+    return 'checking'
+  return query.data?.can ? 'allowed' : 'denied'
 }
 
 export function AccessBoundary({

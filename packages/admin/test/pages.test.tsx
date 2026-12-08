@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
 import type { DataProvider } from '@duxweb/lumi'
 import type { ComponentType, ReactNode } from 'react'
-import { createLumi, LumiProvider, useForm } from '@duxweb/lumi'
+import { createLumi, LumiProvider, LumiSpecPage, useForm } from '@duxweb/lumi'
 import { act, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createMemoryRouter, Link, Outlet, RouterProvider } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
+import { adminCatalog, adminRegistry } from '../src/react/registry.js'
 import { LumiDataGrid } from '../src/react/pages/LumiDataGrid.js'
 import { LumiFilterBar } from '../src/react/pages/LumiFilterBar.js'
 import { LumiFormPage } from '../src/react/pages/LumiFormPage.js'
@@ -1305,5 +1306,93 @@ describe('admin page composition', () => {
     await act(async () => root.unmount())
     container.remove()
     await router.dispose()
+  })
+
+  it('resets ListPage to page 1 on filter change without snapping back to stale store page', async () => {
+    const pagesSeen: Array<{ page: number, filters: unknown }> = []
+    const provider: DataProvider = {
+      async getList(params) {
+        const page = params.pagination?.page ?? 1
+        pagesSeen.push({ page, filters: params.filters ?? [] })
+        return {
+          data: [{ id: page, name: `Row ${page}` }],
+          total: 10,
+        }
+      },
+      async getOne() {
+        return { data: { id: 1 } }
+      },
+      async create() {
+        return { data: { id: 1 } }
+      },
+      async update() {
+        return { data: { id: 1 } }
+      },
+      async delete() {
+        return { data: { id: 1 } }
+      },
+    }
+    const lumi = createLumi({ dataProvider: provider })
+    const bridge = lumi.agentBridge!
+    const spec = {
+      root: 'list',
+      state: { list: { page: 1, view: '', keyword: '', filters: {} } },
+      elements: {
+        list: {
+          type: 'ListPage',
+          props: {
+            title: 'Orders',
+            resource: 'orders',
+            statePath: '/list',
+            pageSize: 2,
+            views: [{ name: 'paid', label: 'Paid', filters: [{ field: 'status', operator: 'eq', value: 'paid' }] }],
+            columns: [{ field: 'name', label: 'Name' }],
+          },
+        },
+      },
+    }
+    const container = document.createElement('div')
+    document.body.append(container)
+    const root = createRoot(container)
+    await act(async () => {
+      root.render(
+        <LumiSpecPage
+          context={lumi}
+          catalog={adminCatalog}
+          registry={adminRegistry}
+          spec={spec as any}
+          agent
+        />,
+      )
+    })
+    await vi.waitFor(() => expect(pagesSeen.some(entry => entry.page === 1)).toBe(true))
+    await vi.waitFor(() => expect(bridge.snapshot().page).toBeDefined())
+
+    // External store page update (e.g. ui_set_state('/list/page', 2)) moves pagination to page 2.
+    await act(async () => {
+      await bridge.tools().ui_set_state!.execute({ path: '/list/page', value: 2 })
+    })
+    await vi.waitFor(() => expect(pagesSeen.at(-1)?.page).toBe(2))
+
+    // Changing a filter/view resets pagination to page 1 and keeps /list/page synced to 1.
+    const beforeFilter = pagesSeen.length
+    await act(async () => {
+      await bridge.tools().ui_set_state!.execute({ path: '/list/view', value: 'paid' })
+    })
+    await vi.waitFor(() => expect(pagesSeen.length).toBeGreaterThan(beforeFilter))
+    expect(pagesSeen.at(-1)).toMatchObject({
+      page: 1,
+      filters: [{ field: 'status', operator: 'eq', value: 'paid' }],
+    })
+    expect((bridge.snapshot().page?.state.list as Record<string, unknown>)?.page).toBe(1)
+
+    // Subsequent external page update still works.
+    await act(async () => {
+      await bridge.tools().ui_set_state!.execute({ path: '/list/page', value: 3 })
+    })
+    await vi.waitFor(() => expect(pagesSeen.at(-1)?.page).toBe(3))
+
+    await act(async () => root.unmount())
+    container.remove()
   })
 })

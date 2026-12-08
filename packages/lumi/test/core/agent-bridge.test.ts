@@ -376,6 +376,83 @@ describe('agent session client tools', () => {
     expect(page.state.filters).toEqual({ status: 'paid', q: '1042' })
     expect(session.getSnapshot().messages[1]!.parts.some(part => part.type === 'approval')).toBe(false)
   })
+
+  it('handles approval decided while another client tool is running without duplicate runs', async () => {
+    let resolveSlow!: (value: unknown) => void
+    const slowPromise = new Promise((resolve) => {
+      resolveSlow = resolve
+    })
+    const ran: string[] = []
+    const tools: Record<string, AgentClientTool> = {
+      print_labels: {
+        description: 'Print labels',
+        parameters: { type: 'object' },
+        approval: () => ({ title: 'Print labels', action: 'print' }),
+        execute: async () => {
+          ran.push('print_labels')
+          return { printed: 1 }
+        },
+      },
+      slow_read: {
+        description: 'Read slowly',
+        parameters: { type: 'object' },
+        execute: async () => {
+          ran.push('slow_read:start')
+          const result = await slowPromise
+          ran.push('slow_read:end')
+          return result
+        },
+      },
+    }
+    const requests: AgentRequest[] = []
+    const replies: AgentChunk[][] = [
+      [
+        { type: 'start', messageId: 'a1' },
+        { type: 'tool-input-available', toolCallId: 'c1', toolName: 'print_labels', input: {} },
+        { type: 'tool-input-available', toolCallId: 'c2', toolName: 'slow_read', input: {} },
+        { type: 'finish', finishReason: 'tool-calls' },
+      ],
+      [
+        { type: 'text-delta', text: 'All done.' },
+        { type: 'finish' },
+      ],
+    ]
+    const transport: AgentTransport = {
+      async send(request) {
+        requests.push(request)
+        const reply = replies[requests.length - 1] ?? []
+        return (async function* () {
+          yield* reply
+        })()
+      },
+    }
+    const session = createAgentSession({ transport, clientTools: () => tools, approvalMode: () => 'ask' })
+    await session.send({ text: 'Run both' })
+
+    // c1 posted a pending approval card and c2 is currently executing (toolRun !== null).
+    await vi.waitFor(() => {
+      expect(ran).toEqual(['slow_read:start'])
+      expect(session.getSnapshot().messages[1]!.parts.find(part => part.type === 'approval')).toMatchObject({ id: 'client:c1', status: 'pending' })
+    })
+    expect(session.getSnapshot().status).toBe('streaming')
+
+    // Approve c1 while c2 is still running: must update snapshot directly and NOT fire a duplicate run.
+    expect(await session.approve('client:c1', true)).toBe(true)
+    expect(session.getSnapshot().messages[1]!.parts.find(part => part.type === 'approval')).toMatchObject({ id: 'client:c1', status: 'approved' })
+    expect(requests).toHaveLength(1)
+
+    // Finish c2: the active toolRun pass picks up approved c1, runs it, then sends exactly one tool-output run.
+    resolveSlow({ ok: true })
+    await vi.waitFor(() => expect(session.getSnapshot().status).toBe('ready'))
+    expect(ran).toEqual(['slow_read:start', 'slow_read:end', 'print_labels'])
+    expect(requests).toHaveLength(2)
+    expect(requests[1]).toMatchObject({ trigger: 'tool-output', messageId: 'a1' })
+    const toolCalls = requests[1]!.messages.at(-1)!.parts.filter(part => part.type === 'tool-call')
+    expect(toolCalls).toEqual([
+      expect.objectContaining({ toolCallId: 'c1', status: 'success', output: { printed: 1 } }),
+      expect.objectContaining({ toolCallId: 'c2', status: 'success', output: { ok: true } }),
+    ])
+  })
 })
 
 it.each(['onSuccess', 'onError'])('refuses nested writes in %s before triggering any part of the event', async (branch) => {

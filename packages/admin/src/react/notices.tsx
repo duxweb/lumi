@@ -66,7 +66,10 @@ function useNoticeText(): { title: (notice: AdminNotice) => string, body: (notic
       title: notice => notice.title_key ? t(notice.title_key, notice.title, notice.params) : notice.title,
       body: notice => notice.body_key ? t(notice.body_key, notice.body ?? '', notice.params) : notice.body ?? '',
       when: (date) => {
-        let value = (new Date(date).getTime() - Date.now()) / 1000
+        const parsed = new Date(date)
+        if (Number.isNaN(parsed.getTime()))
+          return ''
+        let value = (parsed.getTime() - Date.now()) / 1000
         for (const [unit, size] of steps) {
           if (Math.abs(value) < size)
             return relative.format(Math.round(value), unit)
@@ -78,22 +81,40 @@ function useNoticeText(): { title: (notice: AdminNotice) => string, body: (notic
   }, [t, locale])
 }
 
+function readLocalStorage(key: string): string | null {
+  try {
+    return localStorage.getItem(key)
+  }
+  catch {
+    return null
+  }
+}
+
+function writeLocalStorage(key: string, value: string): void {
+  try {
+    localStorage.setItem(key, value)
+  }
+  catch {
+    // Ignore storage errors when localStorage is unavailable or full.
+  }
+}
+
 /** Whether the reader turned on desktop notices in this browser, and switches it. */
 function useDesktopPreference(): { supported: boolean, enabled: boolean, toggle: (next: boolean) => void } {
   const supported = typeof window !== 'undefined' && 'Notification' in window
-  const [enabled, setEnabled] = useState(() => supported && Notification.permission === 'granted' && localStorage.getItem(DESKTOP_KEY) === 'on')
+  const [enabled, setEnabled] = useState(() => supported && Notification.permission === 'granted' && readLocalStorage(DESKTOP_KEY) === 'on')
   const toggle = useCallback((next: boolean) => {
     if (!supported)
       return
     if (!next) {
-      localStorage.setItem(DESKTOP_KEY, 'off')
+      writeLocalStorage(DESKTOP_KEY, 'off')
       setEnabled(false)
       return
     }
     // The browser asks only now, from the reader's own click, never on load.
     void Notification.requestPermission().then((permission) => {
       const granted = permission === 'granted'
-      localStorage.setItem(DESKTOP_KEY, granted ? 'on' : 'off')
+      writeLocalStorage(DESKTOP_KEY, granted ? 'on' : 'off')
       setEnabled(granted)
     })
   }, [supported])

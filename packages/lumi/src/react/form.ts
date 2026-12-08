@@ -231,6 +231,8 @@ export function useForm<T extends Record<string, any> = Record<string, any>>(
     )
   }
   const reset = (next?: Partial<T>): void => {
+    if (stale())
+      return
     const replacement = { ...initial, ...next } as T
     baseline.current = {
       target,

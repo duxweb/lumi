@@ -929,16 +929,15 @@
 }
 
 /* A ranking: label and reading on one line, a thin solid bar on a track under
-   them. In a stretched card the rows spread to the card's height so the list
-   ends level with its neighbour. */
+   them. Rows stack cleanly from the top with consistent spacing regardless of
+   item count. */
 .lumi-proportion-list {
   display: flex;
-  flex: 1;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-start;
   margin: 0;
   padding: 0;
-  gap: 2px;
+  gap: var(--lumi-space-2);
   list-style: none;
 }
 

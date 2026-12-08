@@ -4450,7 +4450,7 @@ const adminPanelConfigSchema: z.ZodUnion<readonly [z.ZodObject<{ name: z.ZodOpti
 ### adminRegistry
 
 ```typescript
-const adminRegistry: { [x: string]: ComponentRenderer<any>; readonly CheckboxGroup: (context: BaseComponentProps) => ReactElement; readonly RadioGroup: (context: BaseComponentProps) => ReactElement; readonly Table: (context: BaseComponentProps<any> & { element?: { props: Record<string, unknown>; }; }) => ReactElement; }
+const adminRegistry: { [x: string]: ComponentRenderer<any>; readonly CheckboxGroup: (context: BaseComponentProps & { element?: { props: Record<string, unknown>; }; }) => ReactElement; readonly RadioGroup: (context: BaseComponentProps & { element?: { props: Record<string, unknown>; }; }) => ReactElement; readonly Table: (context: BaseCom...
 ```
 
 ### adminRouteSchema

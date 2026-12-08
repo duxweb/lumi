@@ -5655,16 +5655,18 @@ validateForm(validator: Validator, rules: ValidationRules, values: Record<string
 Wrap a native registry entry whose element takes `options` (a select, a
 radio or checkbox group) so `"source": { "dictionary": "<code>" }` fills
 them from that dictionary. Any other `source` reaches the entry unchanged.
+An entry from `defineRegistry` receives `{ element }`, while a raw definition
+receives `{ props }`; both are handled transparently.
 
 ```typescript
-withDictionaryOptions(Entry: ComponentType<BaseComponentProps>): (context: BaseComponentProps) => ReactElement
+withDictionaryOptions(Entry: ComponentType<any>): (context: BaseComponentProps & { element?: { props: Record<string, unknown>; }; }) => ReactElement
 ```
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `Entry` | `ComponentType<BaseComponentProps<Record<string, unknown>>>` | 是 |  |
+| `Entry` | `ComponentType<any>` | 是 |  |
 
-返回 `(context: BaseComponentProps) => ReactElement`。
+返回 `(context: BaseComponentProps & { element?: { props: Record<string, unknown>; }; }) => ReactElement`。
 
 ### withPageTranslations
 

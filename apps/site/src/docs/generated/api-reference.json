@@ -27125,22 +27125,22 @@
         "name": "withDictionaryOptions",
         "importPath": "@duxweb/lumi",
         "kind": "function",
-        "description": "Wrap a native registry entry whose element takes `options` (a select, a\nradio or checkbox group) so `\"source\": { \"dictionary\": \"<code>\" }` fills\nthem from that dictionary. Any other `source` reaches the entry unchanged.",
-        "type": "(Entry: ComponentType<BaseComponentProps>) => (context: BaseComponentProps) => ReactElement",
+        "description": "Wrap a native registry entry whose element takes `options` (a select, a\nradio or checkbox group) so `\"source\": { \"dictionary\": \"<code>\" }` fills\nthem from that dictionary. Any other `source` reaches the entry unchanged.\nAn entry from `defineRegistry` receives `{ element }`, while a raw definition\nreceives `{ props }`; both are handled transparently.",
+        "type": "(Entry: ComponentType<any>) => (context: BaseComponentProps & { element?: { props: Record<string, unknown>; }; }) => ReactElement",
         "signatures": [
-          "withDictionaryOptions(Entry: ComponentType<BaseComponentProps>): (context: BaseComponentProps) => ReactElement"
+          "withDictionaryOptions(Entry: ComponentType<any>): (context: BaseComponentProps & { element?: { props: Record<string, unknown>; }; }) => ReactElement"
         ],
         "parameters": [
           {
             "name": "Entry",
-            "type": "ComponentType<BaseComponentProps<Record<string, unknown>>>",
+            "type": "ComponentType<any>",
             "required": true,
             "description": "",
             "fields": []
           }
         ],
         "returns": [
-          "(context: BaseComponentProps) => ReactElement"
+          "(context: BaseComponentProps & { element?: { props: Record<string, unknown>; }; }) => ReactElement"
         ],
         "returnFields": [],
         "members": []
@@ -30486,7 +30486,7 @@
         "importPath": "@duxweb/lumi-admin",
         "kind": "variable",
         "description": "",
-        "type": "{ [x: string]: ComponentRenderer<any>; readonly CheckboxGroup: (context: BaseComponentProps) => ReactElement; readonly RadioGroup: (context: BaseComponentProps) => ReactElement; readonly Table: (context: BaseComponentProps<any> & { element?: { props: Record<string, unknown>; }; }) => ReactElement; }",
+        "type": "{ [x: string]: ComponentRenderer<any>; readonly CheckboxGroup: (context: BaseComponentProps & { element?: { props: Record<string, unknown>; }; }) => ReactElement; readonly RadioGroup: (context: BaseComponentProps & { element?: { props: Record<string, unknown>; }; }) => ReactElement; readonly Table: (context: BaseCom...",
         "signatures": [],
         "parameters": [],
         "returns": [],

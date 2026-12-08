@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import type { UseAgentConversationOptions } from '../agent-conversation.js'
-import { lazy, Suspense } from 'react'
+import { lazyPanel, loadAgentBundle } from '../lazy-panel.js'
 
 export interface LumiAgentPanelProps extends Pick<UseAgentConversationOptions, 'endpoint' | 'resource' | 'dataProviderName' | 'body' | 'mentions' | 'commands' | 'onCommand'> {
   title?: string
@@ -11,7 +11,7 @@ export interface LumiAgentPanelProps extends Pick<UseAgentConversationOptions, '
   shareContext?: boolean
 }
 
-const LazyAgentPanel = lazy(async () => ({ default: (await import('../agent-bundle.js')).LumiAgentPanelInner }))
+const LazyAgentPanel = lazyPanel(loadAgentBundle, 'LumiAgentPanelInner')
 
 /**
  * The Shell's assistant panel connected to an agent endpoint: the open
@@ -20,9 +20,5 @@ const LazyAgentPanel = lazy(async () => ({ default: (await import('../agent-bund
  * Put it in the `assistant` slot of mountAdmin or createAdmin.
  */
 export function LumiAgentPanel(props: LumiAgentPanelProps): ReactElement {
-  return (
-    <Suspense fallback={null}>
-      <LazyAgentPanel {...props} />
-    </Suspense>
-  )
+  return <LazyAgentPanel {...props} />
 }

@@ -105,7 +105,7 @@ export interface LumiListSearch {
   placeholder?: string
 }
 
-function compactListRows(
+export function compactListRows(
   rows: readonly Record<string, unknown>[] | undefined,
   columns: readonly { field: string, kind?: string, label?: unknown, labelField?: string }[] | undefined,
   rowKey = 'id',

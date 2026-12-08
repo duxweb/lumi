@@ -40,7 +40,52 @@ const tone = z.enum([
   'danger',
   'info',
 ])
+const stringOrNumber = z.union([z.string(), z.number()])
+const positiveInt = z.number().int().positive()
+const unknownRecord = z.record(z.string(), z.unknown())
+const metricBaseFields = {
+  label: z.string(),
+  value: stringOrNumber,
+  unit: z.string().optional(),
+  icon: z.string().optional(),
+  description: z.string().optional(),
+  change: z.string().optional(),
+  tone: tone.optional(),
+  series: z.array(z.number()).optional(),
+  chart: z.enum(['bar', 'line', 'area', 'progress', 'none']).optional(),
+  progress: z.number().min(0).max(100).optional(),
+}
+const chartPointBaseFields = {
+  key: z.string(),
+  label: z.string(),
+  value: z.number(),
+  display: z.string().optional(),
+}
 const header = { title: z.string(), description: z.string().optional(), state }
+
+function extendUi<
+  S extends z.ZodRawShape,
+  C extends z.core.$ZodObjectConfig,
+  D extends { props: z.ZodObject<S, C> },
+  E extends z.ZodRawShape,
+>(def: D, extra: E) {
+  return { ...def, props: def.props.extend(extra) }
+}
+
+function withOptionalOptions<
+  S extends z.ZodRawShape & { options: z.ZodTypeAny },
+  C extends z.core.$ZodObjectConfig,
+  D extends { props: z.ZodObject<S, C> },
+  Src extends z.ZodTypeAny,
+>(def: D, source: Src) {
+  return {
+    ...def,
+    props: def.props.extend({
+      options: def.props.shape.options.optional(),
+      source: source.optional(),
+    }),
+  }
+}
 export const adminComponentDefinitions = {
   DashboardPage: {
     props: z.strictObject({
@@ -49,16 +94,7 @@ export const adminComponentDefinitions = {
         .array(
           z.strictObject({
             key: z.string(),
-            label: z.string(),
-            value: z.union([z.string(), z.number()]),
-            unit: z.string().optional(),
-            icon: z.string().optional(),
-            description: z.string().optional(),
-            change: z.string().optional(),
-            tone: tone.optional(),
-            series: z.array(z.number()).optional(),
-            chart: z.enum(['bar', 'line', 'area', 'progress', 'none']).optional(),
-            progress: z.number().min(0).max(100).optional(),
+            ...metricBaseFields,
           }),
         )
         .optional(),
@@ -120,9 +156,9 @@ export const adminComponentDefinitions = {
         description: z.string().optional(),
         /** Icon name shown in a tile before the card title. */
         icon: z.string().optional(),
-        id: z.union([z.string(), z.number()]).optional(),
+        id: stringOrNumber.optional(),
         valuesPath: z.string().startsWith('/'),
-        initialValues: z.record(z.string(), z.unknown()).optional(),
+        initialValues: unknownRecord.optional(),
         fields: z.array(z.string()).optional(),
         rules: z.unknown().optional(),
         saveMode: z.enum(['auto', 'manual']).optional(),
@@ -137,8 +173,8 @@ export const adminComponentDefinitions = {
   },
   DataGrid: {
     props: uiComponentDefinitions.Table.props.extend({
-      page: z.number().int().positive(),
-      pageSize: z.number().int().positive(),
+      page: positiveInt,
+      pageSize: positiveInt,
       total: z.number().nonnegative(),
       state: recoverableState.optional(),
       pageSizeOptions: z.array(z.number()).optional(),
@@ -220,7 +256,7 @@ export const adminComponentDefinitions = {
       endpoint: z.string().optional(),
       resource: z.string().optional(),
       dataProviderName: z.string().optional(),
-      body: z.record(z.string(), z.unknown()).optional(),
+      body: unknownRecord.optional(),
       param: z.string().optional(),
       placeholder: z.string().optional(),
       emptyTitle: z.string().optional(),
@@ -249,7 +285,7 @@ export const adminComponentDefinitions = {
         defaultExpandDepth: uiComponentDefinitions.Table.props.shape.defaultExpandDepth,
         pageSize: z.number().positive().optional(),
         /** The sizes offered beside the pager, 10, 20, 50 and 100 by default; `false` leaves the choice out. A new size returns to the first page. */
-        pageSizeOptions: z.union([z.array(z.number().int().positive()).min(1), z.literal(false)]).optional(),
+        pageSizeOptions: z.union([z.array(positiveInt).min(1), z.literal(false)]).optional(),
         /** Page, page size and sort in the address query; a string prefixes the parameter names. */
         syncWithLocation: z.union([z.boolean(), z.string()]).optional(),
         filters: queryPropsSchema.shape.filters,
@@ -261,8 +297,8 @@ export const adminComponentDefinitions = {
         filterLayout: z.enum(['inline', 'panel']).optional(),
         /** The search box; `false` leaves it out. Its text is sent as the `field` filter, `keyword` by default. */
         search: z.union([z.boolean(), z.strictObject({ field: z.string().optional(), placeholder: z.string().optional() })]).optional(),
-        selectedKeys: z.array(z.union([z.string(), z.number()])).optional(),
-        activeRow: z.record(z.string(), z.unknown()).optional(),
+        selectedKeys: z.array(stringOrNumber).optional(),
+        activeRow: unknownRecord.optional(),
         activeAction: z.string().optional(),
         selectable: z.boolean().optional(),
         bulkActions: uiComponentDefinitions.Table.props.shape.bulkActions,
@@ -277,9 +313,9 @@ export const adminComponentDefinitions = {
     props: dataTargetSchema
       .extend({
         ...header,
-        id: z.union([z.string(), z.number()]).optional(),
+        id: stringOrNumber.optional(),
         valuesPath: z.string().startsWith('/'),
-        initialValues: z.record(z.string(), z.unknown()).optional(),
+        initialValues: unknownRecord.optional(),
         resultPath: z.string().startsWith('/').optional(),
         rules: z.unknown().optional(),
         saveLabel: z.string().optional(),
@@ -307,16 +343,7 @@ export const adminComponentDefinitions = {
   },
   MetricCard: {
     props: z.strictObject({
-      label: z.string(),
-      value: z.union([z.string(), z.number()]),
-      unit: z.string().optional(),
-      icon: z.string().optional(),
-      description: z.string().optional(),
-      change: z.string().optional(),
-      tone: tone.optional(),
-      series: z.array(z.number()).optional(),
-      chart: z.enum(['bar', 'line', 'area', 'progress', 'none']).optional(),
-      progress: z.number().min(0).max(100).optional(),
+      ...metricBaseFields,
       scale: z.enum(['md', 'sm']).optional(),
     }),
     slots: [],
@@ -329,7 +356,7 @@ export const adminComponentDefinitions = {
         key: z.string(),
         label: z.string(),
         icon: z.string().optional(),
-        value: z.union([z.string(), z.number()]),
+        value: stringOrNumber,
         badge: z.string().optional(),
         hint: z.string().optional(),
         change: z.string().optional(),
@@ -345,16 +372,13 @@ export const adminComponentDefinitions = {
   MatrixChart: {
     props: z.strictObject({
       points: z.array(z.strictObject({
-        key: z.string(),
-        label: z.string(),
-        value: z.number(),
-        display: z.string().optional(),
+        ...chartPointBaseFields,
         note: z.string().optional(),
       })),
       ariaLabel: z.string(),
-      rows: z.number().int().positive().optional(),
+      rows: positiveInt.optional(),
       max: z.number().optional(),
-      labelEvery: z.number().int().positive().optional(),
+      labelEvery: positiveInt.optional(),
     }),
     slots: [],
     events: [],
@@ -383,10 +407,7 @@ export const adminComponentDefinitions = {
   BarChart: {
     props: z.strictObject({
       points: z.array(z.strictObject({
-        key: z.string(),
-        label: z.string(),
-        value: z.number(),
-        display: z.string().optional(),
+        ...chartPointBaseFields,
         tone: tone.optional(),
       })),
       ariaLabel: z.string(),
@@ -424,12 +445,7 @@ export const adminComponentDefinitions = {
   },
   FunnelChart: {
     props: z.strictObject({
-      stages: z.array(z.strictObject({
-        key: z.string(),
-        label: z.string(),
-        value: z.number(),
-        display: z.string().optional(),
-      })),
+      stages: z.array(z.strictObject(chartPointBaseFields)),
       ariaLabel: z.string(),
       color: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]).optional(),
       scale: z.enum(['sqrt', 'linear']).optional(),
@@ -444,7 +460,7 @@ export const adminComponentDefinitions = {
         key: z.string(),
         title: z.string().optional(),
         titleKey: z.string().optional(),
-        titleParams: z.record(z.string(), z.unknown()).optional(),
+        titleParams: unknownRecord.optional(),
         description: z.string().optional(),
         status: z.strictObject({ label: z.string().optional(), labelKey: z.string().optional(), tone: tone.optional() }).optional(),
         value: z.string().optional(),
@@ -557,7 +573,7 @@ export const adminComponentDefinitions = {
         max: z.number().optional(),
         placeholder: z.string().optional(),
         /** Choices of a `select` column. */
-        options: z.array(z.strictObject({ value: z.union([z.string(), z.number()]), label: z.string() })).optional(),
+        options: z.array(z.strictObject({ value: stringOrNumber, label: z.string() })).optional(),
         /** Value of a new combination that inherits nothing for this column. */
         defaultValue: z.union([z.string(), z.number(), z.null()]).optional(),
         /** Header button that copies the first row's value to every row; on by default except for text columns such as codes. */
@@ -606,7 +622,7 @@ export const adminComponentDefinitions = {
         done: z.boolean().optional(),
       })),
       value: z.array(z.looseObject({
-        id: z.union([z.string(), z.number()]),
+        id: stringOrNumber,
         title: z.string(),
         description: z.string().optional(),
         tags: z.array(z.strictObject({ label: z.string(), tone: uiComponentDefinitions.Badge.props.shape.tone })).optional(),
@@ -617,14 +633,14 @@ export const adminComponentDefinitions = {
       columnField: z.string().optional(),
       rankField: z.string().optional(),
       move: z.strictObject({
-        id: z.union([z.string(), z.number()]),
+        id: stringOrNumber,
         from: z.string(),
         to: z.string(),
         index: z.number(),
         rank: z.number(),
       }).nullish(),
       activeColumn: z.string().nullish(),
-      activeCard: z.union([z.string(), z.number()]).nullish(),
+      activeCard: stringOrNumber.nullish(),
       today: z.string().optional(),
       ariaLabel: z.string().optional(),
       readonly: z.boolean().optional(),
@@ -637,7 +653,7 @@ export const adminComponentDefinitions = {
   ScheduleCalendar: {
     props: z.strictObject({
       events: z.array(z.looseObject({
-        id: z.union([z.string(), z.number()]),
+        id: stringOrNumber,
         title: z.string(),
         start: z.string(),
         end: z.string().optional(),
@@ -651,9 +667,9 @@ export const adminComponentDefinitions = {
       today: z.string().optional(),
       startHour: z.number().int().min(0).max(23).optional(),
       endHour: z.number().int().min(1).max(24).optional(),
-      maxEvents: z.number().int().positive().optional(),
+      maxEvents: positiveInt.optional(),
       activeDate: z.string().nullish(),
-      activeEvent: z.union([z.string(), z.number()]).nullish(),
+      activeEvent: stringOrNumber.nullish(),
       ariaLabel: z.string().optional(),
       loading: z.boolean().optional(),
     }),
@@ -665,8 +681,8 @@ export const adminComponentDefinitions = {
     props: z.strictObject({
       items: z.array(treeNodeSchema).optional(),
       source: treeSourceSchema.optional(),
-      value: z.union([z.string(), z.number()]).nullish(),
-      subtree: z.array(z.union([z.string(), z.number()])).nullish(),
+      value: stringOrNumber.nullish(),
+      subtree: z.array(stringOrNumber).nullish(),
       title: z.string().optional(),
       allLabel: z.string().optional(),
       showAll: z.boolean().optional(),
@@ -693,7 +709,7 @@ export const adminComponentDefinitions = {
       /** The page to show here, the way a route names its page: a site path, one relative to the manifest, or a name the panel's `pages` endpoint serves. */
       src: z.string().min(1),
       /** Values the included page reads at `/include/params`; bind them, e.g. `{ "id": { "$state": "/route/params/id" } }`. */
-      params: z.record(z.string(), z.unknown()).optional(),
+      params: unknownRecord.optional(),
     }),
     slots: [],
     events: [],
@@ -703,8 +719,8 @@ export const adminComponentDefinitions = {
     props: z.strictObject({
       resource: z.string().min(1),
       /** One record's history, e.g. `{ "$state": "/route/params/id" }`; the resource's without it. */
-      id: z.union([z.string(), z.number()]).optional(),
-      pageSize: z.number().int().positive().optional(),
+      id: stringOrNumber.optional(),
+      pageSize: positiveInt.optional(),
       dataProviderName: z.string().optional(),
       empty: z.string().optional(),
       ariaLabel: z.string().optional(),
@@ -722,11 +738,11 @@ export const adminComponentDefinitions = {
         labelField: z.string().optional(),
         searchField: z.string().optional(),
         multiple: z.boolean().optional(),
-        value: z.union([z.null(), z.string(), z.number(), z.array(z.union([z.string(), z.number()]))]).optional(),
+        value: z.union([z.null(), z.string(), z.number(), z.array(stringOrNumber)]).optional(),
         placeholder: z.string().optional(),
         title: z.string().optional(),
         description: z.string().optional(),
-        pageSize: z.number().int().positive().optional(),
+        pageSize: positiveInt.optional(),
         disabled: z.boolean().optional(),
         readonly: z.boolean().optional(),
         invalid: z.boolean().optional(),
@@ -750,9 +766,9 @@ export const adminActionDefinitions = {
       name: z.string().min(1).optional(),
       /** A JSON page to show instead, e.g. `/pages/article-edit.json`; it reads `id` and `params` at `/drawer`. */
       src: z.string().min(1).optional(),
-      id: z.union([z.string(), z.number()]).optional(),
+      id: stringOrNumber.optional(),
       /** Values the page reads at `/drawer/params`; they travel in the address, so keep them small. */
-      params: z.record(z.string(), z.unknown()).optional(),
+      params: unknownRecord.optional(),
       title: z.string().optional(),
       /** `drawer` (default) slides in from the side; `modal` is a centred dialog. */
       mode: z.enum(['drawer', 'modal']).optional(),
@@ -773,40 +789,30 @@ export const adminCatalogDefinitions = {
     { Chart: chartComponentDefinition },
     {
       // Admin connects the UI upload fields to the Lumi upload service.
-      Upload: {
-        ...uiComponentDefinitions.Upload,
-        props: uiComponentDefinitions.Upload.props.extend({
-          upload: uploadRequestSchema.optional(),
-        }),
-      },
-      ImageGrid: {
-        ...uiComponentDefinitions.ImageGrid,
-        props: uiComponentDefinitions.ImageGrid.props.extend({
-          upload: uploadRequestSchema.optional(),
-        }),
-      },
+      Upload: extendUi(uiComponentDefinitions.Upload, { upload: uploadRequestSchema.optional() }),
+      ImageGrid: extendUi(uiComponentDefinitions.ImageGrid, { upload: uploadRequestSchema.optional() }),
     },
     {
       // Hierarchical controls may read their nodes from a Lumi `source` resource.
-      Tree: { ...uiComponentDefinitions.Tree, props: uiComponentDefinitions.Tree.props.extend({ source: treeSourceSchema.optional() }) },
-      TreeSelect: { ...uiComponentDefinitions.TreeSelect, props: uiComponentDefinitions.TreeSelect.props.extend({ source: treeSourceSchema.optional() }) },
-      Cascader: { ...uiComponentDefinitions.Cascader, props: uiComponentDefinitions.Cascader.props.extend({ source: treeSourceSchema.optional() }) },
-      CascaderPanel: { ...uiComponentDefinitions.CascaderPanel, props: uiComponentDefinitions.CascaderPanel.props.extend({ source: treeSourceSchema.optional() }) },
+      Tree: extendUi(uiComponentDefinitions.Tree, { source: treeSourceSchema.optional() }),
+      TreeSelect: extendUi(uiComponentDefinitions.TreeSelect, { source: treeSourceSchema.optional() }),
+      Cascader: extendUi(uiComponentDefinitions.Cascader, { source: treeSourceSchema.optional() }),
+      CascaderPanel: extendUi(uiComponentDefinitions.CascaderPanel, { source: treeSourceSchema.optional() }),
     },
     {
       // Choice controls may read, search and page their options from a Lumi `source` resource.
       // A `source` is a resource, or a dictionary by code: `{ "dictionary": "crm.customer_source" }`.
-      Select: { ...uiComponentDefinitions.Select, props: uiComponentDefinitions.Select.props.extend({ options: uiComponentDefinitions.Select.props.shape.options.optional(), source: choiceSourceSchema.optional() }) },
-      MultiSelect: { ...uiComponentDefinitions.MultiSelect, props: uiComponentDefinitions.MultiSelect.props.extend({ options: uiComponentDefinitions.MultiSelect.props.shape.options.optional(), source: choiceSourceSchema.optional() }) },
-      RadioGroup: { ...uiComponentDefinitions.RadioGroup, props: uiComponentDefinitions.RadioGroup.props.extend({ options: uiComponentDefinitions.RadioGroup.props.shape.options.optional(), source: dictionarySourceSchema.optional() }) },
-      CheckboxGroup: { ...uiComponentDefinitions.CheckboxGroup, props: uiComponentDefinitions.CheckboxGroup.props.extend({ options: uiComponentDefinitions.CheckboxGroup.props.shape.options.optional(), source: dictionarySourceSchema.optional() }) },
-      AutoComplete: { ...uiComponentDefinitions.AutoComplete, props: uiComponentDefinitions.AutoComplete.props.extend({ source: optionsSourceSchema.optional() }) },
-      Mention: { ...uiComponentDefinitions.Mention, props: uiComponentDefinitions.Mention.props.extend({ source: optionsSourceSchema.optional() }) },
-      Transfer: { ...uiComponentDefinitions.Transfer, props: uiComponentDefinitions.Transfer.props.extend({ source: optionsSourceSchema.optional() }) },
+      Select: withOptionalOptions(uiComponentDefinitions.Select, choiceSourceSchema),
+      MultiSelect: withOptionalOptions(uiComponentDefinitions.MultiSelect, choiceSourceSchema),
+      RadioGroup: withOptionalOptions(uiComponentDefinitions.RadioGroup, dictionarySourceSchema),
+      CheckboxGroup: withOptionalOptions(uiComponentDefinitions.CheckboxGroup, dictionarySourceSchema),
+      AutoComplete: extendUi(uiComponentDefinitions.AutoComplete, { source: optionsSourceSchema.optional() }),
+      Mention: extendUi(uiComponentDefinitions.Mention, { source: optionsSourceSchema.optional() }),
+      Transfer: extendUi(uiComponentDefinitions.Transfer, { source: optionsSourceSchema.optional() }),
       // The composer's @ references may search the same resources, one per tab.
-      PromptInput: { ...uiComponentDefinitions.PromptInput, props: uiComponentDefinitions.PromptInput.props.extend({ mentions: promptMentionsSchema.optional() }) },
+      PromptInput: extendUi(uiComponentDefinitions.PromptInput, { mentions: promptMentionsSchema.optional() }),
       // The @ picker searches one resource per tab, keyed by the tab's `value`.
-      AgentMentionPicker: { ...uiComponentDefinitions.AgentMentionPicker, props: uiComponentDefinitions.AgentMentionPicker.props.extend({ sources: z.record(z.string(), optionsSourceSchema).optional() }) },
+      AgentMentionPicker: extendUi(uiComponentDefinitions.AgentMentionPicker, { sources: z.record(z.string(), optionsSourceSchema).optional() }),
     },
     { override: ['Upload', 'ImageGrid', 'Tree', 'TreeSelect', 'Cascader', 'CascaderPanel', 'Select', 'MultiSelect', 'RadioGroup', 'CheckboxGroup', 'AutoComplete', 'Mention', 'Transfer', 'PromptInput', 'AgentMentionPicker'] },
   ),

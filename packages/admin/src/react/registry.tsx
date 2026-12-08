@@ -1,6 +1,6 @@
 import type { FilterModel } from '@duxweb/lumi-ui/catalog'
 import type { BaseComponentProps } from '@json-render/react'
-import type { ComponentType, ReactElement } from 'react'
+import type { ReactElement } from 'react'
 import type { z } from 'zod'
 import { composeDefinitions, connectOptions, connectTree, connectUpload, lumiRegistry, useForm, useFormatDate, useLumi, useLumiSpec, useOne, useTable, withDictionaryOptions } from '@duxweb/lumi'
 import { LumiAutoComplete, LumiCascader, LumiCascaderPanel, LumiImageGrid, LumiMention, LumiMultiSelect, LumiSelect, LumiTransfer, LumiTree, LumiTreeSelect, LumiUpload, rowActionsRenderer, uiRegistry, useUiText } from '@duxweb/lumi-ui'
@@ -15,7 +15,7 @@ import {
   ValidationProvider,
 } from '@json-render/react'
 import { schema } from '@json-render/react/schema'
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   adminCatalogDefinitions,
   adminComponentDefinitions,
@@ -24,6 +24,7 @@ import { AssistantContextElement } from './assistant-context.js'
 import { useDictionaryColumns, withDictionaryColumns } from './dictionary-columns.js'
 import { AdminFormField, FormFieldErrors } from './form-fields.js'
 import { AdminInclude } from './include.js'
+import { lazyPanel, loadAgentBundle } from './lazy-panel.js'
 import { LumiAuditLog } from './pages/LumiAuditLog.js'
 import { LumiBarChart } from './pages/LumiBarChart.js'
 import { LumiDashboardCard } from './pages/LumiDashboardCard.js'
@@ -35,7 +36,7 @@ import { LumiFilterBar } from './pages/LumiFilterBar.js'
 import { LumiFormPage } from './pages/LumiFormPage.js'
 import { LumiFunnelChart } from './pages/LumiFunnelChart.js'
 import { LumiHeatmap } from './pages/LumiHeatmap.js'
-import { LumiListPage } from './pages/LumiListPage.js'
+import { compactListRows, LumiListPage } from './pages/LumiListPage.js'
 import { LumiMatrixChart } from './pages/LumiMatrixChart.js'
 import { LumiMetricCard } from './pages/LumiMetricCard.js'
 import { LumiPage, LumiPageHeader } from './pages/LumiPage.js'
@@ -50,27 +51,13 @@ import { LumiStatStrip } from './pages/LumiStatStrip.js'
 import { LumiEmptyState } from './pages/state.js'
 import { RecordPickerBody, TreeFilterBody } from './tree-fields.js'
 
-let agentBundle: Promise<typeof import('./agent-bundle.js')> | undefined
-const loadAgentBundle = (): Promise<typeof import('./agent-bundle.js')> => (agentBundle ??= import('./agent-bundle.js'))
-
-function lazyPanel<P extends object>(load: () => Promise<ComponentType<P>>): ComponentType<P> {
-  const Lazy = lazy(async () => ({ default: await load() }))
-  return function LazyPanel(props: P): ReactElement {
-    return (
-      <Suspense fallback={null}>
-        <Lazy {...props} />
-      </Suspense>
-    )
-  }
-}
-
-const LazyPromptInput = lazyPanel(async () => (await loadAgentBundle()).AdminPromptInput)
-const LazyAgentMentionPicker = lazyPanel(async () => (await loadAgentBundle()).AgentMentionPickerBody)
-const LazyAgentWorkspace = lazyPanel(async () => (await loadAgentBundle()).LumiAgentWorkspaceInner)
-const LazyArticle = lazyPanel(async () => (await import('./pages/LumiArticle.js')).LumiArticle)
-const LazySkuEditor = lazyPanel(async () => (await import('./pages/LumiSkuEditor.js')).LumiSkuEditor)
-const LazyKanban = lazyPanel(async () => (await import('./pages/LumiKanban.js')).LumiKanban)
-const LazyScheduleCalendar = lazyPanel(async () => (await import('./pages/LumiScheduleCalendar.js')).LumiScheduleCalendar)
+const LazyPromptInput = lazyPanel(loadAgentBundle, 'AdminPromptInput')
+const LazyAgentMentionPicker = lazyPanel(loadAgentBundle, 'AgentMentionPickerBody')
+const LazyAgentWorkspace = lazyPanel(loadAgentBundle, 'LumiAgentWorkspaceInner')
+const LazyArticle = lazyPanel(() => import('./pages/LumiArticle.js'), 'LumiArticle')
+const LazySkuEditor = lazyPanel(() => import('./pages/LumiSkuEditor.js'), 'LumiSkuEditor')
+const LazyKanban = lazyPanel(() => import('./pages/LumiKanban.js'), 'LumiKanban')
+const LazyScheduleCalendar = lazyPanel(() => import('./pages/LumiScheduleCalendar.js'), 'LumiScheduleCalendar')
 
 /** The page sizes a ListPage offers unless its `pageSizeOptions` names others or `false`. */
 const LIST_PAGE_SIZES = [10, 20, 50, 100]
@@ -309,19 +296,13 @@ const { registry: pages } = defineRegistry(pageCatalog, {
       summaryRef.current = { rows: table.rows, total: table.total, page: table.page, pageSize: table.pageSize, rowKey: props.rowKey ?? 'id', columns }
       useEffect(() => lumi.agentBridge?.registerState('listSummary', () => {
         const cur = summaryRef.current
-        const fields = cur.columns.filter(col => col.kind !== 'actions').slice(0, 6)
-        const rows = (cur.rows as readonly Record<string, unknown>[]).slice(0, 15).map((item) => {
-          const out: Record<string, unknown> = {}
-          if (item[cur.rowKey] !== undefined)
-            out[cur.rowKey] = item[cur.rowKey]
-          for (const col of fields) {
-            const value = col.labelField && item[col.labelField] !== undefined ? item[col.labelField] : item[col.field]
-            if (value !== undefined && (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean'))
-              out[col.field] = value
-          }
-          return out
-        })
-        return { total: cur.total, page: cur.page, pageSize: cur.pageSize, rowKey: cur.rowKey, rows }
+        return {
+          total: cur.total,
+          page: cur.page,
+          pageSize: cur.pageSize,
+          rowKey: cur.rowKey,
+          rows: compactListRows(cur.rows as readonly Record<string, unknown>[], cur.columns, cur.rowKey),
+        }
       }), [lumi.agentBridge])
       const [boundSelectedKeys, boundSelect] = useBoundProp(
         props.selectedKeys,

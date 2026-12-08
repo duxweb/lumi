@@ -1,7 +1,7 @@
 import type { AgentAttachment, AgentContextItem, AgentMessage } from '@duxweb/lumi-ui'
 import type { LumiChatThreadProps, LumiPromptInputProps } from '@duxweb/lumi-ui/agent'
 import type { ReactElement, ReactNode, Ref } from 'react'
-import { lazy, Suspense } from 'react'
+import { lazyPanel, loadAgentBundle } from '../lazy-panel.js'
 
 /**
  * One message of the conversation: the agent message contract (`parts` with
@@ -54,7 +54,7 @@ export interface LumiAssistantPanelProps {
   thread?: Omit<LumiChatThreadProps, 'messages' | 'streaming'>
 }
 
-const LazyAssistantPanel = lazy(async () => ({ default: (await import('../agent-bundle.js')).LumiAssistantPanelInner }))
+const LazyAssistantPanel = lazyPanel(loadAgentBundle, 'LumiAssistantPanelInner')
 
 /**
  * Generic assistant panel for the Shell `assistant` slot, composed from the
@@ -63,9 +63,5 @@ const LazyAssistantPanel = lazy(async () => ({ default: (await import('../agent-
  * approval runs.
  */
 export function LumiAssistantPanel(props: LumiAssistantPanelProps): ReactElement {
-  return (
-    <Suspense fallback={null}>
-      <LazyAssistantPanel {...props} />
-    </Suspense>
-  )
+  return <LazyAssistantPanel {...props} />
 }

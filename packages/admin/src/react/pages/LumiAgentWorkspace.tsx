@@ -1,7 +1,7 @@
 import type { AgentSuggestion } from '@duxweb/lumi-ui'
 import type { ReactElement } from 'react'
 import type { UseAgentConversationOptions } from '../agent-conversation.js'
-import { lazy, Suspense } from 'react'
+import { lazyPanel, loadAgentBundle } from '../lazy-panel.js'
 
 export interface LumiAgentWorkspaceProps {
   /** The chat endpoint; defaults to the configured `agent.endpoint`, then `/agent/chat`. */
@@ -25,7 +25,7 @@ export interface LumiAgentWorkspaceProps {
   ariaLabel?: string
 }
 
-const LazyAgentWorkspace = lazy(async () => ({ default: (await import('../agent-bundle.js')).LumiAgentWorkspaceInner }))
+const LazyAgentWorkspace = lazyPanel(loadAgentBundle, 'LumiAgentWorkspaceInner')
 
 /**
  * A full-page conversation with an agent: the conversations, the thread and
@@ -34,9 +34,5 @@ const LazyAgentWorkspace = lazy(async () => ({ default: (await import('../agent-
  * elsewhere the page draws them in a column of its own.
  */
 export function LumiAgentWorkspace(props: LumiAgentWorkspaceProps): ReactElement {
-  return (
-    <Suspense fallback={null}>
-      <LazyAgentWorkspace {...props} />
-    </Suspense>
-  )
+  return <LazyAgentWorkspace {...props} />
 }

@@ -15,7 +15,7 @@ import {
   ValidationProvider,
 } from '@json-render/react'
 import { schema } from '@json-render/react/schema'
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   adminCatalogDefinitions,
   adminComponentDefinitions,

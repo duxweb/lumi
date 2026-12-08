@@ -7,13 +7,87 @@ import type { AdminPage, AdminRoute } from '../../catalog.js'
 import type { AdminDrawerLayer } from '../routedDrawer.js'
 import { LumiSpecPage, normalizeResource } from '@duxweb/lumi'
 import { useUiText } from '@duxweb/lumi-ui'
-import { useEffect, useMemo, useState } from 'react'
+import { Component, useEffect, useMemo, useState } from 'react'
 import { Navigate, Outlet, useLocation, useMatches, useParams } from 'react-router'
 import { useAdminHandlers } from '../actions.js'
 import { useShellReloadKey } from '../components/ShellContext.js'
 import { LumiPage } from '../pages/LumiPage.js'
-import { LumiLoadingState } from '../pages/state.js'
+import { LumiEmptyState, LumiLoadingState } from '../pages/state.js'
 import { appendRedirect, isAdminRouteHandle, LOGIN_ROUTE_PATH } from './routing.js'
+
+interface PageErrorBoundaryProps {
+  resetKey: string
+  fallback: (error: Error, reset: () => void) => ReactNode
+  children: ReactNode
+}
+
+interface PageErrorBoundaryState {
+  error: Error | null
+  resetKey: string
+}
+
+/** Catches runtime render errors inside a page so the Admin shell stays interactive. */
+export class AdminPageErrorBoundary extends Component<PageErrorBoundaryProps, PageErrorBoundaryState> {
+  state: PageErrorBoundaryState = { error: null, resetKey: this.props.resetKey }
+
+  static getDerivedStateFromError(error: unknown): Partial<PageErrorBoundaryState> {
+    return { error: error instanceof Error ? error : new Error(String(error)) }
+  }
+
+  static getDerivedStateFromProps(nextProps: PageErrorBoundaryProps, prevState: PageErrorBoundaryState): Partial<PageErrorBoundaryState> | null {
+    if (nextProps.resetKey !== prevState.resetKey)
+      return { error: null, resetKey: nextProps.resetKey }
+    return null
+  }
+
+  private reset = (): void => {
+    this.setState({ error: null })
+  }
+
+  render(): ReactNode {
+    if (this.state.error)
+      return this.props.fallback(this.state.error, this.reset)
+    return this.props.children
+  }
+}
+
+/** Wraps a route page in Lumi's unified error page state when a component throws while rendering. */
+export function AdminErrorBoundary({ children }: { children: ReactNode }): ReactElement {
+  const { t } = useUiText()
+  const location = useLocation()
+  const reloadKey = useShellReloadKey(location.pathname)
+  return (
+    <AdminPageErrorBoundary
+      resetKey={`${location.pathname}:${reloadKey}`}
+      fallback={(error, reset) => (
+        <LumiPage
+          state={{
+            kind: 'error',
+            title: t('lumi.page.renderFailed', 'Page failed to render'),
+            reason: error.message || t('lumi.page.unexpectedError', 'An unexpected error occurred'),
+            nextStep: t('lumi.page.tryRefresh', 'Try refreshing the page or switching tabs'),
+            actionLabel: t('lumi.common.retry', 'Retry'),
+            onAction: reset,
+          }}
+        />
+      )}
+    >
+      {children}
+    </AdminPageErrorBoundary>
+  )
+}
+
+function formatSpecError(
+  error: unknown,
+  diagnostics: readonly { path: string, code: string, message: string }[] | undefined,
+  fallback: string,
+): string {
+  const base = error instanceof Error && error.message ? error.message : fallback
+  if (!diagnostics?.length)
+    return base
+  const first = diagnostics.slice(0, 3).map(issue => `${issue.path || '/'}: ${issue.message}`).join('; ')
+  return `${base} (${first})`
+}
 
 export interface AdminPageRenderEnv {
   context: LumiContext
@@ -32,6 +106,7 @@ export interface AdminPageRenderEnv {
  * `/drawer`. Another record is another page: its state starts over.
  */
 export function AdminSpecRoute({ page, env }: { page: AdminPage, env: AdminPageRenderEnv }): ReactElement {
+  const { t } = useUiText()
   const handlers = useAdminHandlers(env.handlers)
   const location = useLocation()
   const params = useParams()
@@ -54,6 +129,14 @@ export function AdminSpecRoute({ page, env }: { page: AdminPage, env: AdminPageR
         cacheKey={env.cacheKey}
         reloadKey={reloadKey}
         loadingFallback={<LumiLoadingState />}
+        errorFallback={(error, diagnostics) => (
+          <LumiEmptyState
+            kind="error"
+            title={t('lumi.page.loadFailed', 'Could not load page')}
+            reason={formatSpecError(error, diagnostics, t('lumi.page.loadFailed', 'Could not load page'))}
+            nextStep={t('lumi.page.tryRefresh', 'Try refreshing the page')}
+          />
+        )}
       />
     </LumiPage>
   )
@@ -65,6 +148,7 @@ export function AdminSpecRoute({ page, env }: { page: AdminPage, env: AdminPageR
  * `/drawer`, the way props reach a component.
  */
 export function AdminDrawerPage({ layer, env }: { layer: AdminDrawerLayer, env: AdminPageRenderEnv }): ReactElement {
+  const { t } = useUiText()
   const handlers = useAdminHandlers(env.handlers)
   const initialState = useMemo(() => ({ drawer: { id: layer.id ?? null, params: layer.params ?? {} } }), [layer.id, layer.params])
   return (
@@ -80,6 +164,15 @@ export function AdminDrawerPage({ layer, env }: { layer: AdminDrawerLayer, env: 
       initialState={initialState}
       agentTitle={layer.title}
       loadingFallback={<LumiLoadingState />}
+      errorFallback={(error, diagnostics) => (
+        <LumiEmptyState
+          compact
+          kind="error"
+          title={t('lumi.page.loadFailed', 'Could not load page')}
+          reason={formatSpecError(error, diagnostics, t('lumi.page.loadFailed', 'Could not load page'))}
+          nextStep={t('lumi.page.tryRefresh', 'Try refreshing the page')}
+        />
+      )}
     />
   )
 }

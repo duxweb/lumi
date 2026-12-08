@@ -53,6 +53,7 @@ import { createAuthRoutes } from './admin/authRoutes.js'
 import {
   AccessBoundary,
   AdminDrawerPage,
+  AdminErrorBoundary,
   AdminIncludedPage,
   AdminSpecRoute,
   ManifestAuthBoundary,
@@ -298,12 +299,18 @@ export function createAdmin(options: CreateAdminOptions): LumiAdminReact {
           )
         : route.page?.module
           ? () => (
-              <LumiPage>
-                <AdminModulePage url={resolveAdminSource(route.page!.module!, options.manifest)} load={loadPageModule} />
-              </LumiPage>
+              <AdminErrorBoundary>
+                <LumiPage>
+                  <AdminModulePage url={resolveAdminSource(route.page!.module!, options.manifest)} load={loadPageModule} />
+                </LumiPage>
+              </AdminErrorBoundary>
             )
           : route.page
-            ? () => <AdminSpecRoute page={route.page!} env={pageRenderEnv} />
+            ? () => (
+                <AdminErrorBoundary>
+                  <AdminSpecRoute page={route.page!} env={pageRenderEnv} />
+                </AdminErrorBoundary>
+              )
             : Outlet
     const Guarded = route.access?.resource
       ? () => (

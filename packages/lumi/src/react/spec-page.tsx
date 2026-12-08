@@ -140,6 +140,8 @@ export interface LumiSpecPageProps extends Omit<
   initialState?: Record<string, unknown>
   /** Shown while the Spec document is loading; defaults to a neutral page skeleton. */
   loadingFallback?: ReactNode
+  /** Shown when loading or validating the Spec fails; defaults to a plain alert box. */
+  errorFallback?: (error: unknown, diagnostics?: readonly { path: string, code: string, message: string }[]) => ReactNode
 }
 /** Loads a page Spec by `src` (or takes `spec`), validates it against the Catalog and renders it inside a `LumiProvider`. */
 export function LumiSpecPage({
@@ -154,6 +156,7 @@ export function LumiSpecPage({
   agentTitle,
   initialState,
   loadingFallback,
+  errorFallback,
   ...provider
 }: LumiSpecPageProps): ReactElement | null {
   const session = provider.context.session
@@ -217,6 +220,9 @@ export function LumiSpecPage({
     )
   }
   if (loaded.error) {
+    if (errorFallback) {
+      return <>{errorFallback(loaded.error, loaded.error instanceof LumiLoadError ? loaded.error.diagnostics : undefined)}</>
+    }
     return (
       <div role="alert">
         {loaded.error instanceof Error

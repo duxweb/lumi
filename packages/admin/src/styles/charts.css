@@ -578,6 +578,68 @@
 .lumi-metric-card[data-tone='danger'] .lumi-metric-card__col[data-last] i { background: var(--destructive); }
 .lumi-metric-card[data-tone='info'] .lumi-metric-card__col[data-last] i { background: var(--lumi-info); }
 
+.lumi-metric-card__spark--svg {
+  position: relative;
+  color: var(--brand);
+}
+.lumi-metric-card[data-tone='success'] .lumi-metric-card__spark--svg { color: var(--lumi-success); }
+.lumi-metric-card[data-tone='warning'] .lumi-metric-card__spark--svg { color: var(--lumi-warning); }
+.lumi-metric-card[data-tone='danger'] .lumi-metric-card__spark--svg { color: var(--destructive); }
+.lumi-metric-card[data-tone='info'] .lumi-metric-card__spark--svg { color: var(--lumi-info); }
+
+.lumi-metric-card__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.lumi-metric-card__line {
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.lumi-metric-card__spark--svg[data-placeholder] .lumi-metric-card__line {
+  stroke: color-mix(in oklab, var(--muted-foreground) 40%, transparent);
+}
+
+.lumi-metric-card__dot {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--lumi-radius-full);
+  background: currentColor;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.lumi-metric-card__spark--progress {
+  align-items: center;
+}
+
+.lumi-metric-card__progress {
+  display: block;
+  width: 100%;
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--lumi-radius-full);
+  background: color-mix(in oklab, var(--muted-foreground) 14%, transparent);
+}
+
+.lumi-metric-card__progress-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--brand);
+  transition: width 220ms ease;
+}
+.lumi-metric-card[data-tone='success'] .lumi-metric-card__progress-fill { background: var(--lumi-success); }
+.lumi-metric-card[data-tone='warning'] .lumi-metric-card__progress-fill { background: var(--lumi-warning); }
+.lumi-metric-card[data-tone='danger'] .lumi-metric-card__progress-fill { background: var(--destructive); }
+.lumi-metric-card[data-tone='info'] .lumi-metric-card__progress-fill { background: var(--lumi-info); }
+
 /* Column chart drawn by the layout: bars are flex children with subtle track backdrop and unified palette. */
 .lumi-segmented {
   --lumi-radius-item: max(var(--lumi-radius-sm), calc(var(--lumi-radius-control) - 3px));

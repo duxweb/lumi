@@ -1,5 +1,6 @@
 import type { Tone } from '@duxweb/lumi-ui'
 import type { ReactElement, ReactNode } from 'react'
+import type { LumiMetricChart } from './LumiMetricCard.js'
 import type { LumiPageHeaderProps } from './LumiPage.js'
 import type { LumiPageState } from './state.js'
 import { useUiText } from '@duxweb/lumi-ui'
@@ -19,6 +20,10 @@ export interface LumiDashboardMetric {
   tone?: Tone
   /** Recent history for the card's sparkline, oldest first. */
   series?: readonly number[]
+  /** Mini-chart style: `bar` (default), `line`, `area`, `progress`, or `none`. */
+  chart?: LumiMetricChart
+  /** Completion percentage (0-100) when `chart` is `progress`. */
+  progress?: number
 }
 
 export interface LumiDashboardPageProps extends LumiPageHeaderProps {

@@ -57,6 +57,8 @@ export const adminComponentDefinitions = {
             change: z.string().optional(),
             tone: tone.optional(),
             series: z.array(z.number()).optional(),
+            chart: z.enum(['bar', 'line', 'area', 'progress', 'none']).optional(),
+            progress: z.number().min(0).max(100).optional(),
           }),
         )
         .optional(),
@@ -313,6 +315,8 @@ export const adminComponentDefinitions = {
       change: z.string().optional(),
       tone: tone.optional(),
       series: z.array(z.number()).optional(),
+      chart: z.enum(['bar', 'line', 'area', 'progress', 'none']).optional(),
+      progress: z.number().min(0).max(100).optional(),
       scale: z.enum(['md', 'sm']).optional(),
     }),
     slots: [],

@@ -649,6 +649,25 @@ describe('admin page composition', () => {
     expect(fitSparkSeries(undefined, 8, true)).toEqual([0, 0, 0, 0, 0, 0, 0, 0])
   })
 
+  it('supports line, area, progress and none chart variants on LumiMetricCard', async () => {
+    const { LumiMetricCard } = await import('../src/react/pages/LumiMetricCard.js')
+    const mounted = await render(
+      <div>
+        <LumiMetricCard label="Line" value={12} chart="line" series={[2, 5, 3, 8]} />
+        <LumiMetricCard label="Area" value={24} chart="area" series={[1, 4, 6, 9]} />
+        <LumiMetricCard label="Progress" value={85} unit="%" chart="progress" progress={85} tone="success" />
+        <LumiMetricCard label="None" value={9} chart="none" />
+      </div>,
+    )
+    expect(mounted.container.querySelectorAll('.lumi-metric-card__line')).toHaveLength(2)
+    expect(mounted.container.querySelectorAll('.lumi-metric-card__area')).toHaveLength(1)
+    const fill = mounted.container.querySelector<HTMLElement>('.lumi-metric-card__progress-fill')
+    expect(fill?.style.width).toBe('85%')
+    const noneCard = mounted.container.querySelector('.lumi-metric-card[data-chart="none"]')
+    expect(noneCard?.querySelector('.lumi-metric-card__spark')).toBeNull()
+    await mounted.cleanup()
+  })
+
   it('shapes the row-action column and hides columns from the toolbar menu', async () => {
     const columns = [
       { field: 'name', label: 'Name' },

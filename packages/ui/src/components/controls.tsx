@@ -14,6 +14,7 @@ import { Switch } from '../internal/shadcn/switch.js'
 import { Textarea } from '../internal/shadcn/textarea.js'
 import { cn } from '../internal/utils.js'
 import { CONTROL_HEIGHT, FIELD_TRIGGER_CLASS, optionKey, useControllableValue } from './control.js'
+import { LumiEmpty } from './empty.js'
 import { useFieldPlaceholder } from './field-placeholder.js'
 import { useInputMask } from './mask.js'
 import { SelectPopover } from './select-popover.js'
@@ -325,16 +326,26 @@ export function LumiSelect(given: SelectProps & HostProps & SelectHostProps): Re
           <SelectValue placeholder={loading ? t('lumi.select.loading', 'Loading…') : placeholder} />
         </SelectTrigger>
         <SelectContent position="popper">
-          <SelectGroup>
-            {options.map(option => (
-              <SelectItem key={optionKey(option.value)} value={optionKey(option.value)} disabled={option.disabled}>
-                <span>
-                  {option.label}
-                  {option.description && <span className="block text-xs text-muted-foreground">{option.description}</span>}
-                </span>
-              </SelectItem>
-            ))}
-          </SelectGroup>
+          {options.length > 0
+            ? (
+                <SelectGroup>
+                  {options.map(option => (
+                    <SelectItem key={optionKey(option.value)} value={optionKey(option.value)} disabled={option.disabled}>
+                      <span>
+                        {option.label}
+                        {option.description && <span className="block text-xs text-muted-foreground">{option.description}</span>}
+                      </span>
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              )
+            : (
+                <LumiEmpty
+                  size="xs"
+                  role="status"
+                  title={t('lumi.select.empty', 'No options found')}
+                />
+              )}
         </SelectContent>
       </Select>
       {clearable && selected !== null && (

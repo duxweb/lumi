@@ -1313,4 +1313,12 @@ describe('shadcn renderer adapter', () => {
     await act(async () => root.unmount())
     container.remove()
   })
+
+  it('shows a localized empty state when a non-searchable LumiSelect opens with no options', async () => {
+    const { container, root } = await mount(<LumiSelect options={[]} defaultOpen ariaLabel="Agents" />)
+    const status = document.body.querySelector('[role="status"]')
+    expect(status?.textContent).toContain('No options found')
+    await act(async () => root.unmount())
+    container.remove()
+  })
 })

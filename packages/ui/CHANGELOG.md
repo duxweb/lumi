@@ -1,5 +1,14 @@
 # @duxweb/lumi-ui
 
+## 0.1.1
+
+### Patch Changes
+
+- 43a2a8c: Expose successful FormPage responses at resultPath before saved actions, allow a custom multipart upload to replace inherited signing, and let empty date-time fields write ISO instants with valueFormat.
+- 43a2a8c: Add optional folder navigation and kind filters to the file picker, with reusable headless navigation, isolated cross-folder selection drafts, and protection against late upload callbacks from a closed picker.
+- 43a2a8c: Add what a database-backed menu needs. Tree takes `draggable` and emits `move` with `{ id, parentId, beforeId }` (bind `moved`; `onMove` in React), with before, after and inside drop zones, `droppable: false` nodes and a `tag` after the label. `{ "$can": "system.role.delete" }` checks a permission in any element's `visible` or prop value, `useAccess()` gives JavaScript pages the same check, and `lumi-check` validates it. Manifest menu entries, groups, modules and route menus accept `labels` per locale, shown before the `labelKey` translation; `link` entries open another site and `iframe` entries show one inside the shell without a route. Switching the language refetches cached data, so text the backend translates follows it.
+- 43a2a8c: Support recursive directory navigation from backend manifests, including nested route filtering, localization, search, breadcrumbs, and active-page tracking. Preserve route-relative sign-in redirects when Admin runs below a router basename, and accept an explicit input type on JSON form fields.
+
 ## 0.1.0
 
 ### Minor Changes

@@ -66,21 +66,45 @@ function ConfirmMedia({ tone, icon, question }: { tone: DialogTone | undefined, 
 type DialogAutoFocus = (event: Event) => void
 
 const DIALOG_FOCUSABLE_SELECTOR = 'a[href], area[href], button, input, select, textarea, iframe, details > summary, [tabindex], [contenteditable]:not([contenteditable="false"]), [role="textbox"], [role="combobox"], [role="checkbox"], [role="radio"], [role="switch"], [role="slider"], [role="spinbutton"], [role="listbox"]'
-const DIALOG_ATTRIBUTE_FILTER = ['disabled', 'hidden', 'inert', 'aria-hidden', 'aria-disabled', 'readonly', 'tabindex', 'type', 'style', 'class', 'role', 'contenteditable']
+const DIALOG_ATTRIBUTE_FILTER = ['disabled', 'hidden', 'inert', 'aria-hidden', 'aria-disabled', 'readonly', 'tabindex', 'type', 'role', 'contenteditable']
 
-function dialogFocusCandidates(body: HTMLElement): HTMLElement[] {
-  return Array.from(body.querySelectorAll<HTMLElement>(DIALOG_FOCUSABLE_SELECTOR)).filter((element) => {
-    if (element.tabIndex < 0 || element.matches(':disabled, input[type="hidden"]') || element.closest('[hidden], [inert], [aria-hidden="true"], [aria-disabled="true"]'))
-      return false
-    for (let ancestor: HTMLElement | null = element; ancestor; ancestor = ancestor.parentElement) {
-      const style = getComputedStyle(ancestor)
-      if (style.display === 'none' || style.visibility === 'hidden' || style.visibility === 'collapse')
-        return false
-      if (ancestor === body)
-        break
+function isDialogCandidateVisible(element: HTMLElement, body: HTMLElement, cache: Map<HTMLElement, boolean>): boolean {
+  if (element.tabIndex < 0 || element.matches(':disabled, input[type="hidden"]') || element.closest('[hidden], [inert], [aria-hidden="true"], [aria-disabled="true"]'))
+    return false
+  const chain: HTMLElement[] = []
+  let visible = true
+  for (let ancestor: HTMLElement | null = element; ancestor; ancestor = ancestor.parentElement) {
+    const cached = cache.get(ancestor)
+    if (cached !== undefined) {
+      visible = cached
+      break
     }
-    return true
-  })
+    const style = getComputedStyle(ancestor)
+    if (style.display === 'none' || style.visibility === 'hidden' || style.visibility === 'collapse') {
+      cache.set(ancestor, false)
+      visible = false
+      break
+    }
+    chain.push(ancestor)
+    if (ancestor === body)
+      break
+  }
+  for (const node of chain)
+    cache.set(node, visible)
+  return visible
+}
+
+function dialogFocusCandidates(body: HTMLElement, stopAtFirst = false): HTMLElement[] {
+  const visibilityCache = new Map<HTMLElement, boolean>()
+  const result: HTMLElement[] = []
+  for (const element of body.querySelectorAll<HTMLElement>(DIALOG_FOCUSABLE_SELECTOR)) {
+    if (!isDialogCandidateVisible(element, body, visibilityCache))
+      continue
+    result.push(element)
+    if (stopAtFirst)
+      break
+  }
+  return result
 }
 
 function DialogBody({ open, autoFocusRef, children }: { open: boolean, autoFocusRef: RefObject<DialogAutoFocus | null>, children: ReactNode }): ReactElement {
@@ -141,8 +165,8 @@ function DialogBody({ open, autoFocusRef, children }: { open: boolean, autoFocus
       }
     }
     const refresh = (): void => {
-      const candidates = dialogFocusCandidates(viewport)
       const hasForm = Boolean(viewport.querySelector('form, [data-slot="field"]'))
+      const candidates = !waitingForField && hasForm ? [] : dialogFocusCandidates(viewport, !waitingForField)
       const passive = !hasForm && candidates.length === 0
       const tabIndex = passive ? 0 : -1
       if (viewport.tabIndex !== tabIndex)

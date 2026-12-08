@@ -12,6 +12,7 @@ import type {
 import { useStateStore } from '@json-render/react'
 import { useQueryClient } from '@tanstack/react-query'
 import {
+  useCallback,
   useEffect,
   useId,
   useInsertionEffect,
@@ -95,6 +96,8 @@ export interface UseFormReturn<
   reset: (next?: Partial<T>) => void
 }
 
+const EMPTY_ERRORS: FormValidationIssue[] = []
+
 function stable(value: unknown): string {
   if (value === undefined)
     return 'null'
@@ -121,12 +124,15 @@ export function useForm<T extends Record<string, any> = Record<string, any>>(
   const client = useQueryClient()
   const state = useStateStore()
   const instance = useId()
-  const target = stable({
-    resource: options.resource,
-    id: options.id,
-    dataProviderName: options.dataProviderName,
-    meta: options.meta,
-  })
+  const target = useMemo(
+    () => stable({
+      resource: options.resource,
+      id: options.id,
+      dataProviderName: options.dataProviderName,
+      meta: options.meta,
+    }),
+    [options.resource, options.id, options.dataProviderName, options.meta],
+  )
   const valuesPath
     = options.valuesPath
       ?? `/__lumi/values/${encodeURIComponent(instance + target)}`
@@ -157,7 +163,10 @@ export function useForm<T extends Record<string, any> = Record<string, any>>(
       }),
     [lumi, client, state.getSnapshot, target, valuesPath],
   )
-  const initialKey = stable(options.initialValues ?? {})
+  const initialKey = useMemo(
+    () => stable(options.initialValues ?? {}),
+    [options.initialValues],
+  )
   const initial = useMemo(
     () => structuredClone(options.initialValues ?? {}) as T,
     [initialKey],
@@ -169,7 +178,7 @@ export function useForm<T extends Record<string, any> = Record<string, any>>(
     changedTarget && baseline.current.target ? initial : (existing ?? initial)
   ) as T
   const status = state.get(statusPath) as FormStatus | undefined
-  const errors = status?.errors ?? []
+  const errors = status?.errors ?? EMPTY_ERRORS
 
   // The form as the latest render knows it. A callback kept from before the
   // record changed (an upload finishing, a save going on after an await) must
@@ -219,19 +228,25 @@ export function useForm<T extends Record<string, any> = Record<string, any>>(
     statusPath,
   ])
 
-  const setValues = (next: T | ((current: T) => T)): void => {
-    if (stale())
+  const initializeRef = useRef(initialize)
+  initializeRef.current = initialize
+
+  const setValues = useCallback((next: T | ((current: T) => T)): void => {
+    if (latest.current.target !== target || latest.current.valuesPath !== valuesPath)
       return
-    initialize()
+    initializeRef.current()
     state.set(
       valuesPath,
       typeof next === 'function'
         ? next((state.get(valuesPath) ?? initial) as T)
         : next,
     )
-  }
-  const reset = (next?: Partial<T>): void => {
-    if (stale())
+  }, [initial, state, target, valuesPath])
+  const setValue = useCallback((name: keyof T | string, value: unknown): void => {
+    setValues(current => setPathValue(current, String(name), value))
+  }, [setValues])
+  const reset = useCallback((next?: Partial<T>): void => {
+    if (latest.current.target !== target || latest.current.valuesPath !== valuesPath)
       return
     const replacement = { ...initial, ...next } as T
     baseline.current = {
@@ -246,7 +261,7 @@ export function useForm<T extends Record<string, any> = Record<string, any>>(
       [valuesPath]: replacement,
       [statusPath]: { pending: false, errors: [], fieldErrors: {} },
     })
-  }
+  }, [initial, state, statusPath, target, valuesPath])
   const validate = async (
     selection?: FormValidateOptions,
   ): Promise<FormValidationIssue[]> => {
@@ -364,20 +379,30 @@ export function useForm<T extends Record<string, any> = Record<string, any>>(
         clear: () => draftOperation(() => draft.store.delete(draft.key)),
       }
     : undefined
+  const groupErrors = useMemo(
+    () => groupFormErrors(errors, options.groups),
+    [errors, options.groups],
+  )
+  const firstError = useCallback(
+    (fields?: readonly string[]) => firstFormError(errors, fields),
+    [errors],
+  )
+  const baselineValue = baseline.current.value
+  const isDirty = useMemo(
+    () => (changedTarget ? false : stable(values) !== baselineValue),
+    [changedTarget, values, baselineValue],
+  )
   return {
     values,
     valuesPath,
     setValues,
-    setValue: (name, value) =>
-      setValues(current => setPathValue(current, String(name), value)),
+    setValue,
     errors,
-    groupErrors: groupFormErrors(errors, options.groups),
+    groupErrors,
     validate,
-    firstError: fields => firstFormError(errors, fields),
+    firstError,
     draft: draftControl,
-    isDirty:
-      stable(values)
-      !== (changedTarget ? stable(values) : baseline.current.value),
+    isDirty,
     isSubmitting: status?.pending ?? false,
     submit,
     reset,

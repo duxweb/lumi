@@ -258,7 +258,20 @@ function activeWorkspaceRoots(): Element[] {
   return roots
 }
 
-function controlText(el: HTMLElement): string {
+function buildLabelForMap(doc: Document): Map<string, string> {
+  const map = new Map<string, string>()
+  for (const label of doc.querySelectorAll('label[for]')) {
+    const targetId = label.getAttribute('for')
+    if (!targetId || map.has(targetId))
+      continue
+    const text = label.textContent?.replace(WHITESPACE_RE, ' ').trim()
+    if (text)
+      map.set(targetId, text.slice(0, 80))
+  }
+  return map
+}
+
+function controlText(el: HTMLElement, labelMap?: Map<string, string>): string {
   const aria = el.getAttribute('aria-label')?.trim()
   if (aria)
     return aria.slice(0, 80)
@@ -266,8 +279,9 @@ function controlText(el: HTMLElement): string {
   if (title)
     return title.slice(0, 80)
   if (el.id) {
-    const label = document.querySelector(`label[for="${CSS?.escape ? CSS.escape(el.id) : el.id}"]`)
-    const text = label?.textContent?.replace(WHITESPACE_RE, ' ').trim()
+    const text = labelMap
+      ? labelMap.get(el.id)
+      : document.querySelector(`label[for="${CSS?.escape ? CSS.escape(el.id) : el.id}"]`)?.textContent?.replace(WHITESPACE_RE, ' ').trim()
     if (text)
       return text.slice(0, 80)
   }
@@ -330,6 +344,7 @@ function discoverDomControls(roots: Element[], controlRefs: Map<string, HTMLElem
   const controls: AgentDomControl[] = []
   const seenNodes = new Set<Element>()
   const usedIds = new Set<string>()
+  const labelMap = buildLabelForMap(document)
   let seq = 0
 
   const nextId = (preferred?: string): string => {
@@ -367,7 +382,7 @@ function discoverDomControls(roots: Element[], controlRefs: Map<string, HTMLElem
       const tag = node.tagName.toLowerCase()
       const role = node.getAttribute('role')
       const disabled = isDisabledControl(node)
-      const label = controlText(node)
+      const label = controlText(node, labelMap)
       const inputType = tag === 'input' ? ((node as HTMLInputElement).type || 'text').toLowerCase() : undefined
       const isCheckInput = tag === 'input' && (inputType === 'checkbox' || inputType === 'radio')
       const isFillable = (tag === 'input' && !isCheckInput) || tag === 'textarea' || tag === 'select' || node.isContentEditable

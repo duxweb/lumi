@@ -71,14 +71,12 @@ export type ShellChromeContextValue = Omit<ShellContextValue, 'navigation'> & {
   navigation: Omit<ShellContextValue['navigation'], 'query' | 'setQuery'>
 }
 
-interface ShellChromeInternalContextValue {
-  facade: ShellChromeContextValue
+interface ShellSlotsContextValue {
   headerEnd?: ReactNode
   assistant?: ReactNode
   sidebarFooter?: ReactNode
   menuBadges?: Readonly<Record<string, ShellMenuBadge>>
   onEvent?: AdminEventHandler
-  reloadKey: (path: string) => number
   setMobileTrigger: (element: HTMLButtonElement | null) => void
 }
 
@@ -125,7 +123,9 @@ export interface ShellMenuBadge {
   tone?: 'neutral' | 'warning'
 }
 
-const ShellChromeContext = createContext<ShellChromeInternalContextValue | null>(null)
+const ShellChromeContext = createContext<ShellChromeContextValue | null>(null)
+const ShellSlotsContext = createContext<ShellSlotsContextValue | null>(null)
+const ShellReloadContext = createContext<Readonly<Record<string, number>> | null>(null)
 const ShellSearchContext = createContext<ShellSearchContextValue | null>(null)
 
 function ShellSearchProvider({ children }: PropsWithChildren): ReactElement {
@@ -411,29 +411,41 @@ function LumiAdminShellProviderContent(props: LumiAdminShellProviderProps & { co
       ),
     [pageItems, props.routePatterns],
   )
-  const activeRoute = findAdminRouteMatch(routeLabels, location.pathname)
-  const activeItem = findLongestMenuItem(allItems, location.pathname, activeRoute?.name)
-  const activeModule = activeItem
-    ? modules.find(module =>
-        module.groups.some(group =>
+  const activeRoute = useMemo(
+    () => findAdminRouteMatch(routeLabels, location.pathname),
+    [routeLabels, location.pathname],
+  )
+  const activeItem = useMemo(
+    () => findLongestMenuItem(allItems, location.pathname, activeRoute?.name),
+    [allItems, location.pathname, activeRoute?.name],
+  )
+  const activeModule = useMemo(
+    () => activeItem
+      ? modules.find(module =>
+          module.groups.some(group =>
+            flattenAdminMenuPages(group.items).some(
+              item => item.path === activeItem.path,
+            ),
+          ),
+        )
+      : undefined,
+    [activeItem, modules],
+  )
+  const activeGroup = useMemo(
+    () => activeItem
+      ? (activeModule?.groups.find(group =>
           flattenAdminMenuPages(group.items).some(
             item => item.path === activeItem.path,
           ),
-        ),
-      )
-    : undefined
-  const activeGroup = activeItem
-    ? (activeModule?.groups.find(group =>
-        flattenAdminMenuPages(group.items).some(
-          item => item.path === activeItem.path,
-        ),
-      )
-      ?? groups.find(group =>
-        flattenAdminMenuPages(group.items).some(
-          item => item.path === activeItem.path,
-        ),
-      ))
-    : undefined
+        )
+        ?? groups.find(group =>
+          flattenAdminMenuPages(group.items).some(
+            item => item.path === activeItem.path,
+          ),
+        ))
+      : undefined,
+    [activeItem, activeModule, groups],
+  )
   const configuredHome = props.app.home && findAdminRouteMatch(routePatterns, props.app.home)
     ? props.app.home
     : undefined
@@ -814,18 +826,18 @@ function LumiAdminShellProviderContent(props: LumiAdminShellProviderProps & { co
     translate,
   ])
 
-  const value = useMemo<ShellChromeInternalContextValue>(() => ({
-    facade,
+  const setMobileTrigger = useCallback((element: HTMLButtonElement | null): void => {
+    mobileTrigger.current = element
+  }, [])
+
+  const slotsValue = useMemo<ShellSlotsContextValue>(() => ({
     headerEnd: props.headerEnd,
     assistant: props.assistant,
     sidebarFooter: props.sidebarFooter,
     menuBadges: props.menuBadges,
     onEvent: props.onEvent,
-    reloadKey: path => state.reloads[path] ?? 0,
-    setMobileTrigger: (element) => {
-      mobileTrigger.current = element
-    },
-  }), [facade, props.assistant, props.headerEnd, props.menuBadges, props.onEvent, props.sidebarFooter, state.reloads])
+    setMobileTrigger,
+  }), [props.assistant, props.headerEnd, props.menuBadges, props.onEvent, props.sidebarFooter, setMobileTrigger])
 
   const referenceLabel = translate('lumi.agent.referenceRows', undefined, 'Reference in chat')
   const selectionExtras = useMemo<readonly SelectionExtra[]>(
@@ -834,18 +846,22 @@ function LumiAdminShellProviderContent(props: LumiAdminShellProviderProps & { co
   )
 
   return (
-    <ShellChromeContext.Provider value={value}>
-      <ShellSearchProvider>
-        <AssistantHideContext.Provider value={hideAssistant}>
-          <LumiSelectionExtras extras={selectionExtras}>
-            <AdminDocumentTitle page={labelFor(location.pathname)} app={title} template={props.app.documentTitle}>
-              <ShellContextPanelProvider>
-                <div style={{ display: 'contents' }} onClick={routeLinkClick}>{props.children}</div>
-              </ShellContextPanelProvider>
-            </AdminDocumentTitle>
-          </LumiSelectionExtras>
-        </AssistantHideContext.Provider>
-      </ShellSearchProvider>
+    <ShellChromeContext.Provider value={facade}>
+      <ShellSlotsContext.Provider value={slotsValue}>
+        <ShellReloadContext.Provider value={state.reloads}>
+          <ShellSearchProvider>
+            <AssistantHideContext.Provider value={hideAssistant}>
+              <LumiSelectionExtras extras={selectionExtras}>
+                <AdminDocumentTitle page={labelFor(location.pathname)} app={title} template={props.app.documentTitle}>
+                  <ShellContextPanelProvider>
+                    <div style={{ display: 'contents' }} onClick={routeLinkClick}>{props.children}</div>
+                  </ShellContextPanelProvider>
+                </AdminDocumentTitle>
+              </LumiSelectionExtras>
+            </AssistantHideContext.Provider>
+          </ShellSearchProvider>
+        </ShellReloadContext.Provider>
+      </ShellSlotsContext.Provider>
     </ShellChromeContext.Provider>
   )
 }
@@ -863,7 +879,7 @@ export function useShellChrome(): ShellChromeContextValue {
   const context = useContext(ShellChromeContext)
   if (!context)
     throw new Error('[lumi-admin] useShellChrome must be used within LumiAdminShellProvider')
-  return context.facade
+  return context
 }
 
 /** Fast-changing sidebar navigation search state and setter. */
@@ -882,19 +898,19 @@ export function useShell(): ShellContextValue {
     throw new Error('[lumi-admin] useShell must be used within LumiAdminShellProvider')
   return useMemo(
     () => ({
-      ...chrome.facade,
+      ...chrome,
       navigation: {
         query: search.query,
-        collapsed: chrome.facade.navigation.collapsed,
-        mobileOpen: chrome.facade.navigation.mobileOpen,
+        collapsed: chrome.navigation.collapsed,
+        mobileOpen: chrome.navigation.mobileOpen,
         setQuery: search.setQuery,
-        toggleCollapsed: chrome.facade.navigation.toggleCollapsed,
-        openMobile: chrome.facade.navigation.openMobile,
-        closeMobile: chrome.facade.navigation.closeMobile,
-        navigate: chrome.facade.navigation.navigate,
+        toggleCollapsed: chrome.navigation.toggleCollapsed,
+        openMobile: chrome.navigation.openMobile,
+        closeMobile: chrome.navigation.closeMobile,
+        navigate: chrome.navigation.navigate,
       },
     }),
-    [chrome.facade, search.query, search.setQuery],
+    [chrome, search.query, search.setQuery],
   )
 }
 
@@ -902,11 +918,11 @@ const NO_LOCALES: readonly { value: string, label: string }[] = []
 
 /** The languages the admin offers, or none outside a shell. */
 export function useShellLocales(): readonly { value: string, label: string }[] {
-  return useContext(ShellChromeContext)?.facade.locale.options ?? NO_LOCALES
+  return useContext(ShellChromeContext)?.locale.options ?? NO_LOCALES
 }
 
 export function useShellHeaderEnd(): ReactNode {
-  return useContext(ShellChromeContext)?.headerEnd
+  return useContext(ShellSlotsContext)?.headerEnd
 }
 
 /** Hides the shell's assistant panel and its toggle while the calling page is mounted, e.g. a page that is itself a conversation. */
@@ -916,31 +932,31 @@ export function useHideShellAssistant(): void {
 }
 
 export function useShellAssistant(): ReactNode {
-  return useContext(ShellChromeContext)?.assistant
+  return useContext(ShellSlotsContext)?.assistant
 }
 
 export function useShellSidebarFooter(): ReactNode {
-  return useContext(ShellChromeContext)?.sidebarFooter
+  return useContext(ShellSlotsContext)?.sidebarFooter
 }
 
 export function useShellMenuBadge(name: string): ShellMenuBadge | undefined {
-  return useContext(ShellChromeContext)?.menuBadges?.[name]
+  return useContext(ShellSlotsContext)?.menuBadges?.[name]
 }
 
 export function useShellEventEmitter(): AdminEventHandler | undefined {
-  return useContext(ShellChromeContext)?.onEvent
+  return useContext(ShellSlotsContext)?.onEvent
 }
 
 export function useShellReloadKey(path: string): number {
-  const context = useContext(ShellChromeContext)
-  if (!context)
+  const reloads = useContext(ShellReloadContext)
+  if (!reloads)
     throw new Error('[lumi-admin] schema routes require LumiAdminShellProvider')
-  return context.reloadKey(path)
+  return reloads[path] ?? 0
 }
 
 export function useShellMobileTrigger(): (element: HTMLButtonElement | null) => void {
-  const context = useContext(ShellChromeContext)
-  if (!context)
+  const slots = useContext(ShellSlotsContext)
+  if (!slots)
     throw new Error('[lumi-admin] shell layout requires LumiAdminShellProvider')
-  return context.setMobileTrigger
+  return slots.setMobileTrigger
 }

@@ -1,9 +1,27 @@
 import type { Config, DOMPurify } from 'dompurify'
-import type { ReactElement, ReactNode } from 'react'
+import type { ComponentType, ReactElement, ReactNode } from 'react'
 import type { HtmlProps, MarkdownProps, ProseProps } from '../catalog/props.js'
-import { useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { cn } from '../internal/utils.js'
-import { LumiMarkdown } from './agent/markdown.js'
+
+type LazyMarkdownProps = Parameters<typeof import('./agent/markdown.js').LumiMarkdown>[0]
+let ResolvedMarkdown: ComponentType<LazyMarkdownProps> | undefined
+const LazyLumiMarkdown = lazy(async () => {
+  const component = (await import('./agent/markdown.js')).LumiMarkdown
+  ResolvedMarkdown = component
+  return { default: component }
+})
+
+function DeferredMarkdown(props: LazyMarkdownProps): ReactElement {
+  const direct = useRef(ResolvedMarkdown !== undefined)
+  if (direct.current && ResolvedMarkdown)
+    return <ResolvedMarkdown {...props} />
+  return (
+    <Suspense fallback={null}>
+      <LazyLumiMarkdown {...props} />
+    </Suspense>
+  )
+}
 
 interface HostProps { 'className'?: string, 'data-testid'?: string, 'aria-label'?: string }
 
@@ -20,7 +38,7 @@ export function LumiProse({ size, className, children, ...rest }: ProseProps & H
 export function LumiMarkdownContent({ content, size, anchors, className, ...rest }: MarkdownProps & HostProps): ReactElement {
   return (
     <LumiProse {...rest} size={size} className={className}>
-      <LumiMarkdown text={content} images anchors={anchors !== false} variant="prose" />
+      <DeferredMarkdown text={content} images anchors={anchors !== false} variant="prose" />
     </LumiProse>
   )
 }

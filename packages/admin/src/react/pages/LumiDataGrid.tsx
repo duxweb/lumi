@@ -2,9 +2,12 @@ import type { PaginationProps, SelectionExtra, TableProps, TableSelection, Table
 import type { ReactElement, ReactNode } from 'react'
 import type { LumiRecoverablePageState } from './state.js'
 import { LumiScrollArea, LumiSelectionExtras, LumiTableScrollOwner, LumiPagination as Pagination, LumiSelectionBar as SelectionBar, LumiTable as Table, useSelectionExtras, useUiText } from '@duxweb/lumi-ui'
+import { useCallback, useMemo } from 'react'
 import { LumiEmptyState } from './state.js'
 
 const ignorePageChange: NonNullable<PaginationProps['onPageChange']> = () => {}
+const EMPTY_ROWS: ReadonlyArray<Record<string, unknown>> = []
+const EMPTY_KEYS: ReadonlyArray<string | number> = []
 
 /**
  * The sizes offered beside the pager, with the current one among them so the
@@ -37,15 +40,17 @@ const NO_EXTRAS: readonly SelectionExtra[] = []
 /** The selected keys with the row of each the grid has loaded, for a selection bar's added commands. */
 export function gridSelection(keys: ReadonlyArray<string | number>, rows: ReadonlyArray<Record<string, unknown>>, rowKey = 'id', childrenField?: string): TableSelection {
   // A tree grid's sub-rows can be selected too, so look below the top level.
-  const all: Record<string, unknown>[] = []
+  const byKey = new Map<string, Record<string, unknown>>()
   const walk = (list: ReadonlyArray<Record<string, unknown>>): void => list.forEach((row) => {
-    all.push(row)
+    const id = String(row[rowKey])
+    if (!byKey.has(id))
+      byKey.set(id, row)
     const children = childrenField ? row[childrenField] : undefined
     if (Array.isArray(children))
       walk(children as Record<string, unknown>[])
   })
   walk(rows)
-  return { keys: [...keys], rows: keys.map(key => all.find(row => String(row[rowKey]) === String(key))) }
+  return { keys: [...keys], rows: keys.map(key => byKey.get(String(key))) }
 }
 
 export function LumiDataGrid(props: LumiDataGridProps): ReactElement {
@@ -72,42 +77,100 @@ export function LumiDataGrid(props: LumiDataGridProps): ReactElement {
     : undefined
   const visibleState = state ?? inferredEmpty
   const unavailable = Boolean(loading || disabled)
-  const guard = <A extends unknown[]>(handler: ((...args: A) => void) | undefined): ((...args: A) => void) | undefined =>
-    handler && ((...args: A) => {
-      if (!disabled)
-        handler(...args)
-    })
+  const actionsLabel = t('lumi.table.actions', 'Actions')
+  const scrollRegionLabel = t('lumi.list.scrollRegion', 'Scrollable data table')
   // The row-action column is named "Actions" unless the page names it, so the
   // header band has no hole at its end. A menu is one disclosure in a fixed
   // width; inline controls take the width they need. It stays pinned to the
   // end unless the page pins it elsewhere, so it stacks with other end-pinned
   // columns instead of covering them.
-  const shaped = tableProps.columns.map(column => column.kind === 'actions'
-    ? { ...column, label: column.label ?? t('lumi.table.actions', 'Actions'), width: column.width ?? '72px', align: 'right' as const, fixed: column.fixed ?? 'right' as const }
-    : column)
   // Only the skeleton drops interactive chrome. A refetch behind current rows
   // keeps the same columns and checkboxes — swapping them would make the table
   // jump on every filter change — and just ignores input until it settles.
-  const columns = loading
-    ? shaped.map(column => ({
-        ...column,
-        sortable: false,
-        actions: column.actions ? [] : undefined,
-      }))
-    : shaped
+  const columns = useMemo(() => {
+    const shaped = tableProps.columns.map(column => column.kind === 'actions'
+      ? { ...column, label: column.label ?? actionsLabel, width: column.width ?? '72px', align: 'right' as const, fixed: column.fixed ?? 'right' as const }
+      : column)
+    return loading
+      ? shaped.map(column => ({
+          ...column,
+          sortable: false,
+          actions: column.actions ? [] : undefined,
+        }))
+      : shaped
+  }, [tableProps.columns, loading, actionsLabel])
+  const showSelectionBar = Boolean(tableProps.selectable && (bulkActions || extras.length) && tableProps.selectedKeys?.length)
+  const selection = useMemo(
+    () => showSelectionBar && tableProps.selectedKeys
+      ? gridSelection(tableProps.selectedKeys, tableProps.rows, tableProps.rowKey, tableProps.tree ? (tableProps.childrenField ?? 'children') : undefined)
+      : undefined,
+    [showSelectionBar, tableProps.selectedKeys, tableProps.rows, tableProps.rowKey, tableProps.tree, tableProps.childrenField],
+  )
+  const handleBulkAction = useCallback(
+    (action: string) => onBulkAction?.({ action, keys: [...(tableProps.selectedKeys ?? EMPTY_KEYS)] }),
+    [onBulkAction, tableProps.selectedKeys],
+  )
+  const handleClearSelection = useCallback(
+    () => tableProps.onSelectionChange?.([]),
+    [tableProps.onSelectionChange],
+  )
+  const guardedOnSort = useMemo(
+    () => !loading && tableProps.onSort
+      ? (...args: Parameters<NonNullable<TableProps['onSort']>>) => {
+          if (!disabled)
+            tableProps.onSort?.(...args)
+        }
+      : undefined,
+    [loading, disabled, tableProps.onSort],
+  )
+  const guardedOnRowClick = useMemo(
+    () => !loading && tableProps.onRowClick
+      ? (...args: Parameters<NonNullable<TableProps['onRowClick']>>) => {
+          if (!disabled)
+            tableProps.onRowClick?.(...args)
+        }
+      : undefined,
+    [loading, disabled, tableProps.onRowClick],
+  )
+  const guardedOnRowAction = useMemo(
+    () => !loading && tableProps.onRowAction
+      ? (...args: Parameters<NonNullable<TableProps['onRowAction']>>) => {
+          if (!disabled)
+            tableProps.onRowAction?.(...args)
+        }
+      : undefined,
+    [loading, disabled, tableProps.onRowAction],
+  )
+  const guardedOnSelectionChange = useMemo(
+    () => !loading && tableProps.onSelectionChange
+      ? (...args: Parameters<NonNullable<TableProps['onSelectionChange']>>) => {
+          if (!disabled)
+            tableProps.onSelectionChange?.(...args)
+        }
+      : undefined,
+    [loading, disabled, tableProps.onSelectionChange],
+  )
+  const resolvedPageSizes = useMemo(
+    () => gridPageSizes(pageSize, pageSizeOptions, onPageSizeChange),
+    [pageSize, pageSizeOptions, onPageSizeChange],
+  )
+  const viewportProps = useMemo(
+    () => ({ 'tabIndex': loading ? undefined : 0, 'role': 'region' as const, 'aria-label': scrollRegionLabel, 'aria-hidden': loading || undefined }),
+    [loading, scrollRegionLabel],
+  )
   return (
     <div className="lumi-data-grid" data-loading={loading || undefined} data-busy={(!loading && disabled) || undefined} aria-busy={unavailable || undefined}>
       {/* Above the scroller: a wide table must not carry the bar off-screen. */}
-      {tableProps.selectable && (bulkActions || extras.length) && tableProps.selectedKeys?.length
+      {showSelectionBar && selection
         ? (
             <div className="lumi-list-page__batch">
               <SelectionBar
-                count={tableProps.selectedKeys.length}
+                count={tableProps.selectedKeys!.length}
                 actions={bulkActions ?? []}
-                selection={gridSelection(tableProps.selectedKeys, tableProps.rows, tableProps.rowKey, tableProps.tree ? (tableProps.childrenField ?? 'children') : undefined)}
+                selection={selection}
                 disabled={unavailable}
-                onAction={action => onBulkAction?.({ action, keys: [...tableProps.selectedKeys!] })}
-                onClear={() => tableProps.onSelectionChange?.([])}
+                onAction={handleBulkAction}
+                onClear={handleClearSelection}
               />
             </div>
           )
@@ -115,7 +178,7 @@ export function LumiDataGrid(props: LumiDataGridProps): ReactElement {
       <LumiScrollArea
         orientation="both"
         className="lumi-data-grid__scroll"
-        viewportProps={{ 'tabIndex': loading ? undefined : 0, 'role': 'region', 'aria-label': t('lumi.list.scrollRegion', 'Scrollable data table'), 'aria-hidden': loading || undefined }}
+        viewportProps={viewportProps}
       >
         <LumiTableScrollOwner>
           {/* The bar above is the grid's; the table must not draw a second one. */}
@@ -123,17 +186,17 @@ export function LumiDataGrid(props: LumiDataGridProps): ReactElement {
             <Table
               {...tableProps}
               columns={columns}
-              rows={loading ? [] : tableProps.rows}
+              rows={loading ? EMPTY_ROWS : tableProps.rows}
               rowKey={tableProps.rowKey}
               loading={Boolean(loading)}
               empty=""
               selectable={loading ? false : tableProps.selectable}
-              selectedKeys={loading ? [] : tableProps.selectedKeys}
-              onSort={loading ? undefined : guard(tableProps.onSort)}
-              onRowClick={loading ? undefined : guard(tableProps.onRowClick)}
-              onRowAction={loading ? undefined : guard(tableProps.onRowAction)}
+              selectedKeys={loading ? EMPTY_KEYS : tableProps.selectedKeys}
+              onSort={guardedOnSort}
+              onRowClick={guardedOnRowClick}
+              onRowAction={guardedOnRowAction}
               renderRowActions={loading ? undefined : tableProps.renderRowActions}
-              onSelectionChange={loading ? undefined : guard(tableProps.onSelectionChange)}
+              onSelectionChange={guardedOnSelectionChange}
             />
           </LumiSelectionExtras>
         </LumiTableScrollOwner>
@@ -146,7 +209,7 @@ export function LumiDataGrid(props: LumiDataGridProps): ReactElement {
           pageSize={pageSize}
           total={total}
           disabled={unavailable}
-          pageSizeOptions={gridPageSizes(pageSize, pageSizeOptions, onPageSizeChange)}
+          pageSizeOptions={resolvedPageSizes}
           ariaLabel={ariaLabel}
           showTotal
           onPageChange={unavailable ? ignorePageChange : onPageChange}

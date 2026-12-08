@@ -271,7 +271,7 @@ export async function loadOutlineIcon(name?: string): Promise<OutlineIconCompone
   const exportName = hugeiconsExportName(name)
   if (lazyIcons.has(exportName))
     return lazyIcons.get(exportName) ?? undefined
-  fullSet ??= import('@hugeicons/core-free-icons') as unknown as Promise<IconModule>
+  fullSet ??= import('./icons-extended.js') as unknown as Promise<IconModule>
   const set = await fullSet.catch(() => ({}) as IconModule)
   const data = Object.hasOwn(set, exportName) ? set[exportName] : undefined
   const icon = Array.isArray(data) ? createOutlineIcon(data as IconSvgElement) : null
@@ -291,7 +291,7 @@ function iconNameOf(exportName: string): string {
 
 /** Every HugeIcons free icon name, as `loadOutlineIcon` accepts it. Loads the full set once. */
 export function loadOutlineIconNames(): Promise<string[]> {
-  fullSet ??= import('@hugeicons/core-free-icons') as unknown as Promise<IconModule>
+  fullSet ??= import('./icons-extended.js') as unknown as Promise<IconModule>
   iconNames ??= fullSet.catch(() => ({}) as IconModule).then((set) => {
     loadedSet = set
     return [...new Set(Object.keys(set).filter(key => EXPORT_NAME_RE.test(key) && Array.isArray(set[key])).map(iconNameOf))]

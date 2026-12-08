@@ -155,6 +155,34 @@ export function createAgentSession(options: AgentChatSessionOptions): AgentChatS
     slot = history.length
     commit({ messages: continued ? [...history, target] : history, status: 'submitted', error: null })
     const current = (): boolean => controller === own && !own.signal.aborted
+    // Batch rapid streaming text deltas to animation frames in real browsers;
+    // keep tests and non-browser environments synchronous and deterministic.
+    const batchTextRaf = typeof requestAnimationFrame === 'function'
+      && typeof cancelAnimationFrame === 'function'
+      && typeof window !== 'undefined'
+      && !(typeof process !== 'undefined' && Boolean(process.env?.VITEST))
+    let rafId: number | null = null
+    let pendingTextCommit = false
+    const cancelPendingRaf = (): void => {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId)
+        rafId = null
+      }
+      pendingTextCommit = false
+    }
+    const flushPendingText = (): void => {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId)
+        rafId = null
+      }
+      if (pendingTextCommit && merge && current()) {
+        pendingTextCommit = false
+        commit({ messages: withMessage(merge.message), status: 'streaming' })
+      }
+      else {
+        pendingTextCommit = false
+      }
+    }
     try {
       const stream = await options.transport.send({
         sessionId: snapshot.id,
@@ -169,6 +197,22 @@ export function createAgentSession(options: AgentChatSessionOptions): AgentChatS
         if (chunk.type.startsWith('data-'))
           options.onData?.(chunk)
         merge = applyAgentChunk(merge, chunk, now())
+        if (batchTextRaf && chunk.type === 'text-delta' && snapshot.status === 'streaming') {
+          if (merge.message !== snapshot.messages[slot]) {
+            pendingTextCommit = true
+            if (rafId === null) {
+              rafId = requestAnimationFrame(() => {
+                rafId = null
+                if (pendingTextCommit && merge && current()) {
+                  pendingTextCommit = false
+                  commit({ messages: withMessage(merge.message), status: 'streaming' })
+                }
+              })
+            }
+          }
+          continue
+        }
+        cancelPendingRaf()
         if (merge.message !== snapshot.messages[slot]) {
           commit({ messages: withMessage(merge.message), status: 'streaming' })
         }
@@ -176,8 +220,11 @@ export function createAgentSession(options: AgentChatSessionOptions): AgentChatS
           commit({ status: 'streaming' })
         }
       }
-      if (!current())
+      if (!current()) {
+        cancelPendingRaf()
         return true
+      }
+      flushPendingText()
       // A stream that ends without `finish` still settles its message.
       if (merge.message.status === 'streaming') {
         merge = applyAgentChunk(merge, { type: 'finish' }, now())
@@ -202,6 +249,7 @@ export function createAgentSession(options: AgentChatSessionOptions): AgentChatS
       return true
     }
     catch (cause) {
+      cancelPendingRaf()
       if (!current() || isAbort(cause))
         return true
       deferred = null
@@ -213,6 +261,7 @@ export function createAgentSession(options: AgentChatSessionOptions): AgentChatS
       return true
     }
     finally {
+      cancelPendingRaf()
       if (controller === own) {
         controller = null
         merge = null

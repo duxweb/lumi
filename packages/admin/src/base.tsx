@@ -33,14 +33,14 @@ const loadChartsUi = (): Promise<typeof import('@duxweb/lumi-ui/charts')> => (ch
 let designerUiModule: Promise<typeof import('@duxweb/lumi-ui/designer')> | undefined
 const loadDesignerUi = (): Promise<typeof import('@duxweb/lumi-ui/designer')> => (designerUiModule ??= import('@duxweb/lumi-ui/designer'))
 
-function lazyDesignerComponent<K extends keyof typeof import('@duxweb/lumi-ui/designer')>(name: K): ComponentType<any> {
-  let Resolved: ComponentType<any> | undefined
+function createLazyComponent<P extends object = any>(load: () => Promise<ComponentType<P>>): ComponentType<P> {
+  let Resolved: ComponentType<P> | undefined
   const Lazy = React.lazy(async () => {
-    const component = (await loadDesignerUi())[name] as ComponentType<any>
+    const component = await load()
     Resolved = component
     return { default: component }
   })
-  return function LazyDesignerComponent(props: any): React.ReactElement {
+  return function LazyComponent(props: P): React.ReactElement {
     const direct = React.useRef(Resolved !== undefined)
     if (direct.current && Resolved)
       return React.createElement(Resolved, props)
@@ -48,35 +48,14 @@ function lazyDesignerComponent<K extends keyof typeof import('@duxweb/lumi-ui/de
   }
 }
 
-function lazyChartComponent(): ComponentType<any> {
-  let Resolved: ComponentType<any> | undefined
-  const Lazy = React.lazy(async () => {
-    const component = (await loadChartsUi()).LumiChart as ComponentType<any>
-    Resolved = component
-    return { default: component }
-  })
-  return function LazyChartComponent(props: any): React.ReactElement {
-    const direct = React.useRef(Resolved !== undefined)
-    if (direct.current && Resolved)
-      return React.createElement(Resolved, props)
-    return React.createElement(React.Suspense, { fallback: null }, React.createElement(Lazy, props))
-  }
-}
+const lazyDesignerComponent = <K extends keyof typeof import('@duxweb/lumi-ui/designer')>(name: K): ComponentType<any> =>
+  createLazyComponent(async () => (await loadDesignerUi())[name] as ComponentType<any>)
 
-function lazyAgentComponent<K extends keyof typeof import('@duxweb/lumi-ui/agent')>(name: K): ComponentType<any> {
-  let Resolved: ComponentType<any> | undefined
-  const Lazy = React.lazy(async () => {
-    const component = (await loadAgentUi())[name] as ComponentType<any>
-    Resolved = component
-    return { default: component }
-  })
-  return function LazyAgentComponent(props: any): React.ReactElement {
-    const direct = React.useRef(Resolved !== undefined)
-    if (direct.current && Resolved)
-      return React.createElement(Resolved, props)
-    return React.createElement(React.Suspense, { fallback: null }, React.createElement(Lazy, props))
-  }
-}
+const lazyChartComponent = (): ComponentType<any> =>
+  createLazyComponent(async () => (await loadChartsUi()).LumiChart as ComponentType<any>)
+
+const lazyAgentComponent = <K extends keyof typeof import('@duxweb/lumi-ui/agent')>(name: K): ComponentType<any> =>
+  createLazyComponent(async () => (await loadAgentUi())[name] as ComponentType<any>)
 
 export type LumiAdminLazyAgentUi = Record<
   | 'LumiAgentAvatar'
@@ -117,27 +96,13 @@ const lazyAgentUi: LumiAdminLazyAgentUi = {
   LumiToolCall: lazyAgentComponent('LumiToolCall'),
 }
 
-function lazyAdminComponent<P extends object>(load: () => Promise<ComponentType<P>>): (props: P) => React.ReactElement {
-  let Resolved: ComponentType<P> | undefined
-  const Lazy = React.lazy(async () => {
-    const component = await load()
-    Resolved = component
-    return { default: component }
-  })
-  return function LazyAdminComponent(props: P): React.ReactElement {
-    const direct = React.useRef(Resolved !== undefined)
-    if (direct.current && Resolved)
-      return React.createElement(Resolved, props)
-    return React.createElement(React.Suspense, { fallback: null }, React.createElement(Lazy, props))
-  }
-}
-
 const admin: typeof AdminReact = {
   ...baseAdmin,
-  LumiArticle: lazyAdminComponent(async () => (await import('./react/pages/LumiArticle.js')).LumiArticle),
-  LumiKanban: lazyAdminComponent(async () => (await import('./react/pages/LumiKanban.js')).LumiKanban),
-  LumiScheduleCalendar: lazyAdminComponent(async () => (await import('./react/pages/LumiScheduleCalendar.js')).LumiScheduleCalendar),
-  LumiSkuEditor: lazyAdminComponent(async () => (await import('./react/pages/LumiSkuEditor.js')).LumiSkuEditor),
+  LumiArticle: createLazyComponent(async () => (await import('./react/pages/LumiArticle.js')).LumiArticle),
+  LumiImportDialog: createLazyComponent(async () => (await import('./react/pages/LumiImportDialog.js')).LumiImportDialog),
+  LumiKanban: createLazyComponent(async () => (await import('./react/pages/LumiKanban.js')).LumiKanban),
+  LumiScheduleCalendar: createLazyComponent(async () => (await import('./react/pages/LumiScheduleCalendar.js')).LumiScheduleCalendar),
+  LumiSkuEditor: createLazyComponent(async () => (await import('./react/pages/LumiSkuEditor.js')).LumiSkuEditor),
 }
 
 const lazyDesignerUi = {

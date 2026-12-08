@@ -11,7 +11,7 @@
   },
   "scripts": {
     "build": "pnpm -r build",
-    "build:packages": "pnpm -r --filter './packages/*' build",
+    "build:packages": "pnpm -r --workspace-concurrency=1 --filter './packages/*' build",
     "pack:packages": "node scripts/pack-packages.mjs",
     "site:build": "pnpm -F @duxweb/lumi-site build",
     "site:dev": "pnpm -F @duxweb/lumi-site dev",

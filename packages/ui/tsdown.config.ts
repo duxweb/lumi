@@ -1,7 +1,7 @@
 import { defineLumiPackage } from '../../config/tsdown.base.ts'
 
 export default defineLumiPackage({
-  entry: { 'index': 'src/index.ts', 'base-ui': 'src/base-ui.ts', 'designer': 'src/designer.ts', 'catalog': 'src/catalog.ts', 'charts': 'src/charts.tsx', 'agent': 'src/agent.tsx' },
+  entry: { 'index': 'src/react/index.ts', 'base-ui': 'src/base-ui.ts', 'designer': 'src/designer.ts', 'catalog': 'src/catalog.ts', 'charts': 'src/charts.tsx', 'agent': 'src/agent.tsx' },
   sourcemap: true,
   outputOptions: {
     // The editor chunk imports the highlighter statically, and each editor

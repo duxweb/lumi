@@ -308,9 +308,17 @@ function RowActionsMenu(props: { rowId: string | number, children: ReactNode }):
             className={MENU_PANEL_CLASS}
             align="end"
             aria-label={t('lumi.table.actionsForRow', 'Actions for row {id}', { id: props.rowId })}
+            onFocusOutside={(event) => {
+              if ((event.target as HTMLElement | null)?.closest?.('[data-lumi-popover="confirm"]'))
+                event.preventDefault()
+            }}
+            onInteractOutside={(event) => {
+              if ((event.target as HTMLElement | null)?.closest?.('[data-lumi-popover="confirm"]'))
+                event.preventDefault()
+            }}
             onClick={(event) => {
               const target = event.target as HTMLElement
-              if (target.closest('[data-slot="popover-trigger"]') || !target.closest('button, a'))
+              if (target.closest('[data-slot="popover-trigger"], [aria-haspopup="dialog"]') || !target.closest('button, a'))
                 return
               setOpen(false)
             }}

@@ -876,7 +876,7 @@ button.lumi-agent-activity-head:hover .lumi-agent-chevron { color: var(--foregro
 .lumi-agent-error { padding: var(--lumi-space-2) var(--lumi-space-3); font-size: var(--lumi-fs-label); }
 .lumi-agent-error [data-slot="alert-description"] { color: inherit; font-size: inherit; }
 /* The time closes the toolbar, quiet like the icons beside it. */
-.lumi-agent-time { margin-inline-start: var(--lumi-space-1); color: var(--lumi-agent-actions-fg, var(--muted-foreground)); font-size: var(--lumi-fs-caption); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lumi-agent-time { margin-inline-start: var(--lumi-space-1); color: var(--muted-foreground); font-size: var(--lumi-fs-caption); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* The streaming caret blinks in steps, never fades, and stands still for
    readers who prefer reduced motion. */

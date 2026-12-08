@@ -152,8 +152,9 @@ function chosenValues(value: unknown): Set<string> {
   return new Set(list.map(String))
 }
 
-function DictionaryOptions({ context, Entry }: { context: BaseComponentProps, Entry: ComponentType<BaseComponentProps> }): ReactElement {
-  const { source: raw, ...props } = context.props as Record<string, unknown>
+function DictionaryOptions({ context, Entry }: { context: BaseComponentProps & { element?: { props: Record<string, unknown> } }, Entry: ComponentType<any> }): ReactElement {
+  const rawProps = (context.element?.props ?? context.props) as Record<string, unknown>
+  const { source: raw, ...props } = rawProps
   const source = dictionarySourceSchema.parse(raw)
   const dictionary = useDictionary(source.dictionary, { dataProviderName: source.dataProviderName })
   const chosen = chosenValues(props.value)
@@ -166,17 +167,23 @@ function DictionaryOptions({ context, Entry }: { context: BaseComponentProps, En
       value: numeric ? Number(option.value) : option.value,
       ...(option.disabled ? { disabled: true } : {}),
     }))
-  return <Entry {...context} props={{ ...props, options, loading: Boolean(props.loading) || dictionary.loading }} />
+  const nextProps = { ...props, options, loading: Boolean(props.loading) || dictionary.loading }
+  return context.element
+    ? <Entry {...context} element={{ ...context.element, props: nextProps }} />
+    : <Entry {...context} props={nextProps} />
 }
 
 /**
  * Wrap a native registry entry whose element takes `options` (a select, a
  * radio or checkbox group) so `"source": { "dictionary": "<code>" }` fills
  * them from that dictionary. Any other `source` reaches the entry unchanged.
+ * An entry from `defineRegistry` receives `{ element }`, while a raw definition
+ * receives `{ props }`; both are handled transparently.
  */
-export function withDictionaryOptions(Entry: ComponentType<BaseComponentProps>): (context: BaseComponentProps) => ReactElement {
-  return function DictionaryEntry(context: BaseComponentProps): ReactElement {
-    return isDictionarySource(context.props.source)
+export function withDictionaryOptions(Entry: ComponentType<any>): (context: BaseComponentProps & { element?: { props: Record<string, unknown> } }) => ReactElement {
+  return function DictionaryEntry(context: BaseComponentProps & { element?: { props: Record<string, unknown> } }): ReactElement {
+    const props = (context.element?.props ?? context.props) as Record<string, unknown>
+    return isDictionarySource(props.source)
       ? <DictionaryOptions context={context} Entry={Entry} />
       : <Entry {...context} />
   }

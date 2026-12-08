@@ -161,7 +161,7 @@ details[open] > summary.lumi-shell-workspace-head {
   width: min(17rem, 32vw);
   height: var(--lumi-control-md);
   padding-inline: var(--lumi-space-2) 6px;
-  color: var(--muted-foreground);
+  color: var(--lumi-fg-secondary);
   background-color: var(--muted);
   border: 1px solid transparent;
   border-radius: var(--lumi-radius-control);

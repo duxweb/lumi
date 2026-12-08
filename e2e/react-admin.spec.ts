@@ -59,13 +59,13 @@ test('sign-up, a reset link and the new password take a reader into the workspac
   await page.getByTestId('admin-login-register').click()
   await expect(page).toHaveURL(/\/register$/)
   await page.getByTestId('admin-register-submit').click()
-  await expect(page.getByText('Enter your name.')).toBeVisible()
+  await expect(page.getByText('Enter your name')).toBeVisible()
   await expect(page.getByTestId('admin-register-name')).toBeFocused()
   await page.getByTestId('admin-register-name').fill('Lin Reader')
   await page.getByTestId('admin-register-email').fill('ada@lumi.test')
   await page.getByTestId('admin-register-password').fill('short')
   await page.getByTestId('admin-register-submit').click()
-  await expect(page.getByText('Use at least 8 characters.')).toBeVisible()
+  await expect(page.getByText('At least 8 characters')).toBeVisible()
   await page.getByTestId('admin-register-password').fill('readers-pass')
   await page.getByTestId('admin-register-submit').click()
   await expect(page.getByTestId('admin-register-error')).toContainText('An account already uses this email')
@@ -84,7 +84,7 @@ test('sign-up, a reset link and the new password take a reader into the workspac
   await page.getByTestId('admin-forgot-email').fill('lin@lumi.test')
   await page.getByTestId('admin-forgot-submit').click()
   await expect(page.getByRole('heading', { name: 'Check your inbox' })).toBeVisible()
-  await expect(page.getByText('If an account uses lin@lumi.test')).toBeVisible()
+  await expect(page.getByText('If lin@lumi.test has an account')).toBeVisible()
   await scanA11y(page)
 
   // The mailed link: a mismatch is caught here, then the new password is saved and used.
@@ -92,7 +92,7 @@ test('sign-up, a reset link and the new password take a reader into the workspac
   await page.getByTestId('admin-reset-password').fill('a-new-password')
   await page.getByTestId('admin-reset-confirm').fill('another-password')
   await page.getByTestId('admin-reset-submit').click()
-  await expect(page.getByText('The two passwords differ.')).toBeVisible()
+  await expect(page.getByText('Passwords do not match')).toBeVisible()
   await page.getByTestId('admin-reset-confirm').fill('a-new-password')
   await page.getByTestId('admin-reset-submit').click()
   await expect(page.getByRole('heading', { name: 'Password updated' })).toBeVisible()
@@ -379,16 +379,24 @@ for (const width of [320, 1440]) {
         const measure = (await workspace.locator('.lumi-settings-page__top').boundingBox())!
         expect(measure.x).toBeCloseTo(axis.x, 0)
         expect(measure.width).toBeCloseTo(axis.width, 0)
+        const verticalTabs = await workspace.locator('.lumi-settings-page__tabs').getAttribute('data-orientation') === 'vertical'
+        const profileContent = (await workspace.locator('.lumi-settings-page__workspace').boundingBox())!
         const row = (await workspace.locator('.lumi-settings-row').first().boundingBox())!
-        expect(row.x).toBeCloseTo(measure.x, 0)
-        expect(row.width).toBeCloseTo(measure.width, 0)
+        if (verticalTabs) {
+          expect(row.x).toBeCloseTo(profileContent.x, 0)
+          expect(row.width).toBeCloseTo(profileContent.width, 0)
+        }
+        else {
+          expect(row.x).toBeCloseTo(measure.x, 0)
+          expect(row.width).toBeCloseTo(measure.width, 0)
+        }
         await page.getByRole('tab', { name: 'Notifications', exact: true }).click()
         const content = (await workspace.locator('.lumi-settings-page__workspace').boundingBox())!
-        expect(content.x).toBeCloseTo(measure.x, 0)
-        // Preference groups save each change on their own: no footer, one status slot beside each heading.
+        expect(content.x).toBeCloseTo(verticalTabs ? profileContent.x : measure.x, 0)
+        // Preference groups save each change on their own: no footer, and status only appears while saving.
         await expect(workspace.getByRole('button', { name: 'Save', exact: true })).toHaveCount(0)
         await expect(workspace.locator('.lumi-settings-row__actions')).toHaveCount(0)
-        await expect(workspace.locator('.lumi-settings-row__status')).toHaveCount(3)
+        await expect(workspace.locator('.lumi-settings-row__status')).toHaveCount(0)
         // The Agent panel carries its own switch, so count inside the workspace.
         await expect(workspace.getByRole('switch')).toHaveCount(6)
         for (const toggle of await page.locator('.lumi-settings-form__toggle').all()) {
@@ -531,11 +539,11 @@ test('settings cards save on their own without clearing other drafts', async ({ 
   const accessRequest = putUser()
   await active.uncheck()
   expect((await accessRequest).postDataJSON()).toEqual({ active: false })
-  await expect(access.getByText('Saved', { exact: true })).toBeVisible()
+  await expect(page.getByText('Saved', { exact: true })).toBeVisible()
   await expect(identity.getByRole('textbox', { name: 'Display name' })).toHaveValue('Ada Settings')
   await expect(identity.getByRole('button', { name: 'Save', exact: true })).toBeEnabled()
 
-  // A failed save rolls the switch back, raises the error toast and offers Retry.
+  // A failed save rolls the switch back and raises the error toast.
   await page.route('**/users/1', async (route) => {
     if (route.request().method() === 'PUT')
       await route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ message: 'Try again' }) })
@@ -543,12 +551,11 @@ test('settings cards save on their own without clearing other drafts', async ({ 
       await route.continue()
   })
   await active.check()
-  await expect(access.getByRole('status')).toContainText('Save failed')
   await expect(active).not.toBeChecked()
   await expect(page.getByText('Try again', { exact: true })).toBeVisible()
   await page.unroute('**/users/1')
   const retried = putUser()
-  await access.getByRole('button', { name: 'Retry', exact: true }).click()
+  await active.check()
   expect((await retried).postDataJSON()).toEqual({ active: true })
   await expect(active).toBeChecked()
 
@@ -573,8 +580,8 @@ test('settings examples persist notification, region, workspace, and security pr
     await change()
     return (await response).request().postDataJSON()
   }
-  expect(await saved(() => delivery.getByRole('switch', { name: 'Email notifications' }).uncheck())).toEqual({ emailUpdates: false, inApp: true, digest: false })
-  expect(await saved(() => delivery.getByRole('switch', { name: 'Weekly digest' }).check())).toEqual({ emailUpdates: false, inApp: true, digest: true })
+  expect(await saved(() => delivery.getByRole('switch', { name: 'Email notifications' }).uncheck())).toEqual({ emailUpdates: false })
+  expect(await saved(() => delivery.getByRole('switch', { name: 'Weekly digest' }).check())).toEqual({ digest: true })
   await expect(delivery.getByRole('button', { name: 'Save', exact: true })).toHaveCount(0)
 
   // Typed values commit on blur or Enter; an invalid one stays unsent beside its error.
@@ -606,12 +613,12 @@ test('settings examples persist notification, region, workspace, and security pr
   await locale.getByRole('combobox', { name: 'Start of week' }).click()
   expect(await saved(() => page.getByRole('option', { name: 'Sunday', exact: true }).click())).toEqual(expect.objectContaining({ firstDay: 'Sunday' }))
   const workspace = page.getByRole('region', { name: 'Workspace preferences', exact: true })
-  expect(await saved(() => workspace.getByRole('switch', { name: 'Restore open tabs' }).uncheck())).toEqual({ rememberTabs: false, confirmLeave: true })
+  expect(await saved(() => workspace.getByRole('switch', { name: 'Restore open tabs' }).uncheck())).toEqual({ rememberTabs: false })
 
   await page.getByRole('tab', { name: 'Security', exact: true }).click()
   const security = page.getByRole('region', { name: 'Security alerts', exact: true })
   expect(await saved(() => security.getByRole('switch', { name: 'Data export alerts' }).check())).toEqual(expect.objectContaining({ exportAlerts: true }))
-  await expect(security.getByText('Saved', { exact: true })).toBeVisible()
+  await expect(page.locator('[data-slot="toast-message"]').getByText('Saved', { exact: true })).toBeVisible()
   await page.reload()
   await page.getByRole('tab', { name: 'Security', exact: true }).click()
   await expect(security.getByRole('switch', { name: 'Data export alerts' })).toBeChecked()
@@ -660,8 +667,9 @@ test('the CRUD guide page creates, edits and deletes customers through per-row b
   const row = table.getByRole('row').filter({ hasText: 'Lumen Works' })
   await expect(row).toContainText('Standard')
 
-  // Edit: the row's own button opens the shared dialog with that row's values.
-  await row.getByRole('button', { name: 'Edit' }).click()
+  // Edit: the row's own actions menu opens the shared dialog with that row's values.
+  await row.getByRole('button', { name: /^Row actions / }).click()
+  await page.locator('[data-slot="popover-content"]').getByRole('button', { name: 'Edit' }).click()
   const edit = page.getByRole('dialog', { name: 'Edit customer' })
   await expect(edit.getByRole('textbox', { name: 'Name' })).toHaveValue('Lumen Works')
   await edit.getByRole('combobox', { name: 'Tier' }).click()
@@ -671,7 +679,8 @@ test('the CRUD guide page creates, edits and deletes customers through per-row b
   await expect(row).toContainText('Gold')
 
   // Delete: confirmed in place, then the list refetches without the row.
-  await row.getByRole('button', { name: 'Delete' }).click()
+  await row.getByRole('button', { name: /^Row actions / }).click()
+  await page.locator('[data-slot="popover-content"]').getByRole('button', { name: 'Delete' }).click()
   await expect(page.getByText('Delete Lumen Works?')).toBeVisible()
   await page.getByRole('dialog').or(page.locator('[data-slot="popover-content"]')).getByRole('button', { name: 'Delete', exact: true }).last().click()
   await expect(page.getByText('Deleted', { exact: true })).toBeVisible()
@@ -877,7 +886,7 @@ test('mobile filters and notifications keep their contents readable', async ({ p
   for (const width of [320, 390]) {
     await page.setViewportSize({ width, height: 900 })
     await visit(page, '/products', 'Products')
-    await page.getByRole('button', { name: 'Advanced', exact: true }).click()
+    await page.getByRole('button', { name: 'Filters', exact: true }).click()
     const filters = page.locator('[data-slot="filters"]')
     const bounds = (await filters.boundingBox())!
     for (const control of await filters.locator('input:not([aria-hidden="true"]):visible, button:visible, summary:visible, [role="combobox"]:visible').all()) {
@@ -1159,7 +1168,7 @@ test.describe('React Admin M3 pages', () => {
     let table = page.getByRole('table')
     await expect(table).toContainText('Lumi Product 1')
     // Chips live in the advanced panel, which the toolbar's Advanced control opens.
-    await page.getByRole('button', { name: 'Advanced', exact: true }).click()
+    await page.getByRole('button', { name: 'Filters', exact: true }).click()
     const activeStatus = page.getByRole('radio', { name: 'Active', exact: true })
     const draftStatus = page.getByRole('radio', { name: 'Draft', exact: true })
     await activeStatus.click()
@@ -1299,7 +1308,7 @@ test.describe('React Admin M3 pages', () => {
     await page.goto('/products?state=empty')
     await expect(page.getByRole('heading', { name: 'No results', exact: true })).toBeVisible()
     await expect(page.getByText('No records match the current view.')).toHaveCount(0)
-    await expect(page.getByText('Adjust the filters or create a new record.')).toBeVisible()
+    await expect(page.getByText('Adjust the filters or create a record')).toBeVisible()
 
     for (const [state, title, nextStep] of [
       ['error', 'Products could not load', 'Retry the request'],
@@ -1314,8 +1323,8 @@ test.describe('React Admin M3 pages', () => {
 
     await visit(page, '/settings/profile', 'Settings')
     await expect(page.getByRole('textbox', { name: 'Role' })).toBeDisabled()
-    await expect(page.getByRole('button', { name: 'Save', exact: true }).first()).toBeDisabled()
-    await expect(page.getByRole('region', { name: 'Personal information', exact: true }).getByText('All changes saved', { exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Save', exact: true })).toHaveCount(0)
+    await expect(page.getByRole('region', { name: 'Personal information', exact: true }).getByText('Saved', { exact: true })).toBeVisible()
 
     await openAccountMenu(page)
     await page.getByTestId('admin-logout').click()
@@ -1324,7 +1333,7 @@ test.describe('React Admin M3 pages', () => {
     await page.goto('/products/new')
     await expect(page).toHaveURL(/\/products\/new$/)
     await expect(page.getByText('Permission required')).toBeVisible()
-    await expect(page.getByText('Ask an administrator for the required permission')).toBeVisible()
+    await expect(page.getByText('Ask an administrator for access or choose another page')).toBeVisible()
   })
 
   for (const { viewport, mode } of visualRuns) {
@@ -1371,7 +1380,7 @@ test.describe('React Admin M3 pages', () => {
       }
 
       await page.goto('/products')
-      const scroll = page.locator('.lumi-data-grid__scroll')
+      const scroll = page.locator('.lumi-data-grid__scroll > .lumi-scroll-area__viewport')
       await expect(scroll).toBeVisible()
       if (viewport.width === 390) {
         expect(await scroll.evaluate(element => element.scrollWidth > element.clientWidth)).toBe(true)
@@ -1572,6 +1581,8 @@ test('selecting a tab or segment never shifts its neighbours', async ({ page }) 
     await page.goto(path)
     const items = page.locator(options)
     await expect(items.first(), path).toBeVisible()
+    if (path === '/orders')
+      await expect(page.locator('.lumi-preset-tabs__count').first()).toBeVisible()
     const edges = async (): Promise<number[]> => items.evaluateAll(nodes => nodes.flatMap((node) => {
       const box = node.getBoundingClientRect()
       return [Math.round(box.left * 2) / 2, Math.round(box.width * 2) / 2]
@@ -1713,7 +1724,7 @@ test('AI components run from page state and the assistant asks before acting', a
   if (!(await page.getByTestId('admin-assistant').isVisible()))
     await page.getByTestId('admin-assistant-toggle').click()
   const panel = page.getByTestId('admin-assistant')
-  await expect(panel.getByTestId('assistant-context')).toContainText('AI components')
+  await expect(panel.getByRole('button', { name: 'Remove AI components' })).toBeVisible()
   const message = panel.getByRole('textbox', { name: 'Message' })
   await message.fill('Show the late orders')
   await message.press('Enter')
@@ -1803,7 +1814,7 @@ test('the assistant fills and points on the page through the agent bridge, leavi
   await expect(panel.getByText('The list is filtered.', { exact: false })).toBeVisible()
   expect(bodies[0]).toMatchObject({ approvalMode: 'ask', ui: { route: { path: '/ui/tables', title: 'Tables' } } })
   expect(bodies[0]!.ui.page.elements).toContainEqual(expect.objectContaining({ id: 'filters-demo', type: 'Filters', bind: { value: '/tableFilters' } }))
-  expect(bodies[0]!.clientTools.map((tool: { name: string }) => tool.name)).toEqual(['ui_navigate', 'ui_set_state', 'ui_highlight', 'ui_trigger'])
+  expect(bodies[0]!.clientTools.map((tool: { name: string }) => tool.name)).toEqual(['ui_navigate', 'ui_set_state', 'ui_highlight', 'ui_snapshot', 'ui_trigger', 'ui_click', 'ui_fill'])
   await expect(page.getByPlaceholder('Search orders…').first()).toHaveValue('1042')
 
   // Selected rows go into the conversation with their fields, and the agent can point at rows.

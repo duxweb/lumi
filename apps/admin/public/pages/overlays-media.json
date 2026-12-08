@@ -1517,7 +1517,7 @@
     "lb-file-photo-text": {
       "type": "Stack",
       "props": {
-        "gap": "none"
+        "gap": "sm"
       },
       "children": [
         "lb-file-photo-name",
@@ -1613,7 +1613,7 @@
     "lb-file-video-text": {
       "type": "Stack",
       "props": {
-        "gap": "none"
+        "gap": "sm"
       },
       "children": [
         "lb-file-video-name",
@@ -1709,7 +1709,7 @@
     "lb-file-audio-text": {
       "type": "Stack",
       "props": {
-        "gap": "none"
+        "gap": "sm"
       },
       "children": [
         "lb-file-audio-name",
@@ -1805,7 +1805,7 @@
     "lb-file-broken-text": {
       "type": "Stack",
       "props": {
-        "gap": "none"
+        "gap": "sm"
       },
       "children": [
         "lb-file-broken-name",
@@ -1901,7 +1901,7 @@
     "lb-file-sheet-text": {
       "type": "Stack",
       "props": {
-        "gap": "none"
+        "gap": "sm"
       },
       "children": [
         "lb-file-sheet-name",

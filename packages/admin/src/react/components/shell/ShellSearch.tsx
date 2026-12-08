@@ -64,7 +64,7 @@ export function ShellSearch({
         // background beats the adapter's `dark:bg-input/30` without stacking a
         // second copy of a translucent tint, as `bg-inherit` would.
         style={{ background: 'transparent' }}
-        className="min-w-0 flex-1 border-0 text-label text-foreground outline-none placeholder:text-muted-foreground"
+        className="min-w-0 flex-1 border-0 text-label text-foreground outline-none placeholder:text-[color:var(--lumi-fg-secondary)]"
         placeholder={translate(
           'lumi.admin.search',
           undefined,
@@ -99,7 +99,7 @@ export function ShellSearch({
           )
         : shortcut
           ? (
-              <kbd className="shrink-0 rounded-sm px-1 py-[3px] font-sans text-caption leading-none text-muted-foreground">
+              <kbd className="shrink-0 rounded-sm px-1 py-[3px] font-sans text-caption leading-none text-[color:var(--lumi-fg-secondary)]">
                 {shortcutHint}
               </kbd>
             )

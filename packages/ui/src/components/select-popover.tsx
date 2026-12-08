@@ -159,7 +159,7 @@ export function SelectPopover(props: SelectPopoverProps): ReactElement {
   return (
     <div className={cn('lumi-select-control relative w-full min-w-0', className)} data-slot={multiple ? 'multi-select' : 'search-select'} data-clearable={canClear || undefined}>
       {name && <input type="hidden" name={name} value={multiple ? JSON.stringify(selected) : String(selected[0] ?? '')} disabled={disabled} />}
-      <Popover modal open={open && !unavailable} onOpenChange={changeOpen}>
+      <Popover open={open && !unavailable} onOpenChange={changeOpen}>
         <PopoverTrigger asChild>
           <Button
             id={id}

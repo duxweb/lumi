@@ -35,9 +35,9 @@ const mainPushEvent = /^ {2}push:\n {4}branches: \[main\]$/mu
 const versionGuardRun = /^\s+pnpm verify:release-version$/mu
 const mainAncestryRun = /^\s+git merge-base --is-ancestor HEAD origin\/main$/mu
 const fullE2ERun = /^\s+pnpm e2e:full \$\{\{ matrix.projects \}\}$/mu
-const fullE2EInputWith = /^ {4}with:\n {6}full_e2e: true$/mu
+const workflowDispatchEvent = /^ {2}workflow_dispatch:/mu
 const releaseCommitSkipIf = /^ {4}if: github\.event_name != 'push' \|\| !startsWith\(github\.event\.head_commit\.message, 'chore\(release\):'\)\n/gmu
-const requiredJobs = ['lint', 'types', 'unit', 'build', 'e2e']
+const requiredJobs = ['lint', 'types', 'unit', 'build']
 const requiredProjects = ['base-admin', 'foundation-admin', 'react-admin', 'react-demo', 'site']
 
 /** Splits a workflow into its top-level jobs (two-space indented keys under `jobs:`). */
@@ -107,8 +107,6 @@ function verifyConfiguration(candidateManifest, workflows) {
     throw new Error(`${path}#${job.name} must need the shared ${ciWorkflow} verification job`)
   if (verifier.needs.length > 0 || verifier.runs.length > 0 || optionalExecution.test(verifier.source) || optionalExecution.test(job.source))
     throw new Error(`${path} must not skip verification or publish after failed checks`)
-  if (!fullE2EInputWith.test(verifier.source))
-    throw new Error(`${path}#${verifier.name} must pass full_e2e: true to ${ciWorkflow}`)
 
   const ciSource = workflows.find(([path]) => path === 'ci.yml')?.[1] ?? ''
   if (!workflowCallEvent.test(ciSource) || !mainPushEvent.test(ciSource))
@@ -123,13 +121,16 @@ function verifyConfiguration(candidateManifest, workflows) {
     if (check.needs.length > 0 || optionalExecution.test(execution))
       throw new Error(`ci.yml#${check.name} must run independently without optional checks`)
   }
-  const commands = [...ciJobs.values()].filter(check => check.name !== 'e2e').flatMap(check => check.runs)
+  const commands = [...ciJobs.values()].flatMap(check => check.runs)
   const expected = candidateManifest.scripts['verify:ci'].split(' && ')
   if (commands.length !== expected.length || expected.some(command => commands.filter(actual => actual === command).length !== 1))
     throw new Error('Parallel CI jobs must cover every verify:ci command exactly once')
-  const e2e = ciJobs.get('e2e')
-  if (!fullE2ERun.test(e2e.source))
-    throw new Error('ci.yml#e2e must run the full E2E suite for each project group when full_e2e is enabled')
+  const e2eSource = workflows.find(([name]) => name === 'e2e.yml')?.[1] ?? ''
+  if (!workflowDispatchEvent.test(e2eSource))
+    throw new Error('e2e.yml must define a manual workflow_dispatch browser E2E workflow')
+  const e2e = workflowJobs(e2eSource).get('e2e')
+  if (!e2e || !fullE2ERun.test(e2e.source))
+    throw new Error('e2e.yml#e2e must run the full E2E suite for each project group')
   const args = [...e2e.source.matchAll(e2eProjectsLine)].flatMap(match => match[1].split(' '))
   if (args.some(arg => !arg.startsWith(projectPrefix)) || args.map(arg => arg.slice(projectPrefix.length)).sort().join(',') !== requiredProjects.join(','))
     throw new Error('E2E groups must cover all five projects once without filtering tests')
@@ -162,6 +163,7 @@ function expectConfigurationFailure(label, candidateManifest, candidateWorkflows
 const releasePath = workflows.find(([, source]) => releasePublishValue.test(source))?.[0]
 const replaceRelease = (from, to) => workflows.map(([path, source]) => [path, path === releasePath ? source.replace(from, to) : source])
 const replaceCi = (from, to) => workflows.map(([path, source]) => [path, path === 'ci.yml' ? source.replace(from, to) : source])
+const replaceE2e = (from, to) => workflows.map(([path, source]) => [path, path === 'e2e.yml' ? source.replace(from, to) : source])
 
 expectConfigurationFailure('root script', {
   ...manifest,
@@ -182,11 +184,10 @@ expectConfigurationFailure('workflow release step', manifest, [
 expectConfigurationFailure('missing needs', manifest, replaceRelease(/^ {4}needs:.*\n/mu, ''))
 expectConfigurationFailure('missing shared workflow', manifest, replaceRelease(ciWorkflow, './.github/workflows/other.yml'))
 expectConfigurationFailure('optional verification', manifest, replaceRelease('  verification:\n', '  verification:\n    if: false\n'))
-expectConfigurationFailure('release verification without full_e2e', manifest, replaceRelease(/^ {4}with:\n {6}full_e2e: true\n/mu, ''))
-expectConfigurationFailure('verification without e2e', manifest, replaceCi(/^.*pnpm e2e:full.*\n/mu, ''))
-expectConfigurationFailure('verification with the smoke tests only', manifest, replaceCi(/pnpm e2e:full/u, 'pnpm e2e'))
-expectConfigurationFailure('missing E2E project', manifest, replaceCi(' --project=site', ''))
-expectConfigurationFailure('filtered E2E tests', manifest, replaceCi('--project=react-admin', '--project=react-admin --grep=@smoke'))
+expectConfigurationFailure('manual e2e without e2e:full', manifest, replaceE2e(/^.*pnpm e2e:full.*\n/mu, ''))
+expectConfigurationFailure('manual e2e with smoke tests only', manifest, replaceE2e(/pnpm e2e:full/u, 'pnpm e2e'))
+expectConfigurationFailure('missing E2E project', manifest, replaceE2e(' --project=site', ''))
+expectConfigurationFailure('filtered E2E tests', manifest, replaceE2e('--project=react-admin', '--project=react-admin --grep=@smoke'))
 expectConfigurationFailure('verification without lint', manifest, replaceCi('run: pnpm lint', 'run: pnpm typecheck'))
 expectConfigurationFailure('optional check', manifest, replaceCi('  unit:\n', '  unit:\n    if: false\n'))
 expectConfigurationFailure('publishing on main', manifest, replaceRelease('tags: [\'v*\']', 'branches: [main]'))

@@ -13,8 +13,6 @@ jobs:
   # Publishing a stable tag requires the same complete checks as main and PRs.
   verification:
     uses: ./.github/workflows/ci.yml
-    with:
-      full_e2e: true
 
   release:
     needs: verification

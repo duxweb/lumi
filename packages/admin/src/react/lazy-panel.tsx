@@ -1,8 +1,8 @@
-import type { ComponentType, ReactElement, ReactNode } from 'react'
+import type { ComponentType, LazyExoticComponent, ReactElement, ReactNode } from 'react'
 import { Component, lazy, Suspense, useCallback, useState } from 'react'
 
 let agentBundle: Promise<typeof import('./agent-bundle.js')> | undefined
-export const loadAgentBundle = (): Promise<typeof import('./agent-bundle.js')> => {
+export function loadAgentBundle(): Promise<typeof import('./agent-bundle.js')> {
   agentBundle ??= import('./agent-bundle.js').catch((error: unknown) => {
     agentBundle = undefined
     throw error
@@ -55,7 +55,7 @@ export function lazyPanel<M, K extends keyof M>(
   exportName: K,
 ): ComponentType<M[K] extends ComponentType<infer P> ? P : never> {
   type Props = M[K] extends ComponentType<infer P> ? P : never
-  const createLazy = () => lazy(async () => ({ default: (await load())[exportName] as ComponentType<Props> }))
+  const createLazy = (): LazyExoticComponent<ComponentType<any>> => lazy(async () => ({ default: (await load())[exportName] as ComponentType<any> }))
   let CurrentLazy = createLazy()
   return function LazyPanel(props: Props): ReactElement {
     const [attempt, setAttempt] = useState(0)
@@ -67,7 +67,7 @@ export function lazyPanel<M, K extends keyof M>(
     return (
       <LazyRetryBoundary onRetry={handleRetry}>
         <Suspense key={attempt} fallback={null}>
-          <LazyComponent {...props} />
+          <LazyComponent {...(props as Record<string, unknown>)} />
         </Suspense>
       </LazyRetryBoundary>
     )

@@ -8,7 +8,9 @@ Only `/catalog` is framework-free and imports without React. React, Radix, TanSt
 
 Use semantic CSS tokens and applyLumiTheme for theme seeds. The component definitions in `/catalog` are the source for runtime, author tools and docs. Requests, uploads and routing belong in Lumi services or Admin; LumiUpload receives an onUpload callback and URLs.
 
-Optional charts: import LumiChart/chartRegistry from `@duxweb/lumi-ui/charts` and install @visactor/vchart. The engine loads on demand. Public chart props describe points, formatting and accessibility, not VChart internals.
+Optional charts: import LumiChart/chartRegistry from `@duxweb/lumi-ui/charts` and install @visactor/vchart. The engine loads on demand. Public chart props describe points, formatting and accessibility, not VChart internals. Heavy modules (`LumiMarkdown` and the extended HugeIcons pack) load lazily with automatic retry on transient chunk errors.
+
+Selection controls and empty states: `LumiSelect` renders localized empty and loading states (including non-searchable selects with zero options), `LumiCascader` displays localized empty states and clears stale paths cleanly, and `LumiEmpty` provides unified empty/error state surfaces.
 
 Radix, shadcn and MIT ReUI implementations remain private. HugeIcons uses the free Stroke Rounded set. See LICENSES, THIRD_PARTY_NOTICES.md and upstream-manifest.json for source provenance. No Pro assets are distributed.
 

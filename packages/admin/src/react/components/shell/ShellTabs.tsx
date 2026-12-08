@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { useShellChrome } from '../ShellContext.js'
 import { ShellChrome } from '../ShellIcon.js'
-import { cx, useShellText } from './primitives.js'
+import { cx } from './primitives.js'
 import { moveMenuFocus } from './ShellAccountMenu.js'
 
 const TAB_TEST_ID_RE = /[^\w-]+/g

@@ -271,10 +271,14 @@ function buildLabelForMap(doc: Document): Map<string, string> {
   return map
 }
 
+const BACKSLASH_RE = /\\/g
+const DOUBLE_QUOTE_RE = /"/g
+const DIGITS_ONLY_RE = /^\d+$/
+
 function escapeCssAttr(value: string): string {
   if (typeof CSS !== 'undefined' && typeof CSS.escape === 'function')
     return CSS.escape(value)
-  return value.replace(/\\/g, '\\\\').replace(/"/g, '\\"')
+  return value.replace(BACKSLASH_RE, '\\\\').replace(DOUBLE_QUOTE_RE, '\\"')
 }
 
 function controlText(el: HTMLElement, labelMap?: Map<string, string>): string {
@@ -1148,7 +1152,7 @@ export function createAgentBridge(options: AgentBridgeOptions = {}): AgentBridge
               const r = record(item)
               return r && String(r[rowKey] ?? r.id ?? '') === wanted
             })
-            const fallbackId = /^\d+$/.test(wanted) ? Number(wanted) : wanted
+            const fallbackId = DIGITS_ONLY_RE.test(wanted) ? Number(wanted) : wanted
             current.setState(rowPath, matched ?? { [rowKey]: fallbackId })
           }
         }

@@ -6,7 +6,7 @@ Lumi uses native json-render Spec, Catalog, Registry, StateStore and handlers. L
 - @duxweb/lumi: Native json-render integration and data services.. Entrypoints: @duxweb/lumi, @duxweb/lumi/catalog, @duxweb/lumi/validation-json-schema
 - @duxweb/lumi-admin: Native json-render Admin configuration and React application shell.. Entrypoints: @duxweb/lumi-admin, @duxweb/lumi-admin/catalog
 - @duxweb/lumi-check: Native json-render Catalog validation CLI.. Entrypoints: @duxweb/lumi-check
-- @duxweb/lumi-ui: Native json-render integration and shadcn-style React components.. Entrypoints: @duxweb/lumi-ui, @duxweb/lumi-ui/catalog, @duxweb/lumi-ui/charts, @duxweb/lumi-ui/agent
+- @duxweb/lumi-ui: Native json-render integration and shadcn-style React components.. Entrypoints: @duxweb/lumi-ui, @duxweb/lumi-ui/base-ui, @duxweb/lumi-ui/designer, @duxweb/lumi-ui/catalog, @duxweb/lumi-ui/charts, @duxweb/lumi-ui/agent
 
 Use original JSONUIProvider/Renderer with uiRegistry for plain UI. LumiProvider optionally adds data/auth/upload services. Admin composes Lumi and Lumi UI. UI never executes remote queries. Business validators and structured field errors are separate from Spec validation. The lumi-check CLI uses the same application Catalog as runtime. JSON only contains serializable values and registered actions. Editable values have one owner, the native StateStore. QueryClient owns remote cache. Await validation and saving inside one handler; action arrays are not transactions.
 

@@ -1,6 +1,6 @@
 import type { FilterModel } from '@duxweb/lumi-ui/catalog'
 import type { BaseComponentProps } from '@json-render/react'
-import type { ReactElement } from 'react'
+import type { ComponentType, ReactElement } from 'react'
 import type { z } from 'zod'
 import { composeDefinitions, connectOptions, connectTree, connectUpload, lumiRegistry, useForm, useFormatDate, useLumi, useLumiSpec, useOne, useTable, withDictionaryOptions } from '@duxweb/lumi'
 import { LumiAutoComplete, LumiCascader, LumiCascaderPanel, LumiImageGrid, LumiMention, LumiMultiSelect, LumiSelect, LumiTransfer, LumiTree, LumiTreeSelect, LumiUpload, rowActionsRenderer, uiRegistry, useUiText } from '@duxweb/lumi-ui'

@@ -10,7 +10,10 @@
     "ui-code-editor-js",
     "admin-code-highlight-js",
     "admin-code-editor-js",
-    "ui-shared-spinner-js"
+    "ui-shared-spinner-js",
+    "ui-code-block-js",
+    "ui-text-js",
+    "ui-theme-js"
   ],
   "assets": [
     {
@@ -65,12 +68,12 @@
       "name": "ui-charts-js",
       "path": "packages/ui/dist/charts.js",
       "baseline": {
-        "raw": 6289,
-        "gzip": 2029
+        "raw": 6567,
+        "gzip": 2164
       },
       "maximum": {
-        "raw": 6600,
-        "gzip": 2150
+        "raw": 6896,
+        "gzip": 2364
       }
     },
     {
@@ -425,12 +428,12 @@
       "name": "ui-css",
       "path": "packages/ui/dist/style.css",
       "baseline": {
-        "raw": 349533,
-        "gzip": 51894
+        "raw": 389567,
+        "gzip": 57042
       },
       "maximum": {
-        "raw": 367010,
-        "gzip": 54489
+        "raw": 409046,
+        "gzip": 59895
       }
     },
     {
@@ -785,24 +788,24 @@
       "name": "admin-agent-bundle-js",
       "path": "apps/admin/dist/assets/agent-bundle-*.js",
       "baseline": {
-        "raw": 11581,
-        "gzip": 4402
+        "raw": 13020,
+        "gzip": 4986
       },
       "maximum": {
-        "raw": 12161,
-        "gzip": 4623
+        "raw": 13671,
+        "gzip": 5236
       }
     },
     {
       "name": "admin-agent-registry-js",
       "path": "apps/admin/dist/assets/agent-registry-*.js",
       "baseline": {
-        "raw": 110587,
-        "gzip": 38423
+        "raw": 116642,
+        "gzip": 40861
       },
       "maximum": {
-        "raw": 116117,
-        "gzip": 40345
+        "raw": 122475,
+        "gzip": 42905
       }
     },
     {
@@ -869,12 +872,12 @@
       "name": "admin-sku-editor-js",
       "path": "apps/admin/dist/assets/LumiSkuEditor-*.js",
       "baseline": {
-        "raw": 6229,
-        "gzip": 2590
+        "raw": 6777,
+        "gzip": 2800
       },
       "maximum": {
-        "raw": 6541,
-        "gzip": 2740
+        "raw": 7116,
+        "gzip": 3000
       }
     },
     {
@@ -887,6 +890,152 @@
       "maximum": {
         "raw": 8545,
         "gzip": 2705
+      }
+    },
+    {
+      "name": "ui-designer-js",
+      "path": "packages/ui/dist/designer.js",
+      "baseline": {
+        "raw": 309,
+        "gzip": 187
+      },
+      "maximum": {
+        "raw": 509,
+        "gzip": 387
+      }
+    },
+    {
+      "name": "ui-sortable-list-js",
+      "path": "packages/ui/dist/LumiSortableList-*.js",
+      "baseline": {
+        "raw": 34459,
+        "gzip": 8493
+      },
+      "maximum": {
+        "raw": 36182,
+        "gzip": 8918
+      }
+    },
+    {
+      "name": "ui-base-chunk-js",
+      "path": "packages/ui/dist/base-*.js",
+      "baseline": {
+        "raw": 46524,
+        "gzip": 13209
+      },
+      "maximum": {
+        "raw": 48851,
+        "gzip": 13870
+      },
+      "multi": true
+    },
+    {
+      "name": "ui-button-js",
+      "path": "packages/ui/dist/button-*.js",
+      "baseline": {
+        "raw": 3418,
+        "gzip": 1208
+      },
+      "maximum": {
+        "raw": 3618,
+        "gzip": 1408
+      }
+    },
+    {
+      "name": "ui-code-block-js",
+      "path": "packages/ui/dist/code-block-*.js",
+      "baseline": {
+        "raw": 10335,
+        "gzip": 3596
+      },
+      "maximum": {
+        "raw": 10852,
+        "gzip": 3796
+      }
+    },
+    {
+      "name": "ui-controls-js",
+      "path": "packages/ui/dist/controls-*.js",
+      "baseline": {
+        "raw": 74006,
+        "gzip": 17737
+      },
+      "maximum": {
+        "raw": 77707,
+        "gzip": 18624
+      }
+    },
+    {
+      "name": "ui-icons-extended-js",
+      "path": "packages/ui/dist/icons-extended-*.js",
+      "baseline": {
+        "raw": 8930,
+        "gzip": 1548
+      },
+      "maximum": {
+        "raw": 9377,
+        "gzip": 1748
+      }
+    },
+    {
+      "name": "ui-markdown-js",
+      "path": "packages/ui/dist/markdown-*.js",
+      "multi": true,
+      "baseline": {
+        "raw": 15324,
+        "gzip": 4991
+      },
+      "maximum": {
+        "raw": 16091,
+        "gzip": 5241
+      }
+    },
+    {
+      "name": "ui-registry-chunk-js",
+      "path": "packages/ui/dist/registry-*.js",
+      "baseline": {
+        "raw": 6854,
+        "gzip": 1803
+      },
+      "maximum": {
+        "raw": 7197,
+        "gzip": 2003
+      }
+    },
+    {
+      "name": "ui-text-js",
+      "path": "packages/ui/dist/text-*.js",
+      "baseline": {
+        "raw": 16788,
+        "gzip": 4882
+      },
+      "maximum": {
+        "raw": 17628,
+        "gzip": 5127
+      }
+    },
+    {
+      "name": "ui-theme-js",
+      "path": "packages/ui/dist/theme-*.js",
+      "baseline": {
+        "raw": 379414,
+        "gzip": 93097
+      },
+      "maximum": {
+        "raw": 398385,
+        "gzip": 97752
+      }
+    },
+    {
+      "name": "admin-markdown-js",
+      "path": "apps/admin/dist/assets/markdown-*.js",
+      "baseline": {
+        "raw": 7457,
+        "gzip": 3175
+      },
+      "maximum": {
+        "raw": 7830,
+        "gzip": 3375
       }
     }
   ]

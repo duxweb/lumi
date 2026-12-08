@@ -779,6 +779,8 @@ export const COMPONENT_PROPS: Readonly<Record<string, Readonly<Record<string, Pr
     change: { text: '变化幅度，如 `+12.4%`，显示为标签。' },
     tone: { text: '变化的语义色，影响标签和走势条最后一根。', default: '"neutral"' },
     series: { text: '最近几期的数值，从旧到新，画成迷你柱状图。至少两个点。' },
+    chart: { text: '迷你走势图样式：`bar` 柱状、`line` 折线、`area` 面积、`progress` 进度条、`none` 不显示。', default: '"bar"' },
+    progress: { text: '`chart: "progress"` 时的完成百分比（0–100）。' },
     scale: { text: '`md` 仪表盘大字号；`sm` 表格上方的紧凑统计条。', default: '"md"' },
   },
   StatStrip: {

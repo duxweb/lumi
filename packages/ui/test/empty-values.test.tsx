@@ -183,7 +183,7 @@ describe('lists that have not loaded', () => {
       expect(() => renderToStaticMarkup(node)).not.toThrow()
   })
 
-  it('LumiCascader renders empty state when empty and not loading, and allows clearing stale paths', async () => {
+  it('lumiCascader renders empty state when empty and not loading, and allows clearing stale paths', async () => {
     const host = document.createElement('div')
     document.body.append(host)
     const root = createRoot(host)

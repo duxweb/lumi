@@ -41,10 +41,10 @@ Serve the **prebuilt Admin base** (`dist/base/`) with zero frontend build step, 
 ### Core Capabilities
 
 - **Native `json-render` Foundation.** Uses upstream Spec, Catalog, Registry, and StateStore directly—never translates another page protocol. Unified `LumiUI` + `LumiAdmin` Zod catalogs power both runtime validation and framework-free `/catalog` Node.js tooling.
-- **Slimmed 4.8 MB Prebuilt Admin Base.** `dist/base/` has been reduced from **10.7 MB → 4.8 MB** by cutting the icon barrel from **6.0 MB → 134 KB** and lazily loading heavy modules (`LumiMarkdown`, `LumiImportDialog`, `LumiDesigner`, `LumiKanban`, `LumiScheduleCalendar`, `LumiSkuEditor`, `LumiArticle`).
-- **Fast Scoped Permissions.** `WeakMap`-backed `$can` permission caching paired with scoped `useSpecAccess` eliminates redundant permission checks across deeply nested JSON Specs.
+- **Slimmed 4.8 MB Prebuilt Admin Base.** `dist/base/` has been reduced from **10.7 MB → 4.8 MB** by cutting the icon barrel from **6.0 MB → 134 KB** and lazily loading heavy modules (`LumiMarkdown`, `LumiImportDialog`, `LumiDesigner`, `LumiKanban`, `LumiScheduleCalendar`, `LumiSkuEditor`, `LumiArticle`) with retryable chunk error boundaries.
+- **Fast Scoped Permissions & Shell Isolation.** `WeakMap`-backed `$can` permission caching paired with scoped `useSpecAccess` eliminates redundant checks in nested Specs, while `useShellChrome` isolates static shell chrome from sidebar search keystrokes.
 - **AI UI Bridge & Agent Tooling.** Built-in `ui_snapshot` inspection, portal controls, exact `id` targeting, `rowId` table action triggers, stacked `registerState`, and automatic `lumi:data-mutated` refresh—plus the `lumi-check` CLI for schema discovery and pre-flight validation.
-- **Architectural UI Craft.** Unified dark/light surface ladder (`--lumi-surface-workspace`), 48px aligned shell headers, `LumiSelect` localized empty states, `LumiEmpty`, guarded routed drawers, forms with async validation and unsaved-change guards, and optional VChart visualizations.
+- **Architectural UI Craft.** Unified dark/light surface ladder (`--lumi-surface-workspace`), 48px aligned shell headers, `LumiSelect` localized empty/loading states, `LumiCascader` empty & stale-value clear, `LumiEmpty`, guarded routed drawers, forms with async validation and unsaved-change guards, and optional VChart visualizations.
 
 ---
 

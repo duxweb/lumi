@@ -391,7 +391,7 @@ export function LumiImportDialog({
       }
     }
 
-    await Promise.all(Array.from({ length: Math.min(workerCount, pending.length) }, () => worker()))
+    await Promise.all(Array.from({ length: Math.min(workerCount, pending.length) }).fill(worker()))
 
     runningRef.current = false
     setRunning(false)
@@ -515,7 +515,10 @@ export function LumiImportDialog({
   return (
     <LumiDialog
       open={open}
-      onOpenChange={(next) => { if (!running) onOpenChange(next) }}
+      onOpenChange={(next) => {
+        if (!running)
+          onOpenChange(next)
+      }}
       chrome="headless"
       size="xl"
       className="lumi-import-dialog"
@@ -531,7 +534,10 @@ export function LumiImportDialog({
                     ariaLabel={resolvedTitle}
                     value={activeMode.key}
                     options={resolvedModes.map(m => ({ value: m.key, label: m.label }))}
-                    onChange={(next) => { if (next) switchMode(next) }}
+                    onChange={(next) => {
+                      if (next)
+                        switchMode(next)
+                    }}
                   />
                 )
               : <h2 className="lumi-import-dialog__title">{resolvedTitle}</h2>}
@@ -543,7 +549,10 @@ export function LumiImportDialog({
             size="sm"
             shape="square"
             disabled={running}
-            onClick={() => { if (!running) onOpenChange(false) }}
+            onClick={() => {
+              if (!running)
+                onOpenChange(false)
+            }}
           />
         </header>
 
@@ -590,7 +599,11 @@ export function LumiImportDialog({
                 data-size={items.length > 0 ? 'sm' : 'lg'}
                 data-dragging={dragging ? '' : undefined}
                 disabled={running}
-                onDragOver={(e) => { e.preventDefault(); if (!running) setDragging(true) }}
+                onDragOver={(e) => {
+                  e.preventDefault()
+                  if (!running)
+                    setDragging(true)
+                }}
                 onDragLeave={() => setDragging(false)}
                 onDrop={(e) => {
                   e.preventDefault()
@@ -598,7 +611,10 @@ export function LumiImportDialog({
                   if (!running)
                     addFiles(e.dataTransfer?.files ?? null)
                 }}
-                onClick={() => { if (!running) fileInputRef.current?.click() }}
+                onClick={() => {
+                  if (!running)
+                    fileInputRef.current?.click()
+                }}
               >
                 <span data-slot="upload-dropzone-icon" aria-hidden>
                   <LumiIcon name="upload" size={items.length > 0 ? 16 : 20} />

@@ -11,7 +11,7 @@ import {
   useShellMobileTrigger,
 } from '../ShellContext.js'
 import { ShellChrome, ShellIcon } from '../ShellIcon.js'
-import { cx, MOBILE_NAVIGATION_ID, ShellAvatar, ShellBrand, ShellIconButton, ShellThemeToggle, useShellText } from './primitives.js'
+import { MOBILE_NAVIGATION_ID, ShellAvatar, ShellBrand, ShellIconButton, ShellThemeToggle, useShellText } from './primitives.js'
 import { ShellLocaleOptions } from './ShellAccountMenu.js'
 import { ShellFilteredMenuGroups } from './ShellNav.js'
 import { ShellSearch } from './ShellSearch.js'

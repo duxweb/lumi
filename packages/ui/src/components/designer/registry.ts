@@ -159,8 +159,9 @@ export interface DesignerContextValue<TNode extends DesignerNode = DesignerNode>
   emit: DesignerRegistry<TNode>['emit']
 }
 
-const byOrder = <T extends { order?: number }>(list: readonly T[]): T[] =>
-  [...list].sort((a, b) => (a.order ?? 100) - (b.order ?? 100))
+function byOrder<T extends { order?: number }>(list: readonly T[]): T[] {
+  return [...list].sort((a, b) => (a.order ?? 100) - (b.order ?? 100))
+}
 
 /**
  * Creates a reactive registry that holds palette items, groups, inspectors,
@@ -324,6 +325,7 @@ export function createDesignerRegistry<TNode extends DesignerNode = DesignerNode
   }
 }
 
+/** React context holding the active `LumiDesigner` state, registry, and selection actions. */
 export const DesignerContext = createContext<DesignerContextValue<any> | null>(null)
 
 /** Reads the enclosing `LumiDesigner` context. */

@@ -23,7 +23,7 @@ export function canQuery(lumi: Pick<LumiContext, 'accessProvider'>, params: CanP
 
 /** What the access cache holds, as one string: it changes when an answer arrives, is invalidated, or the session resets. */
 function accessSnapshot(client: QueryClient): string {
-  return client.getQueryCache().findAll({ queryKey: ['lumi', 'access'] }).map(query => `${query.queryHash}=${(query.state.data as CanResponse | undefined)?.can ?? ''}${query.state.isInvalidated && query.state.status !== 'error' ? '!' : ''}`).join('|')
+  return client.getQueryCache().findAll({ queryKey: ['lumi', 'access'] }).filter(query => query.state.data !== undefined || (query.state.isInvalidated && query.state.status !== 'error')).map(query => `${query.queryHash}=${(query.state.data as CanResponse | undefined)?.can ?? ''}${query.state.isInvalidated && query.state.status !== 'error' ? '!' : ''}`).join('|')
 }
 
 interface ScopedAccessQuery {

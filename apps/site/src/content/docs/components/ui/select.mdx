@@ -36,8 +36,8 @@ description: "从列表中选一项，可搜索、可清除。"
 | --- | --- | --- | --- |
 | `value` | 当前值。写成 `{ "$bindState": "/路径" }` 即与页面状态双向绑定。 | `null \| string \| number \| boolean` |  |
 | `defaultValue` | 初始值，只在没有绑定 `value` 时生效。 | `null \| string \| number \| boolean` |  |
-| `options` | 可选项列表，每项 `{ label, value, disabled? }`。 字段：`label`、`value`、`disabled?`、`description?`、`avatar?`、`image?` | `object[]` |  |
-| `selectedOptions` | 已选值对应的选项，用于回显不在当前 `options` 里的值。使用 `source` 时自动提供。 字段：`label`、`value`、`disabled?`、`description?`、`avatar?`、`image?` | `object[]` |  |
+| `options` | 可选项列表，每项 `{ label, value, disabled? }`。 字段：`label`、`value`、`disabled?`、`description?`、`avatar?`、`image?`、`icon?` | `object[]` |  |
+| `selectedOptions` | 已选值对应的选项，用于回显不在当前 `options` 里的值。使用 `source` 时自动提供。 字段：`label`、`value`、`disabled?`、`description?`、`avatar?`、`image?`、`icon?` | `object[]` |  |
 | `clearable` | 有值时显示清除按钮。 | `boolean` | `false` |
 | `filterable` | 在下拉面板里显示搜索框，按标签过滤选项。 | `boolean` | `false` |
 | `loading` | 为 true 时显示加载状态，并暂停交互。 | `boolean` | `false` |

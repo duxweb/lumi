@@ -41,10 +41,10 @@
 ### 核心能力
 
 - **原生 `json-render` 协议。** 直接沿用上游 Spec、Catalog、Registry 与 StateStore，不做二次协议转译；统一的 `LumiUI` + `LumiAdmin` Zod Catalog 同时驱动运行时校验与无 React 依赖的 `/catalog` 服务端/CLI 工具链。
-- **4.8 MB 精简预构建基座。** `dist/base/` 体积从 **10.7 MB → 4.8 MB**：图标合集从 **6.0 MB → 134 KB**，`LumiMarkdown`、`LumiImportDialog`、`LumiDesigner`、`LumiKanban`、`LumiScheduleCalendar`、`LumiSkuEditor`、`LumiArticle` 等重型模块全面按需懒加载。
-- **高性能作用域权限。** `WeakMap` 缓存 `$can` 权限判定，配合作用域化 `useSpecAccess`，消除深层 JSON Spec 渲染中的重复权限计算。
+- **4.8 MB 精简预构建基座。** `dist/base/` 体积从 **10.7 MB → 4.8 MB**：图标合集从 **6.0 MB → 134 KB**，`LumiMarkdown`、`LumiImportDialog`、`LumiDesigner`、`LumiKanban`、`LumiScheduleCalendar`、`LumiSkuEditor`、`LumiArticle` 等重型模块全面按需懒加载并内置可重试分块错误边界。
+- **高性能作用域权限与外壳隔离。** `WeakMap` 缓存 `$can` 权限判定，配合作用域化 `useSpecAccess` 消除深层 JSON Spec 重复计算；`useShellChrome` 将静态外壳与侧栏搜索输入隔离，避免无效重渲染。
 - **AI UI Bridge 与 Agent 工具链。** 内置 `ui_snapshot` 页面快照、Portal 浮层控制、精确 `id` 定位、表格 `rowId` 行操作触发、堆叠式 `registerState` 与 `lumi:data-mutated` 自动刷新；配套 `lumi-check` CLI 供编码 Agent 查询目录与离线校验。
-- **克制统一的界面工艺。** 统一的明暗表面色阶（`--lumi-surface-workspace`）、48px 对齐外壳顶栏、`LumiSelect` 多语言空态与 `LumiEmpty`、带离开拦截的路由抽屉与表单，以及可选 VChart 图表。
+- **克制统一的界面工艺。** 统一的明暗表面色阶（`--lumi-surface-workspace`）、48px 对齐外壳顶栏、`LumiSelect` 多语言空态/加载态、`LumiCascader` 空态与失效值清理、`LumiEmpty`、带离开拦截的路由抽屉与表单，以及可选 VChart 图表。
 
 ---
 

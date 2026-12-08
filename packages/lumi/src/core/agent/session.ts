@@ -166,10 +166,11 @@ export function createAgentSession(options: AgentChatSessionOptions): AgentChatS
     const current = (): boolean => controller === own && !own.signal.aborted
     // Batch rapid streaming text deltas to animation frames in real browsers;
     // keep tests and non-browser environments synchronous and deterministic.
+    const runtimeProcess = Reflect.get(globalThis, 'process') as { env?: Record<string, string | undefined> } | undefined
     const batchTextRaf = typeof requestAnimationFrame === 'function'
       && typeof cancelAnimationFrame === 'function'
       && typeof window !== 'undefined'
-      && !(typeof process !== 'undefined' && Boolean(process.env?.VITEST))
+      && !runtimeProcess?.env?.VITEST
     const flushPendingText = (): void => {
       if (rafId !== null) {
         cancelAnimationFrame(rafId)

@@ -1,16 +1,18 @@
 import type { Config, DOMPurify } from 'dompurify'
-import type { ComponentType, ReactElement, ReactNode } from 'react'
+import type { ComponentType, LazyExoticComponent, ReactElement, ReactNode } from 'react'
 import type { HtmlProps, MarkdownProps, ProseProps } from '../catalog/props.js'
 import { Component, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { cn } from '../internal/utils.js'
 
 type LazyMarkdownProps = Parameters<typeof import('./agent/markdown.js').LumiMarkdown>[0]
 let ResolvedMarkdown: ComponentType<LazyMarkdownProps> | undefined
-const createLazyMarkdown = () => lazy(async () => {
-  const component = (await import('./agent/markdown.js')).LumiMarkdown
-  ResolvedMarkdown = component
-  return { default: component }
-})
+function createLazyMarkdown(): LazyExoticComponent<ComponentType<LazyMarkdownProps>> {
+  return lazy(async () => {
+    const component = (await import('./agent/markdown.js')).LumiMarkdown
+    ResolvedMarkdown = component
+    return { default: component }
+  })
+}
 let LazyLumiMarkdown = createLazyMarkdown()
 
 class MarkdownRetryBoundary extends Component<{ onRetry: () => void, children: ReactNode }, { failed: boolean }> {

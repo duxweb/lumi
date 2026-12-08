@@ -217,7 +217,7 @@ UI 组件只渲染数据，不建立连接。停止生成由 PromptInput 的 `st
 
 ```tsx
 import type { AgentMessage } from '@duxweb/lumi-ui'
-import { LumiChatThread, LumiPromptInput } from '@duxweb/lumi-ui'
+import { LumiChatThread, LumiPromptInput } from '@duxweb/lumi-ui/agent'
 import { useState } from 'react'
 
 export function Chat({ initial }: { initial: AgentMessage[] }) {

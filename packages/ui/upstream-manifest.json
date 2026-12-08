@@ -48,7 +48,7 @@
       "upstreamPath": "apps/v4/registry/new-york-v4/ui/button.tsx",
       "destination": "src/internal/shadcn/button.tsx",
       "upstreamSha256": "cc36af0f8b5019c33cc039fbf03bb952a513072b15b55b53c592b78af3e5f4c4",
-      "localSha256": "5f100624183898a41d63a8cd684b4d7e704d75379eb38940af0b7c807eed23ce"
+      "localSha256": "3c2b28846479b66e5cce44554cd395379ecfe8045418d7abb4ef0e9acbfd9d81"
     },
     {
       "repository": "https://github.com/shadcn-ui/ui",
@@ -72,7 +72,7 @@
       "upstreamPath": "apps/v4/registry/new-york-v4/ui/card.tsx",
       "destination": "src/internal/shadcn/card.tsx",
       "upstreamSha256": "c48dd3b96be90a7066f1aebf294f0af9d00ebcdc367d5d4aca55429ade570c1c",
-      "localSha256": "732e546a87ab33d0d656041338a3c9be930243593e755dcdb9d8acbdbcae2a13"
+      "localSha256": "70cff7c4cc717161ceee07801eb4fd083633024a3721f423f31d5d3beba3989f"
     },
     {
       "repository": "https://github.com/shadcn-ui/ui",
@@ -108,7 +108,7 @@
       "upstreamPath": "apps/v4/registry/new-york-v4/ui/dialog.tsx",
       "destination": "src/internal/shadcn/dialog.tsx",
       "upstreamSha256": "604b7782195aef7666dc2ec09a8992d60977696c07f75382f22d3d1b33691559",
-      "localSha256": "3c09283311805fcc11c3e4ce27191730475522ca047ecbfe3f649f6823b026ff"
+      "localSha256": "e1bfa911ee0b6a508eee43c5dd60376b8d9e935d2352f010cce7be3c204337c3"
     },
     {
       "repository": "https://github.com/shadcn-ui/ui",
@@ -204,7 +204,7 @@
       "upstreamPath": "apps/v4/registry/new-york-v4/ui/popover.tsx",
       "destination": "src/internal/shadcn/popover.tsx",
       "upstreamSha256": "31c350309ff5d3034e6ecf1b0eda75ba8855bdbf987fc7ad6d71f0ef07c5a447",
-      "localSha256": "0cd7cf67238f7a9c376b469fe31e1bdc4f8307065752195811a7e098059574c7"
+      "localSha256": "155f7cb22acb0f5e14ceba2754f1613b24526047f876b8eeb9bcfd5ac9f0274c"
     },
     {
       "repository": "https://github.com/shadcn-ui/ui",

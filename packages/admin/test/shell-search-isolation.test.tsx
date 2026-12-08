@@ -14,7 +14,7 @@ const TEST_MENU = [
   { type: 'page' as const, name: 'customers', label: 'Customers', path: '/customers', icon: 'users' },
 ]
 
-describe('ShellContext search isolation', () => {
+describe('shellContext search isolation', () => {
   it('typing in sidebar search does not re-render static shell chrome consumers while keeping useShell() backward-compatible', async () => {
     const lumi = createLumi({ i18nProvider: createI18nProvider({ locale: 'en-US' }) })
     let chromeRenders = 0
@@ -23,19 +23,19 @@ describe('ShellContext search isolation', () => {
     let latestFullShellQuery = ''
     let setViaFullShell: ((value: string) => void) | undefined
 
-    const StaticChromeConsumer = memo(function StaticChromeConsumer() {
+    const StaticChromeConsumer = memo(() => {
       const chrome = useShellChrome()
       chromeRenders += 1
       return <span data-testid="chrome-title">{chrome.app.title}</span>
     })
 
-    const SearchConsumer = memo(function SearchConsumer() {
+    const SearchConsumer = memo(() => {
       const { query } = useShellSearch()
       searchRenders += 1
       return <span data-testid="search-query">{query}</span>
     })
 
-    const FullShellConsumer = memo(function FullShellConsumer() {
+    const FullShellConsumer = memo(() => {
       const shell = useShell()
       fullShellRenders += 1
       latestFullShellQuery = shell.navigation.query
@@ -43,7 +43,7 @@ describe('ShellContext search isolation', () => {
       return <span data-testid="full-shell-query">{shell.navigation.query}</span>
     })
 
-    const SidebarNav = memo(function SidebarNav() {
+    const SidebarNav = memo(() => {
       const chrome = useShellChrome()
       return <ShellFilteredMenuGroups groups={chrome.groups} />
     })
@@ -66,6 +66,11 @@ describe('ShellContext search isolation', () => {
           </LumiProvider>
         </MemoryRouter>,
       )
+    })
+
+    // Let initial mount queries (e.g. useIdentity) settle before measuring search keystrokes.
+    await act(async () => {
+      await new Promise(resolve => setTimeout(resolve, 0))
     })
 
     const initialChromeRenders = chromeRenders

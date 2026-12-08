@@ -40,8 +40,8 @@ description: "两个列表——可选和已选——各带搜索、全选和计
 | --- | --- | --- | --- |
 | `value` | 当前值。写成 `{ "$bindState": "/路径" }` 即与页面状态双向绑定。 | `(string \| number \| boolean)[]` |  |
 | `defaultValue` | 初始值，只在没有绑定 `value` 时生效。 | `(string \| number \| boolean)[]` |  |
-| `options` | 可选项列表，每项 `{ label, value, disabled? }`。 字段：`label`、`value`、`disabled?`、`description?`、`avatar?`、`image?` | `object[]` |  |
-| `selectedOptions` | 已选值对应的选项，用于回显不在当前 `options` 里的值。使用 `source` 时自动提供。 字段：`label`、`value`、`disabled?`、`description?`、`avatar?`、`image?` | `object[]` |  |
+| `options` | 可选项列表，每项 `{ label, value, disabled? }`。 字段：`label`、`value`、`disabled?`、`description?`、`avatar?`、`image?`、`icon?` | `object[]` |  |
+| `selectedOptions` | 已选值对应的选项，用于回显不在当前 `options` 里的值。使用 `source` 时自动提供。 字段：`label`、`value`、`disabled?`、`description?`、`avatar?`、`image?`、`icon?` | `object[]` |  |
 | `sourceTitle` | 左侧（可选项）列表的标题。 | `string` | `"可选"` |
 | `targetTitle` | 右侧（已选）列表的标题。 | `string` | `"已选"` |
 | `filterable` | 在下拉面板里显示搜索框，按标签过滤选项。 | `boolean` | `false` |

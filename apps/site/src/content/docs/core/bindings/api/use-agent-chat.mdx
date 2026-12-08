@@ -3,11 +3,7 @@ title: "useAgentChat"
 description: "useAgentChat React hook 的签名、参数和返回值。"
 ---
 
-A conversation with an agent endpoint. The reply streams in as an AI SDK UI
-message stream; requests are signed by the auth provider through the data
-provider's HttpClient, carry the configured agent headers and go through
-the auth provider's error handling like any other Lumi request. One session
-serves the hook and the JSON AgentSession component.
+Connects a React chat view to Lumi's streaming agent session, client tools, and page context bridge.
 
 ```typescript
 useAgentChat(options?: UseAgentChatOptions): AgentChat
@@ -48,7 +44,7 @@ useAgentChat(options?: UseAgentChatOptions): AgentChat
 | `loading` | `boolean` | 是 | True while the conversation's earlier messages load. |
 | `messages` | `AgentChatMessage[]` | 是 | The conversation so far. |
 | `reset` | `(next?: { id?: string \| null; messages?: AgentChatMessage[]; }) => void` | 是 | Starts a new, empty conversation. |
-| `retry` | `() => Promise<boolean>` | 是 | Asks again for an answer to the last user message. |
+| `retry` | `(messageId?: string) => Promise<boolean>` | 是 | Asks again for an answer to the last user message. |
 | `send` | `(input: AgentSendInput) => Promise<boolean>` | 是 | Sends a message; ignored while a reply is under way or when it is empty. |
 | `session` | `AgentChatSession` | 是 | The session behind the chat, for calls the hook does not surface. |
 | `skip` | `(questionId: string) => Promise<boolean>` | 是 | Skips a question the agent asked. |

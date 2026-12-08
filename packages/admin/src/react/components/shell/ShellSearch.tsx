@@ -1,10 +1,12 @@
 import type { ReactElement, ReactNode } from 'react'
 import { useTranslate } from '@duxweb/lumi'
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useShellChrome, useShellSearch } from '../ShellContext.js'
-import { ShellChrome, ShellIcon } from '../ShellIcon.js'
+import { ShellChrome } from '../ShellIcon.js'
 import { BrandMark, cx } from './primitives.js'
 import { moveMenuFocus } from './ShellAccountMenu.js'
+
+const APPLE_PLATFORM_RE = /Mac|iPhone|iPod|iPad/i
 
 export function ShellSearch({
   className,
@@ -21,7 +23,7 @@ export function ShellSearch({
   const [shortcutHint, setShortcutHint] = useState('⌘K')
 
   useEffect(() => {
-    if (typeof navigator !== 'undefined' && !/(?:Mac|iPhone|iPod|iPad)/i.test(navigator.platform || navigator.userAgent))
+    if (typeof navigator !== 'undefined' && !APPLE_PLATFORM_RE.test(navigator.platform || navigator.userAgent))
       setShortcutHint('Ctrl K')
   }, [])
 

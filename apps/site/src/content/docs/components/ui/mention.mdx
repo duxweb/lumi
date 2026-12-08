@@ -40,7 +40,7 @@ description: "多行文本，输入触发字符（默认 @）时在光标处打�
 | --- | --- | --- | --- |
 | `value` | 当前值。写成 `{ "$bindState": "/路径" }` 即与页面状态双向绑定。 | `string` |  |
 | `defaultValue` | 初始值，只在没有绑定 `value` 时生效。 | `string` |  |
-| `options` | 可选项列表，每项 `{ label, value, disabled? }`。 字段：`label`、`value`、`disabled?`、`description?`、`avatar?`、`image?` | `object[]` |  |
+| `options` | 可选项列表，每项 `{ label, value, disabled? }`。 字段：`label`、`value`、`disabled?`、`description?`、`avatar?`、`image?`、`icon?` | `object[]` |  |
 | `trigger` | 打开建议列表的单个字符，须位于词首。 | `string` | `"@"` |
 | `loading` | 为 true 时显示加载状态，并暂停交互。 | `boolean` | `false` |
 | `rows` | 文本框的可见行数。 | `number` | `3` |

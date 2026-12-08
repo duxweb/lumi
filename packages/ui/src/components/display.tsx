@@ -587,7 +587,7 @@ interface LumiTableRowProps {
   t: ReturnType<typeof useUiText>['t']
 }
 
-const LumiTableRow = memo(function LumiTableRow({
+const LumiTableRow = memo(({
   row,
   rowId,
   rowKey,
@@ -610,7 +610,7 @@ const LumiTableRow = memo(function LumiTableRow({
   onToggleExpand,
   renderCell,
   t,
-}: LumiTableRowProps): ReactElement {
+}: LumiTableRowProps): ReactElement => {
   const activate = (): void => onRowClick?.(row)
   return (
     <TableRow

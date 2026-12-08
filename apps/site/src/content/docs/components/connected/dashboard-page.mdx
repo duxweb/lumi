@@ -12,7 +12,7 @@ description: "仪表盘的指标和内容面板。"
 | `title`（必填） | 页面标题。 | `string` |  |
 | `description` | 标题下方的一行说明。 | `string` |  |
 | `state` | 页面状态：加载中、空、出错、无权限等，`{ kind, title?, reason?, nextStep? }`。不填时正常显示内容。 字段：`kind`、`title`、`reason`、`nextStep`、`actionLabel?`、`disabled?` | `object` |  |
-| `metrics` | 页面顶部的指标卡，每项同 MetricCard 的属性。 字段：`key`、`label`、`value`、`unit?`、`icon?`、`description?`、`change?`、`tone?`、`series?` | `object[]` | `[]` |
+| `metrics` | 页面顶部的指标卡，每项同 MetricCard 的属性。 字段：`key`、`label`、`value`、`unit?`、`icon?`、`description?`、`change?`、`tone?`、`series?`、`chart?`、`progress?` | `object[]` | `[]` |
 
 ## 事件与插槽
 

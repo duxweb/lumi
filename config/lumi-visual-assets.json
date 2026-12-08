@@ -8,6 +8,9 @@
     ".github/assets/readme/dashboard-en-light.png",
     ".github/assets/readme/dashboard-en-dark.png",
     ".github/assets/readme/dashboard-zh-CN-light.png",
-    ".github/assets/readme/dashboard-zh-CN-dark.png"
+    ".github/assets/readme/dashboard-zh-CN-dark.png",
+    ".github/assets/readme/hero.svg",
+    ".github/assets/readme/hero-zh.svg",
+    ".github/assets/readme/pipeline.svg"
   ]
 }

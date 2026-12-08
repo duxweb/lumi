@@ -54,7 +54,7 @@ function clickButton(host: HTMLElement, textOrLabel: string): void {
   })
 }
 
-describe('LumiDesigner', () => {
+describe('lumiDesigner', () => {
   it('supports imperative registry for items, tools, inspectors and events', () => {
     const onAdd = vi.fn()
     const onSelect = vi.fn()
@@ -147,7 +147,11 @@ describe('LumiDesigner', () => {
       useDesignerInspector<DemoNode>({
         id: 'plugin-props',
         label: 'Plugin Props',
-        render: ({ node }) => <div>Inspector for {node?.id}</div>,
+        render: ({ node }) => (
+          <div>
+            {`Inspector for ${node?.id}`}
+          </div>
+        ),
       })
       useDesignerEvent<DemoNode, 'select'>('select', onSelect)
       return null
@@ -172,7 +176,7 @@ describe('LumiDesigner', () => {
   })
 })
 
-describe('LumiSortableList', () => {
+describe('lumiSortableList', () => {
   it('renders sortable items with stable keys', () => {
     const items = [
       { key: 'a', label: 'Alpha' },

@@ -34,6 +34,7 @@ description: "上传文件，显示进度，可取消和重试。"
 | `value` | 已上传文件的地址列表。写成 `{ "$bindState": "/路径" }` 即与页面状态双向绑定。 | `string[]` | `[]` |
 | `defaultValue` | 初始值，只在没有绑定 `value` 时生效。 | `string[]` |  |
 | `variant` | `dropzone` 虚线拖放区加文件列表，`button` 紧凑按钮，`image` 单张头像/封面图块。 | `"dropzone" \| "button" \| "image"` | `"dropzone"` |
+| `appearance` | 外观：`outline` 描边，`filled` 浅色填充。 | `"outline" \| "filled" \| "plain"` | `"outline"` |
 | `shape` | `image` 样式的图块形状：`square` 方形，`circle` 圆形（头像）。 | `"square" \| "circle"` | `"square"` |
 | `accept` | 允许的文件类型，同原生 `accept`，如 `image/*,.pdf`。 | `string` |  |
 | `multiple` | 允许选择多个。 | `boolean` | `false` |

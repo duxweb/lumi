@@ -48,7 +48,7 @@ describe('admin security, state, and algorithm regressions', () => {
     expect(expanded[3]!.price).toBe(20)
   })
 
-  it('LumiImportDialog addItems returns synchronous count and aborts active tasks on unmount', async () => {
+  it('lumiImportDialog addItems returns synchronous count and aborts active tasks on unmount', async () => {
     const lumi = createLumi({ i18nProvider: createI18nProvider({ locale: 'en-US' }) })
     let addedCount = -1
     const abortedSignals: boolean[] = []

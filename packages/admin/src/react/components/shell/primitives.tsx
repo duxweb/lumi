@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode, Ref } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import type { LumiAdminMenuGroup, LumiAdminMenuItem } from '../../types.js'
 import type { ShellChromeIcon } from '../ShellIcon.js'
 import { useLocale, useTranslate } from '@duxweb/lumi'

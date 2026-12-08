@@ -676,7 +676,7 @@ export function LumiDesigner<TNode extends DesignerNode = DesignerNode>(
     nodes,
     device,
     mode,
-    update: patch => {
+    update: (patch) => {
       if (selectedNode)
         update(selectedNode.id, patch)
     },
@@ -750,7 +750,7 @@ export function LumiDesigner<TNode extends DesignerNode = DesignerNode>(
         col = 0
     }
     if (col === 1 && displayNodes.length > 0) {
-      const last = displayNodes[displayNodes.length - 1]!
+      const last = displayNodes.at(-1)!
       if (activeDrag.kind === 'palette' || activeDrag.id !== last.id)
         result.add(displayNodes.length - 1)
     }

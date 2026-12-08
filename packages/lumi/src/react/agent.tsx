@@ -111,6 +111,7 @@ function hasServerMutation(parts: readonly AgentChatPart[], clientTools: Record<
   )
 }
 
+/** Connects a React chat view to Lumi's streaming agent session, client tools, and page context bridge. */
 export function useAgentChat(options: UseAgentChatOptions = {}): AgentChat {
   const lumi = useLumi()
   const queryClient = useQueryClient()

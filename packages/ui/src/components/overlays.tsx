@@ -121,6 +121,7 @@ function DialogBody({ open, autoFocusRef, children }: { open: boolean, autoFocus
     let observingAttributes = false
     let rafId: number | undefined
     let trailingRefresh = false
+    let refresh: () => void = () => {}
     const scheduleRefresh = (): void => {
       if (rafId !== undefined) {
         trailingRefresh = true
@@ -164,7 +165,7 @@ function DialogBody({ open, autoFocusRef, children }: { open: boolean, autoFocus
         })
       }
     }
-    const refresh = (): void => {
+    refresh = (): void => {
       const hasForm = Boolean(viewport.querySelector('form, [data-slot="field"]'))
       const candidates = !waitingForField && hasForm ? [] : dialogFocusCandidates(viewport, !waitingForField)
       const passive = !hasForm && candidates.length === 0

@@ -63,6 +63,7 @@ const chartPointBaseFields = {
 }
 const header = { title: z.string(), description: z.string().optional(), state }
 
+// eslint-disable-next-line ts/explicit-function-return-type -- preserve exact Zod schema inference
 function extendUi<
   S extends z.ZodRawShape,
   C extends z.core.$ZodObjectConfig,
@@ -72,6 +73,7 @@ function extendUi<
   return { ...def, props: def.props.extend(extra) }
 }
 
+// eslint-disable-next-line ts/explicit-function-return-type -- preserve exact Zod schema inference
 function withOptionalOptions<
   S extends z.ZodRawShape & { options: z.ZodTypeAny },
   C extends z.core.$ZodObjectConfig,

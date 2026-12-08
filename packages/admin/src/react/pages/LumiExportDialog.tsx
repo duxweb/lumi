@@ -197,6 +197,7 @@ function ExportFilterField({
   )
 }
 
+/** Dialog for choosing export format, scope, and optional filters before triggering a download. */
 export function LumiExportDialog({
   open,
   onOpenChange,

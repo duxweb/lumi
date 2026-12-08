@@ -92,7 +92,7 @@ export function mountChart(element: HTMLElement, props: LumiChartProps): () => v
         [multiSeries ? 'dimension' : 'mark']: tip,
         style: { panel: { padding: { top: 8, bottom: 8, left: 12, right: 12 }, backgroundColor: 'transparent', border: { color: colors.border, width: 1, radius: 8 }, shadow: false }, titleLabel: { fill: colors.foreground, fontSize: 12, fontWeight: 600, fontFamily }, keyLabel: { fill: colors['muted-foreground'], fontSize: 12, fontFamily }, valueLabel: { fill: colors.foreground, fontSize: 12, fontWeight: 600, fontFamily }, shape: { size: 8 } },
       },
-    } as ISpec
+    } as unknown as ISpec
     // Lumi's observer owns sizing, including canvases recreated for a theme.
     chart = new VChart(spec, { dom: element, autoFit: false, animation: false })
     chart.renderSync()

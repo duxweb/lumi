@@ -29,6 +29,9 @@ export interface LumiListPagePager {
   onPageSizeChange?: LumiDataGridProps['onPageSizeChange']
 }
 
+const JSON_POINTER_SLASH_RE = /~1/g
+const JSON_POINTER_TILDE_RE = /~0/g
+
 export interface LumiListPageProps extends LumiPageHeaderProps {
   grid?: LumiDataGridProps
   /**
@@ -105,6 +108,7 @@ export interface LumiListSearch {
   placeholder?: string
 }
 
+/** Extracts a compact per-row summary (up to 6 visible data columns) for agent page-state snapshots. */
 export function compactListRows(
   rows: readonly Record<string, unknown>[] | undefined,
   columns: readonly { field: string, kind?: string, label?: unknown, labelField?: string }[] | undefined,
@@ -197,7 +201,7 @@ export function LumiListPage({ grid, results, pager, filters, toolbar, batchActi
           return
         }
         if (path.startsWith('/list/filters/')) {
-          const field = path.slice('/list/filters/'.length).replace(/~1/g, '/').replace(/~0/g, '~')
+          const field = path.slice('/list/filters/'.length).replace(JSON_POINTER_SLASH_RE, '/').replace(JSON_POINTER_TILDE_RE, '~')
           const currentFilters = cur.panel?.bar.value ?? cur.filters?.value ?? {}
           ;(cur.panel?.bar.onChange ?? cur.filters?.onChange)?.({ ...currentFilters, [field]: value })
           return

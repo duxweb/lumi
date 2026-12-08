@@ -2112,9 +2112,11 @@ describe('createAdmin React', () => {
     document.body.append(container)
     const root = createRoot(container)
     await act(async () => root.render(<denied.App />))
-    await vi.waitFor(() =>
-      expect(container.textContent).toContain('Permission required'),
-    )
+    await act(async () => {
+      await vi.waitFor(() =>
+        expect(container.textContent).toContain('Permission required'),
+      )
+    })
     expect(denied.context.routerProvider?.getCurrentPath()).toBe('/')
     expect(container.textContent).toContain('Ask an administrator')
     await act(async () => root.unmount())

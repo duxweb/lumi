@@ -29,7 +29,7 @@ interface PageErrorBoundaryState {
 
 /** Catches runtime render errors inside a page so the Admin shell stays interactive. */
 export class AdminPageErrorBoundary extends Component<PageErrorBoundaryProps, PageErrorBoundaryState> {
-  state: PageErrorBoundaryState = { error: null, resetKey: this.props.resetKey }
+  override state: PageErrorBoundaryState = { error: null, resetKey: this.props.resetKey }
 
   static getDerivedStateFromError(error: unknown): Partial<PageErrorBoundaryState> {
     return { error: error instanceof Error ? error : new Error(String(error)) }
@@ -45,7 +45,7 @@ export class AdminPageErrorBoundary extends Component<PageErrorBoundaryProps, Pa
     this.setState({ error: null })
   }
 
-  render(): ReactNode {
+  override render(): ReactNode {
     if (this.state.error)
       return this.props.fallback(this.state.error, this.reset)
     return this.props.children
@@ -66,7 +66,7 @@ export function AdminErrorBoundary({ children }: { children: ReactNode }): React
             kind: 'error',
             title: t('lumi.page.renderFailed', 'Page failed to render'),
             reason: error.message || t('lumi.page.unexpectedError', 'An unexpected error occurred'),
-            nextStep: t('lumi.page.tryRefresh', 'Try refreshing the page or switching tabs'),
+            nextStep: t('lumi.page.tryRefresh', 'Try refreshing the page'),
             actionLabel: t('lumi.common.retry', 'Retry'),
             onAction: reset,
           }}
@@ -133,8 +133,8 @@ export function AdminSpecRoute({ page, env }: { page: AdminPage, env: AdminPageR
         errorFallback={(error, diagnostics) => (
           <LumiEmptyState
             kind="error"
-            title={t('lumi.page.loadFailed', 'Could not load page')}
-            reason={formatSpecError(error, diagnostics, t('lumi.page.loadFailed', 'Could not load page'))}
+            title={t('lumi.page.loadFailed', 'Failed to load page')}
+            reason={formatSpecError(error, diagnostics, t('lumi.page.loadFailed', 'Failed to load page'))}
             nextStep={t('lumi.page.tryRefresh', 'Try refreshing the page')}
           />
         )}
@@ -169,8 +169,8 @@ export function AdminDrawerPage({ layer, env }: { layer: AdminDrawerLayer, env: 
         <LumiEmptyState
           compact
           kind="error"
-          title={t('lumi.page.loadFailed', 'Could not load page')}
-          reason={formatSpecError(error, diagnostics, t('lumi.page.loadFailed', 'Could not load page'))}
+          title={t('lumi.page.loadFailed', 'Failed to load page')}
+          reason={formatSpecError(error, diagnostics, t('lumi.page.loadFailed', 'Failed to load page'))}
           nextStep={t('lumi.page.tryRefresh', 'Try refreshing the page')}
         />
       )}

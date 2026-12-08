@@ -3,7 +3,7 @@ title: "@duxweb/lumi API"
 description: "@duxweb/lumi 的全部公开方法、类型、参数和返回值。"
 ---
 
-Native json-render integration and data services. 入口：`@duxweb/lumi`、`@duxweb/lumi/catalog`、`@duxweb/lumi/validation-json-schema`。共 562 个公开符号，由 TypeScript 入口自动生成。
+Native json-render integration and data services. 入口：`@duxweb/lumi`、`@duxweb/lumi/catalog`、`@duxweb/lumi/validation-json-schema`。共 571 个公开符号，由 TypeScript 入口自动生成。
 
 ## 函数
 
@@ -279,6 +279,38 @@ checkSpecAccess<T>(document: T): { document: T; issues: CanExpressionIssue[]; }
 | `document` | `T` | 是 |  |
 | `issues` | `CanExpressionIssue[]` | 是 |  |
 
+### collectSpecAccessParams
+
+Every valid `$can` target referenced in an element's `visible` condition,
+cached per Spec object so access subscriptions can stay scoped to the Spec.
+
+```typescript
+collectSpecAccessParams(spec: unknown): readonly CanParams[]
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `spec` | `unknown` | 是 |  |
+
+返回 `readonly CanParams[]`。
+
+### collectSpecAccessParams
+
+导入路径：`@duxweb/lumi/catalog`
+
+Every valid `$can` target referenced in an element's `visible` condition,
+cached per Spec object so access subscriptions can stay scoped to the Spec.
+
+```typescript
+collectSpecAccessParams(spec: unknown): readonly CanParams[]
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `spec` | `unknown` | 是 |  |
+
+返回 `readonly CanParams[]`。
+
 ### compactAgentState
 
 The page state, short enough to send with every message.
@@ -431,6 +463,7 @@ createAgentBridge(options?: AgentBridgeOptions): AgentBridge
 | `reference` | `(items: AgentChatContextItem[]) => void` | 是 | Puts records into the conversation, e.g. selected table rows: the open conversation adds them to the next message's context. Kept until one listens. |
 | `registerNavigation` | `(navigation: AgentNavigation) => () => void` | 是 |  |
 | `registerPage` | `(page: AgentPageHandle) => () => void` | 是 |  |
+| `registerState` | `(key: string, reader: () => Record<string, unknown> \| undefined) => () => void` | 是 | Contributes read-only summary data (e.g. visible list rows) to `snapshot().page.state`. |
 | `setApprovalMode` | `(mode: AgentApprovalMode) => void` | 是 |  |
 | `snapshot` | `() => AgentUiSnapshot` | 是 |  |
 | `subscribe` | `(listener: () => void) => () => void` | 是 | Called when the approval mode or the registered pages change. |
@@ -515,7 +548,7 @@ createAgentSession(options: AgentChatSessionOptions): AgentChatSession
 | `edit` | `(messageId: string, text: string) => Promise<boolean>` | 是 | Rewrites a user message and asks again from there; later messages are dropped. |
 | `getSnapshot` | `() => AgentChatSnapshot` | 是 |  |
 | `reset` | `(next?: { id?: string \| null; messages?: AgentChatMessage[]; }) => void` | 是 | Switches to another conversation (or a new one), stopping any reply under way. |
-| `retry` | `() => Promise<boolean>` | 是 | Asks again for the answer to the last user message. |
+| `retry` | `(messageId?: string) => Promise<boolean>` | 是 | Asks again for the answer to the last user message, or the turn producing `messageId`. |
 | `send` | `(input: AgentSendInput) => Promise<boolean>` | 是 | Resolves false without sending while a reply is under way or the message is empty. |
 | `skip` | `(questionId: string) => Promise<boolean>` | 是 |  |
 | `stop` | `() => void` | 是 |  |
@@ -780,7 +813,9 @@ createJsonLoader<T>(validate: (value: unknown) => DocumentValidation, options?: 
 | `cacheTime` | `number \| undefined` | 否 |  |
 | `fetcher` | `((input: RequestInfo \| URL, init?: RequestInit) => Promise<Response>) \| undefined` | 否 |  |
 | `headers` | `LumiRequestHeaders \| (() => LumiRequestHeaders \| Promise<LumiRequestHeaders>) \| undefined` | 否 | 请求头。 |
+| `maxEntries` | `number \| undefined` | 否 | Maximum number of cached documents retained in memory. Defaults to 200. |
 | `packKey` | `string \| undefined` | 否 | Key of packed answers, when the server masks them with one. A server may answer `{ "packed": "…" }` (see `packDocument`) instead of the document, so its text does not show in the network panel; the loader unpacks it before validating and caching. Readable JSON loads as before. |
+| `staleEtagGraceMs` | `number \| undefined` | 否 | How long an expired ETag entry is kept for 304 revalidation before eviction (ms). Defaults to 30 minutes. |
 | `timeout` | `number \| undefined` | 否 | 超时毫秒数。 |
 | `trustedOrigins` | `string[] \| undefined` | 否 |  |
 
@@ -817,7 +852,9 @@ createJsonLoader<T>(validate: (value: unknown) => DocumentValidation, options?: 
 | `cacheTime` | `number \| undefined` | 否 |  |
 | `fetcher` | `((input: RequestInfo \| URL, init?: RequestInit) => Promise<Response>) \| undefined` | 否 |  |
 | `headers` | `LumiRequestHeaders \| (() => LumiRequestHeaders \| Promise<LumiRequestHeaders>) \| undefined` | 否 | 请求头。 |
+| `maxEntries` | `number \| undefined` | 否 | Maximum number of cached documents retained in memory. Defaults to 200. |
 | `packKey` | `string \| undefined` | 否 | Key of packed answers, when the server masks them with one. A server may answer `{ "packed": "…" }` (see `packDocument`) instead of the document, so its text does not show in the network panel; the loader unpacks it before validating and caching. Readable JSON loads as before. |
+| `staleEtagGraceMs` | `number \| undefined` | 否 | How long an expired ETag entry is kept for 304 revalidation before eviction (ms). Defaults to 30 minutes. |
 | `timeout` | `number \| undefined` | 否 | 超时毫秒数。 |
 | `trustedOrigins` | `string[] \| undefined` | 否 |  |
 
@@ -1147,7 +1184,9 @@ createSpecLoader(catalog: Catalog, options?: CreateLumiLoaderOptions & DocumentV
 | `headers` | `LumiRequestHeaders \| (() => LumiRequestHeaders \| Promise<LumiRequestHeaders>) \| undefined` | 否 | 请求头。 |
 | `maxDepth` | `number \| undefined` | 否 |  |
 | `maxElements` | `number \| undefined` | 否 |  |
+| `maxEntries` | `number \| undefined` | 否 | Maximum number of cached documents retained in memory. Defaults to 200. |
 | `packKey` | `string \| undefined` | 否 | Key of packed answers, when the server masks them with one. A server may answer `{ "packed": "…" }` (see `packDocument`) instead of the document, so its text does not show in the network panel; the loader unpacks it before validating and caching. Readable JSON loads as before. |
+| `staleEtagGraceMs` | `number \| undefined` | 否 | How long an expired ETag entry is kept for 304 revalidation before eviction (ms). Defaults to 30 minutes. |
 | `timeout` | `number \| undefined` | 否 | 超时毫秒数。 |
 | `trustedOrigins` | `string[] \| undefined` | 否 |  |
 
@@ -1187,7 +1226,9 @@ createSpecLoader(catalog: Catalog, options?: CreateLumiLoaderOptions & DocumentV
 | `headers` | `LumiRequestHeaders \| (() => LumiRequestHeaders \| Promise<LumiRequestHeaders>) \| undefined` | 否 | 请求头。 |
 | `maxDepth` | `number \| undefined` | 否 |  |
 | `maxElements` | `number \| undefined` | 否 |  |
+| `maxEntries` | `number \| undefined` | 否 | Maximum number of cached documents retained in memory. Defaults to 200. |
 | `packKey` | `string \| undefined` | 否 | Key of packed answers, when the server masks them with one. A server may answer `{ "packed": "…" }` (see `packDocument`) instead of the document, so its text does not show in the network panel; the loader unpacks it before validating and caching. Readable JSON loads as before. |
+| `staleEtagGraceMs` | `number \| undefined` | 否 | How long an expired ETag entry is kept for 304 revalidation before eviction (ms). Defaults to 30 minutes. |
 | `timeout` | `number \| undefined` | 否 | 超时毫秒数。 |
 | `trustedOrigins` | `string[] \| undefined` | 否 |  |
 
@@ -2039,7 +2080,7 @@ findAgentSession(owner: object, path: string): AgentChatSession
 | `edit` | `(messageId: string, text: string) => Promise<boolean>` | 是 | Rewrites a user message and asks again from there; later messages are dropped. |
 | `getSnapshot` | `() => AgentChatSnapshot` | 是 |  |
 | `reset` | `(next?: { id?: string \| null; messages?: AgentChatMessage[]; }) => void` | 是 | Switches to another conversation (or a new one), stopping any reply under way. |
-| `retry` | `() => Promise<boolean>` | 是 | Asks again for the answer to the last user message. |
+| `retry` | `(messageId?: string) => Promise<boolean>` | 是 | Asks again for the answer to the last user message, or the turn producing `messageId`. |
 | `send` | `(input: AgentSendInput) => Promise<boolean>` | 是 | Resolves false without sending while a reply is under way or the message is empty. |
 | `skip` | `(questionId: string) => Promise<boolean>` | 是 |  |
 | `stop` | `() => void` | 是 |  |
@@ -2177,6 +2218,102 @@ getActionParams(catalog: Catalog, name: string): z.ZodType | undefined
 | `name` | `string` | 是 |  |
 
 返回 `z.ZodType<unknown, unknown, z.core.$ZodTypeInternals<unknown, unknown>> | undefined`。
+
+### getCachedDateTimeFormat
+
+Returns a cached `Intl.DateTimeFormat` instance for `(locale, options)`.
+
+```typescript
+getCachedDateTimeFormat(locale?: string, options?: Intl.DateTimeFormatOptions): Intl.DateTimeFormat
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `locale` | `string \| undefined` | 否 |  |
+| `options` | `Intl.DateTimeFormatOptions \| undefined` | 否 |  |
+
+返回 `Intl.DateTimeFormat`。
+
+### getCachedDateTimeFormat
+
+导入路径：`@duxweb/lumi/catalog`
+
+Returns a cached `Intl.DateTimeFormat` instance for `(locale, options)`.
+
+```typescript
+getCachedDateTimeFormat(locale?: string, options?: Intl.DateTimeFormatOptions): Intl.DateTimeFormat
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `locale` | `string \| undefined` | 否 |  |
+| `options` | `Intl.DateTimeFormatOptions \| undefined` | 否 |  |
+
+返回 `Intl.DateTimeFormat`。
+
+### getCachedNumberFormat
+
+Returns a cached `Intl.NumberFormat` instance for `(locale, options)`.
+
+```typescript
+getCachedNumberFormat(locale?: string, options?: Intl.NumberFormatOptions): Intl.NumberFormat
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `locale` | `string \| undefined` | 否 |  |
+| `options` | `Intl.NumberFormatOptions \| undefined` | 否 |  |
+
+返回 `Intl.NumberFormat`。
+
+### getCachedNumberFormat
+
+导入路径：`@duxweb/lumi/catalog`
+
+Returns a cached `Intl.NumberFormat` instance for `(locale, options)`.
+
+```typescript
+getCachedNumberFormat(locale?: string, options?: Intl.NumberFormatOptions): Intl.NumberFormat
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `locale` | `string \| undefined` | 否 |  |
+| `options` | `Intl.NumberFormatOptions \| undefined` | 否 |  |
+
+返回 `Intl.NumberFormat`。
+
+### getCachedRelativeTimeFormat
+
+Returns a cached `Intl.RelativeTimeFormat` instance for `(locale, options)`.
+
+```typescript
+getCachedRelativeTimeFormat(locale?: string, options?: Intl.RelativeTimeFormatOptions): Intl.RelativeTimeFormat
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `locale` | `string \| undefined` | 否 |  |
+| `options` | `Intl.RelativeTimeFormatOptions \| undefined` | 否 |  |
+
+返回 `Intl.RelativeTimeFormat`。
+
+### getCachedRelativeTimeFormat
+
+导入路径：`@duxweb/lumi/catalog`
+
+Returns a cached `Intl.RelativeTimeFormat` instance for `(locale, options)`.
+
+```typescript
+getCachedRelativeTimeFormat(locale?: string, options?: Intl.RelativeTimeFormatOptions): Intl.RelativeTimeFormat
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `locale` | `string \| undefined` | 否 |  |
+| `options` | `Intl.RelativeTimeFormatOptions \| undefined` | 否 |  |
+
+返回 `Intl.RelativeTimeFormat`。
 
 ### getLocaleDirection
 
@@ -2734,7 +2871,7 @@ LumiServicesProvider({ context, queryClient, children, }: LumiServicesProviderPr
 Loads a page Spec by `src` (or takes `spec`), validates it against the Catalog and renders it inside a `LumiProvider`.
 
 ```typescript
-LumiSpecPage({ catalog, spec, src, loader: suppliedLoader, cacheKey, reloadKey, loadOptions, agent, agentTitle, initialState, ...provider }: LumiSpecPageProps): ReactElement | null
+LumiSpecPage({ catalog, spec, src, loader: suppliedLoader, cacheKey, reloadKey, loadOptions, agent, agentTitle, initialState, loadingFallback, errorFallback, ...provider }: LumiSpecPageProps): ReactElement | null
 ```
 
 | 参数 | 类型 | 必填 | 说明 |
@@ -2751,10 +2888,12 @@ LumiSpecPage({ catalog, spec, src, loader: suppliedLoader, cacheKey, reloadKey, 
 | `catalog` | `Catalog<SchemaDefinition<SchemaType<string, unknown>, SchemaType<string, unknown>>, unknown>` | 是 |  |
 | `context` | `LumiContext` | 是 | `createLumi` 创建的共享上下文。 |
 | `directives` | `DirectiveDefinition<ZodType<unknown, unknown, $ZodTypeInternals<unknown, unknown>>>[] \| undefined` | 否 | Custom directives for user-defined `$`-prefixed dynamic values |
+| `errorFallback` | `((error: unknown, diagnostics?: readonly { path: string; code: string; message: string; }[]) => ReactNode) \| undefined` | 否 | Shown when loading or validating the Spec fails; defaults to a plain alert box. |
 | `functions` | `Record<string, ComputedFunction> \| undefined` | 否 | Named functions for `$computed` expressions in props |
 | `handlers` | `Record<string, (params: Record<string, unknown>) => Promise<unknown> \| unknown> \| undefined` | 否 | Action handlers |
 | `initialState` | `Record<string, unknown> \| undefined` | 否 | Top-level state entries set over the Spec's own `state` when the page mounts, e.g. `{ drawer: { id: 12 } }` for a page opened in a drawer. The document stays the same for every caller and is cached once. |
 | `loader` | `LumiJsonLoader<Spec> \| undefined` | 否 |  |
+| `loadingFallback` | `ReactNode` | 否 | Shown while the Spec document is loading; defaults to a neutral page skeleton. |
 | `loadOptions` | `LumiLoadOptions \| undefined` | 否 |  |
 | `navigate` | `((path: string) => void) \| undefined` | 否 | Navigation function |
 | `onStateChange` | `((changes: Array<{ path: string; value: unknown; }>) => void) \| undefined` | 否 | Callback when state changes (uncontrolled mode) |
@@ -3256,7 +3395,7 @@ registerAgentSession(owner: object, path: string, session: AgentChatSession): ()
 | `edit` | `(messageId: string, text: string) => Promise<boolean>` | 是 | Rewrites a user message and asks again from there; later messages are dropped. |
 | `getSnapshot` | `() => AgentChatSnapshot` | 是 |  |
 | `reset` | `(next?: { id?: string \| null; messages?: AgentChatMessage[]; }) => void` | 是 | Switches to another conversation (or a new one), stopping any reply under way. |
-| `retry` | `() => Promise<boolean>` | 是 | Asks again for the answer to the last user message. |
+| `retry` | `(messageId?: string) => Promise<boolean>` | 是 | Asks again for the answer to the last user message, or the turn producing `messageId`. |
 | `send` | `(input: AgentSendInput) => Promise<boolean>` | 是 | Resolves false without sending while a reply is under way or the message is empty. |
 | `skip` | `(questionId: string) => Promise<boolean>` | 是 |  |
 | `stop` | `() => void` | 是 |  |
@@ -4016,11 +4155,7 @@ useAgentApprovalMode(): [AgentApprovalMode, (mode: AgentApprovalMode) => void]
 
 ### useAgentChat
 
-A conversation with an agent endpoint. The reply streams in as an AI SDK UI
-message stream; requests are signed by the auth provider through the data
-provider's HttpClient, carry the configured agent headers and go through
-the auth provider's error handling like any other Lumi request. One session
-serves the hook and the JSON AgentSession component.
+Connects a React chat view to Lumi's streaming agent session, client tools, and page context bridge.
 
 ```typescript
 useAgentChat(options?: UseAgentChatOptions): AgentChat
@@ -4061,7 +4196,7 @@ useAgentChat(options?: UseAgentChatOptions): AgentChat
 | `loading` | `boolean` | 是 | True while the conversation's earlier messages load. |
 | `messages` | `AgentChatMessage[]` | 是 | The conversation so far. |
 | `reset` | `(next?: { id?: string \| null; messages?: AgentChatMessage[]; }) => void` | 是 | Starts a new, empty conversation. |
-| `retry` | `() => Promise<boolean>` | 是 | Asks again for an answer to the last user message. |
+| `retry` | `(messageId?: string) => Promise<boolean>` | 是 | Asks again for an answer to the last user message. |
 | `send` | `(input: AgentSendInput) => Promise<boolean>` | 是 | Sends a message; ignored while a reply is under way or when it is empty. |
 | `session` | `AgentChatSession` | 是 | The session behind the chat, for calls the hook does not surface. |
 | `skip` | `(questionId: string) => Promise<boolean>` | 是 | Skips a question the agent asked. |
@@ -6162,7 +6297,7 @@ const dictionarySourceSchema: z.ZodObject<{ dictionary: z.ZodString; dataProvide
 ### enUS
 
 ```typescript
-const enUS: { readonly 'lumi.common.all': "All"; readonly 'lumi.common.cancel': "Cancel"; readonly 'lumi.common.save': "Save"; readonly 'lumi.common.delete': "Delete"; readonly 'lumi.common.confirm': "Confirm"; ... 551 more ...; readonly 'lumi.agent.conversation': "Conversation"; }
+const enUS: { readonly 'lumi.common.all': "All"; readonly 'lumi.common.cancel': "Cancel"; readonly 'lumi.common.save': "Save"; readonly 'lumi.common.delete': "Delete"; readonly 'lumi.common.confirm': "Confirm"; ... 567 more ...; readonly 'lumi.agent.conversation': "Conversation"; }
 ```
 
 ### exportListParamsSchema
@@ -6422,7 +6557,7 @@ const writeParamsSchema: z.ZodObject<{ resource: z.ZodString; dataProviderName: 
 ### zhCN
 
 ```typescript
-const zhCN: Record<"lumi.common.all" | "lumi.common.cancel" | "lumi.common.save" | "lumi.common.delete" | "lumi.common.confirm" | "lumi.common.loading" | "lumi.common.noData" | "lumi.common.yes" | ... 548 more ... | "lumi.agent.conversation", string>
+const zhCN: Record<"lumi.common.all" | "lumi.common.cancel" | "lumi.common.save" | "lumi.common.delete" | "lumi.common.confirm" | "lumi.common.loading" | "lumi.common.noData" | "lumi.common.yes" | ... 564 more ... | "lumi.agent.conversation", string>
 ```
 
 ## 接口
@@ -6476,6 +6611,7 @@ interface AgentBridge
 | `reference` | `(items: AgentChatContextItem[]) => void` | 是 | Puts records into the conversation, e.g. selected table rows: the open conversation adds them to the next message's context. Kept until one listens. |
 | `registerNavigation` | `(navigation: AgentNavigation) => () => void` | 是 |  |
 | `registerPage` | `(page: AgentPageHandle) => () => void` | 是 |  |
+| `registerState` | `(key: string, reader: () => Record<string, unknown> \| undefined) => () => void` | 是 | Contributes read-only summary data (e.g. visible list rows) to `snapshot().page.state`. |
 | `setApprovalMode` | `(mode: AgentApprovalMode) => void` | 是 |  |
 | `snapshot` | `() => AgentUiSnapshot` | 是 |  |
 | `subscribe` | `(listener: () => void) => () => void` | 是 | Called when the approval mode or the registered pages change. |
@@ -6512,7 +6648,7 @@ interface AgentChat
 | `loading` | `boolean` | 是 | True while the conversation's earlier messages load. |
 | `messages` | `AgentChatMessage[]` | 是 | The conversation so far. |
 | `reset` | `(next?: { id?: string \| null; messages?: AgentChatMessage[]; }) => void` | 是 | Starts a new, empty conversation. |
-| `retry` | `() => Promise<boolean>` | 是 | Asks again for an answer to the last user message. |
+| `retry` | `(messageId?: string) => Promise<boolean>` | 是 | Asks again for an answer to the last user message. |
 | `send` | `(input: AgentSendInput) => Promise<boolean>` | 是 | Sends a message; ignored while a reply is under way or when it is empty. |
 | `session` | `AgentChatSession` | 是 | The session behind the chat, for calls the hook does not surface. |
 | `skip` | `(questionId: string) => Promise<boolean>` | 是 | Skips a question the agent asked. |
@@ -6579,7 +6715,7 @@ interface AgentChatSession
 | `edit` | `(messageId: string, text: string) => Promise<boolean>` | 是 | Rewrites a user message and asks again from there; later messages are dropped. |
 | `getSnapshot` | `() => AgentChatSnapshot` | 是 |  |
 | `reset` | `(next?: { id?: string \| null; messages?: AgentChatMessage[]; }) => void` | 是 | Switches to another conversation (or a new one), stopping any reply under way. |
-| `retry` | `() => Promise<boolean>` | 是 | Asks again for the answer to the last user message. |
+| `retry` | `(messageId?: string) => Promise<boolean>` | 是 | Asks again for the answer to the last user message, or the turn producing `messageId`. |
 | `send` | `(input: AgentSendInput) => Promise<boolean>` | 是 | Resolves false without sending while a reply is under way or the message is empty. |
 | `skip` | `(questionId: string) => Promise<boolean>` | 是 |  |
 | `stop` | `() => void` | 是 |  |
@@ -6654,6 +6790,32 @@ interface AgentConfig
 | `endpoint` | `string \| undefined` | 否 | Defaults to `/agent/chat`; relative paths resolve against the DataProvider API URL. |
 | `headers` | `AgentHeaders \| undefined` | 否 | Extra headers; credentials come from the auth provider through the data provider's HttpClient. |
 | `safeActions` | `string[] \| undefined` | 否 | Actions an element event may run without asking in `ask` mode; defaults to those that only move the view or page state. |
+
+### AgentDomControl
+
+A visible interactive DOM control on the active page, dialog or popover.
+
+```typescript
+interface AgentDomControl
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `active` | `boolean \| undefined` | 否 |  |
+| `checked` | `boolean \| undefined` | 否 |  |
+| `context` | `string \| undefined` | 否 | `createLumi` 创建的共享上下文。 |
+| `disabled` | `boolean \| undefined` | 否 |  |
+| `expanded` | `boolean \| undefined` | 否 |  |
+| `id` | `string` | 是 | 记录主键。 |
+| `inputType` | `string \| undefined` | 否 |  |
+| `kind` | `"input" \| "select" \| "link" \| "button" \| "switch" \| "checkbox" \| "combobox" \| "menuitem" \| "option" \| "radio" \| "tab" \| "textarea"` | 是 |  |
+| `label` | `string \| undefined` | 否 |  |
+| `name` | `string \| undefined` | 否 |  |
+| `placeholder` | `string \| undefined` | 否 |  |
+| `risk` | `"danger" \| "safe" \| "write" \| undefined` | 否 |  |
+| `selected` | `boolean \| undefined` | 否 |  |
+| `value` | `string \| boolean \| undefined` | 否 |  |
+| `write` | `boolean \| undefined` | 否 |  |
 
 ### AgentFinishEvent
 
@@ -6822,6 +6984,7 @@ interface AgentUiPage
 
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
+| `controls` | `AgentDomControl[] \| undefined` | 否 | Visible interactive controls on the active workspace or open dialog (for JS pages and drawers). |
 | `elements` | `AgentUiElement[]` | 是 |  |
 | `id` | `string` | 是 | 记录主键。 |
 | `state` | `unknown` | 是 | The page state, shortened: long lists keep their first items and a count. |
@@ -7196,7 +7359,9 @@ interface CreateLumiLoaderOptions
 | `cacheTime` | `number \| undefined` | 否 |  |
 | `fetcher` | `((input: RequestInfo \| URL, init?: RequestInit) => Promise<Response>) \| undefined` | 否 |  |
 | `headers` | `LumiRequestHeaders \| (() => LumiRequestHeaders \| Promise<LumiRequestHeaders>) \| undefined` | 否 | 请求头。 |
+| `maxEntries` | `number \| undefined` | 否 | Maximum number of cached documents retained in memory. Defaults to 200. |
 | `packKey` | `string \| undefined` | 否 | Key of packed answers, when the server masks them with one. A server may answer `{ "packed": "…" }` (see `packDocument`) instead of the document, so its text does not show in the network panel; the loader unpacks it before validating and caching. Readable JSON loads as before. |
+| `staleEtagGraceMs` | `number \| undefined` | 否 | How long an expired ETag entry is kept for 304 revalidation before eviction (ms). Defaults to 30 minutes. |
 | `timeout` | `number \| undefined` | 否 | 超时毫秒数。 |
 | `trustedOrigins` | `string[] \| undefined` | 否 |  |
 
@@ -7214,7 +7379,9 @@ interface CreateLumiLoaderOptions
 | `cacheTime` | `number \| undefined` | 否 |  |
 | `fetcher` | `((input: RequestInfo \| URL, init?: RequestInit) => Promise<Response>) \| undefined` | 否 |  |
 | `headers` | `LumiRequestHeaders \| (() => LumiRequestHeaders \| Promise<LumiRequestHeaders>) \| undefined` | 否 | 请求头。 |
+| `maxEntries` | `number \| undefined` | 否 | Maximum number of cached documents retained in memory. Defaults to 200. |
 | `packKey` | `string \| undefined` | 否 | Key of packed answers, when the server masks them with one. A server may answer `{ "packed": "…" }` (see `packDocument`) instead of the document, so its text does not show in the network panel; the loader unpacks it before validating and caching. Readable JSON loads as before. |
+| `staleEtagGraceMs` | `number \| undefined` | 否 | How long an expired ETag entry is kept for 304 revalidation before eviction (ms). Defaults to 30 minutes. |
 | `timeout` | `number \| undefined` | 否 | 超时毫秒数。 |
 | `trustedOrigins` | `string[] \| undefined` | 否 |  |
 
@@ -8203,10 +8370,12 @@ interface LumiSpecPageProps
 | `catalog` | `Catalog<SchemaDefinition<SchemaType<string, unknown>, SchemaType<string, unknown>>, unknown>` | 是 |  |
 | `context` | `LumiContext` | 是 | `createLumi` 创建的共享上下文。 |
 | `directives` | `DirectiveDefinition<ZodType<unknown, unknown, $ZodTypeInternals<unknown, unknown>>>[] \| undefined` | 否 | Custom directives for user-defined `$`-prefixed dynamic values |
+| `errorFallback` | `((error: unknown, diagnostics?: readonly { path: string; code: string; message: string; }[]) => ReactNode) \| undefined` | 否 | Shown when loading or validating the Spec fails; defaults to a plain alert box. |
 | `functions` | `Record<string, ComputedFunction> \| undefined` | 否 | Named functions for `$computed` expressions in props |
 | `handlers` | `Record<string, (params: Record<string, unknown>) => Promise<unknown> \| unknown> \| undefined` | 否 | Action handlers |
 | `initialState` | `Record<string, unknown> \| undefined` | 否 | Top-level state entries set over the Spec's own `state` when the page mounts, e.g. `{ drawer: { id: 12 } }` for a page opened in a drawer. The document stays the same for every caller and is cached once. |
 | `loader` | `LumiJsonLoader<Spec> \| undefined` | 否 |  |
+| `loadingFallback` | `ReactNode` | 否 | Shown while the Spec document is loading; defaults to a neutral page skeleton. |
 | `loadOptions` | `LumiLoadOptions \| undefined` | 否 |  |
 | `navigate` | `((path: string) => void) \| undefined` | 否 | Navigation function |
 | `onStateChange` | `((changes: Array<{ path: string; value: unknown; }>) => void) \| undefined` | 否 | Callback when state changes (uncontrolled mode) |

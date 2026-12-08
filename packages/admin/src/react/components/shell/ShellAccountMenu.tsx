@@ -3,7 +3,7 @@ import type { ShellColorModePreference } from '../../types.js'
 import { useTranslate } from '@duxweb/lumi'
 import { useEffect, useId, useRef } from 'react'
 import { useShellChrome } from '../ShellContext.js'
-import { ShellChrome, ShellIcon } from '../ShellIcon.js'
+import { ShellChrome } from '../ShellIcon.js'
 import { cx, ShellAvatar } from './primitives.js'
 
 /** Roving focus for the `<details>` menus the shell opens from its own chrome. */

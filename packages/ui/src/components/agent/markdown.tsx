@@ -31,7 +31,7 @@ const WHITESPACE_CHAR = /\s/
 const HTTP = /^https?:/i
 const BLANK = /^\s*$/
 const ESCAPABLE = /[\\`*_{}[\]()#+\-.!~|>]/
-const SCHEME = /^([a-z][a-z\d+.-]*):/i
+const SCHEME = /^[a-z][a-z\d+.-]*:/i
 const SAFE_HREF_PROTOCOLS = new Set(['http:', 'https:', 'mailto:', 'tel:'])
 const SAFE_IMAGE_PROTOCOLS = new Set(['http:', 'https:'])
 const URL_BASE = 'https://lumi.invalid'
@@ -487,7 +487,7 @@ export interface LumiMarkdownProps {
 }
 
 /** Renders Markdown safely: no raw HTML, only safe link and image schemes. */
-export const LumiMarkdown = memo(function LumiMarkdown({ text, trailing, renderCitation, images, anchors, variant = 'chat', className }: LumiMarkdownProps): ReactElement {
+export const LumiMarkdown = memo(({ text, trailing, renderCitation, images, anchors, variant = 'chat', className }: LumiMarkdownProps): ReactElement => {
   const blocks = useMemo(() => parseBlocks(text.replace(NEWLINES, '\n').split('\n')), [text])
   const context: InlineContext = { renderCitation, images, slugs: anchors ? new Map() : undefined }
   return (

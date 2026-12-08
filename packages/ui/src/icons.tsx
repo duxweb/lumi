@@ -30,8 +30,8 @@ import {
   EyeIcon as EyeData,
   ColorPickerIcon as EyedropperData,
   EyeOffIcon as EyeOffData,
-  File01Icon as FileData,
   File02Icon as File02Data,
+  File01Icon as FileData,
   FilterIcon as FilterData,
   Folder01Icon as Folder01Data,
   FolderLibraryIcon as FolderLibraryData,
@@ -59,8 +59,8 @@ import {
   SlidersHorizontalIcon as SlidersHorizontalData,
   SparklesIcon as SparklesData,
   StarIcon as StarData,
-  Delete02Icon as TrashData,
   TranslateIcon as TranslateData,
+  Delete02Icon as TrashData,
   DeliveryTruck01Icon as TruckData,
   ArrowTurnBackwardIcon as UndoData,
   UploadIcon as UploadData,
@@ -247,6 +247,7 @@ type IconModule = Record<string, unknown>
 const ICON_NAME_PART_RE = /[-_\s]+/
 const EXPORT_NAME_RE = /^[A-Z][A-Za-z0-9]*Icon$/
 let fullSet: Promise<IconModule> | undefined
+let loadedSet: IconModule | undefined
 const lazyIcons = new Map<string, OutlineIconComponent | null>()
 
 function loadExtendedSet(): Promise<IconModule> {
@@ -297,7 +298,6 @@ export async function loadOutlineIcon(name?: string): Promise<OutlineIconCompone
   return icon ?? undefined
 }
 
-let loadedSet: IconModule | undefined
 let iconNames: Promise<string[]> | undefined
 const PASCAL_BOUNDARY_RE = /(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])|(?<=[A-Za-z])(?=\d)/
 

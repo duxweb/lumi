@@ -17,15 +17,16 @@ import * as jsonRender from '@json-render/react'
 import * as React from 'react'
 import * as jsxRuntime from 'react/jsx-runtime'
 import { z } from 'zod'
-import { composeAdminExtensions } from './react/extensions.js'
 import * as baseAdmin from './react/base-admin.js'
+import { composeAdminExtensions } from './react/extensions.js'
 import { mountAdmin, resolveAdminBaseConfig } from './react/mountAdmin.js'
+// eslint-disable-next-line antfu/no-import-dist -- prebuilt base entry bundles compiled CSS from dist
 import '../dist/base-style.css'
 
 export type { AdminExtensionContext } from './react/mountAdmin.js'
 
 let agentUiModule: Promise<typeof import('@duxweb/lumi-ui/agent')> | undefined
-const loadAgentUi = (): Promise<typeof import('@duxweb/lumi-ui/agent')> => {
+function loadAgentUi(): Promise<typeof import('@duxweb/lumi-ui/agent')> {
   agentUiModule ??= import('@duxweb/lumi-ui/agent').catch((error: unknown) => {
     agentUiModule = undefined
     throw error
@@ -34,7 +35,7 @@ const loadAgentUi = (): Promise<typeof import('@duxweb/lumi-ui/agent')> => {
 }
 
 let chartsUiModule: Promise<typeof import('@duxweb/lumi-ui/charts')> | undefined
-const loadChartsUi = (): Promise<typeof import('@duxweb/lumi-ui/charts')> => {
+function loadChartsUi(): Promise<typeof import('@duxweb/lumi-ui/charts')> {
   chartsUiModule ??= import('@duxweb/lumi-ui/charts').catch((error: unknown) => {
     chartsUiModule = undefined
     throw error
@@ -43,7 +44,7 @@ const loadChartsUi = (): Promise<typeof import('@duxweb/lumi-ui/charts')> => {
 }
 
 let designerUiModule: Promise<typeof import('@duxweb/lumi-ui/designer')> | undefined
-const loadDesignerUi = (): Promise<typeof import('@duxweb/lumi-ui/designer')> => {
+function loadDesignerUi(): Promise<typeof import('@duxweb/lumi-ui/designer')> {
   designerUiModule ??= import('@duxweb/lumi-ui/designer').catch((error: unknown) => {
     designerUiModule = undefined
     throw error
@@ -67,7 +68,7 @@ class LazyChunkRetryBoundary extends React.Component<{ onRetry: () => void, chil
     if (this.state.failed) {
       return React.createElement(
         'div',
-        { role: 'alert', 'data-slot': 'lazy-chunk-error', className: 'flex items-center justify-center gap-2 p-4 text-sm text-muted-foreground' },
+        { 'role': 'alert', 'data-slot': 'lazy-chunk-error', 'className': 'flex items-center justify-center gap-2 p-4 text-sm text-muted-foreground' },
         React.createElement('span', null, 'Failed to load module.'),
         React.createElement('button', {
           type: 'button',
@@ -80,9 +81,9 @@ class LazyChunkRetryBoundary extends React.Component<{ onRetry: () => void, chil
   }
 }
 
-function createLazyComponent<P extends object = any>(load: () => Promise<ComponentType<P>>): ComponentType<P> {
+function createLazyComponent<P extends object = any>(load: () => Promise<ComponentType<P>>): (props: P) => React.ReactElement {
   let Resolved: ComponentType<P> | undefined
-  const createLazy = () => React.lazy(async () => {
+  const createLazy = (): React.LazyExoticComponent<ComponentType<P>> => React.lazy(async () => {
     const component = await load()
     Resolved = component
     return { default: component }
@@ -105,14 +106,17 @@ function createLazyComponent<P extends object = any>(load: () => Promise<Compone
   }
 }
 
-const lazyDesignerComponent = <K extends keyof typeof import('@duxweb/lumi-ui/designer')>(name: K): ComponentType<any> =>
-  createLazyComponent(async () => (await loadDesignerUi())[name] as ComponentType<any>)
+function lazyDesignerComponent<K extends keyof typeof import('@duxweb/lumi-ui/designer')>(name: K): ComponentType<any> {
+  return createLazyComponent(async () => (await loadDesignerUi())[name] as ComponentType<any>)
+}
 
-const lazyChartComponent = (): ComponentType<any> =>
-  createLazyComponent(async () => (await loadChartsUi()).LumiChart as ComponentType<any>)
+function lazyChartComponent(): ComponentType<any> {
+  return createLazyComponent(async () => (await loadChartsUi()).LumiChart as ComponentType<any>)
+}
 
-const lazyAgentComponent = <K extends keyof typeof import('@duxweb/lumi-ui/agent')>(name: K): ComponentType<any> =>
-  createLazyComponent(async () => (await loadAgentUi())[name] as ComponentType<any>)
+function lazyAgentComponent<K extends keyof typeof import('@duxweb/lumi-ui/agent')>(name: K): ComponentType<any> {
+  return createLazyComponent(async () => (await loadAgentUi())[name] as ComponentType<any>)
+}
 
 export type LumiAdminLazyAgentUi = Record<
   | 'LumiAgentAvatar'

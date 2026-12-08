@@ -9,6 +9,7 @@ import { createRoot } from 'react-dom/client'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { treeMove } from '../src/components/tree-utils.js'
 import { LumiTree } from '../src/components/tree.js'
+import { loadOutlineIcon } from '../src/icons.js'
 import { uiRegistry } from '../src/react/index.js'
 
 const roots: Array<{ root: ReturnType<typeof createRoot>, host: HTMLElement }> = []
@@ -105,6 +106,7 @@ describe('treeMove', () => {
 
 describe('draggable tree', () => {
   it('draws a node icon before the label and a tag after it', async () => {
+    await loadOutlineIcon('settings')
     const host = await mount(<LumiTree items={menu} defaultExpandAll />)
     expect(row(host, 'System').querySelector('.lumi-tree__icon')).toBeTruthy()
     expect(row(host, 'Roles').querySelector('.lumi-tree__tag')?.textContent).toBe('Custom')

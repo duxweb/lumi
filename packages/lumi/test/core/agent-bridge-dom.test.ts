@@ -186,7 +186,8 @@ describe('agent bridge DOM interactions', () => {
 
       // Explicit id that does not exist must NOT fall back to fuzzy label matching.
       await expect(bridge.tools().ui_click!.execute({ id: 'nonexistent-id', label: 'Target Action' }))
-        .rejects.toThrow('Could not find a visible clickable control')
+        .rejects
+        .toThrow('Could not find a visible clickable control')
 
       // Opening a modal dialog scopes activeWorkspaceRoots to the dialog; cached ref behind dialog must be rejected.
       const dialog = document.createElement('div')
@@ -195,7 +196,8 @@ describe('agent bridge DOM interactions', () => {
       document.body.append(dialog)
       stubVisible(dialog)
       await expect(bridge.tools().ui_click!.execute({ id: originalId }))
-        .rejects.toThrow('Could not find a visible clickable control')
+        .rejects
+        .toThrow('Could not find a visible clickable control')
       dialog.remove()
 
       // ui_set_state must preserve seen.routePath so route drift still blocks ui_click.
@@ -203,7 +205,8 @@ describe('agent bridge DOM interactions', () => {
       bridge.tools().ui_set_state!.execute({ path: '/filters/q', value: 'hello' })
       currentPath = '/other-route'
       await expect(bridge.tools().ui_click!.execute({ id: originalId }))
-        .rejects.toThrow('Call ui_snapshot before acting')
+        .rejects
+        .toThrow('Call ui_snapshot before acting')
     }
     finally {
       globalThis.CSS = originalCss

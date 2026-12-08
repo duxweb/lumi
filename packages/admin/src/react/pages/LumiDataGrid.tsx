@@ -6,8 +6,8 @@ import { useCallback, useMemo } from 'react'
 import { LumiEmptyState } from './state.js'
 
 const ignorePageChange: NonNullable<PaginationProps['onPageChange']> = () => {}
-const EMPTY_ROWS: ReadonlyArray<Record<string, unknown>> = []
-const EMPTY_KEYS: ReadonlyArray<string | number> = []
+const EMPTY_ROWS: Record<string, unknown>[] = []
+const EMPTY_KEYS: Array<string | number> = []
 
 /**
  * The sizes offered beside the pager, with the current one among them so the

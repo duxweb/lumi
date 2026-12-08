@@ -6,7 +6,6 @@ import { act, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createMemoryRouter, Link, Outlet, RouterProvider } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
-import { adminCatalog, adminRegistry } from '../src/react/registry.js'
 import { LumiDataGrid } from '../src/react/pages/LumiDataGrid.js'
 import { LumiFilterBar } from '../src/react/pages/LumiFilterBar.js'
 import { LumiFormPage } from '../src/react/pages/LumiFormPage.js'
@@ -15,6 +14,7 @@ import { LumiPage, LumiPageHeader } from '../src/react/pages/LumiPage.js'
 import { LumiPageFrame } from '../src/react/pages/LumiPageFrame.js'
 import { LumiSettingsPage, LumiSettingsRow } from '../src/react/pages/LumiSettingsPage.js'
 import { LumiUnsavedChangesProvider } from '../src/react/pages/useUnsavedChangesGuard.js'
+import { adminCatalog, adminRegistry } from '../src/react/registry.js'
 
 (
   globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }
@@ -1312,24 +1312,24 @@ describe('admin page composition', () => {
     const pagesSeen: Array<{ page: number, filters: unknown }> = []
     const provider: DataProvider = {
       async getList(params) {
-        const page = params.pagination?.page ?? 1
+        const page = (params.pagination && typeof params.pagination === 'object' ? params.pagination.page : undefined) ?? 1
         pagesSeen.push({ page, filters: params.filters ?? [] })
         return {
-          data: [{ id: page, name: `Row ${page}` }],
+          data: [{ id: page, name: `Row ${page}` }] as any,
           total: 10,
         }
       },
       async getOne() {
-        return { data: { id: 1 } }
+        return { data: { id: 1 } as any }
       },
       async create() {
-        return { data: { id: 1 } }
+        return { data: { id: 1 } as any }
       },
       async update() {
-        return { data: { id: 1 } }
+        return { data: { id: 1 } as any }
       },
-      async delete() {
-        return { data: { id: 1 } }
+      async deleteOne() {
+        return { data: { id: 1 } as any }
       },
     }
     const lumi = createLumi({ dataProvider: provider })
@@ -1384,7 +1384,7 @@ describe('admin page composition', () => {
       page: 1,
       filters: [{ field: 'status', operator: 'eq', value: 'paid' }],
     })
-    expect((bridge.snapshot().page?.state.list as Record<string, unknown>)?.page).toBe(1)
+    expect(((bridge.snapshot().page?.state as Record<string, unknown> | undefined)?.list as Record<string, unknown> | undefined)?.page).toBe(1)
 
     // Subsequent external page update still works.
     await act(async () => {

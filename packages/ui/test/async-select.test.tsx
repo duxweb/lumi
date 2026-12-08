@@ -305,7 +305,7 @@ describe('transfer', () => {
     expect(host.querySelector('[data-slot="search-select"]')).toBeNull()
   })
 
-  it('SelectPopover does not poison selectionLabels with raw String(value) while loading', async () => {
+  it('selectPopover does not poison selectionLabels with raw String(value) while loading', async () => {
     const { host, rerender } = await mount(
       <LumiSelect ariaLabel="Owner" filterable loading value={1} options={[]} onSearch={() => {}} />,
     )

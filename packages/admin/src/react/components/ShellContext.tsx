@@ -434,7 +434,10 @@ function LumiAdminShellProviderContent(props: LumiAdminShellProviderProps & { co
         ),
       ))
     : undefined
-  const homePath = pageItems[0]?.path ?? '/'
+  const configuredHome = props.app.home && findAdminRouteMatch(routePatterns, props.app.home)
+    ? props.app.home
+    : undefined
+  const homePath = configuredHome ?? pageItems[0]?.path ?? '/'
   const activeDirectories = useMemo(
     () => (activeItem ? findMenuDirectoryAncestors(allItems, activeItem.name) : []),
     [allItems, activeItem],

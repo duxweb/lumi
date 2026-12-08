@@ -121,6 +121,8 @@ export const adminAppSchema = z.strictObject({
    */
   documentTitle: z.union([z.string(), z.literal(false)]).optional(),
   logo: z.string().optional(),
+  /** Default landing/pinned home route path (e.g. `/dashboard` or `/system/files`). */
+  home: z.string().regex(PLAIN_ROUTE_PATH_RE, 'a route path such as /dashboard, without parameters').optional(),
   layout: z.enum(['single', 'dual']).optional(),
   tabs: z.boolean().optional(),
   /** Where the menu search sits: atop the sidebar (default), in the header, or nowhere. */

@@ -289,6 +289,24 @@ const { registry: pages } = defineRegistry(pageCatalog, {
         ...filterConditionsToQueryFilters(conditions),
       ], [props.filters, views, view, search, keyword, searchField, conditions])
       const table = useTable({ ...rest, filters, ...(pageSize ? { pagination: { pageSize } } : {}) })
+      const summaryRef = useRef({ rows: table.rows, total: table.total, page: table.page, pageSize: table.pageSize, rowKey: props.rowKey ?? 'id', columns })
+      summaryRef.current = { rows: table.rows, total: table.total, page: table.page, pageSize: table.pageSize, rowKey: props.rowKey ?? 'id', columns }
+      useEffect(() => lumi.agentBridge?.registerState('listSummary', () => {
+        const cur = summaryRef.current
+        const fields = cur.columns.filter(col => col.kind !== 'actions').slice(0, 6)
+        const rows = (cur.rows as readonly Record<string, unknown>[]).slice(0, 15).map((item) => {
+          const out: Record<string, unknown> = {}
+          if (item[cur.rowKey] !== undefined)
+            out[cur.rowKey] = item[cur.rowKey]
+          for (const col of fields) {
+            const value = col.labelField && item[col.labelField] !== undefined ? item[col.labelField] : item[col.field]
+            if (value !== undefined && (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean'))
+              out[col.field] = value
+          }
+          return out
+        })
+        return { total: cur.total, page: cur.page, pageSize: cur.pageSize, rowKey: cur.rowKey, rows }
+      }), [lumi.agentBridge])
       const [selectedKeys, select] = useBoundProp(
         props.selectedKeys,
         bindings?.selectedKeys,

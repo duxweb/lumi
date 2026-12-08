@@ -57,6 +57,9 @@ describe('admin base config', () => {
     for (const basename of ['console', '/console?x=1', '/console#top', '/con sole'])
       expect(adminBaseConfigSchema.safeParse({ ...base, basename }).success, basename).toBe(false)
     expect(adminBaseConfigSchema.safeParse({ ...base, access: { format: '{action}' } }).success).toBe(false)
+    expect(adminBaseConfigSchema.safeParse({ ...base, panels: { manifest: { app: { id: 'shop', home: '/orders' }, routes: [] } } }).success).toBe(true)
+    expect(adminBaseConfigSchema.safeParse({ ...base, panels: { manifest: { app: { id: 'shop', home: '/orders/:id' }, routes: [] } } }).success).toBe(false)
+    expect(adminBaseConfigSchema.safeParse({ ...base, panels: { manifest: { app: { id: 'shop', home: 'orders' }, routes: [] } } }).success).toBe(false)
   })
 
   it('names the offending path when the config is wrong', async () => {

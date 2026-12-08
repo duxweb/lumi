@@ -71,7 +71,7 @@ describe('agent bridge', () => {
     const snapshot = bridge.snapshot()
     expect(snapshot).toMatchObject({ route: routes[0], routes, approvalMode: 'ask', page: { id: 'p1', title: 'Orders', state: { filters: { status: 'paid' } } } })
     expect(snapshot.page!.elements).toHaveLength(5)
-    expect(bridge.toolDefinitions().map(tool => tool.name)).toEqual(['ui_navigate', 'ui_set_state', 'ui_highlight', 'ui_trigger'])
+    expect(bridge.toolDefinitions().map(tool => tool.name)).toEqual(['ui_navigate', 'ui_set_state', 'ui_highlight', 'ui_trigger', 'ui_click', 'ui_fill'])
     off()
     expect(bridge.snapshot().page).toBeUndefined()
   })
@@ -197,7 +197,14 @@ describe('agent bridge', () => {
       },
     })
     bridge.registerPage(mount().handle)
-    expect(await bridge.tools().ui_navigate!.execute({ path: '/notes' })).toEqual({ opened: '/notes', title: 'Notes' })
+    expect(await bridge.tools().ui_navigate!.execute({ path: '/notes' })).toMatchObject({
+      opened: '/notes',
+      title: 'Notes',
+      route: { path: '/notes' },
+      page: { id: 'p2', title: 'Notes' },
+    })
+    // Navigation refreshes the seen page so follow-up ui_set_state lands immediately.
+    expect(bridge.tools().ui_set_state!.execute({ path: '/filters/q', value: 'hello' })).toEqual({ set: '/filters/q', value: 'hello' })
     expect(bridge.snapshot().page?.id).toBe('p2')
     await expect(bridge.tools().ui_navigate!.execute({ path: 'notes' })).rejects.toThrow('Cannot open notes')
   })
@@ -383,4 +390,56 @@ it.each(['onSuccess', 'onError'])('refuses nested writes in %s before triggering
   expect(bridge.snapshot().page?.elements[0]).toMatchObject({ writes: ['press'] })
   await expect(bridge.tools().ui_trigger!.execute({ element: 'b', event: 'press' })).rejects.toThrow('changes data')
   expect(trigger).not.toHaveBeenCalled()
+})
+
+it('waits for a drawer page after ui_trigger openDrawer, merges registerState, and uses provider-safe highlight schema', async () => {
+  const bridge = createAgentBridge()
+  const drawerSpec: AgentPageSpec = {
+    root: 'form',
+    elements: {
+      form: { type: 'FormPage', props: { title: 'New user', statePath: '/values' } },
+      username: { type: 'FormField', props: { name: 'username', label: 'Username', value: { $bindState: '/values/username' } } },
+    },
+  }
+  const drawerState: Record<string, unknown> = { values: { username: '' } }
+  const openSpec: AgentPageSpec = {
+    root: 'list',
+    elements: {
+      create: { type: 'Button', props: { label: 'Create' }, on: { press: { action: 'openDrawer', params: { src: '/create.json' } } } },
+    },
+  }
+  bridge.registerPage({
+    id: 'list',
+    title: 'Users',
+    spec: openSpec,
+    getState: () => ({}),
+    setState: () => {},
+    trigger: async () => {
+      setTimeout(() => {
+        bridge.registerPage({
+          id: 'drawer',
+          title: 'New user',
+          spec: drawerSpec,
+          getState: () => ({ ...drawerState }),
+          setState: (path, value) => {
+            if (path === '/values/username')
+              drawerState.values = { ...(drawerState.values as object), username: value }
+          },
+          trigger: async () => {},
+        })
+      }, 60)
+    },
+  })
+  const offState = bridge.registerState('listSummary', () => ({ total: 2, rows: [{ id: 1, name: 'Alice' }] }))
+  expect(bridge.snapshot().page?.state).toMatchObject({ listSummary: { total: 2, rows: [{ id: 1, name: 'Alice' }] } })
+
+  const triggered = await bridge.tools().ui_trigger!.execute({ element: 'create', event: 'press' })
+  expect(triggered).toMatchObject({ fired: 'press', element: 'create', page: { id: 'drawer', title: 'New user' } })
+  // Follow-up ui_set_state works immediately on the newly opened drawer.
+  expect(bridge.tools().ui_set_state!.execute({ path: '/values/username', value: 'bob' })).toEqual({ set: '/values/username', value: 'bob' })
+  expect(drawerState.values).toEqual({ username: 'bob' })
+
+  const highlightDef = bridge.toolDefinitions().find(tool => tool.name === 'ui_highlight')
+  expect((highlightDef?.inputSchema as any).properties.keys.items.type).toBe('string')
+  offState()
 })

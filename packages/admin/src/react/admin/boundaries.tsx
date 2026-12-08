@@ -99,6 +99,7 @@ export function AdminIncludedPage({ src, params, env }: { src: string, params: R
       loader={env.specLoader}
       cacheKey={env.cacheKey}
       initialState={initialState}
+      agent={false}
       loadingFallback={<LumiLoadingState />}
     />
   )

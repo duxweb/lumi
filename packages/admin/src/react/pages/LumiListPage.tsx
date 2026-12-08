@@ -6,8 +6,9 @@ import type { LumiMetricCardProps } from './LumiMetricCard.js'
 import type { LumiPageHeaderProps } from './LumiPage.js'
 import type { LumiListStat } from './LumiStatStrip.js'
 import type { LumiPageState } from './state.js'
+import { LumiContextReact, useLumiSpec } from '@duxweb/lumi'
 import { LumiIcon, LumiInput, LumiSelectionExtras, LumiPagination as Pagination, LumiSelectionBar as SelectionBar, useUiText } from '@duxweb/lumi-ui'
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { LumiColumnsMenu } from './LumiColumnsMenu.js'
 import { gridPageSizes, gridSelection, LumiDataGrid } from './LumiDataGrid.js'
 import { LumiExportDialog } from './LumiExportDialog.js'
@@ -104,9 +105,125 @@ export interface LumiListSearch {
   placeholder?: string
 }
 
+function compactListRows(
+  rows: readonly Record<string, unknown>[] | undefined,
+  columns: readonly { field: string, kind?: string, label?: unknown, labelField?: string }[] | undefined,
+  rowKey = 'id',
+): Record<string, unknown>[] {
+  if (!rows?.length)
+    return []
+  const fields = (columns ?? []).filter(col => col.kind !== 'actions').slice(0, 6)
+  return rows.slice(0, 15).map((row) => {
+    const out: Record<string, unknown> = {}
+    if (row[rowKey] !== undefined)
+      out[rowKey] = row[rowKey]
+    for (const col of fields) {
+      const value = col.labelField && row[col.labelField] !== undefined ? row[col.labelField] : row[col.field]
+      if (value !== undefined && (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean'))
+        out[col.field] = value
+    }
+    return out
+  })
+}
+
 /** Summary, filters and results each own a distinct surface. */
 export function LumiListPage({ grid, results, pager, filters, toolbar, batchActions, state, frameTitle, frameDescription, stats, kpis, columnsMenu = true, allCount, aside, views, search, panel, exportDialog, ...header }: LumiListPageProps): ReactElement {
   const { t } = useUiText()
+  const lumi = useContext(LumiContextReact)
+  const insideSpec = Boolean(useLumiSpec())
+  const listPageId = useId()
+  const agentListRef = useRef({ title: header.title, views, search, panel, filters, grid, pager })
+  agentListRef.current = { title: header.title, views, search, panel, filters, grid, pager }
+  const agentSpec = useMemo(() => {
+    const filterFields = panel?.bar.schema.fields ?? filters?.schema.fields
+    const viewOptions = views?.options.filter(option => option.name !== '').map(option => ({ name: option.name, label: option.label }))
+    const columns = grid?.columns
+      .filter(col => col.kind !== 'actions')
+      .map(col => ({ field: col.field, ...(typeof col.label === 'string' ? { label: col.label } : {}) }))
+    return {
+      root: 'list',
+      elements: {
+        list: {
+          type: 'ListPage',
+          props: {
+            ...(typeof header.title === 'string' ? { title: header.title } : {}),
+            statePath: '/list',
+            ...(viewOptions?.length ? { views: viewOptions } : {}),
+            ...(filterFields?.length ? { filterFields } : {}),
+            ...(search ? { search: true } : { search: false }),
+            ...(columns?.length ? { columns } : {}),
+          },
+        },
+      },
+    }
+  }, [header.title, panel?.bar.schema.fields, filters?.schema.fields, views?.options, search !== undefined, grid?.columns])
+
+  useEffect(() => {
+    const bridge = lumi?.agentBridge
+    if (insideSpec || !bridge)
+      return
+    return bridge.registerPage({
+      id: listPageId,
+      ...(typeof agentListRef.current.title === 'string' ? { title: agentListRef.current.title } : {}),
+      spec: agentSpec,
+      getState: () => {
+        const cur = agentListRef.current
+        const filterValue = cur.panel?.bar.value ?? cur.filters?.value ?? {}
+        const rowKey = typeof cur.grid?.rowKey === 'string' ? cur.grid.rowKey : 'id'
+        return {
+          list: {
+            ...(cur.views ? { view: cur.views.value } : {}),
+            ...(cur.search ? { keyword: cur.search.value } : {}),
+            ...(cur.panel || cur.filters ? { filters: filterValue } : {}),
+            ...(cur.grid || cur.pager ? { page: cur.grid?.page ?? cur.pager?.page ?? 1, pageSize: cur.grid?.pageSize ?? cur.pager?.pageSize ?? 20, total: cur.grid?.total ?? cur.pager?.total ?? 0 } : {}),
+            ...(cur.grid?.selectedKeys ? { selectedKeys: cur.grid.selectedKeys } : {}),
+            ...(cur.grid?.rows?.length ? { rows: compactListRows(cur.grid.rows as readonly Record<string, unknown>[], cur.grid.columns, rowKey) } : {}),
+          },
+        }
+      },
+      setState: (path, value) => {
+        const cur = agentListRef.current
+        if (path === '/list/view') {
+          cur.views?.onChange(String(value ?? ''))
+          return
+        }
+        if (path === '/list/keyword') {
+          cur.search?.onChange(String(value ?? ''))
+          return
+        }
+        if (path === '/list/filters') {
+          const next = value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {}
+          ;(cur.panel?.bar.onChange ?? cur.filters?.onChange)?.(next)
+          return
+        }
+        if (path.startsWith('/list/filters/')) {
+          const field = path.slice('/list/filters/'.length).replace(/~1/g, '/').replace(/~0/g, '~')
+          const currentFilters = cur.panel?.bar.value ?? cur.filters?.value ?? {}
+          ;(cur.panel?.bar.onChange ?? cur.filters?.onChange)?.({ ...currentFilters, [field]: value })
+          return
+        }
+        if (path === '/list/selectedKeys') {
+          cur.grid?.onSelectionChange?.(Array.isArray(value) ? value as Array<string | number> : [])
+          return
+        }
+        if (path === '/list/page') {
+          const nextPage = Number(value)
+          if (Number.isFinite(nextPage) && nextPage >= 1)
+            (cur.grid?.onPageChange ?? cur.pager?.onPageChange)?.(nextPage)
+        }
+      },
+      trigger: async () => {},
+      focused: () => {
+        if (typeof document === 'undefined')
+          return undefined
+        const active = document.activeElement
+        return (active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement || active instanceof HTMLSelectElement) && active.name && !active.closest('[data-slot="prompt-input"]')
+          ? active.name
+          : undefined
+      },
+      highlight: keys => typeof window !== 'undefined' && window.dispatchEvent(new CustomEvent('lumi:highlight', { detail: { keys } })),
+    })
+  }, [lumi?.agentBridge, insideSpec, listPageId, agentSpec])
   const showKpis = kpis && kpis.length > 0
   const showStats = !showKpis && stats && stats.length > 0
   const conflicting = Boolean(showKpis && stats && stats.length > 0)

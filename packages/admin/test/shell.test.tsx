@@ -1994,4 +1994,55 @@ describe('lumi Admin Shell M2', () => {
     expect(notices.facade.active.item?.name).toBe('system.user.list')
     await notices.cleanup()
   })
+
+  it('pins app.home as the non-closable home tab and uses it for closeAll', async () => {
+    const pageSpec = (label: string) => ({
+      spec: {
+        root: 'page',
+        elements: { page: { type: 'Badge', props: { label }, children: [] } },
+      },
+    })
+    const manifest: AdminManifest = {
+      app: { id: 'custom-home', title: 'Custom Home', tabs: true, home: '/files' },
+      routes: [
+        { path: '/', redirect: '/files' },
+        {
+          name: 'dashboard',
+          path: '/dashboard',
+          page: pageSpec('Dashboard'),
+          menu: { label: 'Dashboard', module: { name: 'main', label: 'Main' }, group: { name: 'main', label: 'Main' } },
+        },
+        {
+          name: 'files',
+          path: '/files',
+          page: pageSpec('Files'),
+          menu: { label: 'Files', module: { name: 'main', label: 'Main' }, group: { name: 'main', label: 'Main' } },
+        },
+      ],
+    }
+
+    let facade!: ShellContextValue
+    function ProbeShell({ children }: PropsWithChildren): ReactElement {
+      facade = useShell()
+      return <div>{children}</div>
+    }
+    const mounted = await renderAdmin({
+      context: createLumi({ dataProvider }),
+      registry,
+      manifest,
+      shell: ProbeShell,
+      createRouter: memoryRouter(['/dashboard']),
+    })
+
+    const filesTab = facade.tabs.items.find(tab => tab.key === '/files')
+    const dashboardTab = facade.tabs.items.find(tab => tab.key === '/dashboard')
+    expect(filesTab?.closable).toBe(false)
+    expect(dashboardTab?.closable).toBe(true)
+
+    await act(async () => {
+      facade.tabs.closeAll()
+    })
+    expect(facade.tabs.items.map(tab => tab.key)).toEqual(['/files'])
+    await mounted.cleanup()
+  })
 })

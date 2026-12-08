@@ -382,8 +382,8 @@ export function LumiRepeater(props: RepeaterProps & RepeaterHostProps & HostProp
       </Button>
     </LumiTooltip>
   )
-  // The table adds from its lead (or actions) header; cards add from the footer.
-  const footerAdd = layout !== 'table' && showAdd
+  // The table adds from its lead (or actions) header; cards add inside the empty state when empty, and from the footer once rows exist.
+  const footerAdd = layout !== 'table' && showAdd && rows.length > 0
   const footer = (
     <div data-slot="repeater-footer">
       {footerAdd && (
@@ -469,7 +469,18 @@ export function LumiRepeater(props: RepeaterProps & RepeaterHostProps & HostProp
           : (
               <div data-slot="repeater-cards">
                 {children}
-                {!rows.length && <div data-slot="repeater-empty"><LumiEmpty size="xs" surface="plain" title={emptyText} /></div>}
+                {!rows.length && (
+                  <div data-slot="repeater-empty">
+                    <LumiEmpty size="sm" surface="dashed" title={emptyText}>
+                      {showAdd && (
+                        <Button ref={addButton} type="button" variant="outline" size="sm" disabled={!canAdd} onClick={add}>
+                          <AddIcon data-icon="inline-start" />
+                          {addLabel}
+                        </Button>
+                      )}
+                    </LumiEmpty>
+                  </div>
+                )}
                 {summaryCells && rows.length > 0 && (
                   <dl data-slot="repeater-summary">
                     <dt>{summaryLabel}</dt>
@@ -502,10 +513,14 @@ function RowTools({ index, compact }: { index: number, compact?: boolean }): Rea
   return (
     <div data-slot="repeater-tools" data-compact={compact || undefined}>
       {context.duplicable && (
-        <Button type="button" variant="ghost" size="icon-xs" aria-label={t('lumi.repeater.duplicate', 'Duplicate row {index}', position)} onClick={() => context.duplicate(index)}><CopyIcon /></Button>
+        <LumiTooltip content={t('lumi.repeater.duplicate', 'Duplicate row {index}', position)}>
+          <Button type="button" variant="ghost" size="icon-xs" aria-label={t('lumi.repeater.duplicate', 'Duplicate row {index}', position)} onClick={() => context.duplicate(index)}><CopyIcon /></Button>
+        </LumiTooltip>
       )}
       {context.canRemove && (
-        <Button type="button" variant="ghost" size="icon-xs" data-slot="repeater-remove" aria-label={t('lumi.repeater.remove', 'Remove row {index}', position)} onClick={() => context.remove(index)}><TrashIcon /></Button>
+        <LumiTooltip content={t('lumi.repeater.remove', 'Remove row {index}', position)}>
+          <Button type="button" variant="ghost" size="icon-xs" data-slot="repeater-remove" aria-label={t('lumi.repeater.remove', 'Remove row {index}', position)} onClick={() => context.remove(index)}><TrashIcon /></Button>
+        </LumiTooltip>
       )}
     </div>
   )

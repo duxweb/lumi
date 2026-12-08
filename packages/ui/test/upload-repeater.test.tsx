@@ -561,6 +561,19 @@ describe('repeater table chrome', () => {
     expect(host.querySelector('[data-slot="repeater-footer"] button')?.textContent).toBe('Add row')
     expect(host.querySelector('[data-slot="repeater-add"]')).toBeNull()
   })
+
+  it('places the card add button inside the empty state when empty, and moves it to the footer once rows exist', async () => {
+    let state!: { rows: Line[], errors: Record<string, string> }
+    const host = await mount(<Lines initial={[]} layout="card" report={next => (state = next)} />)
+    const emptyAdd = host.querySelector('[data-slot="repeater-empty"] button') as HTMLButtonElement
+    expect(emptyAdd?.textContent).toBe('Add row')
+    expect(host.querySelector('[data-slot="repeater-footer"] button')).toBeNull()
+
+    await click(emptyAdd)
+    expect(state.rows).toHaveLength(1)
+    expect(host.querySelector('[data-slot="repeater-empty"]')).toBeNull()
+    expect(host.querySelector('[data-slot="repeater-footer"] button')?.textContent).toBe('Add row')
+  })
 })
 
 function LumiRepeaterHost({ initial, report }: { initial: Line[], report: (state: { rows: Line[], errors: Record<string, string> }) => void }) {

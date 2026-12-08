@@ -1,5 +1,5 @@
 import type { ActionBinding, Catalog, Spec } from '@json-render/core'
-import type { PropsWithChildren, ReactElement } from 'react'
+import type { PropsWithChildren, ReactElement, ReactNode } from 'react'
 import type { LumiContext } from '../core/context.js'
 import type { I18nTranslations } from '../core/providers/i18n.js'
 import type { LumiJsonLoader, LumiLoadOptions } from '../loader.js'
@@ -138,6 +138,8 @@ export interface LumiSpecPageProps extends Omit<
    * document stays the same for every caller and is cached once.
    */
   initialState?: Record<string, unknown>
+  /** Shown while the Spec document is loading; defaults to a neutral page skeleton. */
+  loadingFallback?: ReactNode
 }
 /** Loads a page Spec by `src` (or takes `spec`), validates it against the Catalog and renders it inside a `LumiProvider`. */
 export function LumiSpecPage({
@@ -151,6 +153,7 @@ export function LumiSpecPage({
   agent = true,
   agentTitle,
   initialState,
+  loadingFallback,
   ...provider
 }: LumiSpecPageProps): ReactElement | null {
   const session = provider.context.session
@@ -201,8 +204,18 @@ export function LumiSpecPage({
     return () => controller.abort()
   }, [src, spec, loader, documentKey, reloadKey, loadOptions])
   const source = src ?? spec
-  if (!loaded || loaded.source !== source || loaded.documentKey !== documentKey)
-    return <div role="status">Loading page…</div>
+  if (!loaded || loaded.source !== source || loaded.documentKey !== documentKey) {
+    if (loadingFallback !== undefined)
+      return <>{loadingFallback}</>
+    const label = provider.context.i18nProvider?.translate('lumi.page.loading', undefined, 'Loading page…') ?? 'Loading page…'
+    return (
+      <div className="lumi-page-loading" role="status" aria-label={label} aria-busy="true">
+        <span className="lumi-page-loading__line" />
+        <span className="lumi-page-loading__line" />
+        <span className="lumi-page-loading__line" />
+      </div>
+    )
+  }
   if (loaded.error) {
     return (
       <div role="alert">

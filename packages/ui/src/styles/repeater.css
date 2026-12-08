@@ -145,6 +145,13 @@ th[data-slot="repeater-actions"] > [data-slot="tooltip-trigger"] { vertical-alig
 
 /* Card layout */
 [data-slot="repeater-cards"] { display: flex; flex-direction: column; gap: 0.5rem; }
+[data-slot="repeater-empty"] [data-slot="empty"] {
+  min-height: 0;
+  padding: 1.5rem 1rem;
+  border-color: var(--input);
+  border-radius: var(--lumi-radius-control);
+  background: transparent;
+}
 [data-slot="repeater-card"] {
   border: 1px solid var(--input);
   border-radius: var(--lumi-radius-control);

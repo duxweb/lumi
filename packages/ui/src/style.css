@@ -1277,7 +1277,7 @@ textarea[data-slot="textarea"]:not([data-auto-resize="true"]) { field-sizing: fi
   white-space: nowrap;
 }
 
-/* The page size is the Select list at its small size, as narrow as its numbers. */
+/* The page size is the Select list at the control height matching the pagination buttons. */
 .lumi-pagination-size {
   width: 4.5rem;
 }

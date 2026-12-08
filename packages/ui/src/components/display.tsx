@@ -1133,7 +1133,6 @@ export function LumiPagination(props: PaginationProps & HostProps): ReactElement
           <span aria-hidden>{t('lumi.pagination.rowsPerPage', 'Rows per page')}</span>
           <LumiSelect
             className="lumi-pagination-size"
-            size="sm"
             ariaLabel={t('lumi.pagination.pageSizeName', 'Page size')}
             value={pageSize}
             disabled={disabled}

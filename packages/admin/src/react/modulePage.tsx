@@ -1,6 +1,8 @@
 import type { ComponentType, ReactElement } from 'react'
+import { useUiText } from '@duxweb/lumi-ui'
 import { useEffect, useState } from 'react'
 import { useLocation, useParams } from 'react-router'
+import { LumiLoadingState } from './pages/state.js'
 
 /** What a JavaScript page receives: the route's path params and its query. */
 export interface AdminModulePageProps {
@@ -40,6 +42,7 @@ export function createPageModuleCache(load: AdminPageModuleLoader): AdminPageMod
 
 /** A route whose page is a JavaScript module: loads it, then renders it with the route's params and query. */
 export function AdminModulePage({ url, load }: { url: string, load: AdminPageModuleLoader }): ReactElement {
+  const { t } = useUiText()
   const params = useParams()
   const { search } = useLocation()
   const [loaded, setLoaded] = useState<{ url: string, Page?: ComponentType<AdminModulePageProps>, error?: unknown }>()
@@ -54,7 +57,7 @@ export function AdminModulePage({ url, load }: { url: string, load: AdminPageMod
     }
   }, [load, url])
   if (!loaded || loaded.url !== url)
-    return <div role="status">Loading page…</div>
+    return <LumiLoadingState label={t('lumi.page.loading', 'Loading page…')} />
   if (!loaded.Page)
     return <div role="alert">{loaded.error instanceof Error ? loaded.error.message : 'Could not load page.'}</div>
   const { Page } = loaded

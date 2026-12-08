@@ -673,6 +673,8 @@
 .lumi-matrix-chart__column {
   position: relative;
   display: flex;
+  width: min(100%, 28px);
+  justify-self: center;
   margin-block: -8px;
   padding-block: 8px;
   border-radius: var(--lumi-radius-item);

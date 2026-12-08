@@ -12,6 +12,7 @@ import { Navigate, Outlet, useLocation, useMatches, useParams } from 'react-rout
 import { useAdminHandlers } from '../actions.js'
 import { useShellReloadKey } from '../components/ShellContext.js'
 import { LumiPage } from '../pages/LumiPage.js'
+import { LumiLoadingState } from '../pages/state.js'
 import { appendRedirect, isAdminRouteHandle, LOGIN_ROUTE_PATH } from './routing.js'
 
 export interface AdminPageRenderEnv {
@@ -52,6 +53,7 @@ export function AdminSpecRoute({ page, env }: { page: AdminPage, env: AdminPageR
         loader={env.specLoader}
         cacheKey={env.cacheKey}
         reloadKey={reloadKey}
+        loadingFallback={<LumiLoadingState />}
       />
     </LumiPage>
   )
@@ -77,6 +79,7 @@ export function AdminDrawerPage({ layer, env }: { layer: AdminDrawerLayer, env: 
       cacheKey={env.cacheKey}
       initialState={initialState}
       agentTitle={layer.title}
+      loadingFallback={<LumiLoadingState />}
     />
   )
 }
@@ -96,6 +99,7 @@ export function AdminIncludedPage({ src, params, env }: { src: string, params: R
       loader={env.specLoader}
       cacheKey={env.cacheKey}
       initialState={initialState}
+      loadingFallback={<LumiLoadingState />}
     />
   )
 }

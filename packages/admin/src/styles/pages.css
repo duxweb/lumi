@@ -1035,28 +1035,48 @@
 
 .lumi-page-loading {
   display: grid;
-  gap: var(--lumi-space-3);
+  gap: var(--lumi-space-4);
   min-height: 240px;
   align-content: start;
-  padding: var(--lumi-space-1);
+  padding: var(--lumi-space-1) 0;
 }
 
 .lumi-page-loading__line {
+  position: relative;
   display: block;
-  height: 42px;
-  border: 1px solid var(--border);
+  overflow: hidden;
+  height: 2.25rem;
   border-radius: var(--lumi-radius-control);
-  background: var(--muted);
-  animation: lumi-page-pulse 1.2s ease-in-out infinite alternate;
+  background: color-mix(in oklab, var(--muted) 72%, transparent);
+}
+
+.lumi-page-loading__line::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--foreground) 6%, transparent), transparent);
+  transform: translateX(-100%);
+  animation: lumi-page-shimmer 1.4s ease-in-out infinite;
+  content: '';
 }
 
 .lumi-page-loading__line:first-child {
-  width: min(42%, 360px);
-  height: 30px;
+  width: min(32%, 14rem);
+  height: 1.75rem;
+}
+
+.lumi-page-loading__line:nth-child(2) {
+  width: min(65%, 28rem);
+  height: 2rem;
 }
 
 .lumi-page-loading__line:last-child {
-  height: 132px;
+  width: 100%;
+  height: 16rem;
+  border-radius: var(--lumi-radius-panel);
+}
+
+@keyframes lumi-page-shimmer {
+  100% { transform: translateX(100%); }
 }
 
 .lumi-admin-page__notice {

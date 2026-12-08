@@ -176,9 +176,8 @@
   --lumi-ui-tone-neutral-foreground: white;
   --lumi-ui-tone-primary-foreground: var(--primary-foreground);
   --lumi-ui-tone-success-foreground: white;
-  /* Amber is the one tone light enough that white fails on it: 4.16:1 against
-     the seed, where black clears at 5.05:1. */
-  --lumi-ui-tone-warning-foreground: white;
+  /* Amber is light enough that white fails WCAG AA on it; dark ink clears cleanly. */
+  --lumi-ui-tone-warning-foreground: oklch(0.22 0.04 70);
   --lumi-ui-tone-danger-foreground: var(--destructive-foreground);
   --lumi-ui-tone-info-foreground: white;
   /* Where the two soft steps sit. Mixing a tone toward black in oklab scales
@@ -203,7 +202,9 @@
  * track whatever surface is behind them instead of being one flat grey line.
  */
 [data-theme="dark"] {
-  --background: color-mix(in oklab, var(--lumi-theme-neutral, oklch(0.552 0.016 285.938)) 26.1%, black); /* oklch(0.145 0 0) */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  --background: oklch(0.135 0 0);
   /* Text stops short of white: a near-white on near-black haloes on dark screens. */
   --foreground: color-mix(in oklab, var(--lumi-theme-neutral, oklch(0.552 0.016 285.938)) 15.6%, white); /* oklch(0.93 0 0) */
   --card: color-mix(in oklab, var(--lumi-theme-neutral, oklch(0.552 0.016 285.938)) 36.9%, black); /* oklch(0.205 0 0) */
@@ -235,8 +236,8 @@
   --lumi-ui-destructive-seeded: color-mix(in oklab, var(--lumi-theme-danger) 78%, white);
   --destructive: var(--lumi-ui-destructive-seeded, oklch(0.704 0.191 22.216));
   --destructive-foreground: black;
-  --border: oklch(1 0 0 / 7%);
-  --input: oklch(1 0 0 / 9%);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 13%);
   --brand: color-mix(in oklab, var(--lumi-theme-brand, #2d5bff) 74%, white);
   /* Status seeds are re-lit for a dark ground, as the design draft does:
      the default seeds land on #4ade80 and #fbbf24. */
@@ -272,6 +273,7 @@
   --lumi-ui-tone-surface-l: 0.29;
   --lumi-ui-tone-text-l: 0.70;
   --lumi-ui-tone-brand-text-l: 0.70;
+  --shadow-overlay: 0 20px 56px rgb(0 0 0 / 0.55), 0 4px 16px rgb(0 0 0 / 0.35), inset 0 1px 0 oklch(1 0 0 / 7%);
 }
 
 @theme inline {
@@ -387,13 +389,13 @@ textarea[data-slot="textarea"]:not([data-auto-resize="true"]) { field-sizing: fi
 [data-slot="tabs-trigger"], [data-slot="button"], [data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"] { font-size: var(--lumi-fs-control); }
 [data-lumi-type="caption"] { font-size: var(--lumi-fs-caption); }
 [data-slot="table-cell"] { font-size: var(--lumi-fs-body); }
-[data-slot="table-head"] { font-size: var(--lumi-fs-body); font-weight: var(--lumi-font-weight-normal); background: var(--lumi-table-head-bg, var(--lumi-surface-subtle)); }
-[data-slot="card-title"], [data-slot="alert-title"] { font-size: var(--lumi-fs-title); }
-[data-lumi-type="section"] { font-size: var(--lumi-fs-section); }
-[data-lumi-type="page"] { font-size: var(--lumi-fs-page); }
-[data-lumi-type="metric"] { font-size: var(--lumi-fs-metric); }
+[data-slot="table-head"] { font-size: var(--lumi-fs-caption); font-weight: var(--lumi-font-weight-normal); letter-spacing: 0.015em; color: var(--muted-foreground); background: var(--lumi-table-head-bg, var(--lumi-surface-subtle)); }
+[data-slot="card-title"], [data-slot="alert-title"] { font-size: var(--lumi-fs-title); letter-spacing: -0.015em; }
+[data-lumi-type="section"] { font-size: var(--lumi-fs-section); letter-spacing: -0.015em; }
+[data-lumi-type="page"] { font-size: var(--lumi-fs-page); letter-spacing: -0.015em; }
+[data-lumi-type="metric"] { font-size: var(--lumi-fs-metric); font-variant-numeric: tabular-nums; }
 
-[data-slot="table-head"], [data-slot="frame-description"],
+[data-slot="frame-description"],
 [data-slot="table-footer"] .text-muted-foreground,
 [data-slot="card"][data-appearance="filled"] [data-slot="card-description"] {
   color: color-mix(in oklab, var(--muted-foreground) 82%, var(--foreground));
@@ -1140,6 +1142,7 @@ textarea[data-slot="textarea"]:not([data-auto-resize="true"]) { field-sizing: fi
 [data-slot="drawer-content"][data-vaul-drawer-direction="left"],
 [data-slot="drawer-content"][data-vaul-drawer-direction="right"] {
   border-radius: 0;
+  box-shadow: var(--shadow-overlay);
 }
 
 /* Desktop drawers are panels, not swipeable sheets: keep text selectable
@@ -1520,19 +1523,32 @@ textarea[data-slot="textarea"]:not([data-auto-resize="true"]) { field-sizing: fi
 [data-slot="table-row"][data-highlighted]:not([data-state="selected"]):hover > td[data-fixed] { --lumi-table-fixed-tint: oklch(from var(--warning) 0.97 0.03 calc(h + 12)); }
 [data-theme="dark"] [data-slot="table-row"][data-highlighted]:not([data-state="selected"]) > td[data-fixed] { --lumi-table-fixed-tint: color-mix(in oklab, var(--warning) 6%, var(--card)); }
 [data-theme="dark"] [data-slot="table-row"][data-highlighted]:not([data-state="selected"]):hover > td[data-fixed] { --lumi-table-fixed-tint: color-mix(in oklab, var(--warning) 10%, var(--card)); }
-/* One weak line where a pinned group meets the scrolling cells, only while
-   cells are hidden under that group; it takes no width. */
+/* A crisp edge plus soft gradient shadow where a pinned group meets the
+   scrolling cells, only while cells are hidden under that group. */
 [data-overflow-start] [data-slot="table"] [data-fixed-edge="start"]::after,
 [data-overflow-end] [data-slot="table"] [data-fixed-edge="end"]::after {
   position: absolute;
   inset-block: 0;
-  width: 1px;
-  background: var(--border);
+  width: 10px;
   content: '';
   pointer-events: none;
 }
-[data-overflow-start] [data-slot="table"] [data-fixed-edge="start"]::after { inset-inline-end: 0; }
-[data-overflow-end] [data-slot="table"] [data-fixed-edge="end"]::after { inset-inline-start: 0; }
+[data-overflow-start] [data-slot="table"] [data-fixed-edge="start"]::after {
+  inset-inline-end: -10px;
+  border-inline-start: 1px solid var(--border);
+  background: linear-gradient(to right, oklch(0 0 0 / 0.08), transparent);
+}
+[data-overflow-end] [data-slot="table"] [data-fixed-edge="end"]::after {
+  inset-inline-start: -10px;
+  border-inline-end: 1px solid var(--border);
+  background: linear-gradient(to left, oklch(0 0 0 / 0.08), transparent);
+}
+[data-theme="dark"] [data-overflow-start] [data-slot="table"] [data-fixed-edge="start"]::after {
+  background: linear-gradient(to right, oklch(0 0 0 / 0.32), transparent);
+}
+[data-theme="dark"] [data-overflow-end] [data-slot="table"] [data-fixed-edge="end"]::after {
+  background: linear-gradient(to left, oklch(0 0 0 / 0.32), transparent);
+}
 /* Keyboard focus scrolls a cell clear of the pinned groups. */
 .lumi-scroll-area__viewport:has([data-slot="table"] [data-fixed]) { scroll-padding-inline: var(--lumi-fixed-start-width, 0px) var(--lumi-fixed-end-width, 0px); }
 
@@ -1805,6 +1821,9 @@ textarea[data-slot="textarea"]:not([data-auto-resize="true"]) { field-sizing: fi
   -webkit-backdrop-filter: var(--lumi-glass-filter);
   backdrop-filter: var(--lumi-glass-filter);
 }
+.lumi-chart-tooltip {
+  box-shadow: var(--lumi-shadow-tooltip) !important;
+}
 
 /* Menus, dropdowns and popovers share a glass surface raised off the workspace.
    The backdrop can still shift its colour, so muted text and
@@ -2024,4 +2043,15 @@ textarea[data-slot="textarea"]:not([data-auto-resize="true"]) { field-sizing: fi
   --os-handle-perpendicular-size-hover: 100%;
   --os-handle-perpendicular-size-active: 100%;
   --os-handle-interactive-area-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+  *:not([data-spinner-glyph]), *:not([data-spinner-glyph])::before, *:not([data-spinner-glyph])::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
 }

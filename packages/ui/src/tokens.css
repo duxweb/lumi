@@ -10,21 +10,20 @@
    - status:   --lumi-success / -warning / -info / -danger and --lumi-text-* */
 :root,
 [data-theme] {
-  /* A dense admin scale: 13px labels and controls, 14px running text, and
-     titles carried by weight rather than size. */
-  --lumi-fs-caption: var(--lumi-theme-font-caption, .75rem);
-  --lumi-fs-label: var(--lumi-theme-font-label, .875rem);
+  /* A dense admin scale: 11px micro, 12px caption, 13px labels & controls,
+     14px running text, and titles carried by scale, tracking, and contrast. */
+  --lumi-fs-micro: var(--lumi-theme-font-micro, 0.6875rem);
+  --lumi-fs-caption: var(--lumi-theme-font-caption, 0.75rem);
+  --lumi-fs-label: var(--lumi-theme-font-label, 0.8125rem);
   /* Between caption and label: column heads, filter options, badges' peers. */
   --lumi-fs-meta: var(--lumi-fs-caption);
-  --lumi-fs-body: var(--lumi-theme-font-body, .875rem);
-  --lumi-fs-title: var(--lumi-theme-font-title, .875rem);
+  --lumi-fs-body: var(--lumi-theme-font-body, 0.875rem);
+  --lumi-fs-title: var(--lumi-theme-font-title, 0.875rem);
   --lumi-fs-section: var(--lumi-theme-font-section, 1rem);
   --lumi-fs-page: var(--lumi-theme-font-page, 1.375rem);
   --lumi-fs-metric: var(--lumi-theme-font-metric, 1.875rem);
   /* A metric in a compact tile or strip. */
   --lumi-fs-metric-sm: calc(var(--lumi-fs-metric) * 0.8);
-  /* Chart axes and counter badges: the one size below caption. */
-  --lumi-fs-micro: var(--lumi-fs-caption);
   /* What a control shows: an input's value, a button's label, an option. One
      size, so a button and the field beside it read as one row. */
   --lumi-fs-control: var(--lumi-theme-font-control, var(--lumi-fs-label));
@@ -98,7 +97,7 @@
      Light themes sit at muted-foreground, already at the 4.5:1 floor. */
   --lumi-fg-placeholder: var(--muted-foreground);
   /* One step off a card: table header bands and settings groups. */
-  --lumi-surface-subtle: color-mix(in oklab, var(--muted) 55%, var(--card));
+  --lumi-surface-subtle: color-mix(in oklch, var(--muted) 72%, var(--card));
   /* Secondary text: navigation at rest, option labels, pager copy. It sits
      between body text and muted so a resting list still reads as content. */
   --lumi-fg-secondary: color-mix(in oklab, var(--muted-foreground) 72%, var(--foreground));
@@ -152,6 +151,12 @@
   --lumi-tone-text-l: var(--lumi-ui-tone-text-l);
   --lumi-tone-brand-text-l: var(--lumi-ui-tone-brand-text-l);
 
+  /* Shared motion choreography. */
+  --lumi-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --lumi-duration-fast: 120ms;
+  --lumi-duration-base: 160ms;
+  --lumi-duration-panel: 220ms;
+
   /* Shared elevation & media-overlay scrims. */
   --lumi-shadow-sm: 0 1px 2px oklch(0 0 0 / 0.08);
   --lumi-shadow-toast: 0 10px 28px -12px oklch(0 0 0 / 0.24), 0 2px 6px -2px oklch(0 0 0 / 0.08);
@@ -169,7 +174,8 @@
   /* The dark warning seed is already the bright fill amber. */
   --lumi-warning: var(--warning);
   --lumi-surface-canvas: var(--background);
-  --lumi-surface-workspace: var(--card);
+  --lumi-surface-workspace: oklch(0.165 0 0);
+  --lumi-surface-subtle: oklch(0.24 0 0 / 60%);
   /* Dark has headroom: one step toward the ground, still above 4.5:1 on a card. */
   --lumi-fg-placeholder: color-mix(in oklab, var(--muted-foreground) 88%, var(--background));
   --lumi-selected-bg: var(--lumi-hover-bg);
@@ -186,4 +192,7 @@
   --lumi-segment-bg: var(--primary);
   --lumi-segment-fg: var(--primary-foreground);
   --lumi-segment-shadow: none;
+  --lumi-shadow-sm: 0 1px 2px oklch(0 0 0 / 0.32), inset 0 1px 0 oklch(1 0 0 / 5%);
+  --lumi-shadow-toast: 0 14px 36px -12px oklch(0 0 0 / 0.56), 0 4px 10px -2px oklch(0 0 0 / 0.36), inset 0 1px 0 oklch(1 0 0 / 7%);
+  --lumi-shadow-tooltip: 0 12px 30px -8px oklch(0 0 0 / 0.52), 0 2px 6px oklch(0 0 0 / 0.3), inset 0 1px 0 oklch(1 0 0 / 7%);
 }

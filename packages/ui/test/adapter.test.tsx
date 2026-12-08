@@ -1054,7 +1054,7 @@ describe('shadcn renderer adapter', () => {
     // hairlines are translucent white. The ramp is seeded from zinc; primary
     // stays the neutral main action while brand carries emphasis and focus.
     expect(css).toMatch(/--card:\s*white;/)
-    expect(css).toContain('--border: oklch(1 0 0 / 7%)')
+    expect(css).toContain('--border: oklch(1 0 0 / 10%)')
     expect(css).toContain('var(--lumi-theme-neutral, oklch(0.552 0.016 285.938))')
     expect(css).toMatch(/--primary: var\(--lumi-theme-primary, color-mix\(in oklab, var\(--lumi-theme-neutral/)
     expect(css).toContain('--brand: var(--lumi-theme-brand, #2d5bff)')

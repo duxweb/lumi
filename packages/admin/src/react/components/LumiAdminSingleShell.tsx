@@ -1,5 +1,7 @@
 import type { PropsWithChildren, ReactElement } from 'react'
 import { useTranslate } from '@duxweb/lumi'
+import { LumiScrollArea } from '@duxweb/lumi-ui'
+import { Link } from 'react-router'
 import { useShellChrome, useShellSidebarFooter } from './ShellContext.js'
 import {
   ShellAccountMenu,
@@ -32,11 +34,11 @@ export function LumiAdminSingleShell({ children }: LumiAdminSingleShellProps): R
       <aside aria-label={translate('lumi.admin.navigation', undefined, 'Navigation')} className="lumi-shell-column lumi-shell-surface lumi-shell-panel lumi-shell-single-sidebar w-60 shrink-0 flex-col overflow-clip">
         {/* Without a rail the workspace always heads the sidebar; the search, when
             it lives here, sits right under it. */}
-        <div className="flex h-14 shrink-0 items-center px-2"><ShellWorkspace /></div>
+        <div className="flex h-12 shrink-0 items-center px-2"><ShellWorkspace /></div>
         {shell.app.search === 'sidebar' ? <div className="shrink-0 px-2 pb-2"><ShellSidebarSearch minWidth={768} /></div> : null}
-        <nav data-testid="admin-sidebar" className="flex flex-1 flex-col gap-1 overflow-y-auto px-2 pb-3">
+        <LumiScrollArea className="flex-1 px-2 pb-3" viewportAs="nav" viewportProps={{ 'data-testid': 'admin-sidebar' }} contentClassName="flex flex-col gap-1">
           <ShellFilteredMenuGroups groups={shell.groups} panel />
-        </nav>
+        </LumiScrollArea>
         {sidebarFooter ? <div data-slot="sidebar-footer" className="shrink-0 p-2">{sidebarFooter}</div> : null}
         {shell.auth.error ? <p role="alert" className="px-3 pb-2 text-caption text-destructive">{translate('lumi.admin.authError', undefined, 'Session unavailable')}</p> : null}
       </aside>
@@ -44,12 +46,28 @@ export function LumiAdminSingleShell({ children }: LumiAdminSingleShellProps): R
         <header className="lumi-shell-header flex h-12 shrink-0 items-center gap-3 px-3">
           <ShellMobileButton layout="single" />
           <div className="flex min-w-0 items-center gap-1.5 text-label">
-            {breadcrumbs.slice(-2).map((breadcrumb, index, list) => (
-              <span key={breadcrumb.key} className={index === list.length - 1 ? 'flex min-w-0 items-center gap-1.5' : 'hidden min-w-0 items-center gap-1.5 sm:flex'}>
-                {index > 0 ? <span className="text-border" aria-hidden>/</span> : null}
-                <span className={index === list.length - 1 ? 'truncate text-foreground' : 'truncate text-muted-foreground'}>{breadcrumb.label}</span>
-              </span>
-            ))}
+            {breadcrumbs.slice(-2).map((breadcrumb, index, list) => {
+              const isLast = index === list.length - 1
+              return (
+                <span key={breadcrumb.key} className={isLast ? 'flex min-w-0 items-center gap-1.5' : 'hidden min-w-0 items-center gap-1.5 sm:flex'}>
+                  {index > 0 ? <span className="text-muted-foreground/50" aria-hidden>/</span> : null}
+                  {!isLast && breadcrumb.path
+                    ? (
+                        <Link
+                          to={breadcrumb.path}
+                          className="truncate rounded-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          onClick={(event) => {
+                            event.preventDefault()
+                            shell.navigation.navigate(breadcrumb.path!)
+                          }}
+                        >
+                          {breadcrumb.label}
+                        </Link>
+                      )
+                    : <span className={isLast ? 'truncate text-foreground' : 'truncate text-muted-foreground'}>{breadcrumb.label}</span>}
+                </span>
+              )
+            })}
           </div>
           {shell.app.search === 'header' ? <ShellSearch className="lumi-shell-header-search lumi-shell-single-search ml-4" shortcut minWidth={768} /> : null}
           <div className="flex-1" />
@@ -61,7 +79,7 @@ export function LumiAdminSingleShell({ children }: LumiAdminSingleShellProps): R
             <ShellAccountMenu />
           </div>
         </header>
-        <div className="lumi-shell-tab-strip flex h-10 shrink-0 items-center px-3"><ShellTabs /></div>
+        {shell.tabs.enabled ? <div className="lumi-shell-tab-strip flex h-10 shrink-0 items-center px-3"><ShellTabs /></div> : null}
         <ShellMain>{children}</ShellMain>
       </div>
       <ShellAssistantPanel />

@@ -90,7 +90,7 @@ export function mountChart(element: HTMLElement, props: LumiChartProps): () => v
         renderMode: 'html',
         className: 'lumi-chart-tooltip',
         [multiSeries ? 'dimension' : 'mark']: tip,
-        style: { panel: { padding: { top: 8, bottom: 8, left: 12, right: 12 }, backgroundColor: 'transparent', border: { color: colors.border, width: 1, radius: 8 }, shadow: { x: 0, y: 8, blur: 24, spread: -8, color: 'rgba(0,0,0,0.18)' } }, titleLabel: { fill: colors.foreground, fontSize: 12, fontWeight: 600, fontFamily }, keyLabel: { fill: colors['muted-foreground'], fontSize: 12, fontFamily }, valueLabel: { fill: colors.foreground, fontSize: 12, fontWeight: 600, fontFamily }, shape: { size: 8 } },
+        style: { panel: { padding: { top: 8, bottom: 8, left: 12, right: 12 }, backgroundColor: 'transparent', border: { color: colors.border, width: 1, radius: 8 }, shadow: false }, titleLabel: { fill: colors.foreground, fontSize: 12, fontWeight: 600, fontFamily }, keyLabel: { fill: colors['muted-foreground'], fontSize: 12, fontFamily }, valueLabel: { fill: colors.foreground, fontSize: 12, fontWeight: 600, fontFamily }, shape: { size: 8 } },
       },
     } as ISpec
     // Lumi's observer owns sizing, including canvases recreated for a theme.

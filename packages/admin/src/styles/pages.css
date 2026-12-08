@@ -294,6 +294,7 @@
   /* Regular in every state: a bolder selection would widen it and shift its neighbours. */
   font-weight: var(--lumi-font-weight-normal);
   white-space: nowrap;
+  transition: color var(--lumi-duration-fast) var(--lumi-ease-out), background-color var(--lumi-duration-fast) var(--lumi-ease-out), box-shadow var(--lumi-duration-fast) var(--lumi-ease-out);
 }
 
 .lumi-preset-tabs button:hover {
@@ -639,6 +640,7 @@
   gap: 6px;
   cursor: pointer;
   list-style: none;
+  transition: color var(--lumi-duration-fast) var(--lumi-ease-out), background-color var(--lumi-duration-fast) var(--lumi-ease-out), border-color var(--lumi-duration-fast) var(--lumi-ease-out);
 }
 
 .lumi-columns-menu__trigger::-webkit-details-marker {
@@ -647,6 +649,11 @@
 
 .lumi-columns-menu__trigger:hover {
   background: var(--accent);
+}
+
+.lumi-columns-menu__trigger:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
 }
 
 .lumi-columns-menu__trigger svg {
@@ -920,12 +927,18 @@
   color: var(--muted-foreground);
   font-size: var(--lumi-fs-label);
   gap: 6px;
+  transition: color var(--lumi-duration-fast) var(--lumi-ease-out), background-color var(--lumi-duration-fast) var(--lumi-ease-out), border-color var(--lumi-duration-fast) var(--lumi-ease-out);
 }
 
 .lumi-list-page__filter-toggle:hover,
 .lumi-list-page__filter-toggle[data-state='open'],
 .lumi-list-page__filter-toggle[data-active] {
   color: var(--foreground);
+}
+
+.lumi-list-page__filter-toggle:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
 }
 
 .lumi-list-page__filter-toggle[data-state='open'] {
@@ -957,11 +970,17 @@
   border-radius: var(--lumi-radius-control);
   color: var(--muted-foreground);
   font-size: var(--lumi-fs-label);
+  transition: color var(--lumi-duration-fast) var(--lumi-ease-out), background-color var(--lumi-duration-fast) var(--lumi-ease-out);
 }
 
 .lumi-list-page__filter-reset:hover {
   background: var(--accent);
   color: var(--foreground);
+}
+
+.lumi-list-page__filter-reset:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
 }
 
 /* A few filters ride the band beside the search box, sized like it. */
@@ -1042,21 +1061,9 @@
 }
 
 .lumi-page-loading__line {
-  position: relative;
   display: block;
-  overflow: hidden;
   height: 2.25rem;
   border-radius: var(--lumi-radius-control);
-  background: color-mix(in oklab, var(--muted) 72%, transparent);
-}
-
-.lumi-page-loading__line::after {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--foreground) 6%, transparent), transparent);
-  transform: translateX(-100%);
-  animation: lumi-page-shimmer 1.4s ease-in-out infinite;
-  content: '';
 }
 
 .lumi-page-loading__line:first-child {
@@ -1073,10 +1080,6 @@
   width: 100%;
   height: 16rem;
   border-radius: var(--lumi-radius-panel);
-}
-
-@keyframes lumi-page-shimmer {
-  100% { transform: translateX(100%); }
 }
 
 .lumi-admin-page__notice {
@@ -1142,6 +1145,7 @@
   margin: 0;
   font-size: var(--lumi-fs-title);
   font-weight: var(--lumi-font-weight-semibold);
+  letter-spacing: -0.015em;
 }
 
 .lumi-form-page__surface-copy p {
@@ -1285,6 +1289,7 @@
   font-weight: var(--lumi-font-weight-normal);
   gap: 6px;
   white-space: nowrap;
+  transition: color var(--lumi-duration-fast) var(--lumi-ease-out), border-color var(--lumi-duration-fast) var(--lumi-ease-out);
 }
 
 .lumi-form-page__tab[data-active] {
@@ -1509,6 +1514,7 @@
   font-size: var(--lumi-fs-section);
   font-weight: var(--lumi-font-weight-semibold);
   line-height: 1.4;
+  letter-spacing: -0.015em;
 }
 
 .lumi-form-section__description {
@@ -1737,6 +1743,7 @@
   font-size: var(--lumi-fs-title);
   font-weight: var(--lumi-font-weight-semibold);
   line-height: 1.4;
+  letter-spacing: -0.015em;
 }
 
 .lumi-detail-page__band p {
@@ -2202,6 +2209,7 @@
   font-size: var(--lumi-fs-section);
   font-weight: var(--lumi-font-weight-semibold);
   line-height: var(--lumi-leading-body);
+  letter-spacing: -0.015em;
 }
 
 .lumi-settings-page__section-copy p,

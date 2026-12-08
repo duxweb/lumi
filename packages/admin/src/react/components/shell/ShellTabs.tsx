@@ -36,6 +36,17 @@ export function ShellTabs(): ReactElement {
     }
   }, [shell.tabs.items])
 
+  useEffect(() => {
+    if (!overflowing)
+      return
+    const onPointerDown = (event: PointerEvent): void => {
+      if (overflow.current?.open && !overflow.current.contains(event.target as Node))
+        overflow.current.removeAttribute('open')
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    return () => document.removeEventListener('pointerdown', onPointerDown)
+  }, [overflowing])
+
   if (!shell.tabs.enabled)
     return <div data-testid="admin-tabs" className="hidden" />
   return (
@@ -45,6 +56,7 @@ export function ShellTabs(): ReactElement {
       <nav
         ref={list}
         data-testid="admin-tabs"
+        data-overflowing={overflowing ? 'true' : undefined}
         aria-label={translate('lumi.admin.tabs', undefined, 'Open pages')}
         className="-mb-px flex h-10 w-fit min-w-0 max-w-full items-stretch overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
@@ -130,7 +142,7 @@ export function ShellTabs(): ReactElement {
               <div
                 role="menu"
                 data-testid="admin-tabs-overflow-menu"
-                className="lumi-glass-panel absolute right-0 top-full z-(--lumi-z-popover) mt-1 min-w-48 rounded-md p-1 text-popover-foreground"
+                className="lumi-glass-panel absolute right-0 top-full z-(--lumi-z-popover) mt-1 min-w-48 rounded-overlay p-1 text-popover-foreground"
                 onKeyDown={moveMenuFocus}
               >
                 {shell.tabs.items.map(tab => (

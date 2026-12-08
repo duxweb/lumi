@@ -180,12 +180,14 @@ details[open] > summary.lumi-shell-workspace-head {
 }
 
 /* Three steps in the sidebar: a small faint group label, entries in near-full
-   text, and the open page lifted by a stronger fill and full text (never bolded). */
+   text, and the open page lifted by a stronger fill, subtle leading bar, and full text (never bolded). */
 .lumi-shell-menu-group > :first-child {
   height: 1.5rem;
   margin-block-end: var(--lumi-space-2);
-  color: color-mix(in oklab, var(--muted-foreground) 80%, transparent);
-  font-size: var(--lumi-fs-label);
+  color: var(--muted-foreground);
+  font-size: var(--lumi-fs-caption);
+  font-weight: var(--lumi-font-weight-normal);
+  letter-spacing: 0.015em;
 }
 
 .lumi-shell-menu-group .lumi-shell-nav-link:not([aria-current='page']) {
@@ -193,12 +195,14 @@ details[open] > summary.lumi-shell-workspace-head {
 }
 
 .lumi-shell-menu-group .lumi-shell-nav-link:not([aria-current='page']):hover {
+  background-color: color-mix(in oklch, var(--sidebar-accent) 55%, transparent);
   color: var(--foreground);
 }
 
 .lumi-shell-menu-group .lumi-shell-nav-link[aria-current='page'] {
-  background: var(--lumi-selected-bg);
-  color: var(--lumi-selected-fg);
+  background-color: var(--sidebar-accent);
+  color: var(--sidebar-accent-foreground);
+  box-shadow: inset 2px 0 0 var(--foreground);
   font-weight: var(--lumi-font-weight-normal);
 }
 
@@ -212,10 +216,17 @@ details[open] > summary.lumi-shell-workspace-head {
 @media (width < 1200px) {
   .lumi-shell-dual-context,
   .lumi-shell-dual-collapse-control,
-  .lumi-shell-dual-search,
-  .lumi-shell-assistant,
-  .lumi-shell-assistant-toggle {
+  .lumi-shell-dual-search {
     display: none;
+  }
+
+  .lumi-shell-assistant {
+    position: fixed;
+    inset-block: var(--lumi-space-2);
+    inset-inline-end: var(--lumi-space-2);
+    z-index: var(--lumi-z-overlay);
+    width: min(24rem, calc(100vw - 2 * var(--lumi-space-2)));
+    box-shadow: var(--shadow-overlay);
   }
 }
 
@@ -240,6 +251,15 @@ details[open] > summary.lumi-shell-workspace-head {
 
   .lumi-shell-workspace {
     border: 0;
+    border-radius: 0;
+  }
+
+  .lumi-shell-assistant {
+    inset-block: 0;
+    inset-inline-end: 0;
+    width: min(24rem, 100vw);
+    border-block: 0;
+    border-inline-end: 0;
     border-radius: 0;
   }
 }
@@ -297,6 +317,17 @@ details[open] > summary.lumi-shell-workspace-head {
   display: flex;
   min-height: 100%;
   flex-direction: column;
+}
+
+/* Soft right fade when the tab strip overflows into its menu button. */
+.lumi-shell-tab-strip nav[data-overflowing='true'] {
+  -webkit-mask-image: linear-gradient(to right, black calc(100% - 24px), transparent);
+  mask-image: linear-gradient(to right, black calc(100% - 24px), transparent);
+}
+
+[dir='rtl'] .lumi-shell-tab-strip nav[data-overflowing='true'] {
+  -webkit-mask-image: linear-gradient(to left, black calc(100% - 24px), transparent);
+  mask-image: linear-gradient(to left, black calc(100% - 24px), transparent);
 }
 
 /* Open-page tabs: a short rule between tabs. Close floats over the end of the

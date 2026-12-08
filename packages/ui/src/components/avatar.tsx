@@ -14,8 +14,14 @@ const avatarSize = { sm: 'size-control-sm text-xs', md: 'size-control-md text-xs
 // The drawings a picker offers; each reads well at control size.
 const VARIANTS = ['beam', 'marble', 'bauhaus', 'sunset'] as const
 type AvatarVariant = typeof VARIANTS[number]
-// One calm palette for every drawn avatar, readable on light and dark surfaces.
-const PALETTE = ['#4F7CFF', '#7C5CFF', '#22B8A6', '#F5A524', '#F2557A']
+// One calm OKLCH palette for every drawn avatar, balanced across light and dark surfaces.
+const PALETTE = [
+  'oklch(0.62 0.16 260)',
+  'oklch(0.60 0.16 295)',
+  'oklch(0.66 0.12 180)',
+  'oklch(0.75 0.14 75)',
+  'oklch(0.64 0.16 10)',
+]
 
 /** A drawn avatar as stored in an avatar value: a style and the text it is drawn from. */
 export interface LumiAvatarConfig { variant: AvatarVariant, seed: string }

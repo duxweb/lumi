@@ -1,6 +1,6 @@
 import type { ReactElement, ReactNode } from 'react'
 import { useTranslate } from '@duxweb/lumi'
-import { useEffect, useId, useRef } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { useShellChrome, useShellSearch } from '../ShellContext.js'
 import { ShellChrome, ShellIcon } from '../ShellIcon.js'
 import { BrandMark, cx } from './primitives.js'
@@ -18,6 +18,12 @@ export function ShellSearch({
   const { query, setQuery } = useShellSearch()
   const translate = useTranslate()
   const input = useRef<HTMLInputElement>(null)
+  const [shortcutHint, setShortcutHint] = useState('⌘K')
+
+  useEffect(() => {
+    if (typeof navigator !== 'undefined' && !/(?:Mac|iPhone|iPod|iPad)/i.test(navigator.platform || navigator.userAgent))
+      setShortcutHint('Ctrl K')
+  }, [])
 
   useEffect(() => {
     if (!shortcut)
@@ -75,13 +81,27 @@ export function ShellSearch({
           }
         }}
       />
-      {shortcut
+      {query.length > 0
         ? (
-            <kbd className="shrink-0 rounded-sm px-1 py-[3px] font-sans text-caption leading-none text-muted-foreground">
-              ⌘K
-            </kbd>
+            <button
+              type="button"
+              aria-label={translate('lumi.common.clear', undefined, 'Clear')}
+              className="grid size-5 shrink-0 place-items-center rounded-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              onClick={() => {
+                setQuery('')
+                input.current?.focus()
+              }}
+            >
+              <ShellChrome name="x" className="size-3.5" />
+            </button>
           )
-        : null}
+        : shortcut
+          ? (
+              <kbd className="shrink-0 rounded-sm px-1 py-[3px] font-sans text-caption leading-none text-muted-foreground">
+                {shortcutHint}
+              </kbd>
+            )
+          : null}
     </label>
   )
 }
@@ -126,7 +146,7 @@ export function ShellWorkspace(): ReactElement {
     </>
   )
   if (!switchable)
-    return <div data-testid="admin-workspace" className="lumi-shell-workspace-head flex h-11 w-full min-w-0 items-center gap-2.5 rounded-lg px-2">{body}</div>
+    return <div data-testid="admin-workspace" className="lumi-shell-workspace-head flex h-9 w-full min-w-0 items-center gap-2.5 rounded-lg px-2">{body}</div>
 
   const close = (restoreFocus: boolean): void => {
     menu.current?.removeAttribute('open')
@@ -149,7 +169,7 @@ export function ShellWorkspace(): ReactElement {
         data-testid="admin-workspace"
         aria-haspopup="menu"
         aria-label={translate('lumi.admin.switchWorkspace', { name: label }, 'Switch workspace, current: {name}')}
-        className="lumi-shell-workspace-head flex h-11 w-full min-w-0 cursor-pointer list-none items-center gap-2.5 rounded-lg px-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden"
+        className="lumi-shell-workspace-head flex h-9 w-full min-w-0 cursor-pointer list-none items-center gap-2.5 rounded-lg px-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden"
       >
         {body}
         <ShellChrome name="chevrons-up-down" className="size-4 shrink-0 text-muted-foreground" />

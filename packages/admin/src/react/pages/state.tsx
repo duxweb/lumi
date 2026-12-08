@@ -113,9 +113,9 @@ export function LumiLoadingState(props: { label?: string }): ReactElement {
   const { label = t('lumi.page.loadingContent', 'Loading content') } = props
   return (
     <div className="lumi-page-loading" role="status" aria-label={label} aria-busy="true">
-      <span className="lumi-page-loading__line" />
-      <span className="lumi-page-loading__line" />
-      <span className="lumi-page-loading__line" />
+      <span className="lumi-page-loading__line" data-skeleton="shimmer" />
+      <span className="lumi-page-loading__line" data-skeleton="shimmer" />
+      <span className="lumi-page-loading__line" data-skeleton="shimmer" />
     </div>
   )
 }

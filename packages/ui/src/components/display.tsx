@@ -974,7 +974,10 @@ export function LumiTable(props: TableProps & TableSlots & HostProps): ReactElem
             ? Array.from({ length: 5 }, (_, index) => (
                 <TableRow key={`loading-${index}`} aria-hidden className="h-(--lumi-row-height)">
                   {selectable && <TableCell {...pinAt(0)}><LumiSkeletonShape className="size-4 rounded-sm" data-slot="table-skeleton" /></TableCell>}
-                  {shown.map((column, columnIndex) => <TableCell key={column.field} {...pinAt(firstColumn + columnIndex)}><LumiSkeletonShape className="h-3 w-full max-w-40 rounded-sm" data-slot="table-skeleton" /></TableCell>)}
+                  {shown.map((column, columnIndex) => {
+                    const widths = ['w-[78%]', 'w-[58%]', 'w-[86%]', 'w-[48%]', 'w-[68%]'] as const
+                    return <TableCell key={column.field} {...pinAt(firstColumn + columnIndex)}><LumiSkeletonShape className={cn('h-3 max-w-40 rounded-sm', widths[(columnIndex + index) % widths.length])} data-slot="table-skeleton" /></TableCell>
+                  })}
                 </TableRow>
               ))
             : rows.length === 0

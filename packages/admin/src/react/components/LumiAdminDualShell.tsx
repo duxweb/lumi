@@ -1,6 +1,7 @@
 import type { PropsWithChildren, ReactElement } from 'react'
 import { useTranslate } from '@duxweb/lumi'
 import { LumiScrollArea } from '@duxweb/lumi-ui'
+import { Link } from 'react-router'
 import { useShellChrome, useShellSidebarFooter } from './ShellContext.js'
 import { useShellContextPanelHost } from './ShellContextPanel.js'
 import {
@@ -35,6 +36,7 @@ export function LumiAdminDualShell({ children }: LumiAdminDualShellProps): React
   const contextPanel = useShellContextPanelHost()
   const menuGroups = shell.active.module?.groups ?? shell.groups
   const activeModuleLabel = shell.active.module ? text(shell.active.module.label) : shell.app.title
+  const moduleBreadcrumbPath = shell.active.breadcrumbs[0]?.path
 
   return (
     // Shell wrappers clip instead of hiding overflow: a hidden box is still a scroll container, so
@@ -60,7 +62,7 @@ export function LumiAdminDualShell({ children }: LumiAdminDualShellProps): React
                   )
                 : (
                     <>
-                      <div className="flex h-14 shrink-0 items-center px-2">
+                      <div className="flex h-12 shrink-0 items-center px-2">
                         {shell.app.search === 'sidebar' ? <ShellSidebarSearch minWidth={1200} /> : <ShellWorkspace />}
                       </div>
                       <LumiScrollArea className="flex-1 px-2 pb-3" viewportAs="nav" viewportProps={{ 'data-testid': 'admin-sidebar' }} contentClassName="flex flex-col gap-1">
@@ -79,8 +81,21 @@ export function LumiAdminDualShell({ children }: LumiAdminDualShellProps): React
             <ShellIconButton icon={shell.navigation.collapsed ? 'panel-left-open' : 'panel-left-close'} label={shell.navigation.collapsed ? translate('lumi.admin.expandSidebar', undefined, 'Expand sidebar') : translate('lumi.admin.collapseSidebar', undefined, 'Collapse sidebar')} onClick={shell.navigation.toggleCollapsed} testId="admin-sidebar-toggle" />
           </span>
           <div className="hidden min-w-0 items-center gap-1.5 text-label md:flex">
-            <span className="truncate text-muted-foreground">{activeModuleLabel}</span>
-            <span className="text-border" aria-hidden>/</span>
+            {moduleBreadcrumbPath
+              ? (
+                  <Link
+                    to={moduleBreadcrumbPath}
+                    className="truncate rounded-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    onClick={(event) => {
+                      event.preventDefault()
+                      shell.navigation.navigate(moduleBreadcrumbPath)
+                    }}
+                  >
+                    {activeModuleLabel}
+                  </Link>
+                )
+              : <span className="truncate text-muted-foreground">{activeModuleLabel}</span>}
+            <span className="text-muted-foreground/50" aria-hidden>/</span>
             <span className="truncate font-normal text-foreground">{shell.active.item ? text(shell.active.item.label) : translate('lumi.admin.dashboard', undefined, 'Dashboard')}</span>
           </div>
           <span data-testid="admin-breadcrumb" className="sr-only">{shell.active.breadcrumbs.map(item => item.label).join(' / ')}</span>
@@ -94,7 +109,7 @@ export function LumiAdminDualShell({ children }: LumiAdminDualShellProps): React
           </div>
         </header>
         {shell.auth.error ? <span role="alert" className="sr-only">{translate('lumi.admin.authError', undefined, 'Session unavailable')}</span> : null}
-        <div className="lumi-shell-tab-strip flex h-10 shrink-0 items-center px-3"><ShellTabs /></div>
+        {shell.tabs.enabled ? <div className="lumi-shell-tab-strip flex h-10 shrink-0 items-center px-3"><ShellTabs /></div> : null}
         <ShellMain>{children}</ShellMain>
       </div>
       <ShellAssistantPanel />

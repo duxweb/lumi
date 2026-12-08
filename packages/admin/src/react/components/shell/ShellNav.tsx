@@ -33,7 +33,7 @@ function ShellNavLink({
             : 'text-foreground hover:bg-accent hover:text-accent-foreground'
           : active
             ? 'bg-sidebar-accent text-sidebar-accent-foreground'
-            : 'text-[color:var(--lumi-fg-secondary)] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
+            : 'text-[color:var(--lumi-fg-secondary)] hover:bg-[color-mix(in_oklch,var(--sidebar-accent)_55%,transparent)] hover:text-sidebar-accent-foreground',
       )}
       onClick={(event) => {
         event.preventDefault()
@@ -75,7 +75,7 @@ function ShellNavAnchor({
         'lumi-shell-nav-link flex h-8 items-center gap-2.5 rounded-lg px-2.5 text-body transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
         surface === 'main'
           ? 'text-foreground hover:bg-accent hover:text-accent-foreground'
-          : 'text-[color:var(--lumi-fg-secondary)] hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
+          : 'text-[color:var(--lumi-fg-secondary)] hover:bg-[color-mix(in_oklch,var(--sidebar-accent)_55%,transparent)] hover:text-sidebar-accent-foreground',
       )}
     >
       <ShellIcon name={item.icon} className="size-4 shrink-0 text-[color:var(--lumi-fg-secondary)]" />
@@ -109,7 +109,7 @@ function ShellMenuEntry({
         className={cx(
           'flex h-8 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-body text-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
           surface === 'sidebar'
-          && 'text-[color:var(--lumi-fg-secondary)] hover:bg-sidebar-accent hover:text-sidebar-foreground',
+          && 'text-[color:var(--lumi-fg-secondary)] hover:bg-[color-mix(in_oklch,var(--sidebar-accent)_55%,transparent)] hover:text-sidebar-foreground',
         )}
         onClick={() => setExpanded(value => !value)}
       >
@@ -166,7 +166,7 @@ export function ShellMenuGroup({
               aria-expanded={expanded}
               className={cx(
                 'group/menu-group flex h-7 w-full items-center gap-2 rounded-md px-2.5 text-left text-caption text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                surface === 'main' ? 'hover:bg-accent' : 'hover:bg-sidebar-accent',
+                surface === 'main' ? 'hover:bg-accent' : 'hover:bg-[color-mix(in_oklch,var(--sidebar-accent)_55%,transparent)]',
               )}
               onClick={() => setExpanded(value => !value)}
             >

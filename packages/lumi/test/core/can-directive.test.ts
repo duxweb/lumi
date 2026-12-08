@@ -4,6 +4,7 @@ import { defineCatalog } from '@json-render/core'
 import { schema } from '@json-render/react/schema'
 import { describe, expect, it, vi } from 'vitest'
 import { z } from 'zod'
+import { canExpressionSchema, collectSpecAccessParams, resolveSpecAccess as resolveSpecAccessCore } from '../../src/core/can-directive'
 
 const scope = { stateModel: {} }
 
@@ -74,5 +75,34 @@ describe('$can', () => {
     expect(unnamed.issues).toEqual([expect.objectContaining({ code: 'invalid_can', path: '/elements/remove/visible' })])
     expect(validateDocument(page({ visible: { $can: 'system.role.delete', unless: true } }), catalog).valid).toBe(false)
     expect(validateDocument(page({ props: { label: 'Delete', disabled: { $can: 7 } } }), catalog).valid).toBe(false)
+  })
+
+  it('caches parsed `$can` expressions per object and collects spec access params', () => {
+    const spec = {
+      root: 'page',
+      elements: {
+        page: { type: 'Box', props: {}, children: ['a', 'b'] },
+        a: { type: 'Box', props: {}, visible: { $can: 'orders.edit' } },
+        b: { type: 'Box', props: {}, visible: { $and: [{ $state: '/ready' }, { $can: { resource: '/system/role/', action: 'delete' }, not: true }] } },
+      },
+    }
+    const spy = vi.spyOn(canExpressionSchema, 'safeParse')
+    try {
+      const first = resolveSpecAccessCore(spec, () => false)
+      const second = resolveSpecAccessCore(spec, () => true)
+      expect(first.elements.a.visible).toBe(false)
+      expect(second.elements.a.visible).toBe(true)
+      expect(second.elements.b.visible).toEqual({ $and: [{ $state: '/ready' }, false] })
+      // Each `$can` object is parsed once and served from the WeakMap cache thereafter.
+      expect(spy).toHaveBeenCalledTimes(2)
+      expect(collectSpecAccessParams(spec)).toEqual([
+        { resource: 'orders', action: 'edit' },
+        { resource: 'system/role', action: 'delete' },
+      ])
+      expect(spy).toHaveBeenCalledTimes(2)
+    }
+    finally {
+      spy.mockRestore()
+    }
   })
 })

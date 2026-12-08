@@ -110,6 +110,46 @@ function mapVisible<T>(document: T, resolve: (expression: Record<string, unknown
   return changed ? { ...document, elements } as T : document
 }
 
+interface ParsedCan {
+  params: CanParams
+  not: boolean
+}
+
+const parsedCanCache = new WeakMap<object, ParsedCan | null>()
+const specAccessParamsCache = new WeakMap<object, readonly CanParams[]>()
+
+function parseCanExpression(expression: Record<string, unknown>): ParsedCan | null {
+  if (parsedCanCache.has(expression))
+    return parsedCanCache.get(expression)!
+  const parsed = canExpressionSchema.safeParse(expression)
+  const result = parsed.success
+    ? { params: canParams(parsed.data.$can), not: parsed.data.not === true }
+    : null
+  parsedCanCache.set(expression, result)
+  return result
+}
+
+/**
+ * Every valid `$can` target referenced in an element's `visible` condition,
+ * cached per Spec object so access subscriptions can stay scoped to the Spec.
+ */
+export function collectSpecAccessParams(spec: unknown): readonly CanParams[] {
+  if (!isRecord(spec))
+    return []
+  const cached = specAccessParamsCache.get(spec)
+  if (cached)
+    return cached
+  const params: CanParams[] = []
+  mapVisible(spec, (expression) => {
+    const parsed = parseCanExpression(expression)
+    if (parsed)
+      params.push(parsed.params)
+    return expression
+  })
+  specAccessParamsCache.set(spec, params)
+  return params
+}
+
 /**
  * The Spec with every `$can` in an element's `visible` answered by `check`,
  * ready for the native renderer. The same object comes back when no element
@@ -117,9 +157,12 @@ function mapVisible<T>(document: T, resolve: (expression: Record<string, unknown
  */
 export function resolveSpecAccess<T>(spec: T, check: CanCheck): T {
   return mapVisible(spec, (expression) => {
-    const parsed = canExpressionSchema.safeParse(expression)
+    const parsed = parseCanExpression(expression)
     // The loader refuses a malformed check; one that slips through hides the element.
-    return parsed.success ? answer(parsed.data, check) : false
+    if (!parsed)
+      return false
+    const allowed = check(parsed.params)
+    return parsed.not ? !allowed : allowed
   })
 }
 

@@ -8,7 +8,7 @@ import { createDirectiveRegistry, createStateStore, resolveActionParam } from '@
 import { Renderer, useActions, useStateStore } from '@json-render/react'
 import { useQueryClient } from '@tanstack/react-query'
 import { createContext, useContext, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react'
-import { createCanDirective, resolveSpecAccess } from '../core/can-directive.js'
+import { collectSpecAccessParams, createCanDirective, resolveSpecAccess } from '../core/can-directive.js'
 import { withPageTranslations } from '../core/providers/i18n.js'
 import { createTranslateDirective } from '../core/translate-directive.js'
 import { createSpecLoader, LumiLoadError } from '../loader.js'
@@ -36,7 +36,8 @@ export function useLumiSpec(): Spec | undefined {
  * for the pages it loads. It is the same object while no answer changes.
  */
 export function useSpecAccess(spec: Spec): Spec {
-  const can = useAccessCheck(useLumi(), useQueryClient())
+  const scope = useMemo(() => collectSpecAccessParams(spec), [spec])
+  const can = useAccessCheck(useLumi(), useQueryClient(), scope)
   return useMemo(() => resolveSpecAccess(spec, can), [spec, can])
 }
 

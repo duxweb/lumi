@@ -1,11 +1,15 @@
 import type { QueryClient } from '@tanstack/react-query'
 import type { CanCheck, CanTarget } from '../core/can-directive.js'
 import type { CanParams, CanResponse, LumiContext } from '../core/index.js'
-import { useQueryClient } from '@tanstack/react-query'
-import { useCallback, useSyncExternalStore } from 'react'
+import { hashKey, useQueryClient } from '@tanstack/react-query'
+import { useCallback, useMemo, useSyncExternalStore } from 'react'
 import { canParams } from '../core/can-directive.js'
 import { normalizeResource } from '../core/path.js'
 import { useLumi } from './lumi-context.js'
+
+function canQueryKey(params: CanParams): readonly unknown[] {
+  return ['lumi', 'access', { ...params, resource: normalizeResource(params.resource) }]
+}
 
 /** One cache entry per check, shared by `useCan`, `CanAccess` and `$can`. */
 export function canQuery(lumi: Pick<LumiContext, 'accessProvider'>, params: CanParams): { queryKey: readonly unknown[], queryFn: () => Promise<CanResponse> } {
@@ -21,19 +25,60 @@ function accessSnapshot(client: QueryClient): string {
   return client.getQueryCache().findAll({ queryKey: ['lumi', 'access'] }).map(query => `${query.queryHash}=${(query.state.data as CanResponse | undefined)?.can ?? ''}`).join('|')
 }
 
+interface ScopedAccessQuery {
+  queryKey: readonly unknown[]
+  queryHash: string
+}
+
 /**
  * Answers permission checks at once from the access cache. An unknown check
  * is false and asks the access provider; the caller renders again when the
- * answer arrives. The Lumi provider binds `$can` to it, before its own
- * query-client provider exists, hence the explicit arguments.
+ * answer arrives. When `scope` is supplied, only changes to those specific
+ * permission queries trigger a re-render.
  */
-export function useAccessCheck(lumi: Pick<LumiContext, 'accessProvider'>, client: QueryClient): CanCheck {
-  const subscribe = useCallback((listener: () => void) => client.getQueryCache().subscribe((event) => {
-    const key = event.query.queryKey
-    if (key[0] === 'lumi' && key[1] === 'access')
-      listener()
-  }), [client])
-  const snapshot = useSyncExternalStore(subscribe, () => accessSnapshot(client), () => '')
+export function useAccessCheck(lumi: Pick<LumiContext, 'accessProvider'>, client: QueryClient, scope?: readonly CanParams[]): CanCheck {
+  const scoped = useMemo<{ queries: ScopedAccessQuery[], hashes: ReadonlySet<string> } | undefined>(() => {
+    if (!scope)
+      return undefined
+    const seen = new Set<string>()
+    const queries: ScopedAccessQuery[] = []
+    for (const params of scope) {
+      const queryKey = canQueryKey(params)
+      const queryHash = hashKey(queryKey)
+      if (!seen.has(queryHash)) {
+        seen.add(queryHash)
+        queries.push({ queryKey, queryHash })
+      }
+    }
+    return { queries, hashes: seen }
+  }, [scope])
+
+  const subscribe = useCallback((listener: () => void) => {
+    if (scoped && scoped.queries.length === 0)
+      return () => {}
+    return client.getQueryCache().subscribe((event) => {
+      if (scoped) {
+        if (scoped.hashes.has(event.query.queryHash))
+          listener()
+        return
+      }
+      const key = event.query.queryKey
+      if (key[0] === 'lumi' && key[1] === 'access')
+        listener()
+    })
+  }, [client, scoped])
+
+  const getSnapshot = useCallback((): string => {
+    if (!scoped)
+      return accessSnapshot(client)
+    if (scoped.queries.length === 0)
+      return ''
+    return scoped.queries
+      .map(query => `${query.queryHash}=${client.getQueryState<CanResponse>(query.queryKey)?.data?.can ?? ''}`)
+      .join('|')
+  }, [client, scoped])
+
+  const snapshot = useSyncExternalStore(subscribe, getSnapshot, () => '')
   return useCallback((params) => {
     if (!lumi.accessProvider)
       return true

@@ -3,10 +3,13 @@ import type { Spec } from '@json-render/core'
 import { createLumi } from '@duxweb/lumi'
 import { createStateStore } from '@json-render/core'
 import { defineRegistry, Renderer } from '@json-render/react'
+import { QueryClient } from '@tanstack/react-query'
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { LumiCanAccess, lumiCatalog, LumiProvider, lumiRegistry } from '../../src/react/index'
+import * as canDirective from '../../src/core/can-directive'
+import { canQuery } from '../../src/react/access'
+import { LumiCanAccess, lumiCatalog, LumiProvider, lumiRegistry, useSpecAccess } from '../../src/react/index'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
@@ -60,5 +63,71 @@ describe('canAccess', () => {
     )
     expect(host.textContent).toBe('Locked')
     expect(store.get('/access/delete')).toEqual({ can: false, loading: false, reason: 'Managers only' })
+  })
+
+  it('scopes useSpecAccess so unrelated access queries do not rebuild the resolved spec', async () => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    const spec = {
+      root: 'page',
+      elements: {
+        page: { type: 'Box', props: {}, children: ['edit'] },
+        edit: { type: 'Box', props: {}, visible: { $can: 'orders.edit' } },
+      },
+    } as unknown as Spec
+
+    const resolveSpy = vi.spyOn(canDirective, 'resolveSpecAccess')
+    let renders = 0
+    let latestSpec: Spec | undefined
+    function Probe(): null {
+      renders += 1
+      latestSpec = useSpecAccess(spec)
+      return null
+    }
+
+    const host = document.createElement('div')
+    document.body.append(host)
+    const root = createRoot(host)
+    try {
+      await act(async () => {
+        root.render(
+          <LumiProvider context={context} queryClient={queryClient} registry={{}}>
+            <Probe />
+          </LumiProvider>,
+        )
+      })
+      await act(async () => {
+        await vi.waitFor(() => expect(latestSpec?.elements.edit?.visible).toBe(true))
+        await new Promise(resolve => setTimeout(resolve, 0))
+      })
+
+      const rendersAfterOwn = renders
+      const resolvesAfterOwn = resolveSpy.mock.calls.length
+      const resolvedRef = latestSpec
+
+      // Settle an unrelated access query in the same QueryClient.
+      await act(async () => {
+        await queryClient.fetchQuery(canQuery(context, { resource: 'users', action: 'delete' }))
+        queryClient.setQueryData(canQuery(context, { resource: 'reports', action: 'export' }).queryKey, { can: true })
+        await new Promise(resolve => setTimeout(resolve, 0))
+      })
+
+      expect(renders).toBe(rendersAfterOwn)
+      expect(resolveSpy).toHaveBeenCalledTimes(resolvesAfterOwn)
+      expect(latestSpec).toBe(resolvedRef)
+
+      // Updating the referenced permission still rebuilds the resolved spec.
+      await act(async () => {
+        queryClient.setQueryData(canQuery(context, { resource: 'orders', action: 'edit' }).queryKey, { can: false })
+        await new Promise(resolve => setTimeout(resolve, 0))
+      })
+
+      expect(renders).toBe(rendersAfterOwn + 1)
+      expect(resolveSpy).toHaveBeenCalledTimes(resolvesAfterOwn + 1)
+      expect(latestSpec?.elements.edit?.visible).toBe(false)
+    }
+    finally {
+      await act(async () => root.unmount())
+      resolveSpy.mockRestore()
+    }
   })
 })

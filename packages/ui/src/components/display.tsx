@@ -5,7 +5,7 @@ import type { LumiDataTableFeatures } from '../internal/data-table/features.js'
 import type { FixedPin, FixedSide } from '../internal/fixed-columns.js'
 import type { InlineEditType } from './inline-edit.js'
 import { functionalUpdate, useTable } from '@tanstack/react-table'
-import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { createContext, memo, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { AlertCircleIcon, ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon, CheckCircleIcon, InfoIcon, LumiIcon, MoreHorizontalIcon, MoreVerticalIcon, XIcon } from '../icons.js'
 import { lumiDataTableFeatures } from '../internal/data-table/features.js'
 import { fixedCellProps, fixedSide, orderFixedColumns, pinCells, useFixedColumns } from '../internal/fixed-columns.js'
@@ -562,6 +562,126 @@ function EditableCell({ row, column, onEdit, children }: { row: Record<string, u
   )
 }
 
+interface LumiTableRowProps {
+  row: TableRowData
+  rowId: string
+  rowKey: string | number
+  rowIndex: number
+  depth: number
+  selected: boolean
+  selectable: boolean
+  highlighted: boolean
+  agentHighlighted: boolean
+  treeColumn: boolean
+  canExpand: boolean
+  expanded: boolean
+  tableRow?: Row<LumiDataTableFeatures, TableRowData>
+  roots?: readonly Row<LumiDataTableFeatures, TableRowData>[]
+  shown: readonly TableColumn[]
+  pins: readonly (FixedPin | undefined)[]
+  firstColumn: number
+  onRowClick?: TableProps['onRowClick']
+  onToggleSelect: (id: string, checked: boolean) => void
+  onToggleExpand: (id: string) => void
+  renderCell: (row: TableRowData, column: TableColumn, key: string | number, index: number) => ReactNode
+  t: ReturnType<typeof useUiText>['t']
+}
+
+const LumiTableRow = memo(function LumiTableRow({
+  row,
+  rowId,
+  rowKey,
+  rowIndex,
+  depth,
+  selected,
+  selectable,
+  highlighted,
+  agentHighlighted,
+  treeColumn,
+  canExpand,
+  expanded,
+  tableRow,
+  roots,
+  shown,
+  pins,
+  firstColumn,
+  onRowClick,
+  onToggleSelect,
+  onToggleExpand,
+  renderCell,
+  t,
+}: LumiTableRowProps): ReactElement {
+  const activate = (): void => onRowClick?.(row)
+  return (
+    <TableRow
+      data-state={selectable && selected ? 'selected' : undefined}
+      data-highlighted={highlighted || undefined}
+      data-agent-highlight={agentHighlighted || undefined}
+      aria-label={onRowClick ? t('lumi.table.openRow', 'Open row {id}', { id: rowKey }) : undefined}
+      data-clickable={onRowClick ? true : undefined}
+      data-depth={treeColumn ? depth : undefined}
+      tabIndex={onRowClick ? 0 : undefined}
+      onClick={onRowClick ? activate : undefined}
+      onKeyDown={(event) => {
+        if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) {
+          event.preventDefault()
+          activate()
+        }
+      }}
+    >
+      {selectable && (
+        <TableCell {...fixedCellProps(pins[0])} onClick={event => event.stopPropagation()}>
+          <Checkbox
+            aria-label={t('lumi.table.selectRow', 'Select row {id}', { id: rowKey })}
+            checked={selected}
+            onCheckedChange={checked => onToggleSelect(rowId, checked === true)}
+          />
+        </TableCell>
+      )}
+      {shown.map((column, cellIndex) => {
+        const pin = fixedCellProps(pins[firstColumn + cellIndex], { textAlign: columnAlign(column) })
+        const content = column.truncate && column.kind !== 'entity'
+          ? <span className="block truncate" data-slot="table-truncate" title={stringValue(row, column.labelField) ?? stringValue(row, column.field)}>{renderCell(row, column, rowKey, rowIndex)}</span>
+          : renderCell(row, column, rowKey, rowIndex)
+        const branch = treeColumn && cellIndex === 0
+        const open = branch && canExpand && expanded
+        return (
+          <TableCell key={`${rowId}_${column.field}`} {...pin} data-field={column.field} data-kind={column.kind} data-truncate={column.truncate || undefined} data-wrap={(column.wrap && !column.truncate) || undefined} data-tree={branch || undefined}>
+            {branch && tableRow && roots
+              ? (
+                  <>
+                    <span className="lumi-table-tree__guides" aria-hidden>
+                      {rowGuides(tableRow, roots).map((guide, level) => <span key={level} className="lumi-table-tree__guide" data-guide={guide} />)}
+                      {open && <span className="lumi-table-tree__guide" data-guide="stem" />}
+                    </span>
+                    <span className="lumi-table-tree" style={{ '--lumi-table-tree-level': depth } as CSSProperties}>
+                      {canExpand
+                        ? (
+                            <button
+                              type="button"
+                              className="lumi-table-tree__toggle"
+                              aria-expanded={open}
+                              aria-label={open ? t('lumi.table.collapseRow', 'Collapse row {id}', { id: rowKey }) : t('lumi.table.expandRow', 'Expand row {id}', { id: rowKey })}
+                              data-open={open || undefined}
+                              onClick={(event) => {
+                                event.stopPropagation()
+                                onToggleExpand(rowId)
+                              }}
+                            />
+                          )
+                        : <span className="lumi-table-tree__leaf" />}
+                      <span className="lumi-table-tree__content">{content}</span>
+                    </span>
+                  </>
+                )
+              : content}
+          </TableCell>
+        )
+      })}
+    </TableRow>
+  )
+})
+
 export function LumiTable(props: TableProps & TableSlots & HostProps): ReactElement {
   const { t, locale } = useUiText()
   const { rows: inputRows, columns, visibleColumns, columnOrder, sorters: controlledSorters, rowKey = 'id', highlightField, tree, childrenField = 'children', defaultExpandDepth = 0, expandedKeys: controlledExpanded, onExpandedChange, loading, empty = t('lumi.common.noData', 'No data'), showHeader, selectable, selectedKeys = EMPTY_KEYS, total, summary, totals, bulkActions, onSelectionChange, onBulkAction, onSort, onRowClick, onRowAction, renderRowActions, renderCell: customRenderCell, onCellEdit, className, ...rest } = props
@@ -694,15 +814,27 @@ export function LumiTable(props: TableProps & TableSlots & HostProps): ReactElem
     },
   }), [orderedColumns, columnVisibility, controlledSorters, keysById, onSelectionChange, onSort, rowSelection, rows, selectable, sorting, tableColumns, tree, childrenField, expanded, rowKey])
   const table = useTable(tableOptions)
+  const tableRef = useRef(table)
+  tableRef.current = table
+  const toggleRowRef = useRef(toggleRow)
+  toggleRowRef.current = toggleRow
+  const handleToggleSelect = useCallback((id: string, checked: boolean) => {
+    const model = tableRef.current.getRowModel()
+    ;(model.rowsById[id] ?? model.rows.find(row => row.id === id))?.toggleSelected(checked)
+  }, [])
+  const handleToggleExpand = useCallback((id: string) => {
+    toggleRowRef.current(id)
+  }, [])
   const roots = table.getCoreRowModel().rows
   // The controls take the first column only when some row has sub-rows.
   const treeColumn = Boolean(tree) && roots.some(row => row.subRows.length > 0)
-  const shown = table.getVisibleLeafColumns().map(column => columnById.get(column.id)!).filter(Boolean)
+  const visibleLeafColumns = table.getVisibleLeafColumns()
+  const shown = useMemo(() => visibleLeafColumns.map(column => columnById.get(column.id)!).filter(Boolean), [visibleLeafColumns, columnById])
   const columnCount = shown.length + (selectable ? 1 : 0)
   // The selection box stays with the left-pinned group it would otherwise
   // scroll beneath. Cells are counted with the selection column first.
-  const sides: (FixedSide | undefined)[] = [...(selectable ? [shown.some(column => columnFixed(column) === 'left') ? 'start' as const : undefined] : []), ...shown.map(column => fixedSide(columnFixed(column)))]
-  const pins = pinCells(sides)
+  const sides = useMemo<(FixedSide | undefined)[]>(() => [...(selectable ? [shown.some(column => columnFixed(column) === 'left') ? 'start' as const : undefined] : []), ...shown.map(column => fixedSide(columnFixed(column)))], [selectable, shown])
+  const pins = useMemo(() => pinCells(sides), [sides])
   const pinned = pins.some(Boolean)
   useFixedColumns(frame, `${sides.join()}|${rows.length}|${loading ? 1 : 0}|${showHeader === false ? 1 : 0}`, pinned, { scrollBox: tableScrollBox })
   const pinAt = (index: number, style?: CSSProperties): ReturnType<typeof fixedCellProps> => fixedCellProps(pins[index], style)
@@ -725,7 +857,7 @@ export function LumiTable(props: TableProps & TableSlots & HostProps): ReactElem
   }
   const allSelected = table.getIsAllPageRowsSelected()
   const someSelected = table.getIsSomePageRowsSelected() && !allSelected
-  const renderValue = (row: Record<string, unknown>, column: TableColumn, key: string | number, index: number): ReactNode => {
+  const renderValue = useCallback((row: Record<string, unknown>, column: TableColumn, key: string | number, index: number): ReactNode => {
     // An empty value reads the same in every kind of column.
     if (column.kind !== 'actions' && column.kind !== 'switch' && blank(row[column.field]) && blank(column.labelField ? row[column.labelField] : undefined))
       return EMPTY_CELL
@@ -760,8 +892,8 @@ export function LumiTable(props: TableProps & TableSlots & HostProps): ReactElem
       return <RowActions actions={column.actions ?? []} row={row} rowId={key} onAction={onRowAction} />
     const shown = stringValue(row, column.labelField) ?? cellValue(row, column.field, column.valueMap)
     return shown === null || shown === undefined || shown === '' ? EMPTY_CELL : shown
-  }
-  const renderCell = (row: Record<string, unknown>, column: TableColumn, key: string | number, index: number): ReactNode => {
+  }, [locale, renderRowActions, onRowAction])
+  const renderCell = useCallback((row: Record<string, unknown>, column: TableColumn, key: string | number, index: number): ReactNode => {
     if (customRenderCell) {
       const custom = customRenderCell(row, column, index)
       if (custom !== undefined)
@@ -772,7 +904,7 @@ export function LumiTable(props: TableProps & TableSlots & HostProps): ReactElem
     if (column.editable && onCellEdit && column.kind !== 'actions' && !rowLocked(row, column))
       return <EditableCell row={row} column={column} onEdit={onCellEdit}>{renderValue(row, column, key, index)}</EditableCell>
     return renderValue(row, column, key, index)
-  }
+  }, [customRenderCell, onCellEdit, renderValue])
   const selectionBar = selectable && (bulkActions?.length || extras.length) && selectedKeys.length > 0
     ? (
         <LumiSelectionBar
@@ -860,68 +992,32 @@ export function LumiTable(props: TableProps & TableSlots & HostProps): ReactElem
               : table.getRowModel().rows.map((tableRow) => {
                   const row = tableRow.original
                   const key = keysById.get(tableRow.id) ?? rowId(row, tableRow.index)
-                  const activate = (): void => onRowClick?.(row)
                   return (
-                    <TableRow
+                    <LumiTableRow
                       key={tableRow.id}
-                      data-state={selectable && tableRow.getIsSelected() ? 'selected' : undefined}
-                      data-highlighted={highlightField && (row as Record<string, unknown>)[highlightField] ? true : undefined}
-                      data-agent-highlight={flagged.has(String(key)) || undefined}
-                      aria-label={onRowClick ? t('lumi.table.openRow', 'Open row {id}', { id: key }) : undefined}
-                      data-clickable={onRowClick ? true : undefined}
-                      data-depth={treeColumn ? tableRow.depth : undefined}
-                      tabIndex={onRowClick ? 0 : undefined}
-                      onClick={onRowClick ? activate : undefined}
-                      onKeyDown={(event) => {
-                        if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) {
-                          event.preventDefault()
-                          activate()
-                        }
-                      }}
-                    >
-                      {selectable && <TableCell {...pinAt(0)} onClick={event => event.stopPropagation()}><Checkbox aria-label={t('lumi.table.selectRow', 'Select row {id}', { id: key })} checked={tableRow.getIsSelected()} onCheckedChange={checked => tableRow.toggleSelected(checked === true)} /></TableCell>}
-                      {tableRow.getVisibleCells().map((cell, cellIndex) => {
-                        const column = columnById.get(cell.column.id)!
-                        const pin = pinAt(firstColumn + cellIndex, { textAlign: columnAlign(column) })
-                        const content = column.truncate && column.kind !== 'entity'
-                          ? <span className="block truncate" data-slot="table-truncate" title={stringValue(row, column.labelField) ?? stringValue(row, column.field)}>{renderCell(row, column, key, tableRow.index)}</span>
-                          : renderCell(row, column, key, tableRow.index)
-                        const branch = treeColumn && cellIndex === 0
-                        const open = branch && tableRow.getCanExpand() && tableRow.getIsExpanded()
-                        return (
-                          <TableCell key={cell.id} {...pin} data-field={column.field} data-kind={column.kind} data-truncate={column.truncate || undefined} data-wrap={(column.wrap && !column.truncate) || undefined} data-tree={branch || undefined}>
-                            {branch
-                              ? (
-                                  <>
-                                    <span className="lumi-table-tree__guides" aria-hidden>
-                                      {rowGuides(tableRow, roots).map((guide, level) => <span key={level} className="lumi-table-tree__guide" data-guide={guide} />)}
-                                      {open && <span className="lumi-table-tree__guide" data-guide="stem" />}
-                                    </span>
-                                    <span className="lumi-table-tree" style={{ '--lumi-table-tree-level': tableRow.depth } as CSSProperties}>
-                                      {tableRow.getCanExpand()
-                                        ? (
-                                            <button
-                                              type="button"
-                                              className="lumi-table-tree__toggle"
-                                              aria-expanded={open}
-                                              aria-label={open ? t('lumi.table.collapseRow', 'Collapse row {id}', { id: key }) : t('lumi.table.expandRow', 'Expand row {id}', { id: key })}
-                                              data-open={open || undefined}
-                                              onClick={(event) => {
-                                                event.stopPropagation()
-                                                toggleRow(tableRow.id)
-                                              }}
-                                            />
-                                          )
-                                        : <span className="lumi-table-tree__leaf" />}
-                                      <span className="lumi-table-tree__content">{content}</span>
-                                    </span>
-                                  </>
-                                )
-                              : content}
-                          </TableCell>
-                        )
-                      })}
-                    </TableRow>
+                      row={row}
+                      rowId={tableRow.id}
+                      rowKey={key}
+                      rowIndex={tableRow.index}
+                      depth={tableRow.depth}
+                      selected={tableRow.getIsSelected()}
+                      selectable={Boolean(selectable)}
+                      highlighted={Boolean(highlightField && (row as Record<string, unknown>)[highlightField])}
+                      agentHighlighted={flagged.has(String(key))}
+                      treeColumn={treeColumn}
+                      canExpand={treeColumn && tableRow.getCanExpand()}
+                      expanded={treeColumn && tableRow.getIsExpanded()}
+                      tableRow={treeColumn ? tableRow : undefined}
+                      roots={treeColumn ? roots : undefined}
+                      shown={shown}
+                      pins={pins}
+                      firstColumn={firstColumn}
+                      onRowClick={onRowClick}
+                      onToggleSelect={handleToggleSelect}
+                      onToggleExpand={handleToggleExpand}
+                      renderCell={renderCell}
+                      t={t}
+                    />
                   )
                 })}
         </TableBody>

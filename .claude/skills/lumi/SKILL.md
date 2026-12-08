@@ -1,6 +1,6 @@
 ---
-name: lumi
-description: Build or review Lumi JSON pages, data services, UI and Admin features. Use for this repository's package boundaries, Catalog and Registry integration, or JSON-driven data and interactions using native json-render.
+name: lumi-repo
+description: Contribute to the Lumi monorepo itself (packages/lumi, packages/ui, packages/admin, packages/check, packages/create). Use only when developing inside the duxweb/lumi repository.
 ---
 
 # Lumi workflow

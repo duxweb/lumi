@@ -7,7 +7,13 @@ Skill 是一份给 AI 看的说明。装好后，AI 在新建或修改 `src/page
 
 ## 安装
 
-`create-lumi` 新建的项目已经带好，写在两个位置，Claude Code 和其他读 `.agents` 的工具都能找到：
+任意项目可通过 `skills` CLI 一键安装：
+
+```sh
+npx skills add duxweb/lumi --skill lumi
+```
+
+`create-lumi` 新建的项目也会自带一份，写在两个位置，Claude Code 和其他读 `.agents` 的工具都能找到：
 
 ```text
 .claude/skills/lumi/SKILL.md

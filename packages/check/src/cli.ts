@@ -58,7 +58,7 @@ async function catalogCommand(args: string[]): Promise<void> {
   const result = getCatalog(catalog, { kind, name })
   process.stdout.write(`${JSON.stringify(result, null, 2)}\n`)
   // A name that matches nothing is an answer, but not a successful lookup.
-  process.exitCode = name && !result.components.length && !result.actions.length ? 1 : 0
+  process.exitCode = name && !result.components.length && !result.actions.length && !result.builtInActions.length ? 1 : 0
 }
 
 /** `lumi-check describe <Component>`: what one component accepts. */

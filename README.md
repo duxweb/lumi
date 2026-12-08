@@ -159,6 +159,14 @@ Pass `--catalog ./catalog.mjs` for custom components and actions. The scaffold s
 | [Examples](./examples/) | Prebuilt base (`base-admin`), compiled host (`foundation-admin`), and React demos |
 | [Architecture & Review](./docs/core-review.zh-CN.md) | Performance benchmarks, bundle optimization, and security review |
 
+### AI Agent Skill
+
+Install the Lumi skill into Claude Code, Cursor, Codex, Antigravity, or any Agent Skills client:
+
+```sh
+npx skills add duxweb/lumi --skill lumi
+```
+
 ### Local Monorepo Development
 
 Requires Node.js 22.12+ and pnpm 9.15.4:

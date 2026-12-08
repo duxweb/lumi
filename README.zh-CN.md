@@ -159,6 +159,14 @@ pnpm dlx @duxweb/lumi-check page.json
 | [示例项目](./examples/) | 预构建基座（`base-admin`）、编译宿主（`foundation-admin`）与 React 示例 |
 | [性能与架构复核](./docs/core-review.zh-CN.md) | 本机基准、产物体积优化与安全复核记录 |
 
+### AI Agent Skill
+
+一键安装 Lumi Skill（支持 Claude Code、Cursor、Codex、Antigravity 等）：
+
+```sh
+npx skills add duxweb/lumi --skill lumi
+```
+
 ### 本地 Monorepo 开发
 
 需要 Node.js 22.12+ 与 pnpm 9.15.4：

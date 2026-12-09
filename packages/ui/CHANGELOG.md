@@ -1,5 +1,13 @@
 # @duxweb/lumi-ui
 
+## 0.1.3
+
+### Patch Changes
+
+- Harden portaled overlay scroll isolation (`usePortalScrollIsolation` zero-re-render ref cleanup, `SelectPrimitive.Viewport` `overscroll-contain`, `LumiCascader`/`LumiIconPicker`/`LumiDatePicker`/`LumiTimePicker`/`LumiColorPicker` viewport height clamping, Dialog/Drawer body `overscroll-behavior: contain`, and empty `.lumi-select-scroll` collapse).
+- Prevent scrollbar `mousedown` blur in `LumiAutoComplete`, `LumiMention`, and `LumiPromptInput` slash commands.
+- Unify table-head typography at `14px` and fix `LumiRadioGroup` `null` hidden-input/value handling.
+
 ## 0.1.2
 
 ### Patch Changes

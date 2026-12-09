@@ -1,5 +1,12 @@
 # @duxweb/lumi-admin
 
+## 0.1.3
+
+### Patch Changes
+
+- Add `ListPage` `summary` slot with `.lumi-list-page__summary` wrapper and spacing rules.
+- Filter empty-string entries in multi-select `LumiRecordPicker` and add `overscroll-behavior: contain` to import dialog scroll containers.
+
 ## 0.1.2
 
 ### Patch Changes

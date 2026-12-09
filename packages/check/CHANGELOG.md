@@ -1,5 +1,11 @@
 # @duxweb/lumi-check
 
+## 0.1.3
+
+### Patch Changes
+
+- Sync Catalog schema with `ListPage` `summary` slot and workspace version `0.1.3`.
+
 ## 0.1.2
 
 ### Patch Changes

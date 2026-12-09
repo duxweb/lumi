@@ -3,6 +3,10 @@
     "url": "http://127.0.0.1:3002",
     "live": "/live"
   },
+  "ai": {
+    "url": "/ai/chat/completions",
+    "imageUrl": "/ai/images/generations"
+  },
   "auth": {
     "tokenKey": "lumi_admin_token",
     "endpoints": {

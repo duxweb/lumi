@@ -3,7 +3,7 @@ title: "@duxweb/lumi-admin API"
 description: "@duxweb/lumi-admin 的全部公开方法、类型、参数和返回值。"
 ---
 
-Native json-render Admin configuration and React application shell. 入口：`@duxweb/lumi-admin`、`@duxweb/lumi-admin/catalog`。共 358 个公开符号，由 TypeScript 入口自动生成。
+Native json-render Admin configuration and React application shell. 入口：`@duxweb/lumi-admin`、`@duxweb/lumi-admin/catalog`。共 365 个公开符号，由 TypeScript 入口自动生成。
 
 ## 函数
 
@@ -408,6 +408,7 @@ composeAdminExtensions(list: readonly AdminExtension[]): MountAdminExtensions
 | --- | --- | --- | --- |
 | `accessProviders` | `Record<string, AccessProvider> \| undefined` | 否 | Access providers by `access` name, replacing the permission-string rule. |
 | `agent` | `AgentConfig \| undefined` | 否 | Agent chat requests: the default endpoint, the data source and extra headers. |
+| `ai` | `AiConfig \| undefined` | 否 | OpenAI-compatible AI completion & image generation defaults shared by editors. |
 | `assistant` | `ReactNode` | 否 | A panel beside the page, such as an AI assistant. The shell renders its frame and a header toggle; the content is entirely the host's. |
 | `assistantCommands` | `{ value: string; label: string; description?: string \| undefined; icon?: string \| undefined; prompt?: string \| undefined; }[] \| undefined` | 否 | / commands added to the manifest's `app.assistant`. |
 | `assistantDefaultOpen` | `boolean \| undefined` | 否 | Whether the assistant panel starts open for a reader who has not toggled it yet; defaults to open. The reader's own choice is remembered. |
@@ -1314,7 +1315,7 @@ LumiArticle({ title, summary, author, publishedAt, readingTime, tags, cover, con
 | `className` | `string \| undefined` | 否 |  |
 | `content` | `string` | 是 |  |
 | `cover` | `{ src: string; alt?: string; caption?: string; } \| undefined` | 否 |  |
-| `format` | `"markdown" \| "html" \| undefined` | 否 |  |
+| `format` | `"html" \| "markdown" \| undefined` | 否 |  |
 | `publishedAt` | `string \| undefined` | 否 |  |
 | `readingTime` | `string \| undefined` | 否 |  |
 | `summary` | `string \| undefined` | 否 |  |
@@ -1491,6 +1492,42 @@ LumiCardList<T>(props: LumiCardListProps<T>): ReactElement
 | `minItemWidth` | `number \| undefined` | 否 | Narrowest grid column in px (default 280); the grid fits as many columns as the width allows. |
 | `renderItem` | `(item: T) => ReactNode` | 是 |  |
 | `state` | `LumiIdlePageState \| LumiLoadingPageState \| LumiRecoverablePageState \| undefined` | 否 |  |
+
+返回 `ReactElement<unknown, string | JSXElementConstructor<any>>`。
+
+### LumiChoiceMatrix
+
+Two-dimensional grouped checkbox matrix for notification routing rules,
+permission matrices, and capability toggles.
+
+```typescript
+LumiChoiceMatrix(props: LumiChoiceMatrixProps): ReactElement
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `props` | `LumiChoiceMatrixProps` | 是 |  |
+
+`props` 的字段：
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `ariaLabel` | `string \| undefined` | 否 |  |
+| `className` | `string \| undefined` | 否 |  |
+| `columns` | `ChoiceMatrixColumn[] \| undefined` | 否 |  |
+| `description` | `string \| undefined` | 否 |  |
+| `disabled` | `boolean \| undefined` | 否 |  |
+| `emptyText` | `string \| undefined` | 否 |  |
+| `invalid` | `boolean \| undefined` | 否 |  |
+| `loading` | `boolean \| undefined` | 否 |  |
+| `onChange` | `((value: Record<string, string[]> \| Record<string, Record<string, boolean>>) => void) \| undefined` | 否 |  |
+| `readonly` | `boolean \| undefined` | 否 |  |
+| `rowHeader` | `string \| undefined` | 否 |  |
+| `rows` | `ChoiceMatrixRow[] \| undefined` | 否 |  |
+| `selectAll` | `boolean \| undefined` | 否 |  |
+| `title` | `string \| undefined` | 否 |  |
+| `value` | `ChoiceMatrixValue \| undefined` | 否 |  |
+| `valueFormat` | `"map" \| "list" \| undefined` | 否 |  |
 
 返回 `ReactElement<unknown, string | JSXElementConstructor<any>>`。
 
@@ -3594,7 +3631,7 @@ mountAdmin(source: string | AdminBaseConfig, extensions?: MountAdminExtensions |
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `source` | `string \| { data: { url: string; name?: string \| undefined; live?: string \| undefined; auth?: boolean \| undefined; } \| { name: string; url: string; live?: string \| undefined; auth?: boolean \| undefined; }[]; ... 11 more ...; cacheKey?: string \| undefined; }` | 是 |  |
+| `source` | `string \| { data: { url: string; name?: string \| undefined; live?: string \| undefined; auth?: boolean \| undefined; } \| { name: string; url: string; live?: string \| undefined; auth?: boolean \| undefined; }[]; ... 12 more ...; ai?: { ...; } \| undefined; }` | 是 |  |
 | `extensions` | `MountAdminExtensions \| ((context: AdminExtensionContext) => MountAdminExtensions \| Promise<MountAdminExtensions>)` | 否 |  |
 | `options` | `MountAdminOptions` | 否 |  |
 
@@ -3613,7 +3650,7 @@ mountAdmin(source: string | AdminBaseConfig, extensions?: MountAdminExtensions |
 | `App` | `ComponentType` | 是 |  |
 | `catalog` | `Catalog<SchemaDefinition<SchemaType<string, unknown>, SchemaType<string, unknown>>, unknown>` | 是 |  |
 | `clear` | `() => void` | 是 |  |
-| `config` | `{ data: { url: string; name?: string \| undefined; live?: string \| undefined; auth?: boolean \| undefined; } \| { name: string; url: string; live?: string \| undefined; auth?: boolean \| undefined; }[]; ... 11 more ...; cacheKey?: string \| undefined; }` | 是 | The validated config, with URLs resolved. |
+| `config` | `{ data: { url: string; name?: string \| undefined; live?: string \| undefined; auth?: boolean \| undefined; } \| { name: string; url: string; live?: string \| undefined; auth?: boolean \| undefined; }[]; ... 12 more ...; ai?: { ...; } \| undefined; }` | 是 | The validated config, with URLs resolved. |
 | `context` | `LumiContext` | 是 | `createLumi` 创建的共享上下文。 |
 | `dispose` | `() => void` | 是 |  |
 | `getMenu` | `() => LumiAdminMenuItem[]` | 是 |  |
@@ -3699,15 +3736,16 @@ resolveAdminBaseConfig(source: string | unknown, overrides?: Partial<AdminBaseCo
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `source` | `unknown` | 是 |  |
-| `overrides` | `Partial<{ data: { url: string; name?: string \| undefined; live?: string \| undefined; auth?: boolean \| undefined; } \| { name: string; url: string; live?: string \| undefined; auth?: boolean \| undefined; }[]; ... 11 more ...; cacheKey?: string \| undefined; }> \| ((loaded: Record<string, any>) => unknown)` | 否 |  |
+| `overrides` | `Partial<{ data: { url: string; name?: string \| undefined; live?: string \| undefined; auth?: boolean \| undefined; } \| { name: string; url: string; live?: string \| undefined; auth?: boolean \| undefined; }[]; ... 12 more ...; ai?: { ...; } \| undefined; }> \| ((loaded: Record<string, any>) => unknown)` | 否 |  |
 
-返回 `Promise<{ data: { url: string; name?: string | undefined; live?: string | undefined; auth?: boolean | undefined; } | { name: string; url: string; live?: string | undefined; auth?: boolean | undefined; }[]; ... 11 more ...; cacheKey?: string | undefined; }>`。
+返回 `Promise<{ data: { url: string; name?: string | undefined; live?: string | undefined; auth?: boolean | undefined; } | { name: string; url: string; live?: string | undefined; auth?: boolean | undefined; }[]; ... 12 more ...; ai?: { ...; } | undefined; }>`。
 
 返回结构：
 
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `access` | `{ name?: string \| undefined; separator?: ":" \| "." \| undefined; format?: string \| undefined; } \| { name: string; separator?: ":" \| "." \| undefined; format?: string \| undefined; }[] \| undefined` | 否 | The permission rules; `resource:action` when left out. |
+| `ai` | `{ baseUrl?: string \| undefined; url?: string \| undefined; imageUrl?: string \| undefined; model?: string \| undefined; imageModel?: string \| undefined; apiKey?: string \| undefined; headers?: Record<...> \| undefined; systemPrompt?: string \| undefined; source?: string \| undefined; dataProviderName?: string \| undefined; ...` | 否 | Unified OpenAI-compatible AI endpoints shared by editors across the app. |
 | `auth` | `{ name?: string \| undefined; mode?: "bearer" \| "cookie" \| undefined; tokenKey?: string \| undefined; csrf?: { cookie: string; header: string; } \| undefined; data?: string \| undefined; endpoints?: { ...; } \| undefined; } \| { ...; }[] \| undefined` | 否 | The sign-ins; one with the default endpoints when left out. |
 | `basename` | `string \| undefined` | 否 | Where the site is served when not at the root, e.g. `/console`; every panel path is below it. |
 | `cacheKey` | `string \| undefined` | 否 | Storage namespace for the manifest cache and workspace; each panel keeps its own below it. |
@@ -3797,7 +3835,7 @@ selectAdminPanel(config: AdminBaseConfig, pathname: string, panel?: string): Adm
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `config` | `{ data: { url: string; name?: string \| undefined; live?: string \| undefined; auth?: boolean \| undefined; } \| { name: string; url: string; live?: string \| undefined; auth?: boolean \| undefined; }[]; ... 11 more ...; cacheKey?: string \| undefined; }` | 是 | 创建 Lumi 上下文时使用的 Provider 与运行环境配置。 |
+| `config` | `{ data: { url: string; name?: string \| undefined; live?: string \| undefined; auth?: boolean \| undefined; } \| { name: string; url: string; live?: string \| undefined; auth?: boolean \| undefined; }[]; ... 12 more ...; ai?: { ...; } \| undefined; }` | 是 | 创建 Lumi 上下文时使用的 Provider 与运行环境配置。 |
 | `pathname` | `string` | 是 |  |
 | `panel` | `string \| undefined` | 否 |  |
 
@@ -3806,6 +3844,7 @@ selectAdminPanel(config: AdminBaseConfig, pathname: string, panel?: string): Adm
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `access` | `{ name?: string \| undefined; separator?: ":" \| "." \| undefined; format?: string \| undefined; } \| { name: string; separator?: ":" \| "." \| undefined; format?: string \| undefined; }[] \| undefined` | 否 | The permission rules; `resource:action` when left out. |
+| `ai` | `{ baseUrl?: string \| undefined; url?: string \| undefined; imageUrl?: string \| undefined; model?: string \| undefined; imageModel?: string \| undefined; apiKey?: string \| undefined; headers?: Record<...> \| undefined; systemPrompt?: string \| undefined; source?: string \| undefined; dataProviderName?: string \| undefined; ...` | 否 | Unified OpenAI-compatible AI endpoints shared by editors across the app. |
 | `auth` | `{ name?: string \| undefined; mode?: "bearer" \| "cookie" \| undefined; tokenKey?: string \| undefined; csrf?: { cookie: string; header: string; } \| undefined; data?: string \| undefined; endpoints?: { ...; } \| undefined; } \| { ...; }[] \| undefined` | 否 | The sign-ins; one with the default endpoints when left out. |
 | `basename` | `string \| undefined` | 否 | Where the site is served when not at the root, e.g. `/console`; every panel path is below it. |
 | `cacheKey` | `string \| undefined` | 否 | Storage namespace for the manifest cache and workspace; each panel keeps its own below it. |
@@ -4110,6 +4149,30 @@ useOpenNoticeLink(): (link: string | undefined) => void
 
 返回 `(link: string | undefined) => void`。
 
+### useRichTextAi
+
+Resolves unified AI props (`ai` + signed `aiFetcher`) for `LumiRichText` from
+`lumi.config.ai` merged with an optional per-editor override.
+Pass `false` to explicitly disable AI on a specific editor even when global
+`lumi.config.ai` is configured.
+
+```typescript
+useRichTextAi(override?: RichTextAiConfig | false): { ai?: RichTextAiConfig | false; aiFetcher?: RichTextAiFetcher; }
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `override` | `false \| RichTextAiConfig \| undefined` | 否 |  |
+
+返回 `{ ai?: RichTextAiConfig | false; aiFetcher?: RichTextAiFetcher; }`。
+
+返回结构：
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `ai` | `false \| RichTextAiConfig \| undefined` | 否 |  |
+| `aiFetcher` | `RichTextAiFetcher \| undefined` | 否 |  |
+
 ### useShell
 
 The shell's state and actions; throws outside `LumiAdminShellProvider`.
@@ -4399,7 +4462,7 @@ const adminAuthConfigSchema: z.ZodUnion<readonly [z.ZodObject<{ name: z.ZodOptio
 导入路径：`@duxweb/lumi-admin/catalog`
 
 ```typescript
-const adminBaseConfigSchema: z.ZodObject<{ el: z.ZodOptional<z.ZodString>; basename: z.ZodOptional<z.ZodString>; data: z.ZodUnion<readonly [z.ZodObject<{ name: z.ZodOptional<z.ZodString>; } & { url: z.ZodString; live: z.ZodOptional<z.ZodString>; auth: z.ZodOptional<...>; }, z.core.$strict>, z.ZodArray<...>]>; ... 9 more ...; cacheKey: z.ZodOpti...
+const adminBaseConfigSchema: z.ZodObject<{ el: z.ZodOptional<z.ZodString>; basename: z.ZodOptional<z.ZodString>; data: z.ZodUnion<readonly [z.ZodObject<{ name: z.ZodOptional<z.ZodString>; } & { url: z.ZodString; live: z.ZodOptional<z.ZodString>; auth: z.ZodOptional<...>; }, z.core.$strict>, z.ZodArray<...>]>; ... 10 more ...; ai: z.ZodOptional<...
 ```
 
 ### adminCatalog
@@ -4698,7 +4761,7 @@ interface AdminExtensionContext
 
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `config` | `{ data: { url: string; name?: string \| undefined; live?: string \| undefined; auth?: boolean \| undefined; } \| { name: string; url: string; live?: string \| undefined; auth?: boolean \| undefined; }[]; ... 11 more ...; cacheKey?: string \| undefined; }` | 是 | The resolved config; `data`, `auth`, `access` and `panels` keep the shape they were written in, one object or a list. |
+| `config` | `{ data: { url: string; name?: string \| undefined; live?: string \| undefined; auth?: boolean \| undefined; } \| { name: string; url: string; live?: string \| undefined; auth?: boolean \| undefined; }[]; ... 12 more ...; ai?: { ...; } \| undefined; }` | 是 | The resolved config; `data`, `auth`, `access` and `panels` keep the shape they were written in, one object or a list. |
 | `http` | `HttpClient` | 是 | The app's request client at the panel's backend, signed by the auth provider the Admin ends up with. `http.extend({ baseUrl })` reaches another backend; `auth: false` sends no app credentials there. |
 | `panel` | `AdminPanelSetup` | 是 | The panel being mounted, with the auth and access it uses. `panel.data` lists every backend by name whichever way `data` was written, e.g. to read one's address. |
 
@@ -4988,6 +5051,55 @@ interface AssistantContextRegistry
 | `remove` | `(key: string) => void` | 是 |  |
 | `set` | `(key: string, items: readonly AgentContextItem[]) => void` | 是 |  |
 | `subscribe` | `(listener: () => void) => () => void` | 是 |  |
+
+### ChoiceMatrixColumn
+
+```typescript
+interface ChoiceMatrixColumn
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `description` | `string \| undefined` | 否 |  |
+| `disabled` | `boolean \| undefined` | 否 |  |
+| `key` | `string` | 是 |  |
+| `label` | `string` | 是 |  |
+
+### ChoiceMatrixRow
+
+```typescript
+interface ChoiceMatrixRow
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `columns` | `string[] \| undefined` | 否 |  |
+| `description` | `string \| undefined` | 否 |  |
+| `disabled` | `boolean \| undefined` | 否 |  |
+| `group` | `string \| undefined` | 否 |  |
+| `groupLabel` | `string \| undefined` | 否 |  |
+| `key` | `string` | 是 |  |
+| `label` | `string` | 是 |  |
+
+### ChoiceMatrixSource
+
+```typescript
+interface ChoiceMatrixSource
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `columnsField` | `string \| undefined` | 否 |  |
+| `dataProviderName` | `string \| undefined` | 否 | 多数据源名称；省略时使用 default。 |
+| `descriptionField` | `string \| undefined` | 否 |  |
+| `filters` | `Filter[] \| undefined` | 否 | 筛选条件数组。 |
+| `groupField` | `string \| undefined` | 否 |  |
+| `groupLabelField` | `string \| undefined` | 否 |  |
+| `keyField` | `string \| undefined` | 否 |  |
+| `labelField` | `string \| undefined` | 否 |  |
+| `meta` | `Meta \| undefined` | 否 | 原样传给 DataProvider 的扩展数据。 |
+| `pageSize` | `number \| undefined` | 否 | 每页条数。 |
+| `resource` | `string` | 是 | 交给 DataProvider 解释的数据目标，如 `orders`。 |
 
 ### CreateAdminOptions
 
@@ -5316,7 +5428,7 @@ interface LumiArticleProps
 | `className` | `string \| undefined` | 否 |  |
 | `content` | `string` | 是 |  |
 | `cover` | `{ src: string; alt?: string; caption?: string; } \| undefined` | 否 |  |
-| `format` | `"markdown" \| "html" \| undefined` | 否 |  |
+| `format` | `"html" \| "markdown" \| undefined` | 否 |  |
 | `publishedAt` | `string \| undefined` | 否 |  |
 | `readingTime` | `string \| undefined` | 否 |  |
 | `summary` | `string \| undefined` | 否 |  |
@@ -5471,6 +5583,31 @@ interface LumiCardListProps
 | `minItemWidth` | `number \| undefined` | 否 | Narrowest grid column in px (default 280); the grid fits as many columns as the width allows. |
 | `renderItem` | `(item: T) => ReactNode` | 是 |  |
 | `state` | `LumiIdlePageState \| LumiLoadingPageState \| LumiRecoverablePageState \| undefined` | 否 |  |
+
+### LumiChoiceMatrixProps
+
+```typescript
+interface LumiChoiceMatrixProps
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `ariaLabel` | `string \| undefined` | 否 |  |
+| `className` | `string \| undefined` | 否 |  |
+| `columns` | `ChoiceMatrixColumn[] \| undefined` | 否 |  |
+| `description` | `string \| undefined` | 否 |  |
+| `disabled` | `boolean \| undefined` | 否 |  |
+| `emptyText` | `string \| undefined` | 否 |  |
+| `invalid` | `boolean \| undefined` | 否 |  |
+| `loading` | `boolean \| undefined` | 否 |  |
+| `onChange` | `((value: Record<string, string[]> \| Record<string, Record<string, boolean>>) => void) \| undefined` | 否 |  |
+| `readonly` | `boolean \| undefined` | 否 |  |
+| `rowHeader` | `string \| undefined` | 否 |  |
+| `rows` | `ChoiceMatrixRow[] \| undefined` | 否 |  |
+| `selectAll` | `boolean \| undefined` | 否 |  |
+| `title` | `string \| undefined` | 否 |  |
+| `value` | `ChoiceMatrixValue \| undefined` | 否 |  |
+| `valueFormat` | `"map" \| "list" \| undefined` | 否 |  |
 
 ### LumiCodeExampleProps
 
@@ -7441,7 +7578,7 @@ interface MountedAdmin
 | `App` | `ComponentType` | 是 |  |
 | `catalog` | `Catalog<SchemaDefinition<SchemaType<string, unknown>, SchemaType<string, unknown>>, unknown>` | 是 |  |
 | `clear` | `() => void` | 是 |  |
-| `config` | `{ data: { url: string; name?: string \| undefined; live?: string \| undefined; auth?: boolean \| undefined; } \| { name: string; url: string; live?: string \| undefined; auth?: boolean \| undefined; }[]; ... 11 more ...; cacheKey?: string \| undefined; }` | 是 | The validated config, with URLs resolved. |
+| `config` | `{ data: { url: string; name?: string \| undefined; live?: string \| undefined; auth?: boolean \| undefined; } \| { name: string; url: string; live?: string \| undefined; auth?: boolean \| undefined; }[]; ... 12 more ...; ai?: { ...; } \| undefined; }` | 是 | The validated config, with URLs resolved. |
 | `context` | `LumiContext` | 是 | `createLumi` 创建的共享上下文。 |
 | `dispose` | `() => void` | 是 |  |
 | `getMenu` | `() => LumiAdminMenuItem[]` | 是 |  |
@@ -7779,12 +7916,13 @@ type AdminAuthConfig = AdminAuthConfig
 导入路径：`@duxweb/lumi-admin/catalog`
 
 ```typescript
-type AdminBaseConfig = { data: { url: string; name?: string | undefined; live?: string | undefined; auth?: boolean | undefined; } | { name: string; url: string; live?: string | undefined; auth?: boolean | undefined; }[]; ... 11 more ...; cacheKey?: string | undefined; }
+type AdminBaseConfig = { data: { url: string; name?: string | undefined; live?: string | undefined; auth?: boolean | undefined; } | { name: string; url: string; live?: string | undefined; auth?: boolean | undefined; }[]; ... 12 more ...; ai?: { ...; } | undefined; }
 ```
 
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `access` | `{ name?: string \| undefined; separator?: ":" \| "." \| undefined; format?: string \| undefined; } \| { name: string; separator?: ":" \| "." \| undefined; format?: string \| undefined; }[] \| undefined` | 否 | The permission rules; `resource:action` when left out. |
+| `ai` | `{ baseUrl?: string \| undefined; url?: string \| undefined; imageUrl?: string \| undefined; model?: string \| undefined; imageModel?: string \| undefined; apiKey?: string \| undefined; headers?: Record<...> \| undefined; systemPrompt?: string \| undefined; source?: string \| undefined; dataProviderName?: string \| undefined; ...` | 否 | Unified OpenAI-compatible AI endpoints shared by editors across the app. |
 | `auth` | `{ name?: string \| undefined; mode?: "bearer" \| "cookie" \| undefined; tokenKey?: string \| undefined; csrf?: { cookie: string; header: string; } \| undefined; data?: string \| undefined; endpoints?: { ...; } \| undefined; } \| { ...; }[] \| undefined` | 否 | The sign-ins; one with the default endpoints when left out. |
 | `basename` | `string \| undefined` | 否 | Where the site is served when not at the root, e.g. `/console`; every panel path is below it. |
 | `cacheKey` | `string \| undefined` | 否 | Storage namespace for the manifest cache and workspace; each panel keeps its own below it. |
@@ -7846,6 +7984,7 @@ type AdminExtension = AdminExtension
 | `accessProviders` | `Record<string, AccessProvider> \| undefined` | 否 | Access providers by `access` name, replacing the permission-string rule. |
 | `actions` | `Record<string, AdminExtensionAction> \| undefined` | 否 | Definitions of the actions in `handlers`, so pages that use them are validated like built-in ones. A handler without one is still accepted in JSON, with its params unchecked. |
 | `agent` | `AgentConfig \| undefined` | 否 | Agent chat requests: the default endpoint, the data source and extra headers. |
+| `ai` | `AiConfig \| undefined` | 否 | OpenAI-compatible AI completion & image generation defaults shared by editors. |
 | `assistant` | `ReactNode` | 否 | A panel beside the page, such as an AI assistant. The shell renders its frame and a header toggle; the content is entirely the host's. |
 | `assistantCommands` | `{ value: string; label: string; description?: string \| undefined; icon?: string \| undefined; prompt?: string \| undefined; }[] \| undefined` | 否 | / commands added to the manifest's `app.assistant`. |
 | `assistantDefaultOpen` | `boolean \| undefined` | 否 | Whether the assistant panel starts open for a reader who has not toggled it yet; defaults to open. The reader's own choice is remembered. |
@@ -8102,6 +8241,12 @@ type AdminWorkspace = { value: string; label: string; description?: string | und
 | `logo` | `string \| undefined` | 否 |  |
 | `value` | `string` | 是 |  |
 
+### ChoiceMatrixValue
+
+```typescript
+type ChoiceMatrixValue = ChoiceMatrixValue
+```
+
 ### LumiAdminMenuItem
 
 ```typescript
@@ -8250,6 +8395,7 @@ type MountAdminExtensions = MountAdminExtensions
 | --- | --- | --- | --- |
 | `accessProviders` | `Record<string, AccessProvider> \| undefined` | 否 | Access providers by `access` name, replacing the permission-string rule. |
 | `agent` | `AgentConfig \| undefined` | 否 | Agent chat requests: the default endpoint, the data source and extra headers. |
+| `ai` | `AiConfig \| undefined` | 否 | OpenAI-compatible AI completion & image generation defaults shared by editors. |
 | `assistant` | `ReactNode` | 否 | A panel beside the page, such as an AI assistant. The shell renders its frame and a header toggle; the content is entirely the host's. |
 | `assistantCommands` | `{ value: string; label: string; description?: string \| undefined; icon?: string \| undefined; prompt?: string \| undefined; }[] \| undefined` | 否 | / commands added to the manifest's `app.assistant`. |
 | `assistantDefaultOpen` | `boolean \| undefined` | 否 | Whether the assistant panel starts open for a reader who has not toggled it yet; defaults to open. The reader's own choice is remembered. |

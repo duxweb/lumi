@@ -102,14 +102,15 @@
      between body text and muted so a resting list still reads as content. */
   --lumi-fg-secondary: color-mix(in oklab, var(--muted-foreground) 72%, var(--foreground));
 
-  /* Pointing at a row, an option or a ghost control. */
-  --lumi-hover-bg: var(--accent);
-  --lumi-hover-fg: var(--accent-foreground);
+  /* Pointing at a row, an option or a ghost control. Translucent so it reads
+     the same on cards, workspaces and frosted glass popovers. */
+  --lumi-hover-bg: color-mix(in oklab, var(--foreground) 6%, transparent);
+  --lumi-hover-fg: var(--foreground);
   /* The chosen item among peers: an option, a day, a time, a choice card, a
      list row, the open page in the menu. A neutral grey tint with full text,
      never the brand colour and never a solid fill. The tints are translucent,
      so they read the same on a card, a popover or the page. */
-  --lumi-selected-bg: var(--lumi-hover-bg);
+  --lumi-selected-bg: color-mix(in oklab, var(--foreground) 10%, transparent);
   --lumi-selected-border: color-mix(in oklab, var(--foreground) 45%, transparent);
   --lumi-selected-fg: var(--foreground);
   /* Days between the ends of a chosen range: the tint without the edge. */
@@ -174,11 +175,13 @@
   /* The dark warning seed is already the bright fill amber. */
   --lumi-warning: var(--warning);
   --lumi-surface-canvas: var(--background);
-  --lumi-surface-workspace: oklch(0.165 0 0);
-  --lumi-surface-subtle: oklch(0.24 0 0 / 60%);
+  --lumi-surface-workspace: color-mix(in oklab, var(--card) 45%, var(--background));
+  --lumi-surface-subtle: color-mix(in oklab, var(--muted) 42%, var(--card));
   /* Dark has headroom: one step toward the ground, still above 4.5:1 on a card. */
   --lumi-fg-placeholder: color-mix(in oklab, var(--muted-foreground) 88%, var(--background));
-  --lumi-selected-bg: var(--lumi-hover-bg);
+  --lumi-hover-bg: color-mix(in oklab, var(--foreground) 11%, transparent);
+  --lumi-hover-fg: var(--foreground);
+  --lumi-selected-bg: color-mix(in oklab, var(--foreground) 16%, transparent);
   --lumi-selected-border: color-mix(in oklab, var(--foreground) 45%, transparent);
   --lumi-selected-fg: var(--foreground);
   --lumi-selected-range-bg: color-mix(in oklab, var(--foreground) 6%, transparent);

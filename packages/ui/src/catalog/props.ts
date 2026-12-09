@@ -175,10 +175,65 @@ export interface RichTextUploadResult {
 
 export type RichTextMediaKind = 'image' | 'video' | 'file'
 
+export type RichTextAiImageAspectRatio = '1:1' | '16:9' | '4:3' | '3:4' | '9:16'
+export type RichTextAiImageResolution = '1k' | '2k' | '4k'
+
+export interface RichTextAiConfig {
+  baseUrl?: string | undefined
+  url?: string | undefined
+  imageUrl?: string | undefined
+  model?: string | undefined
+  imageModel?: string | undefined
+  apiKey?: string | undefined
+  headers?: Record<string, string> | undefined
+  systemPrompt?: string | undefined
+  source?: string | undefined
+  dataProviderName?: string | undefined
+}
+
+export interface RichTextAiCommand {
+  id: string
+  label: string
+  prompt?: string | undefined
+  scope?: 'selection' | 'insert' | 'both' | undefined
+}
+
+export interface RichTextAiCompleteRequest {
+  action: string
+  prompt?: string | undefined
+  selection: string
+  contextBefore: string
+  contextAfter: string
+  format: 'html' | 'markdown'
+}
+
+export type RichTextAiCompleteResult = string | AsyncIterable<string>
+
+export type RichTextAiCompleteHandler = (
+  request: RichTextAiCompleteRequest,
+  signal: AbortSignal,
+) => Promise<RichTextAiCompleteResult> | RichTextAiCompleteResult
+
+export interface RichTextAiImageRequest {
+  prompt: string
+  aspectRatio: RichTextAiImageAspectRatio
+  resolution: RichTextAiImageResolution
+}
+
+export type RichTextAiImageHandler = (
+  request: RichTextAiImageRequest,
+  signal: AbortSignal,
+) => Promise<RichTextUploadResult>
+
+export type RichTextAiFetcher = (input: string, init: RequestInit) => Promise<Response>
+
 export type RichTextProps = z.input<typeof uiComponentDefinitions.RichText.props> & {
   onChange?: ((value: string) => void) | undefined
   onUpload?: ((file: File, kind: RichTextMediaKind) => Promise<RichTextUploadResult>) | undefined
   onPickMedia?: ((kind: RichTextMediaKind) => Promise<RichTextUploadResult | null>) | undefined
+  onAiComplete?: RichTextAiCompleteHandler | undefined
+  onAiImage?: RichTextAiImageHandler | undefined
+  aiFetcher?: RichTextAiFetcher | undefined
 }
 
 export type NumberInputProps = z.input<typeof uiComponentDefinitions.NumberInput.props> & {

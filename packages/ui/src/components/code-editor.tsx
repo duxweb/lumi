@@ -3,7 +3,7 @@ import type { CodeEditorProps } from '../catalog/types-public.js'
 import type { CodeEditorHandle, CodeEditorSettings } from '../code/editor.js'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { resolveCodeLanguage } from '../code/languages.js'
-import { FIELD_BARE, FIELD_DISABLED_WITHIN, FIELD_FOCUS_WITHIN, FIELD_SURFACE } from '../internal/field-surface.js'
+import { FIELD_BARE, FIELD_DISABLED_WITHIN, FIELD_SURFACE } from '../internal/field-surface.js'
 import { cn } from '../internal/utils.js'
 import { useControllableValue } from './control.js'
 import { useUiText } from './text.js'
@@ -122,7 +122,7 @@ export function LumiCodeEditor(props: CodeEditorProps & HostProps): ReactElement
     <div className={cn('flex min-w-0 flex-col gap-1.5', className)} data-slot="code-editor" data-status={status} data-line-numbers={showLineNumbers || undefined} data-testid={props['data-testid']}>
       {name && <input type="hidden" name={name} value={text} disabled={disabled} />}
       <div
-        className={cn(FIELD_SURFACE, FIELD_FOCUS_WITHIN, FIELD_DISABLED_WITHIN, 'lumi-code-frame relative w-full min-w-0 overflow-hidden p-px transition-colors')}
+        className={cn(FIELD_SURFACE, FIELD_DISABLED_WITHIN, 'lumi-code-frame relative w-full min-w-0 overflow-hidden p-px transition-colors')}
         data-slot="code-editor-frame"
         data-invalid={isInvalid || undefined}
         data-disabled={disabled || undefined}

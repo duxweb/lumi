@@ -3,7 +3,7 @@ title: "@duxweb/lumi-ui API"
 description: "@duxweb/lumi-ui 的全部公开方法、类型、参数和返回值。"
 ---
 
-Native json-render integration and shadcn-style React components. 入口：`@duxweb/lumi-ui`、`@duxweb/lumi-ui/base-ui`、`@duxweb/lumi-ui/designer`、`@duxweb/lumi-ui/catalog`、`@duxweb/lumi-ui/charts`、`@duxweb/lumi-ui/agent`。共 1191 个公开符号，由 TypeScript 入口自动生成。
+Native json-render integration and shadcn-style React components. 入口：`@duxweb/lumi-ui`、`@duxweb/lumi-ui/base-ui`、`@duxweb/lumi-ui/designer`、`@duxweb/lumi-ui/catalog`、`@duxweb/lumi-ui/charts`、`@duxweb/lumi-ui/agent`。共 1215 个公开符号，由 TypeScript 入口自动生成。
 
 ## 函数
 
@@ -8326,40 +8326,51 @@ LumiRepeaterRow({ index, children, className }: RepeaterRowProps & HostProps): R
 
 ### LumiRichText
 
-The React component of the JSON `RichText` element. Markdown text entry with a formatting toolbar. The value stays plain Markdown.
+The React component of the JSON `RichText` element. WYSIWYG HTML or Markdown rich-text editor with headings, font size, colors, alignment, lists, tables, links, images, videos, attachments, LaTeX math formulas, source view, and fullscreen mode.
 
 ```typescript
-LumiRichText(given: RichTextProps & HostProps): ReactElement
+LumiRichText(props: RichTextProps & HostProps): ReactElement
 ```
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `given` | `{ name?: string \| undefined; disabled?: boolean \| undefined; readonly?: boolean \| undefined; invalid?: boolean \| undefined; ariaLabel?: string \| undefined; size?: "sm" \| "md" \| "lg" \| undefined; ... 9 more ...; checks?: { ...; }[] \| undefined; } & { ...; } & HostProps` | 是 |  |
+| `props` | `{ name?: string \| undefined; disabled?: boolean \| undefined; readonly?: boolean \| undefined; invalid?: boolean \| undefined; ariaLabel?: string \| undefined; size?: "sm" \| "md" \| "lg" \| undefined; ... 18 more ...; checks?: { ...; }[] \| undefined; } & { ...; } & HostProps` | 是 |  |
 
-`given` 的字段：
+`props` 的字段：
 
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
+| `ai` | `false \| { baseUrl?: string \| undefined; url?: string \| undefined; imageUrl?: string \| undefined; model?: string \| undefined; imageModel?: string \| undefined; apiKey?: string \| undefined; headers?: Record<...> \| undefined; systemPrompt?: string \| undefined; source?: string \| undefined; dataProviderName?: string \| und...` | 否 |  |
+| `aiCommands` | `{ id: string; label: string; prompt?: string \| undefined; scope?: "selection" \| "both" \| "insert" \| undefined; }[] \| undefined` | 否 |  |
+| `aiFetcher` | `RichTextAiFetcher \| undefined` | 否 |  |
 | `appearance` | `"outline" \| "filled" \| undefined` | 否 |  |
-| `aria-describedby` | `string \| undefined` | 否 |  |
 | `aria-label` | `string \| undefined` | 否 |  |
 | `ariaLabel` | `string \| undefined` | 否 |  |
 | `autoResize` | `boolean \| undefined` | 否 |  |
 | `checks` | `{ type: string; message: string; args?: Record<string, string \| number \| boolean \| { $state: string; } \| null> \| undefined; }[] \| undefined` | 否 |  |
-| `children` | `ReactNode` | 否 |  |
 | `className` | `string \| undefined` | 否 |  |
 | `data-testid` | `string \| undefined` | 否 |  |
 | `defaultValue` | `string \| undefined` | 否 |  |
 | `disabled` | `boolean \| undefined` | 否 |  |
+| `format` | `"html" \| "markdown" \| undefined` | 否 |  |
+| `fullscreen` | `boolean \| undefined` | 否 |  |
 | `id` | `string \| undefined` | 否 | 记录主键。 |
 | `invalid` | `boolean \| undefined` | 否 |  |
+| `maxHeight` | `string \| number \| undefined` | 否 |  |
+| `minHeight` | `string \| number \| undefined` | 否 |  |
 | `name` | `string \| undefined` | 否 |  |
+| `onAiComplete` | `RichTextAiCompleteHandler \| undefined` | 否 |  |
+| `onAiImage` | `RichTextAiImageHandler \| undefined` | 否 |  |
 | `onChange` | `((value: string) => void) \| undefined` | 否 |  |
+| `onPickMedia` | `((kind: RichTextMediaKind) => Promise<RichTextUploadResult \| null>) \| undefined` | 否 |  |
+| `onUpload` | `((file: File, kind: RichTextMediaKind) => Promise<RichTextUploadResult>) \| undefined` | 否 |  |
 | `placeholder` | `string \| undefined` | 否 |  |
+| `preset` | `"minimal" \| "standard" \| "full" \| undefined` | 否 |  |
 | `readonly` | `boolean \| undefined` | 否 |  |
-| `required` | `boolean \| undefined` | 否 |  |
 | `rows` | `number \| undefined` | 否 |  |
+| `showCount` | `boolean \| undefined` | 否 |  |
 | `size` | `"sm" \| "md" \| "lg" \| undefined` | 否 |  |
+| `sourceView` | `boolean \| undefined` | 否 |  |
 | `value` | `string \| undefined` | 否 |  |
 
 返回 `ReactElement<unknown, string | JSXElementConstructor<any>>`。
@@ -8368,40 +8379,51 @@ LumiRichText(given: RichTextProps & HostProps): ReactElement
 
 导入路径：`@duxweb/lumi-ui/base-ui`
 
-The React component of the JSON `RichText` element. Markdown text entry with a formatting toolbar. The value stays plain Markdown.
+The React component of the JSON `RichText` element. WYSIWYG HTML or Markdown rich-text editor with headings, font size, colors, alignment, lists, tables, links, images, videos, attachments, LaTeX math formulas, source view, and fullscreen mode.
 
 ```typescript
-LumiRichText(given: RichTextProps & HostProps): ReactElement
+LumiRichText(props: RichTextProps & HostProps): ReactElement
 ```
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `given` | `{ name?: string \| undefined; disabled?: boolean \| undefined; readonly?: boolean \| undefined; invalid?: boolean \| undefined; ariaLabel?: string \| undefined; size?: "sm" \| "md" \| "lg" \| undefined; ... 9 more ...; checks?: { ...; }[] \| undefined; } & { ...; } & HostProps` | 是 |  |
+| `props` | `{ name?: string \| undefined; disabled?: boolean \| undefined; readonly?: boolean \| undefined; invalid?: boolean \| undefined; ariaLabel?: string \| undefined; size?: "sm" \| "md" \| "lg" \| undefined; ... 18 more ...; checks?: { ...; }[] \| undefined; } & { ...; } & HostProps` | 是 |  |
 
-`given` 的字段：
+`props` 的字段：
 
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
+| `ai` | `false \| { baseUrl?: string \| undefined; url?: string \| undefined; imageUrl?: string \| undefined; model?: string \| undefined; imageModel?: string \| undefined; apiKey?: string \| undefined; headers?: Record<...> \| undefined; systemPrompt?: string \| undefined; source?: string \| undefined; dataProviderName?: string \| und...` | 否 |  |
+| `aiCommands` | `{ id: string; label: string; prompt?: string \| undefined; scope?: "selection" \| "both" \| "insert" \| undefined; }[] \| undefined` | 否 |  |
+| `aiFetcher` | `RichTextAiFetcher \| undefined` | 否 |  |
 | `appearance` | `"outline" \| "filled" \| undefined` | 否 |  |
-| `aria-describedby` | `string \| undefined` | 否 |  |
 | `aria-label` | `string \| undefined` | 否 |  |
 | `ariaLabel` | `string \| undefined` | 否 |  |
 | `autoResize` | `boolean \| undefined` | 否 |  |
 | `checks` | `{ type: string; message: string; args?: Record<string, string \| number \| boolean \| { $state: string; } \| null> \| undefined; }[] \| undefined` | 否 |  |
-| `children` | `ReactNode` | 否 |  |
 | `className` | `string \| undefined` | 否 |  |
 | `data-testid` | `string \| undefined` | 否 |  |
 | `defaultValue` | `string \| undefined` | 否 |  |
 | `disabled` | `boolean \| undefined` | 否 |  |
+| `format` | `"html" \| "markdown" \| undefined` | 否 |  |
+| `fullscreen` | `boolean \| undefined` | 否 |  |
 | `id` | `string \| undefined` | 否 | 记录主键。 |
 | `invalid` | `boolean \| undefined` | 否 |  |
+| `maxHeight` | `string \| number \| undefined` | 否 |  |
+| `minHeight` | `string \| number \| undefined` | 否 |  |
 | `name` | `string \| undefined` | 否 |  |
+| `onAiComplete` | `RichTextAiCompleteHandler \| undefined` | 否 |  |
+| `onAiImage` | `RichTextAiImageHandler \| undefined` | 否 |  |
 | `onChange` | `((value: string) => void) \| undefined` | 否 |  |
+| `onPickMedia` | `((kind: RichTextMediaKind) => Promise<RichTextUploadResult \| null>) \| undefined` | 否 |  |
+| `onUpload` | `((file: File, kind: RichTextMediaKind) => Promise<RichTextUploadResult>) \| undefined` | 否 |  |
 | `placeholder` | `string \| undefined` | 否 |  |
+| `preset` | `"minimal" \| "standard" \| "full" \| undefined` | 否 |  |
 | `readonly` | `boolean \| undefined` | 否 |  |
-| `required` | `boolean \| undefined` | 否 |  |
 | `rows` | `number \| undefined` | 否 |  |
+| `showCount` | `boolean \| undefined` | 否 |  |
 | `size` | `"sm" \| "md" \| "lg" \| undefined` | 否 |  |
+| `sourceView` | `boolean \| undefined` | 否 |  |
 | `value` | `string \| undefined` | 否 |  |
 
 返回 `ReactElement<unknown, string | JSXElementConstructor<any>>`。
@@ -17221,6 +17243,158 @@ interface RepeaterHostProps
 | --- | --- | --- | --- |
 | `columnActions` | `Record<string, RepeaterColumnAction \| undefined> \| undefined` | 否 |  |
 
+### RichTextAiCommand
+
+```typescript
+interface RichTextAiCommand
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `id` | `string` | 是 | 记录主键。 |
+| `label` | `string` | 是 |  |
+| `prompt` | `string \| undefined` | 否 |  |
+| `scope` | `"selection" \| "both" \| "insert" \| undefined` | 否 |  |
+
+### RichTextAiCommand
+
+导入路径：`@duxweb/lumi-ui/base-ui`
+
+```typescript
+interface RichTextAiCommand
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `id` | `string` | 是 | 记录主键。 |
+| `label` | `string` | 是 |  |
+| `prompt` | `string \| undefined` | 否 |  |
+| `scope` | `"selection" \| "both" \| "insert" \| undefined` | 否 |  |
+
+### RichTextAiCompleteRequest
+
+```typescript
+interface RichTextAiCompleteRequest
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `action` | `string` | 是 |  |
+| `contextAfter` | `string` | 是 |  |
+| `contextBefore` | `string` | 是 |  |
+| `format` | `"html" \| "markdown"` | 是 |  |
+| `prompt` | `string \| undefined` | 否 |  |
+| `selection` | `string` | 是 |  |
+
+### RichTextAiCompleteRequest
+
+导入路径：`@duxweb/lumi-ui/base-ui`
+
+```typescript
+interface RichTextAiCompleteRequest
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `action` | `string` | 是 |  |
+| `contextAfter` | `string` | 是 |  |
+| `contextBefore` | `string` | 是 |  |
+| `format` | `"html" \| "markdown"` | 是 |  |
+| `prompt` | `string \| undefined` | 否 |  |
+| `selection` | `string` | 是 |  |
+
+### RichTextAiConfig
+
+```typescript
+interface RichTextAiConfig
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `apiKey` | `string \| undefined` | 否 |  |
+| `baseUrl` | `string \| undefined` | 否 |  |
+| `dataProviderName` | `string \| undefined` | 否 | 多数据源名称；省略时使用 default。 |
+| `headers` | `Record<string, string> \| undefined` | 否 | 请求头。 |
+| `imageModel` | `string \| undefined` | 否 |  |
+| `imageUrl` | `string \| undefined` | 否 |  |
+| `model` | `string \| undefined` | 否 |  |
+| `source` | `string \| undefined` | 否 |  |
+| `systemPrompt` | `string \| undefined` | 否 |  |
+| `url` | `string \| undefined` | 否 | 请求地址。 |
+
+### RichTextAiConfig
+
+导入路径：`@duxweb/lumi-ui/base-ui`
+
+```typescript
+interface RichTextAiConfig
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `apiKey` | `string \| undefined` | 否 |  |
+| `baseUrl` | `string \| undefined` | 否 |  |
+| `dataProviderName` | `string \| undefined` | 否 | 多数据源名称；省略时使用 default。 |
+| `headers` | `Record<string, string> \| undefined` | 否 | 请求头。 |
+| `imageModel` | `string \| undefined` | 否 |  |
+| `imageUrl` | `string \| undefined` | 否 |  |
+| `model` | `string \| undefined` | 否 |  |
+| `source` | `string \| undefined` | 否 |  |
+| `systemPrompt` | `string \| undefined` | 否 |  |
+| `url` | `string \| undefined` | 否 | 请求地址。 |
+
+### RichTextAiImageRequest
+
+```typescript
+interface RichTextAiImageRequest
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `aspectRatio` | `RichTextAiImageAspectRatio` | 是 |  |
+| `prompt` | `string` | 是 |  |
+| `resolution` | `RichTextAiImageResolution` | 是 |  |
+
+### RichTextAiImageRequest
+
+导入路径：`@duxweb/lumi-ui/base-ui`
+
+```typescript
+interface RichTextAiImageRequest
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `aspectRatio` | `RichTextAiImageAspectRatio` | 是 |  |
+| `prompt` | `string` | 是 |  |
+| `resolution` | `RichTextAiImageResolution` | 是 |  |
+
+### RichTextUploadResult
+
+```typescript
+interface RichTextUploadResult
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `name` | `string \| undefined` | 否 |  |
+| `size` | `number \| undefined` | 否 |  |
+| `url` | `string` | 是 | 请求地址。 |
+
+### RichTextUploadResult
+
+导入路径：`@duxweb/lumi-ui/base-ui`
+
+```typescript
+interface RichTextUploadResult
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `name` | `string \| undefined` | 否 |  |
+| `size` | `number \| undefined` | 否 |  |
+| `url` | `string` | 是 | 请求地址。 |
+
 ### SelectionBarProps
 
 ```typescript
@@ -21055,7 +21229,7 @@ type CodeFile = { title: string; code: string; language?: string | undefined; }
 ### CodeLanguage
 
 ```typescript
-type CodeLanguage = "text" | "json" | "markdown" | "html" | "go" | "javascript" | "typescript" | "jsx" | "tsx" | "css" | "bash" | "yaml" | "sql"
+type CodeLanguage = "text" | "html" | "markdown" | "json" | "go" | "javascript" | "typescript" | "jsx" | "tsx" | "css" | "bash" | "yaml" | "sql"
 ```
 
 ### CodeLanguage
@@ -21063,7 +21237,7 @@ type CodeLanguage = "text" | "json" | "markdown" | "html" | "go" | "javascript" 
 导入路径：`@duxweb/lumi-ui/base-ui`
 
 ```typescript
-type CodeLanguage = "text" | "json" | "markdown" | "html" | "go" | "javascript" | "typescript" | "jsx" | "tsx" | "css" | "bash" | "yaml" | "sql"
+type CodeLanguage = "text" | "html" | "markdown" | "json" | "go" | "javascript" | "typescript" | "jsx" | "tsx" | "css" | "bash" | "yaml" | "sql"
 ```
 
 ### ColorPickerProps
@@ -25717,6 +25891,104 @@ type RepeaterSummary = { key: string; op: "min" | "max" | "count" | "sum" | "avg
 | `key` | `string` | 是 |  |
 | `op` | `"min" \| "max" \| "count" \| "sum" \| "avg"` | 是 |  |
 
+### RichTextAiCompleteHandler
+
+```typescript
+type RichTextAiCompleteHandler = RichTextAiCompleteHandler
+```
+
+### RichTextAiCompleteHandler
+
+导入路径：`@duxweb/lumi-ui/base-ui`
+
+```typescript
+type RichTextAiCompleteHandler = RichTextAiCompleteHandler
+```
+
+### RichTextAiCompleteResult
+
+```typescript
+type RichTextAiCompleteResult = RichTextAiCompleteResult
+```
+
+### RichTextAiCompleteResult
+
+导入路径：`@duxweb/lumi-ui/base-ui`
+
+```typescript
+type RichTextAiCompleteResult = RichTextAiCompleteResult
+```
+
+### RichTextAiFetcher
+
+```typescript
+type RichTextAiFetcher = RichTextAiFetcher
+```
+
+### RichTextAiFetcher
+
+导入路径：`@duxweb/lumi-ui/base-ui`
+
+```typescript
+type RichTextAiFetcher = RichTextAiFetcher
+```
+
+### RichTextAiImageAspectRatio
+
+```typescript
+type RichTextAiImageAspectRatio = RichTextAiImageAspectRatio
+```
+
+### RichTextAiImageAspectRatio
+
+导入路径：`@duxweb/lumi-ui/base-ui`
+
+```typescript
+type RichTextAiImageAspectRatio = RichTextAiImageAspectRatio
+```
+
+### RichTextAiImageHandler
+
+```typescript
+type RichTextAiImageHandler = RichTextAiImageHandler
+```
+
+### RichTextAiImageHandler
+
+导入路径：`@duxweb/lumi-ui/base-ui`
+
+```typescript
+type RichTextAiImageHandler = RichTextAiImageHandler
+```
+
+### RichTextAiImageResolution
+
+```typescript
+type RichTextAiImageResolution = RichTextAiImageResolution
+```
+
+### RichTextAiImageResolution
+
+导入路径：`@duxweb/lumi-ui/base-ui`
+
+```typescript
+type RichTextAiImageResolution = RichTextAiImageResolution
+```
+
+### RichTextMediaKind
+
+```typescript
+type RichTextMediaKind = RichTextMediaKind
+```
+
+### RichTextMediaKind
+
+导入路径：`@duxweb/lumi-ui/base-ui`
+
+```typescript
+type RichTextMediaKind = RichTextMediaKind
+```
+
 ### RichTextProps
 
 ```typescript
@@ -25725,6 +25997,9 @@ type RichTextProps = RichTextProps
 
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
+| `ai` | `false \| { baseUrl?: string \| undefined; url?: string \| undefined; imageUrl?: string \| undefined; model?: string \| undefined; imageModel?: string \| undefined; apiKey?: string \| undefined; headers?: Record<...> \| undefined; systemPrompt?: string \| undefined; source?: string \| undefined; dataProviderName?: string \| und...` | 否 |  |
+| `aiCommands` | `{ id: string; label: string; prompt?: string \| undefined; scope?: "selection" \| "both" \| "insert" \| undefined; }[] \| undefined` | 否 |  |
+| `aiFetcher` | `RichTextAiFetcher \| undefined` | 否 |  |
 | `appearance` | `"outline" \| "filled" \| undefined` | 否 |  |
 | `aria-label` | `string \| undefined` | 否 |  |
 | `ariaLabel` | `string \| undefined` | 否 |  |
@@ -25734,13 +26009,24 @@ type RichTextProps = RichTextProps
 | `data-testid` | `string \| undefined` | 否 |  |
 | `defaultValue` | `string \| undefined` | 否 |  |
 | `disabled` | `boolean \| undefined` | 否 |  |
+| `format` | `"html" \| "markdown" \| undefined` | 否 |  |
+| `fullscreen` | `boolean \| undefined` | 否 |  |
 | `invalid` | `boolean \| undefined` | 否 |  |
+| `maxHeight` | `string \| number \| undefined` | 否 |  |
+| `minHeight` | `string \| number \| undefined` | 否 |  |
 | `name` | `string \| undefined` | 否 |  |
+| `onAiComplete` | `RichTextAiCompleteHandler \| undefined` | 否 |  |
+| `onAiImage` | `RichTextAiImageHandler \| undefined` | 否 |  |
 | `onChange` | `((value: string) => void) \| undefined` | 否 |  |
+| `onPickMedia` | `((kind: RichTextMediaKind) => Promise<RichTextUploadResult \| null>) \| undefined` | 否 |  |
+| `onUpload` | `((file: File, kind: RichTextMediaKind) => Promise<RichTextUploadResult>) \| undefined` | 否 |  |
 | `placeholder` | `string \| undefined` | 否 |  |
+| `preset` | `"minimal" \| "standard" \| "full" \| undefined` | 否 |  |
 | `readonly` | `boolean \| undefined` | 否 |  |
 | `rows` | `number \| undefined` | 否 |  |
+| `showCount` | `boolean \| undefined` | 否 |  |
 | `size` | `"sm" \| "md" \| "lg" \| undefined` | 否 |  |
+| `sourceView` | `boolean \| undefined` | 否 |  |
 | `value` | `string \| undefined` | 否 |  |
 
 ### RichTextProps
@@ -25753,6 +26039,9 @@ type RichTextProps = RichTextProps
 
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
+| `ai` | `false \| { baseUrl?: string \| undefined; url?: string \| undefined; imageUrl?: string \| undefined; model?: string \| undefined; imageModel?: string \| undefined; apiKey?: string \| undefined; headers?: Record<...> \| undefined; systemPrompt?: string \| undefined; source?: string \| undefined; dataProviderName?: string \| und...` | 否 |  |
+| `aiCommands` | `{ id: string; label: string; prompt?: string \| undefined; scope?: "selection" \| "both" \| "insert" \| undefined; }[] \| undefined` | 否 |  |
+| `aiFetcher` | `RichTextAiFetcher \| undefined` | 否 |  |
 | `appearance` | `"outline" \| "filled" \| undefined` | 否 |  |
 | `aria-label` | `string \| undefined` | 否 |  |
 | `ariaLabel` | `string \| undefined` | 否 |  |
@@ -25762,13 +26051,24 @@ type RichTextProps = RichTextProps
 | `data-testid` | `string \| undefined` | 否 |  |
 | `defaultValue` | `string \| undefined` | 否 |  |
 | `disabled` | `boolean \| undefined` | 否 |  |
+| `format` | `"html" \| "markdown" \| undefined` | 否 |  |
+| `fullscreen` | `boolean \| undefined` | 否 |  |
 | `invalid` | `boolean \| undefined` | 否 |  |
+| `maxHeight` | `string \| number \| undefined` | 否 |  |
+| `minHeight` | `string \| number \| undefined` | 否 |  |
 | `name` | `string \| undefined` | 否 |  |
+| `onAiComplete` | `RichTextAiCompleteHandler \| undefined` | 否 |  |
+| `onAiImage` | `RichTextAiImageHandler \| undefined` | 否 |  |
 | `onChange` | `((value: string) => void) \| undefined` | 否 |  |
+| `onPickMedia` | `((kind: RichTextMediaKind) => Promise<RichTextUploadResult \| null>) \| undefined` | 否 |  |
+| `onUpload` | `((file: File, kind: RichTextMediaKind) => Promise<RichTextUploadResult>) \| undefined` | 否 |  |
 | `placeholder` | `string \| undefined` | 否 |  |
+| `preset` | `"minimal" \| "standard" \| "full" \| undefined` | 否 |  |
 | `readonly` | `boolean \| undefined` | 否 |  |
 | `rows` | `number \| undefined` | 否 |  |
+| `showCount` | `boolean \| undefined` | 否 |  |
 | `size` | `"sm" \| "md" \| "lg" \| undefined` | 否 |  |
+| `sourceView` | `boolean \| undefined` | 否 |  |
 | `value` | `string \| undefined` | 否 |  |
 
 ### ScrollAreaProps

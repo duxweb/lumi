@@ -4,6 +4,7 @@ import type { HostProps } from './richtext/types.js'
 import { Component, lazy, Suspense, useCallback, useRef, useState } from 'react'
 import { FIELD_SURFACE } from '../internal/field-surface.js'
 import { cn } from '../internal/utils.js'
+import { useUiText } from './text.js'
 
 let ResolvedRichText: ComponentType<RichTextProps & HostProps> | undefined
 
@@ -17,7 +18,7 @@ function createLazyRichText(): LazyExoticComponent<ComponentType<RichTextProps &
 
 let LazyRichTextEditor = createLazyRichText()
 
-class RichTextRetryBoundary extends Component<{ onRetry: () => void, children: ReactNode }, { failed: boolean }> {
+class RichTextRetryBoundary extends Component<{ errorText: string, retryLabel: string, onRetry: () => void, children: ReactNode }, { failed: boolean }> {
   override state = { failed: false }
 
   static getDerivedStateFromError(): { failed: boolean } {
@@ -33,13 +34,13 @@ class RichTextRetryBoundary extends Component<{ onRetry: () => void, children: R
     if (this.state.failed) {
       return (
         <div role="alert" data-slot="lumi-rich-text-error" className="flex items-center gap-2 rounded-control border border-input px-3 py-2 text-sm text-muted-foreground">
-          <span>Failed to load rich text editor.</span>
+          <span>{this.props.errorText}</span>
           <button
             type="button"
             onClick={this.handleRetry}
             className="rounded-md border border-border px-2 py-0.5 text-xs text-foreground hover:bg-accent"
           >
-            Retry
+            {this.props.retryLabel}
           </button>
         </div>
       )
@@ -49,14 +50,22 @@ class RichTextRetryBoundary extends Component<{ onRetry: () => void, children: R
 }
 
 export function LumiRichText(props: RichTextProps & HostProps): ReactElement {
+  const { t } = useUiText()
   const [attempt, setAttempt] = useState(0)
   const direct = useRef(ResolvedRichText !== undefined)
   const handleRetry = useCallback(() => {
     LazyRichTextEditor = createLazyRichText()
     setAttempt(n => n + 1)
   }, [])
-  if (direct.current && ResolvedRichText)
-    return <ResolvedRichText {...props} />
+  const errorText = t('lumi.richText.loadFailed', 'Failed to load rich text editor.')
+  const retryLabel = t('lumi.richText.retry', 'Retry')
+  if (direct.current && ResolvedRichText) {
+    return (
+      <RichTextRetryBoundary errorText={errorText} retryLabel={retryLabel} onRetry={handleRetry}>
+        <ResolvedRichText {...props} />
+      </RichTextRetryBoundary>
+    )
+  }
   const LazyComponent = LazyRichTextEditor
   const fallbackHeight = typeof props.minHeight === 'number'
     ? `${props.minHeight}px`
@@ -64,7 +73,7 @@ export function LumiRichText(props: RichTextProps & HostProps): ReactElement {
       ? props.minHeight
       : `${Math.max(props.rows ?? 8, 4) * 26}px`
   return (
-    <RichTextRetryBoundary onRetry={handleRetry}>
+    <RichTextRetryBoundary errorText={errorText} retryLabel={retryLabel} onRetry={handleRetry}>
       <Suspense
         key={attempt}
         fallback={(

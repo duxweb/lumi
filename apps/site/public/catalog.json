@@ -12573,7 +12573,7 @@
     {
       "type": "RichText",
       "category": "ui",
-      "description": "Markdown text entry with a formatting toolbar. The value stays plain Markdown.",
+      "description": "WYSIWYG HTML or Markdown rich-text editor with headings, font size, colors, alignment, lists, tables, links, images, videos, attachments, LaTeX math formulas, source view, and fullscreen mode.",
       "slots": [],
       "events": [
         "change"
@@ -12593,6 +12593,130 @@
           },
           "autoResize": {
             "type": "boolean"
+          },
+          "preset": {
+            "type": "string",
+            "enum": [
+              "minimal",
+              "standard",
+              "full"
+            ]
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "html",
+              "markdown"
+            ]
+          },
+          "minHeight": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "maxHeight": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "sourceView": {
+            "type": "boolean"
+          },
+          "fullscreen": {
+            "type": "boolean"
+          },
+          "showCount": {
+            "type": "boolean"
+          },
+          "ai": {
+            "anyOf": [
+              {
+                "type": "boolean",
+                "const": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "baseUrl": {
+                    "type": "string"
+                  },
+                  "url": {
+                    "type": "string"
+                  },
+                  "imageUrl": {
+                    "type": "string"
+                  },
+                  "model": {
+                    "type": "string"
+                  },
+                  "imageModel": {
+                    "type": "string"
+                  },
+                  "apiKey": {
+                    "type": "string"
+                  },
+                  "headers": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "systemPrompt": {
+                    "type": "string"
+                  },
+                  "source": {
+                    "type": "string"
+                  },
+                  "dataProviderName": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            ]
+          },
+          "aiCommands": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "prompt": {
+                  "type": "string"
+                },
+                "scope": {
+                  "type": "string",
+                  "enum": [
+                    "selection",
+                    "insert",
+                    "both"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "label"
+              ],
+              "additionalProperties": false
+            }
           },
           "placeholder": {
             "type": "string"
@@ -12701,6 +12825,60 @@
           },
           "aria-label": {
             "type": "string"
+          },
+          "upload": {
+            "type": "object",
+            "properties": {
+              "sign": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "data": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {}
+                  },
+                  "complete": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "url"
+                ],
+                "additionalProperties": false
+              },
+              "url": {
+                "type": "string"
+              },
+              "method": {
+                "type": "string",
+                "enum": [
+                  "POST",
+                  "PUT",
+                  "PATCH"
+                ]
+              },
+              "fieldName": {
+                "type": "string"
+              },
+              "data": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              },
+              "dataProviderName": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
           }
         },
         "additionalProperties": false
@@ -12735,6 +12913,150 @@
           "type": "{\"type\":\"boolean\"}",
           "typeLabel": "boolean",
           "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "preset",
+          "type": "{\"type\":\"string\",\"enum\":[\"minimal\",\"standard\",\"full\"]}",
+          "typeLabel": "\"minimal\" | \"standard\" | \"full\"",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "format",
+          "type": "{\"type\":\"string\",\"enum\":[\"html\",\"markdown\"]}",
+          "typeLabel": "\"html\" | \"markdown\"",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "minHeight",
+          "type": "{\"anyOf\":[{\"type\":\"number\"},{\"type\":\"string\"}]}",
+          "typeLabel": "number | string",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "maxHeight",
+          "type": "{\"anyOf\":[{\"type\":\"number\"},{\"type\":\"string\"}]}",
+          "typeLabel": "number | string",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "sourceView",
+          "type": "{\"type\":\"boolean\"}",
+          "typeLabel": "boolean",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "fullscreen",
+          "type": "{\"type\":\"boolean\"}",
+          "typeLabel": "boolean",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "showCount",
+          "type": "{\"type\":\"boolean\"}",
+          "typeLabel": "boolean",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "ai",
+          "type": "{\"anyOf\":[{\"type\":\"boolean\",\"const\":false},{\"type\":\"object\",\"properties\":{\"baseUrl\":{\"type\":\"string\"},\"url\":{\"type\":\"string\"},\"imageUrl\":{\"type\":\"string\"},\"model\":{\"type\":\"string\"},\"imageModel\":{\"type\":\"string\"},\"apiKey\":{\"type\":\"string\"},\"headers\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"type\":\"string\"}},\"systemPrompt\":{\"type\":\"string\"},\"source\":{\"type\":\"string\"},\"dataProviderName\":{\"type\":\"string\"}},\"additionalProperties\":false}]}",
+          "typeLabel": "false | object",
+          "fields": [
+            {
+              "name": "baseUrl",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "url",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "imageUrl",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "model",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "imageModel",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "apiKey",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "headers",
+              "type": "object",
+              "required": false
+            },
+            {
+              "name": "systemPrompt",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "source",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "dataProviderName",
+              "type": "string",
+              "required": false
+            }
+          ],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "aiCommands",
+          "type": "{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"id\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"prompt\":{\"type\":\"string\"},\"scope\":{\"type\":\"string\",\"enum\":[\"selection\",\"insert\",\"both\"]}},\"required\":[\"id\",\"label\"],\"additionalProperties\":false}}",
+          "typeLabel": "object[]",
+          "fields": [
+            {
+              "name": "id",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "prompt",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "scope",
+              "type": "\"selection\" | \"insert\" | \"both\"",
+              "required": false
+            }
+          ],
           "description": "",
           "required": false
         },
@@ -12847,6 +13169,45 @@
           "type": "{\"type\":\"string\"}",
           "typeLabel": "string",
           "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "upload",
+          "type": "{\"type\":\"object\",\"properties\":{\"sign\":{\"type\":\"object\",\"properties\":{\"url\":{\"type\":\"string\",\"minLength\":1},\"data\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{}},\"complete\":{\"type\":\"string\",\"minLength\":1}},\"required\":[\"url\"],\"additionalProperties\":false},\"url\":{\"type\":\"string\"},\"method\":{\"type\":\"string\",\"enum\":[\"POST\",\"PUT\",\"PATCH\"]},\"fieldName\":{\"type\":\"string\"},\"data\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{}},\"dataProviderName\":{\"type\":\"string\"}},\"additionalProperties\":false}",
+          "typeLabel": "object",
+          "fields": [
+            {
+              "name": "sign",
+              "type": "object",
+              "required": false
+            },
+            {
+              "name": "url",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "method",
+              "type": "\"POST\" | \"PUT\" | \"PATCH\"",
+              "required": false
+            },
+            {
+              "name": "fieldName",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "data",
+              "type": "object",
+              "required": false
+            },
+            {
+              "name": "dataProviderName",
+              "type": "string",
+              "required": false
+            }
+          ],
           "description": "",
           "required": false
         }
@@ -42191,6 +42552,662 @@
           "name": "columns",
           "type": "{\"anyOf\":[{\"type\":\"number\",\"const\":1},{\"type\":\"number\",\"const\":2}]}",
           "typeLabel": "1 | 2",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "disabled",
+          "type": "{\"type\":\"boolean\"}",
+          "typeLabel": "boolean",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "readonly",
+          "type": "{\"type\":\"boolean\"}",
+          "typeLabel": "boolean",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "invalid",
+          "type": "{\"type\":\"boolean\"}",
+          "typeLabel": "boolean",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "ariaLabel",
+          "type": "{\"type\":\"string\"}",
+          "typeLabel": "string",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "checks",
+          "type": "{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"type\":{\"type\":\"string\"},\"args\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"number\"},{\"type\":\"boolean\"},{\"type\":\"null\"},{\"type\":\"object\",\"properties\":{\"$state\":{\"type\":\"string\"}},\"required\":[\"$state\"],\"additionalProperties\":false}]}},\"message\":{\"type\":\"string\"}},\"required\":[\"type\",\"message\"],\"additionalProperties\":false}}",
+          "typeLabel": "object[]",
+          "fields": [
+            {
+              "name": "type",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "args",
+              "type": "object",
+              "required": false
+            },
+            {
+              "name": "message",
+              "type": "string",
+              "required": true
+            }
+          ],
+          "description": "",
+          "required": false
+        }
+      ]
+    },
+    {
+      "type": "ChoiceMatrix",
+      "category": "connected",
+      "description": "Two-dimensional grouped checkbox matrix (static or remote `rowsSource` × `columnsSource`) for notification routing rules, permission matrices, or capability toggles. Binds `Record<rowKey, colKey[]>` (`valueFormat: \"list\"`, default) or `Record<rowKey, Record<colKey, boolean>>` (`\"map\"`).",
+      "slots": [],
+      "events": [
+        "change"
+      ],
+      "jsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "label": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "group": {
+                  "type": "string"
+                },
+                "groupLabel": {
+                  "type": "string"
+                },
+                "disabled": {
+                  "type": "boolean"
+                },
+                "columns": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "key",
+                "label"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "label": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "disabled": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "key",
+                "label"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "rowsSource": {
+            "type": "object",
+            "properties": {
+              "resource": {
+                "type": "string",
+                "minLength": 1
+              },
+              "dataProviderName": {
+                "type": "string"
+              },
+              "meta": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              },
+              "filters": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "field": {
+                      "type": "string"
+                    },
+                    "operator": {
+                      "type": "string",
+                      "enum": [
+                        "eq",
+                        "ne",
+                        "lt",
+                        "lte",
+                        "gt",
+                        "gte",
+                        "like",
+                        "nlike",
+                        "in",
+                        "nin",
+                        "between",
+                        "null",
+                        "nnull"
+                      ]
+                    },
+                    "value": {}
+                  },
+                  "required": [
+                    "field",
+                    "operator",
+                    "value"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "keyField": {
+                "type": "string"
+              },
+              "labelField": {
+                "type": "string"
+              },
+              "descriptionField": {
+                "type": "string"
+              },
+              "groupField": {
+                "type": "string"
+              },
+              "groupLabelField": {
+                "type": "string"
+              },
+              "columnsField": {
+                "type": "string"
+              },
+              "pageSize": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "resource"
+            ],
+            "additionalProperties": false
+          },
+          "columnsSource": {
+            "type": "object",
+            "properties": {
+              "resource": {
+                "type": "string",
+                "minLength": 1
+              },
+              "dataProviderName": {
+                "type": "string"
+              },
+              "meta": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {}
+              },
+              "filters": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "field": {
+                      "type": "string"
+                    },
+                    "operator": {
+                      "type": "string",
+                      "enum": [
+                        "eq",
+                        "ne",
+                        "lt",
+                        "lte",
+                        "gt",
+                        "gte",
+                        "like",
+                        "nlike",
+                        "in",
+                        "nin",
+                        "between",
+                        "null",
+                        "nnull"
+                      ]
+                    },
+                    "value": {}
+                  },
+                  "required": [
+                    "field",
+                    "operator",
+                    "value"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "keyField": {
+                "type": "string"
+              },
+              "labelField": {
+                "type": "string"
+              },
+              "descriptionField": {
+                "type": "string"
+              },
+              "pageSize": {
+                "type": "integer",
+                "exclusiveMinimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
+            "required": [
+              "resource"
+            ],
+            "additionalProperties": false
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "valueFormat": {
+            "type": "string",
+            "enum": [
+              "list",
+              "map"
+            ]
+          },
+          "rowHeader": {
+            "type": "string"
+          },
+          "selectAll": {
+            "type": "boolean"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "emptyText": {
+            "type": "string"
+          },
+          "disabled": {
+            "type": "boolean"
+          },
+          "readonly": {
+            "type": "boolean"
+          },
+          "invalid": {
+            "type": "boolean"
+          },
+          "ariaLabel": {
+            "type": "string"
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "args": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      },
+                      {
+                        "type": "null"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "$state": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "$state"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  }
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "message"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "props": [
+        {
+          "name": "rows",
+          "type": "{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"key\":{\"type\":\"string\",\"minLength\":1},\"label\":{\"type\":\"string\"},\"description\":{\"type\":\"string\"},\"group\":{\"type\":\"string\"},\"groupLabel\":{\"type\":\"string\"},\"disabled\":{\"type\":\"boolean\"},\"columns\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}}},\"required\":[\"key\",\"label\"],\"additionalProperties\":false}}",
+          "typeLabel": "object[]",
+          "fields": [
+            {
+              "name": "key",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "description",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "group",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "groupLabel",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false
+            },
+            {
+              "name": "columns",
+              "type": "string[]",
+              "required": false
+            }
+          ],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "columns",
+          "type": "{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"key\":{\"type\":\"string\",\"minLength\":1},\"label\":{\"type\":\"string\"},\"description\":{\"type\":\"string\"},\"disabled\":{\"type\":\"boolean\"}},\"required\":[\"key\",\"label\"],\"additionalProperties\":false}}",
+          "typeLabel": "object[]",
+          "fields": [
+            {
+              "name": "key",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "description",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "disabled",
+              "type": "boolean",
+              "required": false
+            }
+          ],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "rowsSource",
+          "type": "{\"type\":\"object\",\"properties\":{\"resource\":{\"type\":\"string\",\"minLength\":1},\"dataProviderName\":{\"type\":\"string\"},\"meta\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{}},\"filters\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"operator\":{\"type\":\"string\",\"enum\":[\"eq\",\"ne\",\"lt\",\"lte\",\"gt\",\"gte\",\"like\",\"nlike\",\"in\",\"nin\",\"between\",\"null\",\"nnull\"]},\"value\":{}},\"required\":[\"field\",\"operator\",\"value\"],\"additionalProperties\":false}},\"keyField\":{\"type\":\"string\"},\"labelField\":{\"type\":\"string\"},\"descriptionField\":{\"type\":\"string\"},\"groupField\":{\"type\":\"string\"},\"groupLabelField\":{\"type\":\"string\"},\"columnsField\":{\"type\":\"string\"},\"pageSize\":{\"type\":\"integer\",\"exclusiveMinimum\":0,\"maximum\":9007199254740991}},\"required\":[\"resource\"],\"additionalProperties\":false}",
+          "typeLabel": "object",
+          "fields": [
+            {
+              "name": "resource",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "dataProviderName",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "meta",
+              "type": "object",
+              "required": false
+            },
+            {
+              "name": "filters",
+              "type": "object[]",
+              "required": false
+            },
+            {
+              "name": "keyField",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "labelField",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "descriptionField",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "groupField",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "groupLabelField",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "columnsField",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "pageSize",
+              "type": "integer",
+              "required": false
+            }
+          ],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "columnsSource",
+          "type": "{\"type\":\"object\",\"properties\":{\"resource\":{\"type\":\"string\",\"minLength\":1},\"dataProviderName\":{\"type\":\"string\"},\"meta\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{}},\"filters\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"operator\":{\"type\":\"string\",\"enum\":[\"eq\",\"ne\",\"lt\",\"lte\",\"gt\",\"gte\",\"like\",\"nlike\",\"in\",\"nin\",\"between\",\"null\",\"nnull\"]},\"value\":{}},\"required\":[\"field\",\"operator\",\"value\"],\"additionalProperties\":false}},\"keyField\":{\"type\":\"string\"},\"labelField\":{\"type\":\"string\"},\"descriptionField\":{\"type\":\"string\"},\"pageSize\":{\"type\":\"integer\",\"exclusiveMinimum\":0,\"maximum\":9007199254740991}},\"required\":[\"resource\"],\"additionalProperties\":false}",
+          "typeLabel": "object",
+          "fields": [
+            {
+              "name": "resource",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "dataProviderName",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "meta",
+              "type": "object",
+              "required": false
+            },
+            {
+              "name": "filters",
+              "type": "object[]",
+              "required": false
+            },
+            {
+              "name": "keyField",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "labelField",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "descriptionField",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "pageSize",
+              "type": "integer",
+              "required": false
+            }
+          ],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "value",
+          "type": "{\"anyOf\":[{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}}},{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"type\":\"boolean\"}}},{\"type\":\"null\"}]}",
+          "typeLabel": "object | null",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "valueFormat",
+          "type": "{\"type\":\"string\",\"enum\":[\"list\",\"map\"]}",
+          "typeLabel": "\"list\" | \"map\"",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "rowHeader",
+          "type": "{\"type\":\"string\"}",
+          "typeLabel": "string",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "selectAll",
+          "type": "{\"type\":\"boolean\"}",
+          "typeLabel": "boolean",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "title",
+          "type": "{\"type\":\"string\"}",
+          "typeLabel": "string",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "description",
+          "type": "{\"type\":\"string\"}",
+          "typeLabel": "string",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "emptyText",
+          "type": "{\"type\":\"string\"}",
+          "typeLabel": "string",
           "fields": [],
           "description": "",
           "required": false

@@ -3,7 +3,7 @@ title: "@duxweb/lumi API"
 description: "@duxweb/lumi 的全部公开方法、类型、参数和返回值。"
 ---
 
-Native json-render integration and data services. 入口：`@duxweb/lumi`、`@duxweb/lumi/catalog`、`@duxweb/lumi/validation-json-schema`。共 571 个公开符号，由 TypeScript 入口自动生成。
+Native json-render integration and data services. 入口：`@duxweb/lumi`、`@duxweb/lumi/catalog`、`@duxweb/lumi/validation-json-schema`。共 572 个公开符号，由 TypeScript 入口自动生成。
 
 ## 函数
 
@@ -905,6 +905,7 @@ createLumi(config?: LumiConfig): LumiContext
 | --- | --- | --- | --- |
 | `accessProvider` | `AccessProvider \| undefined` | 否 | 权限判断。 |
 | `agent` | `AgentConfig \| undefined` | 否 | Agent chat requests: the default endpoint, the data source and extra headers. |
+| `ai` | `AiConfig \| undefined` | 否 | OpenAI-compatible AI completion & image generation defaults shared by editors. |
 | `auditLogProvider` | `AuditLogProvider \| undefined` | 否 | Records each accepted write and lists the record history; optional. |
 | `authProvider` | `AuthProvider \| undefined` | 否 | The app's one sign-in session; it also signs every request `http` sends. |
 | `dataProvider` | `DataProvider \| Record<string, DataProvider> \| undefined` | 否 | Pass one for a single data source; pass \{ default: ..., other: ... \} for multiple |
@@ -6299,7 +6300,7 @@ const dictionarySourceSchema: z.ZodObject<{ dictionary: z.ZodString; dataProvide
 ### enUS
 
 ```typescript
-const enUS: { readonly 'lumi.common.all': "All"; readonly 'lumi.common.cancel': "Cancel"; readonly 'lumi.common.save': "Save"; readonly 'lumi.common.delete': "Delete"; readonly 'lumi.common.confirm': "Confirm"; ... 567 more ...; readonly 'lumi.agent.conversation': "Conversation"; }
+const enUS: { readonly 'lumi.common.all': "All"; readonly 'lumi.common.cancel': "Cancel"; readonly 'lumi.common.save': "Save"; readonly 'lumi.common.delete': "Delete"; readonly 'lumi.common.confirm': "Confirm"; ... 674 more ...; readonly 'lumi.agent.conversation': "Conversation"; }
 ```
 
 ### exportListParamsSchema
@@ -6559,7 +6560,7 @@ const writeParamsSchema: z.ZodObject<{ resource: z.ZodString; dataProviderName: 
 ### zhCN
 
 ```typescript
-const zhCN: Record<"lumi.common.all" | "lumi.common.cancel" | "lumi.common.save" | "lumi.common.delete" | "lumi.common.confirm" | "lumi.common.loading" | "lumi.common.noData" | "lumi.common.yes" | ... 564 more ... | "lumi.agent.conversation", string>
+const zhCN: Record<"lumi.common.all" | "lumi.common.cancel" | "lumi.common.save" | "lumi.common.delete" | "lumi.common.confirm" | "lumi.common.loading" | "lumi.common.noData" | "lumi.common.yes" | ... 671 more ... | "lumi.agent.conversation", string>
 ```
 
 ## 接口
@@ -7032,6 +7033,25 @@ interface AgentUiWorkspace
 | --- | --- | --- | --- |
 | `label` | `string \| undefined` | 否 |  |
 | `value` | `string` | 是 |  |
+
+### AiConfig
+
+```typescript
+interface AiConfig
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `apiKey` | `string \| undefined` | 否 | Optional bearer token when calling an OpenAI-compatible server directly. |
+| `baseUrl` | `string \| undefined` | 否 | Base URL for OpenAI-compatible endpoints (derives `/chat/completions` & `/images/generations`). |
+| `dataProviderName` | `string \| undefined` | 否 | DataProvider name whose API URL and credentials sign relative AI requests. |
+| `headers` | `Record<string, string> \| undefined` | 否 | Optional extra headers merged into AI requests. |
+| `imageModel` | `string \| undefined` | 否 | Optional image model name. |
+| `imageUrl` | `string \| undefined` | 否 | Image generations endpoint; relative paths resolve against the DataProvider API URL. |
+| `model` | `string \| undefined` | 否 | Optional text model name; backend proxies may select their own channel/model when omitted. |
+| `source` | `string \| undefined` | 否 | Caller origin tag sent via `X-Lumi-Source` header and OpenAI `metadata.source` (defaults to `'richtext'`). |
+| `systemPrompt` | `string \| undefined` | 否 | Optional default system prompt. |
+| `url` | `string \| undefined` | 否 | Chat completions endpoint; relative paths resolve against the DataProvider API URL. |
 
 ### AuditLogEntry
 
@@ -8178,6 +8198,7 @@ interface LumiConfig
 | --- | --- | --- | --- |
 | `accessProvider` | `AccessProvider \| undefined` | 否 | 权限判断。 |
 | `agent` | `AgentConfig \| undefined` | 否 | Agent chat requests: the default endpoint, the data source and extra headers. |
+| `ai` | `AiConfig \| undefined` | 否 | OpenAI-compatible AI completion & image generation defaults shared by editors. |
 | `auditLogProvider` | `AuditLogProvider \| undefined` | 否 | Records each accepted write and lists the record history; optional. |
 | `authProvider` | `AuthProvider \| undefined` | 否 | The app's one sign-in session; it also signs every request `http` sends. |
 | `dataProvider` | `DataProvider \| Record<string, DataProvider> \| undefined` | 否 | Pass one for a single data source; pass \{ default: ..., other: ... \} for multiple |

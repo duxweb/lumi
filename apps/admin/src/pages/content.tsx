@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react'
 import { useForm, useOne, useTranslate, useUpload } from '@duxweb/lumi'
-import { LumiFormPage, LumiFormRow, LumiFormSection } from '@duxweb/lumi-admin'
-import { LumiDescriptionList as DescriptionList, LumiFormField as FormField, LumiUpload as Upload } from '@duxweb/lumi-ui'
+import { LumiFormPage, LumiFormRow, LumiFormSection, useRichTextAi } from '@duxweb/lumi-admin'
+import { LumiDescriptionList as DescriptionList, LumiFormField as FormField, LumiRichText as RichText, LumiUpload as Upload } from '@duxweb/lumi-ui'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 
@@ -41,6 +41,37 @@ const BLANK_ARTICLE: ArticleDraft = {
   allowComments: true,
 }
 
+const SAMPLE_ARTICLE: ArticleDraft = {
+  ...BLANK_ARTICLE,
+  title: '运营发布手册：富文本编辑与内容规范',
+  slug: 'operations-publishing-handbook',
+  summary: '涵盖标题层级、排版样式、任务清单、代码块与数据表格的标准文章示例，便于直接体验富文本编辑与发布流程。',
+  tags: ['Guide', 'Runbook'],
+  content: [
+    '<h2>版本发布说明</h2>',
+    '<p>本文基于 <strong>Tiptap v3</strong> 打造，支持 <em>斜体</em>、<u>下划线</u>、<code>行内代码</code> 与 <mark>重点高亮</mark>，并可按需切换 <span style="font-size: 18px">18px 醒目字号</span>。</p>',
+    '<blockquote><p>提示：选中任意文字可呼出文本悬浮工具条，点击下方表格任意单元格可呼出表格悬浮工具栏。</p></blockquote>',
+    '<h3>发布前检查清单</h3>',
+    '<ul data-type="taskList">',
+    '<li data-type="taskItem" data-checked="true"><p>确认文章标题、URL 别名与摘要信息完整</p></li>',
+    '<li data-type="taskItem" data-checked="true"><p>检查封面图片尺寸及正文内嵌媒体链接有效</p></li>',
+    '<li data-type="taskItem" data-checked="false"><p>完成审阅后将状态切换为已发布</p></li>',
+    '</ul>',
+    '<h3>渠道排期表</h3>',
+    '<table><tbody>',
+    '<tr><th>发布渠道</th><th>负责人</th><th>当前状态</th></tr>',
+    '<tr><td>官网公告</td><td>Ada Admin</td><td>已就绪</td></tr>',
+    '<tr><td>帮助中心</td><td>Yuki Lead</td><td>待审核</td></tr>',
+    '<tr><td>站内通知</td><td>Theo Ops</td><td>排期中</td></tr>',
+    '</tbody></table>',
+    '<h3>公式示例</h3>',
+    '<p>支持行内公式 <span data-lumi-math="inline" data-latex="E = mc^2">E = mc^2</span> 以及独立块级公式（点击公式可直接修改 LaTeX）：</p>',
+    '<div data-lumi-math="block" data-latex="x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}">x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}</div>',
+    '<h3>接口回调示例</h3>',
+    '<pre><code>POST /api/admin/articles\n{\n  "status": "published",\n  "visibility": "public"\n}</code></pre>',
+  ].join(''),
+}
+
 /** A stored article may predate some fields; the draft fills them from the blank one. */
 function articleDraft(record: Partial<ArticleDraft> & { tags?: string[] | string }): ArticleDraft {
   const tags = Array.isArray(record.tags) ? record.tags : (record.tags ?? '').split(',').map(tag => tag.trim()).filter(Boolean)
@@ -59,10 +90,11 @@ export function AdminArticleFormRoute(): ReactElement {
   const query = useOne<Partial<ArticleDraft>>({ resource: 'articles', id, enabled: Boolean(id) })
   const record = query.data?.data
   const cover = useUpload()
+  const aiProps = useRichTextAi({ source: 'article' })
   const form = useForm<ArticleDraft>({
     resource: 'articles',
     id,
-    initialValues: id ? (record ? articleDraft(record) : undefined) : BLANK_ARTICLE,
+    initialValues: id ? (record ? articleDraft(record) : undefined) : SAMPLE_ARTICLE,
     rules: {
       type: 'object',
       required: ['title', 'summary', 'content'],
@@ -151,7 +183,23 @@ export function AdminArticleFormRoute(): ReactElement {
           <FormField name="summary" label={t('Excerpt')} required fieldType="text" widget="Textarea" rows={3} value={form.values.summary} error={error('summary')} placeholder={t('Two or three sentences shown in article lists and search results')} onChange={value => form.setValue('summary', value)} />
         </LumiFormRow>
         <LumiFormRow span="full">
-          <FormField name="content" ariaLabel={t('Content')} required fieldType="text" widget="Textarea" rows={23} value={form.values.content} error={error('content')} placeholder={t('Start writing your article…')} onChange={value => form.setValue('content', value)} />
+          <FormField name="content" ariaLabel={t('Content')} required error={error('content')}>
+            <RichText
+              id="article-content"
+              preset="full"
+              minHeight={420}
+              maxHeight={640}
+              ariaLabel={t('Content')}
+              value={form.values.content}
+              placeholder={t('Start writing your article…')}
+              {...aiProps}
+              onUpload={async (file) => {
+                const res = await cover.uploadFile(file)
+                return { url: res.url, name: res.name ?? file.name, size: res.size ?? file.size }
+              }}
+              onChange={value => form.setValue('content', value)}
+            />
+          </FormField>
         </LumiFormRow>
       </LumiFormSection>
     </LumiFormPage>

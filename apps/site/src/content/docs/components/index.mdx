@@ -1,6 +1,6 @@
 ---
 title: "组件总览"
-description: "Lumi 的 142 个组件，按用途分组，每个组件一页：说明、JSON 示例和参数表。"
+description: "Lumi 的 143 个组件，按用途分组，每个组件一页：说明、JSON 示例和参数表。"
 ---
 
 页面 JSON 里的 `type` 只能是下面这些组件。每个组件页有实时预览、可复制的 JSON 示例和完整参数表。
@@ -38,7 +38,7 @@ description: "Lumi 的 142 个组件，按用途分组，每个组件一页：�
 | --- | --- |
 | [`Input`](/components/ui/input/) | 绑定到状态的单行文本输入。 |
 | [`Textarea`](/components/ui/textarea/) | 多行文本输入；`autoResize` 时随内容增高。 |
-| [`RichText`](/components/ui/rich-text/) | 带格式工具栏的 Markdown 文本输入。 |
+| [`RichText`](/components/ui/rich-text/) | 基于 Tiptap v3 的所见即所得富文本编辑器（支持 HTML 与 Markdown 双向模式）：内置标题/字号/行高/颜色/对齐/列表/任务清单、表格浮层、图片缩放、视频、附件、LaTeX 公式、Word (.docx) 导入、CodeMirror 源码高亮、画布宽度预览、智能粘贴、/ 斜杠指令，以及基于 OpenAI 协议的流式 AI 写作与多分辨率 AI 生图。 |
 | [`NumberInput`](/components/ui/number-input/) | 数字输入，支持 `min`、`max` 和 `step`。 |
 | [`Select`](/components/ui/select/) | 从列表中选一项，可搜索、可清除。 |
 | [`MultiSelect`](/components/ui/multi-select/) | 从列表中选多项。 |
@@ -191,3 +191,4 @@ description: "Lumi 的 142 个组件，按用途分组，每个组件一页：�
 | [`AuditLog`](/components/connected/audit-log/) | 来自应用审计日志提供者的资源或单条记录的变更历史，显示为动态流：谁在什么时候创建、更新（含字段）、删除或导入了什么。 |
 | [`RecordPicker`](/components/connected/record-picker/) | 表单字段，值是一条记录的键（`multiple` 时是键的列表），在对话框里从可搜索、分页的表格中选取。 |
 | [`SchemaFields`](/components/connected/schema-fields/) | 按后端字段 Schema 动态渲染表单字段（静态 `fields` 或按 `match` 匹配远程 `source`，如已选支付驱动、消息驱动或订阅品类）。 |
+| [`ChoiceMatrix`](/components/connected/choice-matrix/) | 二维分组勾选矩阵（静态或远程 `rowsSource` × `columnsSource`），适合通知路由规则、权限矩阵、功能开关等配置。 |

@@ -1,8 +1,10 @@
+import type { RichTextAiConfig, RichTextAiFetcher } from '@duxweb/lumi-ui'
 import type { FilterModel } from '@duxweb/lumi-ui/catalog'
 import type { BaseComponentProps } from '@json-render/react'
 import type { ComponentType, ReactElement } from 'react'
 import type { z } from 'zod'
-import { composeDefinitions, connectOptions, connectTree, connectUpload, lumiRegistry, useForm, useFormatDate, useLumi, useLumiSpec, useOne, useTable, useUpload, withDictionaryOptions } from '@duxweb/lumi'
+import { composeDefinitions, connectOptions, connectTree, connectUpload, dataProviderHttp, dataProviderPath, lumiRegistry, useForm, useFormatDate, useLumi, useLumiSpec, useOne, useTable, useUpload, withDictionaryOptions } from '@duxweb/lumi'
+import { uploadRequestSchema } from '@duxweb/lumi/catalog'
 import { LumiAutoComplete, LumiCascader, LumiCascaderPanel, LumiImageGrid, LumiMention, LumiMultiSelect, LumiRichText, LumiSelect, LumiTransfer, LumiTree, LumiTreeSelect, LumiUpload, rowActionsRenderer, uiRegistry, useUiText } from '@duxweb/lumi-ui'
 import { filterConditionsToQueryFilters, filterModelToConditions } from '@duxweb/lumi-ui/catalog'
 import { chartRegistry } from '@duxweb/lumi-ui/charts'
@@ -21,6 +23,7 @@ import {
   adminComponentDefinitions,
 } from '../catalog/index.js'
 import { AssistantContextElement } from './assistant-context.js'
+import { ChoiceMatrixBody } from './choice-matrix.js'
 import { useDictionaryColumns, withDictionaryColumns } from './dictionary-columns.js'
 import { AdminFormField, FormFieldErrors } from './form-fields.js'
 import { AdminInclude } from './include.js'
@@ -62,6 +65,41 @@ const LazyScheduleCalendar = lazyPanel(() => import('./pages/LumiScheduleCalenda
 
 /** The page sizes a ListPage offers unless its `pageSizeOptions` names others or `false`. */
 const LIST_PAGE_SIZES = [10, 20, 50, 100]
+
+/**
+ * Resolves unified AI props (`ai` + signed `aiFetcher`) for `LumiRichText` from
+ * `lumi.config.ai` merged with an optional per-editor override.
+ * Pass `false` to explicitly disable AI on a specific editor even when global
+ * `lumi.config.ai` is configured.
+ */
+export function useRichTextAi(override?: RichTextAiConfig | false): {
+  ai?: RichTextAiConfig | false
+  aiFetcher?: RichTextAiFetcher
+} {
+  const lumi = useLumi()
+  const globalAi = lumi.config.ai
+
+  return useMemo(() => {
+    if (override === false)
+      return { ai: false }
+    if (!globalAi && !override)
+      return {}
+
+    const merged: RichTextAiConfig = {
+      ...globalAi,
+      ...override,
+      ...(globalAi?.headers || override?.headers
+        ? { headers: { ...globalAi?.headers, ...override?.headers } }
+        : {}),
+    }
+    const providerName = merged.dataProviderName
+    const client = dataProviderHttp(lumi, providerName)
+    const aiFetcher: RichTextAiFetcher = (url, init) =>
+      client.fetch(dataProviderPath(lumi, providerName, url), init)
+
+    return { ai: merged, aiFetcher }
+  }, [lumi, globalAi, override])
+}
 
 export const adminCatalog = defineCatalog(schema, adminCatalogDefinitions)
 const pageCatalog = defineCatalog(schema, {
@@ -215,19 +253,30 @@ const { registry: pages } = defineRegistry(pageCatalog, {
     Upload: connectUpload(LumiUpload),
     ImageGrid: connectUpload(LumiImageGrid),
     RichText: ({ props, bindings, emit }) => {
-      const [value, setValue] = useBoundProp(props.value, bindings?.value)
+      const { upload: request, ai: aiOverride, ...ui } = props
+      const [value, setValue] = useBoundProp(ui.value, bindings?.value)
       const lumi = useLumi()
-      const { uploadFile } = useUpload()
-      const hasUpload = Boolean(lumi.config.upload?.url || lumi.config.upload?.sign)
+      const { uploadFile } = useUpload(uploadRequestSchema.parse(request ?? {}))
+      const aiProps = useRichTextAi(aiOverride)
       const handleUpload = useCallback(async (file: File) => {
-        const res = await uploadFile(file)
-        return { url: res.url, name: res.name ?? file.name, size: res.size ?? file.size }
-      }, [uploadFile])
+        try {
+          const res = await uploadFile(file)
+          return { url: res.url, name: res.name ?? file.name, size: res.size ?? file.size }
+        }
+        catch (error) {
+          if (!(error instanceof Error && error.name === 'AbortError')) {
+            const message = error instanceof Error ? error.message : String(error)
+            lumi.toastProvider?.open({ tone: 'danger', message: message.trim() || 'Upload failed' })
+          }
+          throw error
+        }
+      }, [lumi, uploadFile])
       return (
         <LumiRichText
-          {...props}
+          {...ui}
+          {...aiProps}
           value={value}
-          onUpload={hasUpload ? handleUpload : undefined}
+          onUpload={handleUpload}
           onChange={(next) => {
             setValue(next)
             emit('change')
@@ -250,6 +299,7 @@ const { registry: pages } = defineRegistry(pageCatalog, {
     TreeFilter: TreeFilterBody,
     RecordPicker: RecordPickerBody,
     SchemaFields: SchemaFieldsBody,
+    ChoiceMatrix: ChoiceMatrixBody,
     AssistantContext: AssistantContextElement,
     AuditLog: ({ props }) => <LumiAuditLog {...props} />,
     Include: ({ props }) => <AdminInclude src={props.src} params={props.params} />,

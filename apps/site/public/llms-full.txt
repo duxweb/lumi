@@ -10,7 +10,7 @@ Lumi uses native json-render Spec, Catalog, Registry, StateStore and handlers. L
 
 Use original JSONUIProvider/Renderer with uiRegistry for plain UI. LumiProvider optionally adds data/auth/upload services. Admin composes Lumi and Lumi UI. UI never executes remote queries. Business validators and structured field errors are separate from Spec validation. The lumi-check CLI uses the same application Catalog as runtime. JSON only contains serializable values and registered actions. Editable values have one owner, the native StateStore. QueryClient owns remote cache. Await validation and saving inside one handler; action arrays are not transactions.
 
-Components: CanAccess, Query, AgentSession, Skeleton, Spinner, Loading, Empty, Kbd, ScrollArea, Tag, TagGroup, Calendar, Listbox, Slider, RadioCards, CheckboxCards, TagSelect, Rating, ColorPicker, ColorSwatches, InputOTP, SignaturePad, IconPicker, AvatarPicker, PromptInput, ChatMessage, MessageActions, Thinking, ToolCall, Approval, AgentQuestion, AgentPlan, ChangeDiff, ContextChips, AgentMentionPicker, AgentSessionList, ChatThread, Fragment, Button, Input, Textarea, RichText, NumberInput, Select, MultiSelect, Checkbox, CheckboxGroup, RadioGroup, Switch, DatePicker, Cascader, TimePicker, DateTimePicker, DateRangePicker, Form, FormField, Table, DescriptionList, Pagination, Dialog, Drawer, Card, Tabs, Upload, Badge, Tooltip, Menu, Accordion, Popover, Popconfirm, Image, Iframe, Lightbox, Carousel, Breadcrumb, Alert, Icon, Progress, Stack, Grid, Separator, Heading, Text, Avatar, AvatarGroup, CodeBlock, CodeEditor, Prose, Markdown, Html, Frame, Filters, Stepper, TagsInput, AutoComplete, Mention, Transfer, ImageGrid, Repeater, RepeaterRow, Timeline, ActivityFeed, Tree, TreeSelect, CascaderPanel, InlineEdit, DashboardPage, DetailPage, SettingsPage, SettingsForm, DataGrid, FilterBar, EmptyState, Page, PageHeader, PageFrame, Example, AgentWorkspace, ListPage, FormPage, DashboardCard, MetricCard, StatStrip, MatrixChart, Heatmap, BarChart, ProportionList, FunnelChart, RecordList, Article, Pipeline, Segmented, SkuEditor, Kanban, ScheduleCalendar, TreeFilter, AssistantContext, Include, AuditLog, RecordPicker, SchemaFields, Chart
+Components: CanAccess, Query, AgentSession, Skeleton, Spinner, Loading, Empty, Kbd, ScrollArea, Tag, TagGroup, Calendar, Listbox, Slider, RadioCards, CheckboxCards, TagSelect, Rating, ColorPicker, ColorSwatches, InputOTP, SignaturePad, IconPicker, AvatarPicker, PromptInput, ChatMessage, MessageActions, Thinking, ToolCall, Approval, AgentQuestion, AgentPlan, ChangeDiff, ContextChips, AgentMentionPicker, AgentSessionList, ChatThread, Fragment, Button, Input, Textarea, RichText, NumberInput, Select, MultiSelect, Checkbox, CheckboxGroup, RadioGroup, Switch, DatePicker, Cascader, TimePicker, DateTimePicker, DateRangePicker, Form, FormField, Table, DescriptionList, Pagination, Dialog, Drawer, Card, Tabs, Upload, Badge, Tooltip, Menu, Accordion, Popover, Popconfirm, Image, Iframe, Lightbox, Carousel, Breadcrumb, Alert, Icon, Progress, Stack, Grid, Separator, Heading, Text, Avatar, AvatarGroup, CodeBlock, CodeEditor, Prose, Markdown, Html, Frame, Filters, Stepper, TagsInput, AutoComplete, Mention, Transfer, ImageGrid, Repeater, RepeaterRow, Timeline, ActivityFeed, Tree, TreeSelect, CascaderPanel, InlineEdit, DashboardPage, DetailPage, SettingsPage, SettingsForm, DataGrid, FilterBar, EmptyState, Page, PageHeader, PageFrame, Example, AgentWorkspace, ListPage, FormPage, DashboardCard, MetricCard, StatStrip, MatrixChart, Heatmap, BarChart, ProportionList, FunnelChart, RecordList, Article, Pipeline, Segmented, SkuEditor, Kanban, ScheduleCalendar, TreeFilter, AssistantContext, Include, AuditLog, RecordPicker, SchemaFields, ChoiceMatrix, Chart
 Actions: login, logout, request, create, update, delete, invalidate, toast, notify, closeNotice, exportList, importList, submitForm, agentSend, agentStop, agentRetry, agentEvent, navigate, openDrawer, closeDrawer
 
 ---
@@ -166,10 +166,10 @@ description: "Lumi 5 个包的公开入口和符号，由 TypeScript 源码自�
 | 包 | 入口 | 公开符号 |
 | --- | --- | --- |
 | [`@duxweb/create-lumi`](/api/packages/create/) | `@duxweb/create-lumi` | 4 |
-| [`@duxweb/lumi`](/api/packages/lumi/) | `@duxweb/lumi`、`@duxweb/lumi/catalog`、`@duxweb/lumi/validation-json-schema` | 571 |
-| [`@duxweb/lumi-admin`](/api/packages/admin/) | `@duxweb/lumi-admin`、`@duxweb/lumi-admin/catalog` | 358 |
+| [`@duxweb/lumi`](/api/packages/lumi/) | `@duxweb/lumi`、`@duxweb/lumi/catalog`、`@duxweb/lumi/validation-json-schema` | 572 |
+| [`@duxweb/lumi-admin`](/api/packages/admin/) | `@duxweb/lumi-admin`、`@duxweb/lumi-admin/catalog` | 365 |
 | [`@duxweb/lumi-check`](/api/packages/check/) | `@duxweb/lumi-check` | 11 |
-| [`@duxweb/lumi-ui`](/api/packages/ui/) | `@duxweb/lumi-ui`、`@duxweb/lumi-ui/base-ui`、`@duxweb/lumi-ui/designer`、`@duxweb/lumi-ui/catalog`、`@duxweb/lumi-ui/charts`、`@duxweb/lumi-ui/agent` | 1191 |
+| [`@duxweb/lumi-ui`](/api/packages/ui/) | `@duxweb/lumi-ui`、`@duxweb/lumi-ui/base-ui`、`@duxweb/lumi-ui/designer`、`@duxweb/lumi-ui/catalog`、`@duxweb/lumi-ui/charts`、`@duxweb/lumi-ui/agent` | 1215 |
 
 
 ---
@@ -177,7 +177,7 @@ title: "@duxweb/lumi-admin API"
 description: "@duxweb/lumi-admin 的全部公开方法、类型、参数和返回值。"
 ---
 
-Native json-render Admin configuration and React application shell. 入口：`@duxweb/lumi-admin`、`@duxweb/lumi-admin/catalog`。共 358 个公开符号，由 TypeScript 入口自动生成。
+Native json-render Admin configuration and React application shell. 入口：`@duxweb/lumi-admin`、`@duxweb/lumi-admin/catalog`。共 365 个公开符号，由 TypeScript 入口自动生成。
 
 ## 函数
 
@@ -582,6 +582,7 @@ composeAdminExtensions(list: readonly AdminExtension[]): MountAdminExtensions
 | --- | --- | --- | --- |
 | `accessProviders` | `Record<string, AccessProvider> \| undefined` | 否 | Access providers by `access` name, replacing the permission-string rule. |
 | `agent` | `AgentConfig \| undefined` | 否 | Agent chat requests: the default endpoint, the data source and extra headers. |
+| `ai` | `AiConfig \| undefined` | 否 | OpenAI-compatible AI completion & image generation defaults shared by editors. |
 | `assistant` | `ReactNode` | 否 | A panel beside the page, such as an AI assistant. The shell renders its frame and a header toggle; the content is entirely the host's. |
 | `assistantCommands` | `{ value: string; label: string; description?: string \| undefined; icon?: string \| undefined; prompt?: string \| undefined; }[] \| undefined` | 否 | / commands added to the manifest's `app.assistant`. |
 | `assistantDefaultOpen` | `boolean \| undefined` | 否 | Whether the assistant panel starts open for a reader who has not toggled it yet; defaults to open. The reader's own choice is remembered. |
@@ -1488,7 +1489,7 @@ LumiArticle({ title, summary, author, publishedAt, readingTime, tags, cover, con
 | `className` | `string \| undefined` | 否 |  |
 | `content` | `string` | 是 |  |
 | `cover` | `{ src: string; alt?: string; caption?: string; } \| undefined` | 否 |  |
-| `format` | `"markdown" \| "html" \| undefined` | 否 |  |
+| `format` | `"html" \| "markdown" \| undefined` | 否 |  |
 | `publishedAt` | `string \| undefined` | 否 |  |
 | `readingTime` | `string \| undefined` | 否 |  |
 | `summary` | `string \| undefined` | 否 |  |
@@ -1665,6 +1666,42 @@ LumiCardList<T>(props: LumiCardListProps<T>): ReactElement
 | `minItemWidth` | `number \| undefined` | 否 | Narrowest grid column in px (default 280); the grid fits as many columns as the width allows. |
 | `renderItem` | `(item: T) => ReactNode` | 是 |  |
 | `state` | `LumiIdlePageState \| LumiLoadingPageState \| LumiRecoverablePageState \| undefined` | 否 |  |
+
+返回 `ReactElement<unknown, string | JSXElementConstructor<any>>`。
+
+### LumiChoiceMatrix
+
+Two-dimensional grouped checkbox matrix for notification routing rules,
+permission matrices, and capability toggles.
+
+```typescript
+LumiChoiceMatrix(props: LumiChoiceMatrixProps): ReactElement
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `props` | `LumiChoiceMatrixProps` | 是 |  |
+
+`props` 的字段：
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `ariaLabel` | `string \| undefined` | 否 |  |
+| `className` | `string \| undefined` | 否 |  |
+| `columns` | `ChoiceMatrixColumn[] \| undefined` | 否 |  |
+| `description` | `string \| undefined` | 否 |  |
+| `disabled` | `boolean \| undefined` | 否 |  |
+| `emptyText` | `string \| undefined` | 否 |  |
+| `invalid` | `boolean \| undefined` | 否 |  |
+| `loading` | `boolean \| undefined` | 否 |  |
+| `onChange` | `((value: Record<string, string[]> \| Record<string, Record<string, boolean>>) => void) \| undefined` | 否 |  |
+| `readonly` | `boolean \| undefined` | 否 |  |
+| `rowHeader` | `string \| undefined` | 否 |  |
+| `rows` | `ChoiceMatrixRow[] \| undefined` | 否 |  |
+| `selectAll` | `boolean \| undefined` | 否 |  |
+| `title` | `string \| undefined` | 否 |  |
+| `value` | `ChoiceMatrixValue \| undefined` | 否 |  |
+| `valueFormat` | `"map" \| "list" \| undefined` | 否 |  |
 
 返回 `ReactElement<unknown, string | JSXElementConstructor<any>>`。
 
@@ -3768,7 +3805,7 @@ mountAdmin(source: string | AdminBaseConfig, extensions?: MountAdminExtensions |
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `source` | `string \| { data: { url: string; name?: string \| undefined; live?: string \| undefined; auth?: boolean \| undefined; } \| { name: string; url: string; live?: string \| undefined; auth?: boolean \| undefined; }[]; ... 11 more ...; cacheKey?: string \| undefined; }` | 是 |  |
+| `source` | `string \| { data: { url: string; name?: string \| undefined; live?: string \| undefined; auth?: boolean \| undefined; } \| { name: string; url: string; live?: string \| undefined; auth?: boolean \| undefined; }[]; ... 12 more ...; ai?: { ...; } \| undefined; }` | 是 |  |
 | `extensions` | `MountAdminExtensions \| ((context: AdminExtensionContext) => MountAdminExtensions \| Promise<MountAdminExtensions>)` | 否 |  |
 | `options` | `MountAdminOptions` | 否 |  |
 
@@ -3787,7 +3824,7 @@ mountAdmin(source: string | AdminBaseConfig, extensions?: MountAdminExtensions |
 | `App` | `ComponentType` | 是 |  |
 | `catalog` | `Catalog<SchemaDefinition<SchemaType<string, unknown>, SchemaType<string, unknown>>, unknown>` | 是 |  |
 | `clear` | `() => void` | 是 |  |
-| `config` | `{ data: { url: string; name?: string \| undefined; live?: string \| undefined; auth?: boolean \| undefined; } \| { name: string; url: string; live?: string \| undefined; auth?: boolean \| undefined; }[]; ... 11 more ...; cacheKey?: string \| undefined; }` | 是 | The validated config, with URLs resolved. |
+| `config` | `{ data: { url: string; name?: string \| undefined; live?: string \| undefined; auth?: boolean \| undefined; } \| { name: string; url: string; live?: string \| undefined; auth?: boolean \| undefined; }[]; ... 12 more ...; ai?: { ...; } \| undefined; }` | 是 | The validated config, with URLs resolved. |
 | `context` | `LumiContext` | 是 | `createLumi` 创建的共享上下文。 |
 | `dispose` | `() => void` | 是 |  |
 | `getMenu` | `() => LumiAdminMenuItem[]` | 是 |  |
@@ -3873,15 +3910,16 @@ resolveAdminBaseConfig(source: string | unknown, overrides?: Partial<AdminBaseCo
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `source` | `unknown` | 是 |  |
-| `overrides` | `Partial<{ data: { url: string; name?: string \| undefined; live?: string \| undefined; auth?: boolean \| undefined; } \| { name: string; url: string; live?: string \| undefined; auth?: boolean \| undefined; }[]; ... 11 more ...; cacheKey?: string \| undefined; }> \| ((loaded: Record<string, any>) => unknown)` | 否 |  |
+| `overrides` | `Partial<{ data: { url: string; name?: string \| undefined; live?: string \| undefined; auth?: boolean \| undefined; } \| { name: string; url: string; live?: string \| undefined; auth?: boolean \| undefined; }[]; ... 12 more ...; ai?: { ...; } \| undefined; }> \| ((loaded: Record<string, any>) => unknown)` | 否 |  |
 
-返回 `Promise<{ data: { url: string; name?: string | undefined; live?: string | undefined; auth?: boolean | undefined; } | { name: string; url: string; live?: string | undefined; auth?: boolean | undefined; }[]; ... 11 more ...; cacheKey?: string | undefined; }>`。
+返回 `Promise<{ data: { url: string; name?: string | undefined; live?: string | undefined; auth?: boolean | undefined; } | { name: string; url: string; live?: string | undefined; auth?: boolean | undefined; }[]; ... 12 more ...; ai?: { ...; } | undefined; }>`。
 
 返回结构：
 
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `access` | `{ name?: string \| undefined; separator?: ":" \| "." \| undefined; format?: string \| undefined; } \| { name: string; separator?: ":" \| "." \| undefined; format?: string \| undefined; }[] \| undefined` | 否 | The permission rules; `resource:action` when left out. |
+| `ai` | `{ baseUrl?: string \| undefined; url?: string \| undefined; imageUrl?: string \| undefined; model?: string \| undefined; imageModel?: string \| undefined; apiKey?: string \| undefined; headers?: Record<...> \| undefined; systemPrompt?: string \| undefined; source?: string \| undefined; dataProviderName?: string \| undefined; ...` | 否 | Unified OpenAI-compatible AI endpoints shared by editors across the app. |
 | `auth` | `{ name?: string \| undefined; mode?: "bearer" \| "cookie" \| undefined; tokenKey?: string \| undefined; csrf?: { cookie: string; header: string; } \| undefined; data?: string \| undefined; endpoints?: { ...; } \| undefined; } \| { ...; }[] \| undefined` | 否 | The sign-ins; one with the default endpoints when left out. |
 | `basename` | `string \| undefined` | 否 | Where the site is served when not at the root, e.g. `/console`; every panel path is below it. |
 | `cacheKey` | `string \| undefined` | 否 | Storage namespace for the manifest cache and workspace; each panel keeps its own below it. |
@@ -3971,7 +4009,7 @@ selectAdminPanel(config: AdminBaseConfig, pathname: string, panel?: string): Adm
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `config` | `{ data: { url: string; name?: string \| undefined; live?: string \| undefined; auth?: boolean \| undefined; } \| { name: string; url: string; live?: string \| undefined; auth?: boolean \| undefined; }[]; ... 11 more ...; cacheKey?: string \| undefined; }` | 是 | 创建 Lumi 上下文时使用的 Provider 与运行环境配置。 |
+| `config` | `{ data: { url: string; name?: string \| undefined; live?: string \| undefined; auth?: boolean \| undefined; } \| { name: string; url: string; live?: string \| undefined; auth?: boolean \| undefined; }[]; ... 12 more ...; ai?: { ...; } \| undefined; }` | 是 | 创建 Lumi 上下文时使用的 Provider 与运行环境配置。 |
 | `pathname` | `string` | 是 |  |
 | `panel` | `string \| undefined` | 否 |  |
 
@@ -3980,6 +4018,7 @@ selectAdminPanel(config: AdminBaseConfig, pathname: string, panel?: string): Adm
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `access` | `{ name?: string \| undefined; separator?: ":" \| "." \| undefined; format?: string \| undefined; } \| { name: string; separator?: ":" \| "." \| undefined; format?: string \| undefined; }[] \| undefined` | 否 | The permission rules; `resource:action` when left out. |
+| `ai` | `{ baseUrl?: string \| undefined; url?: string \| undefined; imageUrl?: string \| undefined; model?: string \| undefined; imageModel?: string \| undefined; apiKey?: string \| undefined; headers?: Record<...> \| undefined; systemPrompt?: string \| undefined; source?: string \| undefined; dataProviderName?: string \| undefined; ...` | 否 | Unified OpenAI-compatible AI endpoints shared by editors across the app. |
 | `auth` | `{ name?: string \| undefined; mode?: "bearer" \| "cookie" \| undefined; tokenKey?: string \| undefined; csrf?: { cookie: string; header: string; } \| undefined; data?: string \| undefined; endpoints?: { ...; } \| undefined; } \| { ...; }[] \| undefined` | 否 | The sign-ins; one with the default endpoints when left out. |
 | `basename` | `string \| undefined` | 否 | Where the site is served when not at the root, e.g. `/console`; every panel path is below it. |
 | `cacheKey` | `string \| undefined` | 否 | Storage namespace for the manifest cache and workspace; each panel keeps its own below it. |
@@ -4284,6 +4323,30 @@ useOpenNoticeLink(): (link: string | undefined) => void
 
 返回 `(link: string | undefined) => void`。
 
+### useRichTextAi
+
+Resolves unified AI props (`ai` + signed `aiFetcher`) for `LumiRichText` from
+`lumi.config.ai` merged with an optional per-editor override.
+Pass `false` to explicitly disable AI on a specific editor even when global
+`lumi.config.ai` is configured.
+
+```typescript
+useRichTextAi(override?: RichTextAiConfig | false): { ai?: RichTextAiConfig | false; aiFetcher?: RichTextAiFetcher; }
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `override` | `false \| RichTextAiConfig \| undefined` | 否 |  |
+
+返回 `{ ai?: RichTextAiConfig | false; aiFetcher?: RichTextAiFetcher; }`。
+
+返回结构：
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `ai` | `false \| RichTextAiConfig \| undefined` | 否 |  |
+| `aiFetcher` | `RichTextAiFetcher \| undefined` | 否 |  |
+
 ### useShell
 
 The shell's state and actions; throws outside `LumiAdminShellProvider`.
@@ -4573,7 +4636,7 @@ const adminAuthConfigSchema: z.ZodUnion<readonly [z.ZodObject<{ name: z.ZodOptio
 导入路径：`@duxweb/lumi-admin/catalog`
 
 ```typescript
-const adminBaseConfigSchema: z.ZodObject<{ el: z.ZodOptional<z.ZodString>; basename: z.ZodOptional<z.ZodString>; data: z.ZodUnion<readonly [z.ZodObject<{ name: z.ZodOptional<z.ZodString>; } & { url: z.ZodString; live: z.ZodOptional<z.ZodString>; auth: z.ZodOptional<...>; }, z.core.$strict>, z.ZodArray<...>]>; ... 9 more ...; cacheKey: z.ZodOpti...
+const adminBaseConfigSchema: z.ZodObject<{ el: z.ZodOptional<z.ZodString>; basename: z.ZodOptional<z.ZodString>; data: z.ZodUnion<readonly [z.ZodObject<{ name: z.ZodOptional<z.ZodString>; } & { url: z.ZodString; live: z.ZodOptional<z.ZodString>; auth: z.ZodOptional<...>; }, z.core.$strict>, z.ZodArray<...>]>; ... 10 more ...; ai: z.ZodOptional<...
 ```
 
 ### adminCatalog
@@ -4872,7 +4935,7 @@ interface AdminExtensionContext
 
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `config` | `{ data: { url: string; name?: string \| undefined; live?: string \| undefined; auth?: boolean \| undefined; } \| { name: string; url: string; live?: string \| undefined; auth?: boolean \| undefined; }[]; ... 11 more ...; cacheKey?: string \| undefined; }` | 是 | The resolved config; `data`, `auth`, `access` and `panels` keep the shape they were written in, one object or a list. |
+| `config` | `{ data: { url: string; name?: string \| undefined; live?: string \| undefined; auth?: boolean \| undefined; } \| { name: string; url: string; live?: string \| undefined; auth?: boolean \| undefined; }[]; ... 12 more ...; ai?: { ...; } \| undefined; }` | 是 | The resolved config; `data`, `auth`, `access` and `panels` keep the shape they were written in, one object or a list. |
 | `http` | `HttpClient` | 是 | The app's request client at the panel's backend, signed by the auth provider the Admin ends up with. `http.extend({ baseUrl })` reaches another backend; `auth: false` sends no app credentials there. |
 | `panel` | `AdminPanelSetup` | 是 | The panel being mounted, with the auth and access it uses. `panel.data` lists every backend by name whichever way `data` was written, e.g. to read one's address. |
 
@@ -5162,6 +5225,55 @@ interface AssistantContextRegistry
 | `remove` | `(key: string) => void` | 是 |  |
 | `set` | `(key: string, items: readonly AgentContextItem[]) => void` | 是 |  |
 | `subscribe` | `(listener: () => void) => () => void` | 是 |  |
+
+### ChoiceMatrixColumn
+
+```typescript
+interface ChoiceMatrixColumn
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `description` | `string \| undefined` | 否 |  |
+| `disabled` | `boolean \| undefined` | 否 |  |
+| `key` | `string` | 是 |  |
+| `label` | `string` | 是 |  |
+
+### ChoiceMatrixRow
+
+```typescript
+interface ChoiceMatrixRow
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `columns` | `string[] \| undefined` | 否 |  |
+| `description` | `string \| undefined` | 否 |  |
+| `disabled` | `boolean \| undefined` | 否 |  |
+| `group` | `string \| undefined` | 否 |  |
+| `groupLabel` | `string \| undefined` | 否 |  |
+| `key` | `string` | 是 |  |
+| `label` | `string` | 是 |  |
+
+### ChoiceMatrixSource
+
+```typescript
+interface ChoiceMatrixSource
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `columnsField` | `string \| undefined` | 否 |  |
+| `dataProviderName` | `string \| undefined` | 否 | 多数据源名称；省略时使用 default。 |
+| `descriptionField` | `string \| undefined` | 否 |  |
+| `filters` | `Filter[] \| undefined` | 否 | 筛选条件数组。 |
+| `groupField` | `string \| undefined` | 否 |  |
+| `groupLabelField` | `string \| undefined` | 否 |  |
+| `keyField` | `string \| undefined` | 否 |  |
+| `labelField` | `string \| undefined` | 否 |  |
+| `meta` | `Meta \| undefined` | 否 | 原样传给 DataProvider 的扩展数据。 |
+| `pageSize` | `number \| undefined` | 否 | 每页条数。 |
+| `resource` | `string` | 是 | 交给 DataProvider 解释的数据目标，如 `orders`。 |
 
 ### CreateAdminOptions
 
@@ -5490,7 +5602,7 @@ interface LumiArticleProps
 | `className` | `string \| undefined` | 否 |  |
 | `content` | `string` | 是 |  |
 | `cover` | `{ src: string; alt?: string; caption?: string; } \| undefined` | 否 |  |
-| `format` | `"markdown" \| "html" \| undefined` | 否 |  |
+| `format` | `"html" \| "markdown" \| undefined` | 否 |  |
 | `publishedAt` | `string \| undefined` | 否 |  |
 | `readingTime` | `string \| undefined` | 否 |  |
 | `summary` | `string \| undefined` | 否 |  |
@@ -5645,6 +5757,31 @@ interface LumiCardListProps
 | `minItemWidth` | `number \| undefined` | 否 | Narrowest grid column in px (default 280); the grid fits as many columns as the width allows. |
 | `renderItem` | `(item: T) => ReactNode` | 是 |  |
 | `state` | `LumiIdlePageState \| LumiLoadingPageState \| LumiRecoverablePageState \| undefined` | 否 |  |
+
+### LumiChoiceMatrixProps
+
+```typescript
+interface LumiChoiceMatrixProps
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `ariaLabel` | `string \| undefined` | 否 |  |
+| `className` | `string \| undefined` | 否 |  |
+| `columns` | `ChoiceMatrixColumn[] \| undefined` | 否 |  |
+| `description` | `string \| undefined` | 否 |  |
+| `disabled` | `boolean \| undefined` | 否 |  |
+| `emptyText` | `string \| undefined` | 否 |  |
+| `invalid` | `boolean \| undefined` | 否 |  |
+| `loading` | `boolean \| undefined` | 否 |  |
+| `onChange` | `((value: Record<string, string[]> \| Record<string, Record<string, boolean>>) => void) \| undefined` | 否 |  |
+| `readonly` | `boolean \| undefined` | 否 |  |
+| `rowHeader` | `string \| undefined` | 否 |  |
+| `rows` | `ChoiceMatrixRow[] \| undefined` | 否 |  |
+| `selectAll` | `boolean \| undefined` | 否 |  |
+| `title` | `string \| undefined` | 否 |  |
+| `value` | `ChoiceMatrixValue \| undefined` | 否 |  |
+| `valueFormat` | `"map" \| "list" \| undefined` | 否 |  |
 
 ### LumiCodeExampleProps
 
@@ -7615,7 +7752,7 @@ interface MountedAdmin
 | `App` | `ComponentType` | 是 |  |
 | `catalog` | `Catalog<SchemaDefinition<SchemaType<string, unknown>, SchemaType<string, unknown>>, unknown>` | 是 |  |
 | `clear` | `() => void` | 是 |  |
-| `config` | `{ data: { url: string; name?: string \| undefined; live?: string \| undefined; auth?: boolean \| undefined; } \| { name: string; url: string; live?: string \| undefined; auth?: boolean \| undefined; }[]; ... 11 more ...; cacheKey?: string \| undefined; }` | 是 | The validated config, with URLs resolved. |
+| `config` | `{ data: { url: string; name?: string \| undefined; live?: string \| undefined; auth?: boolean \| undefined; } \| { name: string; url: string; live?: string \| undefined; auth?: boolean \| undefined; }[]; ... 12 more ...; ai?: { ...; } \| undefined; }` | 是 | The validated config, with URLs resolved. |
 | `context` | `LumiContext` | 是 | `createLumi` 创建的共享上下文。 |
 | `dispose` | `() => void` | 是 |  |
 | `getMenu` | `() => LumiAdminMenuItem[]` | 是 |  |
@@ -7953,12 +8090,13 @@ type AdminAuthConfig = AdminAuthConfig
 导入路径：`@duxweb/lumi-admin/catalog`
 
 ```typescript
-type AdminBaseConfig = { data: { url: string; name?: string | undefined; live?: string | undefined; auth?: boolean | undefined; } | { name: string; url: string; live?: string | undefined; auth?: boolean | undefined; }[]; ... 11 more ...; cacheKey?: string | undefined; }
+type AdminBaseConfig = { data: { url: string; name?: string | undefined; live?: string | undefined; auth?: boolean | undefined; } | { name: string; url: string; live?: string | undefined; auth?: boolean | undefined; }[]; ... 12 more ...; ai?: { ...; } | undefined; }
 ```
 
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `access` | `{ name?: string \| undefined; separator?: ":" \| "." \| undefined; format?: string \| undefined; } \| { name: string; separator?: ":" \| "." \| undefined; format?: string \| undefined; }[] \| undefined` | 否 | The permission rules; `resource:action` when left out. |
+| `ai` | `{ baseUrl?: string \| undefined; url?: string \| undefined; imageUrl?: string \| undefined; model?: string \| undefined; imageModel?: string \| undefined; apiKey?: string \| undefined; headers?: Record<...> \| undefined; systemPrompt?: string \| undefined; source?: string \| undefined; dataProviderName?: string \| undefined; ...` | 否 | Unified OpenAI-compatible AI endpoints shared by editors across the app. |
 | `auth` | `{ name?: string \| undefined; mode?: "bearer" \| "cookie" \| undefined; tokenKey?: string \| undefined; csrf?: { cookie: string; header: string; } \| undefined; data?: string \| undefined; endpoints?: { ...; } \| undefined; } \| { ...; }[] \| undefined` | 否 | The sign-ins; one with the default endpoints when left out. |
 | `basename` | `string \| undefined` | 否 | Where the site is served when not at the root, e.g. `/console`; every panel path is below it. |
 | `cacheKey` | `string \| undefined` | 否 | Storage namespace for the manifest cache and workspace; each panel keeps its own below it. |
@@ -8020,6 +8158,7 @@ type AdminExtension = AdminExtension
 | `accessProviders` | `Record<string, AccessProvider> \| undefined` | 否 | Access providers by `access` name, replacing the permission-string rule. |
 | `actions` | `Record<string, AdminExtensionAction> \| undefined` | 否 | Definitions of the actions in `handlers`, so pages that use them are validated like built-in ones. A handler without one is still accepted in JSON, with its params unchecked. |
 | `agent` | `AgentConfig \| undefined` | 否 | Agent chat requests: the default endpoint, the data source and extra headers. |
+| `ai` | `AiConfig \| undefined` | 否 | OpenAI-compatible AI completion & image generation defaults shared by editors. |
 | `assistant` | `ReactNode` | 否 | A panel beside the page, such as an AI assistant. The shell renders its frame and a header toggle; the content is entirely the host's. |
 | `assistantCommands` | `{ value: string; label: string; description?: string \| undefined; icon?: string \| undefined; prompt?: string \| undefined; }[] \| undefined` | 否 | / commands added to the manifest's `app.assistant`. |
 | `assistantDefaultOpen` | `boolean \| undefined` | 否 | Whether the assistant panel starts open for a reader who has not toggled it yet; defaults to open. The reader's own choice is remembered. |
@@ -8276,6 +8415,12 @@ type AdminWorkspace = { value: string; label: string; description?: string | und
 | `logo` | `string \| undefined` | 否 |  |
 | `value` | `string` | 是 |  |
 
+### ChoiceMatrixValue
+
+```typescript
+type ChoiceMatrixValue = ChoiceMatrixValue
+```
+
 ### LumiAdminMenuItem
 
 ```typescript
@@ -8424,6 +8569,7 @@ type MountAdminExtensions = MountAdminExtensions
 | --- | --- | --- | --- |
 | `accessProviders` | `Record<string, AccessProvider> \| undefined` | 否 | Access providers by `access` name, replacing the permission-string rule. |
 | `agent` | `AgentConfig \| undefined` | 否 | Agent chat requests: the default endpoint, the data source and extra headers. |
+| `ai` | `AiConfig \| undefined` | 否 | OpenAI-compatible AI completion & image generation defaults shared by editors. |
 | `assistant` | `ReactNode` | 否 | A panel beside the page, such as an AI assistant. The shell renders its frame and a header toggle; the content is entirely the host's. |
 | `assistantCommands` | `{ value: string; label: string; description?: string \| undefined; icon?: string \| undefined; prompt?: string \| undefined; }[] \| undefined` | 否 | / commands added to the manifest's `app.assistant`. |
 | `assistantDefaultOpen` | `boolean \| undefined` | 否 | Whether the assistant panel starts open for a reader who has not toggled it yet; defaults to open. The reader's own choice is remembered. |
@@ -8800,7 +8946,7 @@ title: "@duxweb/lumi API"
 description: "@duxweb/lumi 的全部公开方法、类型、参数和返回值。"
 ---
 
-Native json-render integration and data services. 入口：`@duxweb/lumi`、`@duxweb/lumi/catalog`、`@duxweb/lumi/validation-json-schema`。共 571 个公开符号，由 TypeScript 入口自动生成。
+Native json-render integration and data services. 入口：`@duxweb/lumi`、`@duxweb/lumi/catalog`、`@duxweb/lumi/validation-json-schema`。共 572 个公开符号，由 TypeScript 入口自动生成。
 
 ## 函数
 
@@ -9702,6 +9848,7 @@ createLumi(config?: LumiConfig): LumiContext
 | --- | --- | --- | --- |
 | `accessProvider` | `AccessProvider \| undefined` | 否 | 权限判断。 |
 | `agent` | `AgentConfig \| undefined` | 否 | Agent chat requests: the default endpoint, the data source and extra headers. |
+| `ai` | `AiConfig \| undefined` | 否 | OpenAI-compatible AI completion & image generation defaults shared by editors. |
 | `auditLogProvider` | `AuditLogProvider \| undefined` | 否 | Records each accepted write and lists the record history; optional. |
 | `authProvider` | `AuthProvider \| undefined` | 否 | The app's one sign-in session; it also signs every request `http` sends. |
 | `dataProvider` | `DataProvider \| Record<string, DataProvider> \| undefined` | 否 | Pass one for a single data source; pass \{ default: ..., other: ... \} for multiple |
@@ -15096,7 +15243,7 @@ const dictionarySourceSchema: z.ZodObject<{ dictionary: z.ZodString; dataProvide
 ### enUS
 
 ```typescript
-const enUS: { readonly 'lumi.common.all': "All"; readonly 'lumi.common.cancel': "Cancel"; readonly 'lumi.common.save': "Save"; readonly 'lumi.common.delete': "Delete"; readonly 'lumi.common.confirm': "Confirm"; ... 567 more ...; readonly 'lumi.agent.conversation': "Conversation"; }
+const enUS: { readonly 'lumi.common.all': "All"; readonly 'lumi.common.cancel': "Cancel"; readonly 'lumi.common.save': "Save"; readonly 'lumi.common.delete': "Delete"; readonly 'lumi.common.confirm': "Confirm"; ... 674 more ...; readonly 'lumi.agent.conversation': "Conversation"; }
 ```
 
 ### exportListParamsSchema
@@ -15356,7 +15503,7 @@ const writeParamsSchema: z.ZodObject<{ resource: z.ZodString; dataProviderName: 
 ### zhCN
 
 ```typescript
-const zhCN: Record<"lumi.common.all" | "lumi.common.cancel" | "lumi.common.save" | "lumi.common.delete" | "lumi.common.confirm" | "lumi.common.loading" | "lumi.common.noData" | "lumi.common.yes" | ... 564 more ... | "lumi.agent.conversation", string>
+const zhCN: Record<"lumi.common.all" | "lumi.common.cancel" | "lumi.common.save" | "lumi.common.delete" | "lumi.common.confirm" | "lumi.common.loading" | "lumi.common.noData" | "lumi.common.yes" | ... 671 more ... | "lumi.agent.conversation", string>
 ```
 
 ## 接口
@@ -15829,6 +15976,25 @@ interface AgentUiWorkspace
 | --- | --- | --- | --- |
 | `label` | `string \| undefined` | 否 |  |
 | `value` | `string` | 是 |  |
+
+### AiConfig
+
+```typescript
+interface AiConfig
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `apiKey` | `string \| undefined` | 否 | Optional bearer token when calling an OpenAI-compatible server directly. |
+| `baseUrl` | `string \| undefined` | 否 | Base URL for OpenAI-compatible endpoints (derives `/chat/completions` & `/images/generations`). |
+| `dataProviderName` | `string \| undefined` | 否 | DataProvider name whose API URL and credentials sign relative AI requests. |
+| `headers` | `Record<string, string> \| undefined` | 否 | Optional extra headers merged into AI requests. |
+| `imageModel` | `string \| undefined` | 否 | Optional image model name. |
+| `imageUrl` | `string \| undefined` | 否 | Image generations endpoint; relative paths resolve against the DataProvider API URL. |
+| `model` | `string \| undefined` | 否 | Optional text model name; backend proxies may select their own channel/model when omitted. |
+| `source` | `string \| undefined` | 否 | Caller origin tag sent via `X-Lumi-Source` header and OpenAI `metadata.source` (defaults to `'richtext'`). |
+| `systemPrompt` | `string \| undefined` | 否 | Optional default system prompt. |
+| `url` | `string \| undefined` | 否 | Chat completions endpoint; relative paths resolve against the DataProvider API URL. |
 
 ### AuditLogEntry
 
@@ -16975,6 +17141,7 @@ interface LumiConfig
 | --- | --- | --- | --- |
 | `accessProvider` | `AccessProvider \| undefined` | 否 | 权限判断。 |
 | `agent` | `AgentConfig \| undefined` | 否 | Agent chat requests: the default endpoint, the data source and extra headers. |
+| `ai` | `AiConfig \| undefined` | 否 | OpenAI-compatible AI completion & image generation defaults shared by editors. |
 | `auditLogProvider` | `AuditLogProvider \| undefined` | 否 | Records each accepted write and lists the record history; optional. |
 | `authProvider` | `AuthProvider \| undefined` | 否 | The app's one sign-in session; it also signs every request `http` sends. |
 | `dataProvider` | `DataProvider \| Record<string, DataProvider> \| undefined` | 否 | Pass one for a single data source; pass \{ default: ..., other: ... \} for multiple |
@@ -19265,7 +19432,7 @@ title: "@duxweb/lumi-ui API"
 description: "@duxweb/lumi-ui 的全部公开方法、类型、参数和返回值。"
 ---
 
-Native json-render integration and shadcn-style React components. 入口：`@duxweb/lumi-ui`、`@duxweb/lumi-ui/base-ui`、`@duxweb/lumi-ui/designer`、`@duxweb/lumi-ui/catalog`、`@duxweb/lumi-ui/charts`、`@duxweb/lumi-ui/agent`。共 1191 个公开符号，由 TypeScript 入口自动生成。
+Native json-render integration and shadcn-style React components. 入口：`@duxweb/lumi-ui`、`@duxweb/lumi-ui/base-ui`、`@duxweb/lumi-ui/designer`、`@duxweb/lumi-ui/catalog`、`@duxweb/lumi-ui/charts`、`@duxweb/lumi-ui/agent`。共 1215 个公开符号，由 TypeScript 入口自动生成。
 
 ## 函数
 
@@ -27588,40 +27755,51 @@ LumiRepeaterRow({ index, children, className }: RepeaterRowProps & HostProps): R
 
 ### LumiRichText
 
-The React component of the JSON `RichText` element. Markdown text entry with a formatting toolbar. The value stays plain Markdown.
+The React component of the JSON `RichText` element. WYSIWYG HTML or Markdown rich-text editor with headings, font size, colors, alignment, lists, tables, links, images, videos, attachments, LaTeX math formulas, source view, and fullscreen mode.
 
 ```typescript
-LumiRichText(given: RichTextProps & HostProps): ReactElement
+LumiRichText(props: RichTextProps & HostProps): ReactElement
 ```
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `given` | `{ name?: string \| undefined; disabled?: boolean \| undefined; readonly?: boolean \| undefined; invalid?: boolean \| undefined; ariaLabel?: string \| undefined; size?: "sm" \| "md" \| "lg" \| undefined; ... 9 more ...; checks?: { ...; }[] \| undefined; } & { ...; } & HostProps` | 是 |  |
+| `props` | `{ name?: string \| undefined; disabled?: boolean \| undefined; readonly?: boolean \| undefined; invalid?: boolean \| undefined; ariaLabel?: string \| undefined; size?: "sm" \| "md" \| "lg" \| undefined; ... 18 more ...; checks?: { ...; }[] \| undefined; } & { ...; } & HostProps` | 是 |  |
 
-`given` 的字段：
+`props` 的字段：
 
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
+| `ai` | `false \| { baseUrl?: string \| undefined; url?: string \| undefined; imageUrl?: string \| undefined; model?: string \| undefined; imageModel?: string \| undefined; apiKey?: string \| undefined; headers?: Record<...> \| undefined; systemPrompt?: string \| undefined; source?: string \| undefined; dataProviderName?: string \| und...` | 否 |  |
+| `aiCommands` | `{ id: string; label: string; prompt?: string \| undefined; scope?: "selection" \| "both" \| "insert" \| undefined; }[] \| undefined` | 否 |  |
+| `aiFetcher` | `RichTextAiFetcher \| undefined` | 否 |  |
 | `appearance` | `"outline" \| "filled" \| undefined` | 否 |  |
-| `aria-describedby` | `string \| undefined` | 否 |  |
 | `aria-label` | `string \| undefined` | 否 |  |
 | `ariaLabel` | `string \| undefined` | 否 |  |
 | `autoResize` | `boolean \| undefined` | 否 |  |
 | `checks` | `{ type: string; message: string; args?: Record<string, string \| number \| boolean \| { $state: string; } \| null> \| undefined; }[] \| undefined` | 否 |  |
-| `children` | `ReactNode` | 否 |  |
 | `className` | `string \| undefined` | 否 |  |
 | `data-testid` | `string \| undefined` | 否 |  |
 | `defaultValue` | `string \| undefined` | 否 |  |
 | `disabled` | `boolean \| undefined` | 否 |  |
+| `format` | `"html" \| "markdown" \| undefined` | 否 |  |
+| `fullscreen` | `boolean \| undefined` | 否 |  |
 | `id` | `string \| undefined` | 否 | 记录主键。 |
 | `invalid` | `boolean \| undefined` | 否 |  |
+| `maxHeight` | `string \| number \| undefined` | 否 |  |
+| `minHeight` | `string \| number \| undefined` | 否 |  |
 | `name` | `string \| undefined` | 否 |  |
+| `onAiComplete` | `RichTextAiCompleteHandler \| undefined` | 否 |  |
+| `onAiImage` | `RichTextAiImageHandler \| undefined` | 否 |  |
 | `onChange` | `((value: string) => void) \| undefined` | 否 |  |
+| `onPickMedia` | `((kind: RichTextMediaKind) => Promise<RichTextUploadResult \| null>) \| undefined` | 否 |  |
+| `onUpload` | `((file: File, kind: RichTextMediaKind) => Promise<RichTextUploadResult>) \| undefined` | 否 |  |
 | `placeholder` | `string \| undefined` | 否 |  |
+| `preset` | `"minimal" \| "standard" \| "full" \| undefined` | 否 |  |
 | `readonly` | `boolean \| undefined` | 否 |  |
-| `required` | `boolean \| undefined` | 否 |  |
 | `rows` | `number \| undefined` | 否 |  |
+| `showCount` | `boolean \| undefined` | 否 |  |
 | `size` | `"sm" \| "md" \| "lg" \| undefined` | 否 |  |
+| `sourceView` | `boolean \| undefined` | 否 |  |
 | `value` | `string \| undefined` | 否 |  |
 
 返回 `ReactElement<unknown, string | JSXElementConstructor<any>>`。
@@ -27630,40 +27808,51 @@ LumiRichText(given: RichTextProps & HostProps): ReactElement
 
 导入路径：`@duxweb/lumi-ui/base-ui`
 
-The React component of the JSON `RichText` element. Markdown text entry with a formatting toolbar. The value stays plain Markdown.
+The React component of the JSON `RichText` element. WYSIWYG HTML or Markdown rich-text editor with headings, font size, colors, alignment, lists, tables, links, images, videos, attachments, LaTeX math formulas, source view, and fullscreen mode.
 
 ```typescript
-LumiRichText(given: RichTextProps & HostProps): ReactElement
+LumiRichText(props: RichTextProps & HostProps): ReactElement
 ```
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `given` | `{ name?: string \| undefined; disabled?: boolean \| undefined; readonly?: boolean \| undefined; invalid?: boolean \| undefined; ariaLabel?: string \| undefined; size?: "sm" \| "md" \| "lg" \| undefined; ... 9 more ...; checks?: { ...; }[] \| undefined; } & { ...; } & HostProps` | 是 |  |
+| `props` | `{ name?: string \| undefined; disabled?: boolean \| undefined; readonly?: boolean \| undefined; invalid?: boolean \| undefined; ariaLabel?: string \| undefined; size?: "sm" \| "md" \| "lg" \| undefined; ... 18 more ...; checks?: { ...; }[] \| undefined; } & { ...; } & HostProps` | 是 |  |
 
-`given` 的字段：
+`props` 的字段：
 
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
+| `ai` | `false \| { baseUrl?: string \| undefined; url?: string \| undefined; imageUrl?: string \| undefined; model?: string \| undefined; imageModel?: string \| undefined; apiKey?: string \| undefined; headers?: Record<...> \| undefined; systemPrompt?: string \| undefined; source?: string \| undefined; dataProviderName?: string \| und...` | 否 |  |
+| `aiCommands` | `{ id: string; label: string; prompt?: string \| undefined; scope?: "selection" \| "both" \| "insert" \| undefined; }[] \| undefined` | 否 |  |
+| `aiFetcher` | `RichTextAiFetcher \| undefined` | 否 |  |
 | `appearance` | `"outline" \| "filled" \| undefined` | 否 |  |
-| `aria-describedby` | `string \| undefined` | 否 |  |
 | `aria-label` | `string \| undefined` | 否 |  |
 | `ariaLabel` | `string \| undefined` | 否 |  |
 | `autoResize` | `boolean \| undefined` | 否 |  |
 | `checks` | `{ type: string; message: string; args?: Record<string, string \| number \| boolean \| { $state: string; } \| null> \| undefined; }[] \| undefined` | 否 |  |
-| `children` | `ReactNode` | 否 |  |
 | `className` | `string \| undefined` | 否 |  |
 | `data-testid` | `string \| undefined` | 否 |  |
 | `defaultValue` | `string \| undefined` | 否 |  |
 | `disabled` | `boolean \| undefined` | 否 |  |
+| `format` | `"html" \| "markdown" \| undefined` | 否 |  |
+| `fullscreen` | `boolean \| undefined` | 否 |  |
 | `id` | `string \| undefined` | 否 | 记录主键。 |
 | `invalid` | `boolean \| undefined` | 否 |  |
+| `maxHeight` | `string \| number \| undefined` | 否 |  |
+| `minHeight` | `string \| number \| undefined` | 否 |  |
 | `name` | `string \| undefined` | 否 |  |
+| `onAiComplete` | `RichTextAiCompleteHandler \| undefined` | 否 |  |
+| `onAiImage` | `RichTextAiImageHandler \| undefined` | 否 |  |
 | `onChange` | `((value: string) => void) \| undefined` | 否 |  |
+| `onPickMedia` | `((kind: RichTextMediaKind) => Promise<RichTextUploadResult \| null>) \| undefined` | 否 |  |
+| `onUpload` | `((file: File, kind: RichTextMediaKind) => Promise<RichTextUploadResult>) \| undefined` | 否 |  |
 | `placeholder` | `string \| undefined` | 否 |  |
+| `preset` | `"minimal" \| "standard" \| "full" \| undefined` | 否 |  |
 | `readonly` | `boolean \| undefined` | 否 |  |
-| `required` | `boolean \| undefined` | 否 |  |
 | `rows` | `number \| undefined` | 否 |  |
+| `showCount` | `boolean \| undefined` | 否 |  |
 | `size` | `"sm" \| "md" \| "lg" \| undefined` | 否 |  |
+| `sourceView` | `boolean \| undefined` | 否 |  |
 | `value` | `string \| undefined` | 否 |  |
 
 返回 `ReactElement<unknown, string | JSXElementConstructor<any>>`。
@@ -36483,6 +36672,158 @@ interface RepeaterHostProps
 | --- | --- | --- | --- |
 | `columnActions` | `Record<string, RepeaterColumnAction \| undefined> \| undefined` | 否 |  |
 
+### RichTextAiCommand
+
+```typescript
+interface RichTextAiCommand
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `id` | `string` | 是 | 记录主键。 |
+| `label` | `string` | 是 |  |
+| `prompt` | `string \| undefined` | 否 |  |
+| `scope` | `"selection" \| "both" \| "insert" \| undefined` | 否 |  |
+
+### RichTextAiCommand
+
+导入路径：`@duxweb/lumi-ui/base-ui`
+
+```typescript
+interface RichTextAiCommand
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `id` | `string` | 是 | 记录主键。 |
+| `label` | `string` | 是 |  |
+| `prompt` | `string \| undefined` | 否 |  |
+| `scope` | `"selection" \| "both" \| "insert" \| undefined` | 否 |  |
+
+### RichTextAiCompleteRequest
+
+```typescript
+interface RichTextAiCompleteRequest
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `action` | `string` | 是 |  |
+| `contextAfter` | `string` | 是 |  |
+| `contextBefore` | `string` | 是 |  |
+| `format` | `"html" \| "markdown"` | 是 |  |
+| `prompt` | `string \| undefined` | 否 |  |
+| `selection` | `string` | 是 |  |
+
+### RichTextAiCompleteRequest
+
+导入路径：`@duxweb/lumi-ui/base-ui`
+
+```typescript
+interface RichTextAiCompleteRequest
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `action` | `string` | 是 |  |
+| `contextAfter` | `string` | 是 |  |
+| `contextBefore` | `string` | 是 |  |
+| `format` | `"html" \| "markdown"` | 是 |  |
+| `prompt` | `string \| undefined` | 否 |  |
+| `selection` | `string` | 是 |  |
+
+### RichTextAiConfig
+
+```typescript
+interface RichTextAiConfig
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `apiKey` | `string \| undefined` | 否 |  |
+| `baseUrl` | `string \| undefined` | 否 |  |
+| `dataProviderName` | `string \| undefined` | 否 | 多数据源名称；省略时使用 default。 |
+| `headers` | `Record<string, string> \| undefined` | 否 | 请求头。 |
+| `imageModel` | `string \| undefined` | 否 |  |
+| `imageUrl` | `string \| undefined` | 否 |  |
+| `model` | `string \| undefined` | 否 |  |
+| `source` | `string \| undefined` | 否 |  |
+| `systemPrompt` | `string \| undefined` | 否 |  |
+| `url` | `string \| undefined` | 否 | 请求地址。 |
+
+### RichTextAiConfig
+
+导入路径：`@duxweb/lumi-ui/base-ui`
+
+```typescript
+interface RichTextAiConfig
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `apiKey` | `string \| undefined` | 否 |  |
+| `baseUrl` | `string \| undefined` | 否 |  |
+| `dataProviderName` | `string \| undefined` | 否 | 多数据源名称；省略时使用 default。 |
+| `headers` | `Record<string, string> \| undefined` | 否 | 请求头。 |
+| `imageModel` | `string \| undefined` | 否 |  |
+| `imageUrl` | `string \| undefined` | 否 |  |
+| `model` | `string \| undefined` | 否 |  |
+| `source` | `string \| undefined` | 否 |  |
+| `systemPrompt` | `string \| undefined` | 否 |  |
+| `url` | `string \| undefined` | 否 | 请求地址。 |
+
+### RichTextAiImageRequest
+
+```typescript
+interface RichTextAiImageRequest
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `aspectRatio` | `RichTextAiImageAspectRatio` | 是 |  |
+| `prompt` | `string` | 是 |  |
+| `resolution` | `RichTextAiImageResolution` | 是 |  |
+
+### RichTextAiImageRequest
+
+导入路径：`@duxweb/lumi-ui/base-ui`
+
+```typescript
+interface RichTextAiImageRequest
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `aspectRatio` | `RichTextAiImageAspectRatio` | 是 |  |
+| `prompt` | `string` | 是 |  |
+| `resolution` | `RichTextAiImageResolution` | 是 |  |
+
+### RichTextUploadResult
+
+```typescript
+interface RichTextUploadResult
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `name` | `string \| undefined` | 否 |  |
+| `size` | `number \| undefined` | 否 |  |
+| `url` | `string` | 是 | 请求地址。 |
+
+### RichTextUploadResult
+
+导入路径：`@duxweb/lumi-ui/base-ui`
+
+```typescript
+interface RichTextUploadResult
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `name` | `string \| undefined` | 否 |  |
+| `size` | `number \| undefined` | 否 |  |
+| `url` | `string` | 是 | 请求地址。 |
+
 ### SelectionBarProps
 
 ```typescript
@@ -40317,7 +40658,7 @@ type CodeFile = { title: string; code: string; language?: string | undefined; }
 ### CodeLanguage
 
 ```typescript
-type CodeLanguage = "text" | "json" | "markdown" | "html" | "go" | "javascript" | "typescript" | "jsx" | "tsx" | "css" | "bash" | "yaml" | "sql"
+type CodeLanguage = "text" | "html" | "markdown" | "json" | "go" | "javascript" | "typescript" | "jsx" | "tsx" | "css" | "bash" | "yaml" | "sql"
 ```
 
 ### CodeLanguage
@@ -40325,7 +40666,7 @@ type CodeLanguage = "text" | "json" | "markdown" | "html" | "go" | "javascript" 
 导入路径：`@duxweb/lumi-ui/base-ui`
 
 ```typescript
-type CodeLanguage = "text" | "json" | "markdown" | "html" | "go" | "javascript" | "typescript" | "jsx" | "tsx" | "css" | "bash" | "yaml" | "sql"
+type CodeLanguage = "text" | "html" | "markdown" | "json" | "go" | "javascript" | "typescript" | "jsx" | "tsx" | "css" | "bash" | "yaml" | "sql"
 ```
 
 ### ColorPickerProps
@@ -44979,6 +45320,104 @@ type RepeaterSummary = { key: string; op: "min" | "max" | "count" | "sum" | "avg
 | `key` | `string` | 是 |  |
 | `op` | `"min" \| "max" \| "count" \| "sum" \| "avg"` | 是 |  |
 
+### RichTextAiCompleteHandler
+
+```typescript
+type RichTextAiCompleteHandler = RichTextAiCompleteHandler
+```
+
+### RichTextAiCompleteHandler
+
+导入路径：`@duxweb/lumi-ui/base-ui`
+
+```typescript
+type RichTextAiCompleteHandler = RichTextAiCompleteHandler
+```
+
+### RichTextAiCompleteResult
+
+```typescript
+type RichTextAiCompleteResult = RichTextAiCompleteResult
+```
+
+### RichTextAiCompleteResult
+
+导入路径：`@duxweb/lumi-ui/base-ui`
+
+```typescript
+type RichTextAiCompleteResult = RichTextAiCompleteResult
+```
+
+### RichTextAiFetcher
+
+```typescript
+type RichTextAiFetcher = RichTextAiFetcher
+```
+
+### RichTextAiFetcher
+
+导入路径：`@duxweb/lumi-ui/base-ui`
+
+```typescript
+type RichTextAiFetcher = RichTextAiFetcher
+```
+
+### RichTextAiImageAspectRatio
+
+```typescript
+type RichTextAiImageAspectRatio = RichTextAiImageAspectRatio
+```
+
+### RichTextAiImageAspectRatio
+
+导入路径：`@duxweb/lumi-ui/base-ui`
+
+```typescript
+type RichTextAiImageAspectRatio = RichTextAiImageAspectRatio
+```
+
+### RichTextAiImageHandler
+
+```typescript
+type RichTextAiImageHandler = RichTextAiImageHandler
+```
+
+### RichTextAiImageHandler
+
+导入路径：`@duxweb/lumi-ui/base-ui`
+
+```typescript
+type RichTextAiImageHandler = RichTextAiImageHandler
+```
+
+### RichTextAiImageResolution
+
+```typescript
+type RichTextAiImageResolution = RichTextAiImageResolution
+```
+
+### RichTextAiImageResolution
+
+导入路径：`@duxweb/lumi-ui/base-ui`
+
+```typescript
+type RichTextAiImageResolution = RichTextAiImageResolution
+```
+
+### RichTextMediaKind
+
+```typescript
+type RichTextMediaKind = RichTextMediaKind
+```
+
+### RichTextMediaKind
+
+导入路径：`@duxweb/lumi-ui/base-ui`
+
+```typescript
+type RichTextMediaKind = RichTextMediaKind
+```
+
 ### RichTextProps
 
 ```typescript
@@ -44987,6 +45426,9 @@ type RichTextProps = RichTextProps
 
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
+| `ai` | `false \| { baseUrl?: string \| undefined; url?: string \| undefined; imageUrl?: string \| undefined; model?: string \| undefined; imageModel?: string \| undefined; apiKey?: string \| undefined; headers?: Record<...> \| undefined; systemPrompt?: string \| undefined; source?: string \| undefined; dataProviderName?: string \| und...` | 否 |  |
+| `aiCommands` | `{ id: string; label: string; prompt?: string \| undefined; scope?: "selection" \| "both" \| "insert" \| undefined; }[] \| undefined` | 否 |  |
+| `aiFetcher` | `RichTextAiFetcher \| undefined` | 否 |  |
 | `appearance` | `"outline" \| "filled" \| undefined` | 否 |  |
 | `aria-label` | `string \| undefined` | 否 |  |
 | `ariaLabel` | `string \| undefined` | 否 |  |
@@ -44996,13 +45438,24 @@ type RichTextProps = RichTextProps
 | `data-testid` | `string \| undefined` | 否 |  |
 | `defaultValue` | `string \| undefined` | 否 |  |
 | `disabled` | `boolean \| undefined` | 否 |  |
+| `format` | `"html" \| "markdown" \| undefined` | 否 |  |
+| `fullscreen` | `boolean \| undefined` | 否 |  |
 | `invalid` | `boolean \| undefined` | 否 |  |
+| `maxHeight` | `string \| number \| undefined` | 否 |  |
+| `minHeight` | `string \| number \| undefined` | 否 |  |
 | `name` | `string \| undefined` | 否 |  |
+| `onAiComplete` | `RichTextAiCompleteHandler \| undefined` | 否 |  |
+| `onAiImage` | `RichTextAiImageHandler \| undefined` | 否 |  |
 | `onChange` | `((value: string) => void) \| undefined` | 否 |  |
+| `onPickMedia` | `((kind: RichTextMediaKind) => Promise<RichTextUploadResult \| null>) \| undefined` | 否 |  |
+| `onUpload` | `((file: File, kind: RichTextMediaKind) => Promise<RichTextUploadResult>) \| undefined` | 否 |  |
 | `placeholder` | `string \| undefined` | 否 |  |
+| `preset` | `"minimal" \| "standard" \| "full" \| undefined` | 否 |  |
 | `readonly` | `boolean \| undefined` | 否 |  |
 | `rows` | `number \| undefined` | 否 |  |
+| `showCount` | `boolean \| undefined` | 否 |  |
 | `size` | `"sm" \| "md" \| "lg" \| undefined` | 否 |  |
+| `sourceView` | `boolean \| undefined` | 否 |  |
 | `value` | `string \| undefined` | 否 |  |
 
 ### RichTextProps
@@ -45015,6 +45468,9 @@ type RichTextProps = RichTextProps
 
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
+| `ai` | `false \| { baseUrl?: string \| undefined; url?: string \| undefined; imageUrl?: string \| undefined; model?: string \| undefined; imageModel?: string \| undefined; apiKey?: string \| undefined; headers?: Record<...> \| undefined; systemPrompt?: string \| undefined; source?: string \| undefined; dataProviderName?: string \| und...` | 否 |  |
+| `aiCommands` | `{ id: string; label: string; prompt?: string \| undefined; scope?: "selection" \| "both" \| "insert" \| undefined; }[] \| undefined` | 否 |  |
+| `aiFetcher` | `RichTextAiFetcher \| undefined` | 否 |  |
 | `appearance` | `"outline" \| "filled" \| undefined` | 否 |  |
 | `aria-label` | `string \| undefined` | 否 |  |
 | `ariaLabel` | `string \| undefined` | 否 |  |
@@ -45024,13 +45480,24 @@ type RichTextProps = RichTextProps
 | `data-testid` | `string \| undefined` | 否 |  |
 | `defaultValue` | `string \| undefined` | 否 |  |
 | `disabled` | `boolean \| undefined` | 否 |  |
+| `format` | `"html" \| "markdown" \| undefined` | 否 |  |
+| `fullscreen` | `boolean \| undefined` | 否 |  |
 | `invalid` | `boolean \| undefined` | 否 |  |
+| `maxHeight` | `string \| number \| undefined` | 否 |  |
+| `minHeight` | `string \| number \| undefined` | 否 |  |
 | `name` | `string \| undefined` | 否 |  |
+| `onAiComplete` | `RichTextAiCompleteHandler \| undefined` | 否 |  |
+| `onAiImage` | `RichTextAiImageHandler \| undefined` | 否 |  |
 | `onChange` | `((value: string) => void) \| undefined` | 否 |  |
+| `onPickMedia` | `((kind: RichTextMediaKind) => Promise<RichTextUploadResult \| null>) \| undefined` | 否 |  |
+| `onUpload` | `((file: File, kind: RichTextMediaKind) => Promise<RichTextUploadResult>) \| undefined` | 否 |  |
 | `placeholder` | `string \| undefined` | 否 |  |
+| `preset` | `"minimal" \| "standard" \| "full" \| undefined` | 否 |  |
 | `readonly` | `boolean \| undefined` | 否 |  |
 | `rows` | `number \| undefined` | 否 |  |
+| `showCount` | `boolean \| undefined` | 否 |  |
 | `size` | `"sm" \| "md" \| "lg" \| undefined` | 否 |  |
+| `sourceView` | `boolean \| undefined` | 否 |  |
 | `value` | `string \| undefined` | 否 |  |
 
 ### ScrollAreaProps
@@ -47053,6 +47520,43 @@ description: "图表，读屏软件可读，渲染引擎可选且按需加载，
 
 
 ---
+title: "ChoiceMatrix"
+description: "二维分组勾选矩阵（静态或远程 rowsSource × columnsSource），适合通知路由规则、权限矩阵、功能开关等配置。"
+---
+
+二维分组勾选矩阵（静态或远程 `rowsSource` × `columnsSource`），适合通知路由规则、权限矩阵、功能开关等配置。支持按行/列全选，输出 `Record<rowKey, colKey[]>`（默认 `list`）或 `Record<rowKey, Record<colKey, boolean>>`（`map`）。
+
+## 参数
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `rows` | 静态行列表，每项 `{ key, label, description?, group?, groupLabel?, disabled?, columns? }`。 字段：`key`、`label`、`description?`、`group?`、`groupLabel?`、`disabled?`、`columns?` | `object[]` |  |
+| `columns` | 静态列列表，每项 `{ key, label, description?, disabled? }`。 字段：`key`、`label`、`description?`、`disabled?` | `object[]` |  |
+| `rowsSource` | 远程行数据源（`resource`、`keyField`、`labelField`、`descriptionField`、`groupField`、`groupLabelField`、`columnsField`）。 字段：`resource`、`dataProviderName?`、`meta?`、`filters?`、`keyField?`、`labelField?`、`descriptionField?`、`groupField?`、`groupLabelField?`、`columnsField?`、`pageSize?` | `object` |  |
+| `columnsSource` | 远程列数据源（`resource`、`keyField`、`labelField`、`descriptionField`）。 字段：`resource`、`dataProviderName?`、`meta?`、`filters?`、`keyField?`、`labelField?`、`descriptionField?`、`pageSize?` | `object` |  |
+| `value` | 矩阵勾选值，用 `$bindState` 双向绑定。 | `object \| null` |  |
+| `valueFormat` | 值结构：`list` 为 `Record<rowKey, colKey[]>`，`map` 为 `Record<rowKey, Record<colKey, boolean>>`。 | `"list" \| "map"` | `"list"` |
+| `rowHeader` | 左上角行表头标题。 | `string` |  |
+| `selectAll` | 是否显示行全选与列全选复选框。 | `boolean` | `true` |
+| `title` | 标题。 | `string` |  |
+| `description` | 标题下方的一行说明。 | `string` |  |
+| `emptyText` |  | `string` |  |
+| `disabled` | 禁用，不可操作。 | `boolean` | `false` |
+| `readonly` | 只读：可以查看和复制，不能修改。 | `boolean` | `false` |
+| `invalid` | 标记为校验未通过，显示错误样式。通常由 FormField 自动设置。 | `boolean` | `false` |
+| `ariaLabel` | 给读屏软件的名称。没有可见标签时必须填写。 | `string` |  |
+
+通用参数：
+
+- `checks`：json-render 原生校验规则，如 `{ "type": "required", "message": "请填写" }`，提交或失焦时执行。
+
+## 事件与插槽
+
+- 事件：`change`
+- 插槽：无
+
+
+---
 title: "DashboardCard"
 description: "仪表盘面板：一个面板，带标题、可选的头部操作和底部一行文字。"
 ---
@@ -47920,7 +48424,7 @@ description: "侧栏树，把列表缩小到一个分支，放在 ListPage 的 a
 
 ---
 title: "组件总览"
-description: "Lumi 的 142 个组件，按用途分组，每个组件一页：说明、JSON 示例和参数表。"
+description: "Lumi 的 143 个组件，按用途分组，每个组件一页：说明、JSON 示例和参数表。"
 ---
 
 页面 JSON 里的 `type` 只能是下面这些组件。每个组件页有实时预览、可复制的 JSON 示例和完整参数表。
@@ -47958,7 +48462,7 @@ description: "Lumi 的 142 个组件，按用途分组，每个组件一页：�
 | --- | --- |
 | [`Input`](/components/ui/input/) | 绑定到状态的单行文本输入。 |
 | [`Textarea`](/components/ui/textarea/) | 多行文本输入；`autoResize` 时随内容增高。 |
-| [`RichText`](/components/ui/rich-text/) | 带格式工具栏的 Markdown 文本输入。 |
+| [`RichText`](/components/ui/rich-text/) | 基于 Tiptap v3 的所见即所得富文本编辑器（支持 HTML 与 Markdown 双向模式）：内置标题/字号/行高/颜色/对齐/列表/任务清单、表格浮层、图片缩放、视频、附件、LaTeX 公式、Word (.docx) 导入、CodeMirror 源码高亮、画布宽度预览、智能粘贴、/ 斜杠指令，以及基于 OpenAI 协议的流式 AI 写作与多分辨率 AI 生图。 |
 | [`NumberInput`](/components/ui/number-input/) | 数字输入，支持 `min`、`max` 和 `step`。 |
 | [`Select`](/components/ui/select/) | 从列表中选一项，可搜索、可清除。 |
 | [`MultiSelect`](/components/ui/multi-select/) | 从列表中选多项。 |
@@ -48111,6 +48615,7 @@ description: "Lumi 的 142 个组件，按用途分组，每个组件一页：�
 | [`AuditLog`](/components/connected/audit-log/) | 来自应用审计日志提供者的资源或单条记录的变更历史，显示为动态流：谁在什么时候创建、更新（含字段）、删除或导入了什么。 |
 | [`RecordPicker`](/components/connected/record-picker/) | 表单字段，值是一条记录的键（`multiple` 时是键的列表），在对话框里从可搜索、分页的表格中选取。 |
 | [`SchemaFields`](/components/connected/schema-fields/) | 按后端字段 Schema 动态渲染表单字段（静态 `fields` 或按 `match` 匹配远程 `source`，如已选支付驱动、消息驱动或订阅品类）。 |
+| [`ChoiceMatrix`](/components/connected/choice-matrix/) | 二维分组勾选矩阵（静态或远程 `rowsSource` × `columnsSource`），适合通知路由规则、权限矩阵、功能开关等配置。 |
 
 
 ---
@@ -52974,10 +53479,10 @@ description: "基于绑定数组的可重复行（订单明细、联系人），
 
 ---
 title: "RichText"
-description: "带格式工具栏的 Markdown 文本输入。"
+description: "基于 Tiptap v3 的所见即所得富文本编辑器（支持 HTML 与 Markdown 双向模式）：内置标题/字号/行高/颜色/对齐/列表/任务清单、表格浮层、图片缩放、视频、附件、LaTeX 公式、Word (.docx) 导入、CodeMirror 源码高亮、画布宽度预览、智能粘贴、/ 斜杠指令，以及基于 OpenAI 协议的流式 AI 写作与多分辨率 AI 生图。"
 ---
 
-带格式工具栏的 Markdown 文本输入。值始终是纯 Markdown。
+基于 Tiptap v3 的所见即所得富文本编辑器（支持 HTML 与 Markdown 双向模式）：内置标题/字号/行高/颜色/对齐/列表/任务清单、表格浮层、图片缩放、视频、附件、LaTeX 公式、Word (.docx) 导入、CodeMirror 源码高亮、画布宽度预览、智能粘贴、/ 斜杠指令，以及基于 OpenAI 协议的流式 AI 写作与多分辨率 AI 生图。
 
 ## 示例
 
@@ -53007,8 +53512,17 @@ description: "带格式工具栏的 Markdown 文本输入。"
 | --- | --- | --- | --- |
 | `value` | 当前值。写成 `{ "$bindState": "/路径" }` 即与页面状态双向绑定。 | `string` |  |
 | `defaultValue` | 初始值，只在没有绑定 `value` 时生效。 | `string` |  |
-| `rows` | 可见行数。 | `number` | `8` |
+| `rows` | 初始可见行数。 | `number` | `8` |
 | `autoResize` | 高度随内容自动增长，不出现滚动条。 | `boolean` | `false` |
+| `preset` | 工具栏预设：`minimal` 极简、`standard` 标准、`full` 完整（含字号/行高/上下标/视频/附件/公式/Word 导入）。 | `"minimal" \| "standard" \| "full"` | `"standard"` |
+| `format` | 输出与解析格式：`html`（默认富文本 HTML）或 `markdown`（纯 Markdown 双向模式）。 | `"html" \| "markdown"` | `"html"` |
+| `minHeight` | 编辑区最小高度（像素数或 CSS 长度）。 | `number \| string` |  |
+| `maxHeight` | 编辑区最大高度，超出后内部滚动；设为 `0` 或 `"none"` 关闭限高。 | `number \| string` | `max(560px, minHeight)` |
+| `sourceView` | 是否显示 HTML/Markdown 源码切换按钮。 | `boolean` |  |
+| `fullscreen` | 是否显示全屏编辑按钮。 | `boolean` |  |
+| `showCount` | 是否在底栏显示字符与词数统计。 | `boolean` |  |
+| `ai` | OpenAI 兼容 AI 配置对象（`url` / `imageUrl` / `baseUrl` / `model` / `imageModel` / `source` 等）；留空自动继承全局 `config.json` 中的 `ai` 配置，设为 `false` 显式关闭。 字段：`baseUrl?`、`url?`、`imageUrl?`、`model?`、`imageModel?`、`apiKey?`、`headers?`、`systemPrompt?`、`source?`、`dataProviderName?` | `false \| object` |  |
+| `aiCommands` | 自定义 AI 快捷指令列表（`{ id, label, prompt, scope? }`），追加到内置指令之后。 字段：`id`、`label`、`prompt?`、`scope?` | `object[]` |  |
 | `placeholder` | 没有值时显示的提示文字。 | `string` |  |
 | `size` | 尺寸：`sm` 紧凑，`md` 标准，`lg` 宽松。 | `"sm" \| "md" \| "lg"` | `"md"` |
 | `appearance` | 外观：`outline` 描边，`filled` 浅色填充。 | `"outline" \| "filled"` | `"outline"` |
@@ -53017,6 +53531,7 @@ description: "带格式工具栏的 Markdown 文本输入。"
 | `readonly` | 只读：可以查看和复制，不能修改。 | `boolean` | `false` |
 | `invalid` | 标记为校验未通过，显示错误样式。通常由 FormField 自动设置。 | `boolean` | `false` |
 | `ariaLabel` | 给读屏软件的名称。没有可见标签时必须填写。 | `string` |  |
+| `upload` | 媒体上传请求配置（继承统一 `useUpload` 链路）。 字段：`sign?`、`url?`、`method?`、`fieldName?`、`data?`、`dataProviderName?` | `object` |  |
 
 通用参数：
 

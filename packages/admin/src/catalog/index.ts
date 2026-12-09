@@ -818,6 +818,67 @@ export const adminComponentDefinitions = {
     events: ['change'],
     description: 'Dynamic form fields generated from a backend field schema (static `fields` or a remote `source` matched by `match`, e.g. a selected driver or kind). Binds either a plain object or a JSON string (`valueFormat: "json"`), seeds field defaults on selection, and clears stale keys when switching `match`.',
   },
+  ChoiceMatrix: {
+    props: z.strictObject({
+      rows: z.array(z.strictObject({
+        key: z.string().min(1),
+        label: z.string(),
+        description: z.string().optional(),
+        group: z.string().optional(),
+        groupLabel: z.string().optional(),
+        disabled: z.boolean().optional(),
+        columns: z.array(z.string()).optional(),
+      })).optional(),
+      columns: z.array(z.strictObject({
+        key: z.string().min(1),
+        label: z.string(),
+        description: z.string().optional(),
+        disabled: z.boolean().optional(),
+      })).optional(),
+      rowsSource: z.strictObject({
+        resource: z.string().min(1),
+        dataProviderName: z.string().optional(),
+        meta: unknownRecord.optional(),
+        filters: queryPropsSchema.shape.filters,
+        keyField: z.string().optional(),
+        labelField: z.string().optional(),
+        descriptionField: z.string().optional(),
+        groupField: z.string().optional(),
+        groupLabelField: z.string().optional(),
+        columnsField: z.string().optional(),
+        pageSize: positiveInt.optional(),
+      }).optional(),
+      columnsSource: z.strictObject({
+        resource: z.string().min(1),
+        dataProviderName: z.string().optional(),
+        meta: unknownRecord.optional(),
+        filters: queryPropsSchema.shape.filters,
+        keyField: z.string().optional(),
+        labelField: z.string().optional(),
+        descriptionField: z.string().optional(),
+        pageSize: positiveInt.optional(),
+      }).optional(),
+      value: z.union([
+        z.record(z.string(), z.array(z.string())),
+        z.record(z.string(), z.record(z.string(), z.boolean())),
+        z.null(),
+      ]).optional(),
+      valueFormat: z.enum(['list', 'map']).optional(),
+      rowHeader: z.string().optional(),
+      selectAll: z.boolean().optional(),
+      title: z.string().optional(),
+      description: z.string().optional(),
+      emptyText: z.string().optional(),
+      disabled: z.boolean().optional(),
+      readonly: z.boolean().optional(),
+      invalid: z.boolean().optional(),
+      ariaLabel: z.string().optional(),
+      checks: uiComponentDefinitions.Select.props.shape.checks,
+    }),
+    slots: [],
+    events: ['change'],
+    description: 'Two-dimensional grouped checkbox matrix (static or remote `rowsSource` × `columnsSource`) for notification routing rules, permission matrices, or capability toggles. Binds `Record<rowKey, colKey[]>` (`valueFormat: "list"`, default) or `Record<rowKey, Record<colKey, boolean>>` (`"map"`).',
+  },
 }
 export const adminActionDefinitions = {
   navigate: {
@@ -855,6 +916,7 @@ export const adminCatalogDefinitions = {
       // Admin connects the UI upload fields to the Lumi upload service.
       Upload: extendUi(uiComponentDefinitions.Upload, { upload: uploadRequestSchema.optional() }),
       ImageGrid: extendUi(uiComponentDefinitions.ImageGrid, { upload: uploadRequestSchema.optional() }),
+      RichText: extendUi(uiComponentDefinitions.RichText, { upload: uploadRequestSchema.optional() }),
     },
     {
       // Hierarchical controls may read their nodes from a Lumi `source` resource.
@@ -878,7 +940,7 @@ export const adminCatalogDefinitions = {
       // The @ picker searches one resource per tab, keyed by the tab's `value`.
       AgentMentionPicker: extendUi(uiComponentDefinitions.AgentMentionPicker, { sources: z.record(z.string(), optionsSourceSchema).optional() }),
     },
-    { override: ['Upload', 'ImageGrid', 'Tree', 'TreeSelect', 'Cascader', 'CascaderPanel', 'Select', 'MultiSelect', 'RadioGroup', 'CheckboxGroup', 'AutoComplete', 'Mention', 'Transfer', 'PromptInput', 'AgentMentionPicker'] },
+    { override: ['Upload', 'ImageGrid', 'RichText', 'Tree', 'TreeSelect', 'Cascader', 'CascaderPanel', 'Select', 'MultiSelect', 'RadioGroup', 'CheckboxGroup', 'AutoComplete', 'Mention', 'Transfer', 'PromptInput', 'AgentMentionPicker'] },
   ),
   actions: composeDefinitions(lumiActionDefinitions, adminActionDefinitions),
 }

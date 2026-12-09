@@ -157,6 +157,10 @@ export const componentGroups = [
         "slug": "components/connected/schema-fields"
       },
       {
+        "label": "ChoiceMatrix",
+        "slug": "components/connected/choice-matrix"
+      },
+      {
         "label": "Chart",
         "slug": "components/connected/chart"
       }

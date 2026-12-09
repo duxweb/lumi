@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
 import { useForm, useOne, useTranslate, useUpload } from '@duxweb/lumi'
-import { LumiFormPage, LumiFormRow, LumiFormSection, LumiToggleRow } from '@duxweb/lumi-admin'
+import { LumiFormPage, LumiFormRow, LumiFormSection, LumiToggleRow, useRichTextAi } from '@duxweb/lumi-admin'
 import { LumiBadge as Badge, LumiButton as Button, LumiCheckboxGroup as CheckboxGroup, LumiDateTimePicker as DateTimePicker, LumiFormField as FormField, LumiImageGrid as ImageGrid, LumiNumberInput as NumberInput, LumiRichText as RichText, LumiStack as Stack, LumiSwitch as Switch } from '@duxweb/lumi-ui'
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
@@ -128,6 +128,7 @@ export function AdminProductEditRoute(): ReactElement {
   const t = useTranslate()
   const { id } = useParams()
   const navigate = useNavigate()
+  const aiProps = useRichTextAi({ source: 'product' })
   const query = useOne<Product>({ resource: 'products', id })
   const product = query.data?.data
   const form = useForm<ProductEditDraft>({
@@ -151,6 +152,7 @@ export function AdminProductEditRoute(): ReactElement {
     form.setValue('name', `${product.name} — everyday edition`)
     form.setValue('subtitle', 'Durable, easy to care for, and ready to gift')
   }, [form, loadedName, previous, product])
+  const upload = useUpload()
   const values = form.values
   const fieldError = (name: keyof ProductEditDraft): string | undefined => form.errors.find(issue => issue.path === name)?.message
   const settle = (name: SuggestedField): void => setPrevious(current => ({ ...current, [name]: undefined }))
@@ -274,7 +276,20 @@ export function AdminProductEditRoute(): ReactElement {
       <LumiFormSection title={t('Details')}>
         <LumiFormRow span="full">
           <FormField name="description" label={t('Description')}>
-            <RichText id="product-description" ariaLabel={t('Description')} rows={8} value={values.description ?? ''} onChange={value => form.setValue('description', value)} />
+            <RichText
+              id="product-description"
+              preset="full"
+              minHeight={260}
+              ariaLabel={t('Description')}
+              rows={8}
+              value={values.description ?? ''}
+              {...aiProps}
+              onUpload={async (file) => {
+                const res = await upload.uploadFile(file)
+                return { url: res.url, name: res.name ?? file.name, size: res.size ?? file.size }
+              }}
+              onChange={value => form.setValue('description', value)}
+            />
           </FormField>
         </LumiFormRow>
       </LumiFormSection>

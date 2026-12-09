@@ -65,9 +65,11 @@ catalog:
   '@tiptap/extension-text-align': 3.35.2
   '@tiptap/extension-text-style': 3.35.2
   '@tiptap/extensions': 3.35.2
+  '@tiptap/markdown': 3.35.2
   '@tiptap/pm': 3.35.2
   '@tiptap/react': 3.35.2
   '@tiptap/starter-kit': 3.35.2
+  '@types/katex': ^0.16.7
   '@types/node': ^25.5.2
   '@types/react': ^19.2.7
   '@types/react-dom': ^19.2.3
@@ -84,7 +86,9 @@ catalog:
   dompurify: ^3.4.17
   eslint: ^10.2.0
   jsdom: ^29.1.1
+  katex: ^0.16.22
   kolorist: ^1.8.0
+  mammoth: ^1.13.1
   open-bot-avatar: 0.2.0
   overlayscrollbars: ^2.17.1
   overlayscrollbars-react: ^0.5.8

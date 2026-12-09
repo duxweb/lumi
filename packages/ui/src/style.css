@@ -95,8 +95,11 @@
  */
 :root,
 [data-theme="light"] {
+  /* Normalize any custom neutral seed to zinc-500 lightness (0.552) with a subtle
+     chroma cap so every derived light/dark step preserves its exact contrast ladder. */
+  --lumi-neutral-seed: oklch(from var(--lumi-theme-neutral, oklch(0.552 0.016 285.938)) 0.552 min(c, 0.03) h);
   --background: white;
-  --foreground: color-mix(in oklab, var(--lumi-theme-neutral, oklch(0.552 0.016 285.938)) 26.1%, black); /* oklch(0.145 0 0) */
+  --foreground: color-mix(in oklab, var(--lumi-neutral-seed) 26.1%, black); /* oklch(0.145 0 0) */
   --card: white;
   --card-foreground: var(--foreground);
   --popover: white;
@@ -116,18 +119,18 @@
   /* Primary is the high-contrast neutral of the main action; brand is the
      theme colour for emphasis, selection, focus and data. Each has its own
      seed so a host can rebrand without recolouring every main button. */
-  --primary: var(--lumi-theme-primary, color-mix(in oklab, var(--lumi-theme-neutral, oklch(0.552 0.016 285.938)) 36.9%, black)); /* oklch(0.205 0 0) */
+  --primary: var(--lumi-theme-primary, color-mix(in oklab, var(--lumi-neutral-seed) 36.9%, black)); /* oklch(0.205 0 0) */
   /* A seeded primary picks light or dark text by its own lightness, so any seed keeps AA text. */
   --lumi-ui-primary-foreground-seeded: oklch(from var(--lumi-theme-primary) clamp(0.205, (0.62 - l) * 1000, 0.985) 0 0);
-  --primary-foreground: var(--lumi-ui-primary-foreground-seeded, color-mix(in oklab, var(--lumi-theme-neutral, oklch(0.552 0.016 285.938)) 3.4%, white)); /* oklch(0.985 0 0) */
+  --primary-foreground: var(--lumi-ui-primary-foreground-seeded, color-mix(in oklab, var(--lumi-neutral-seed) 3.4%, white)); /* oklch(0.985 0 0) */
   --brand: var(--lumi-theme-brand, #2d5bff);
   --brand-foreground: white;
-  --secondary: color-mix(in oklab, var(--lumi-theme-neutral, oklch(0.552 0.016 285.938)) 6.8%, white); /* oklch(0.97 0 0) */
-  --secondary-foreground: color-mix(in oklab, var(--lumi-theme-neutral, oklch(0.552 0.016 285.938)) 36.9%, black); /* oklch(0.205 0 0) */
-  --muted: color-mix(in oklab, var(--lumi-theme-neutral, oklch(0.552 0.016 285.938)) 6.8%, white); /* oklch(0.97 0 0) */
-  --muted-foreground: var(--lumi-theme-neutral, oklch(0.552 0.016 285.938)); /* oklch(0.552 0.016 285.938) */
-  --accent: color-mix(in oklab, var(--lumi-theme-neutral, oklch(0.552 0.016 285.938)) 6.8%, white); /* oklch(0.97 0 0) */
-  --accent-foreground: color-mix(in oklab, var(--lumi-theme-neutral, oklch(0.552 0.016 285.938)) 36.9%, black); /* oklch(0.205 0 0) */
+  --secondary: color-mix(in oklab, var(--lumi-neutral-seed) 6.8%, white); /* oklch(0.97 0 0) */
+  --secondary-foreground: color-mix(in oklab, var(--lumi-neutral-seed) 36.9%, black); /* oklch(0.205 0 0) */
+  --muted: color-mix(in oklab, var(--lumi-neutral-seed) 6.8%, white); /* oklch(0.97 0 0) */
+  --muted-foreground: var(--lumi-neutral-seed); /* oklch(0.552 0.016 285.938) */
+  --accent: color-mix(in oklab, var(--lumi-neutral-seed) 6.8%, white); /* oklch(0.97 0 0) */
+  --accent-foreground: color-mix(in oklab, var(--lumi-neutral-seed) 36.9%, black); /* oklch(0.205 0 0) */
   --destructive: var(--lumi-theme-danger, oklch(0.577 0.245 27.325));
   /* The adapter publishes the three remaining status colours the same way it
      publishes `--destructive`, so the seed has exactly one literal in the repo.
@@ -140,9 +143,9 @@
      enterprise tier and a primary action share one blue. */
   --info: var(--lumi-theme-info, var(--brand));
   --destructive-foreground: white;
-  --border: color-mix(in oklab, var(--lumi-theme-neutral, oklch(0.552 0.016 285.938)) 17.6%, white); /* oklch(0.922 0 0) */
+  --border: color-mix(in oklab, var(--lumi-neutral-seed) 17.6%, white); /* oklch(0.922 0 0) */
   /* Control edges sit one step darker than layout rules. */
-  --input: color-mix(in oklab, var(--lumi-theme-neutral, oklch(0.552 0.016 285.938)) 25%, white);
+  --input: color-mix(in oklab, var(--lumi-neutral-seed) 25%, white);
   /* A focused control's edge is the info colour (the brand blue by default;
      primary stays black and white), softened so a 2px edge reads as a line
      rather than a frame. It sits over --lumi-focus-bg. */
@@ -160,7 +163,7 @@
   --sidebar-primary-foreground: var(--primary-foreground);
   /* One clear step under the sidebar: the resting row and the current one must
      not be mistaken for each other. */
-  --sidebar-accent: color-mix(in oklab, var(--lumi-theme-neutral, oklch(0.552 0.016 285.938)) 12.5%, white);
+  --sidebar-accent: color-mix(in oklab, var(--lumi-neutral-seed) 12.5%, white);
   --sidebar-accent-foreground: var(--accent-foreground);
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
@@ -205,12 +208,13 @@
 [data-theme="dark"] {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  --background: oklch(0.135 0 0);
+  --lumi-neutral-seed: oklch(from var(--lumi-theme-neutral, oklch(0.552 0.016 285.938)) 0.552 min(c, 0.03) h);
+  --background: color-mix(in oklab, var(--lumi-neutral-seed) 24.5%, black); /* oklch(0.135 ~c h) */
   /* Text stops short of white: a near-white on near-black haloes on dark screens. */
-  --foreground: color-mix(in oklab, var(--lumi-theme-neutral, oklch(0.552 0.016 285.938)) 15.6%, white); /* oklch(0.93 0 0) */
-  --card: color-mix(in oklab, var(--lumi-theme-neutral, oklch(0.552 0.016 285.938)) 36.9%, black); /* oklch(0.205 0 0) */
+  --foreground: color-mix(in oklab, var(--lumi-neutral-seed) 15.6%, white); /* oklch(0.93 0 0) */
+  --card: color-mix(in oklab, var(--lumi-neutral-seed) 36.9%, black); /* oklch(0.205 0 0) */
   --card-foreground: var(--foreground);
-  --popover: color-mix(in oklab, var(--lumi-theme-neutral, oklch(0.552 0.016 285.938)) 36.9%, black); /* oklch(0.205 0 0) */
+  --popover: color-mix(in oklab, var(--lumi-neutral-seed) 36.9%, black); /* oklch(0.205 0 0) */
   --lumi-glass: color-mix(in oklab, var(--popover) 68%, transparent);
   --lumi-glass-panel-base: color-mix(in oklab, var(--popover), var(--popover-foreground) 10%);
   --lumi-glass-panel: color-mix(in oklab, var(--lumi-glass-panel-base) 94%, transparent);
@@ -224,15 +228,15 @@
    * time, so `var()` falls through to the stock neutral.
    */
   --lumi-ui-primary-seeded: color-mix(in oklab, var(--lumi-theme-primary) 74%, white);
-  --primary: var(--lumi-ui-primary-seeded, color-mix(in oklab, var(--lumi-theme-neutral, oklch(0.552 0.016 285.938)) 29%, white)); /* oklch(0.87 0 0) */
+  --primary: var(--lumi-ui-primary-seeded, color-mix(in oklab, var(--lumi-neutral-seed) 29%, white)); /* oklch(0.87 0 0) */
   /* A seeded primary picks light or dark text by its own lightness, so any seed keeps AA text. */
   --lumi-ui-primary-foreground-seeded: oklch(from var(--lumi-ui-primary-seeded) clamp(0.205, (0.62 - l) * 1000, 0.985) 0 0);
-  --primary-foreground: var(--lumi-ui-primary-foreground-seeded, color-mix(in oklab, var(--lumi-theme-neutral, oklch(0.552 0.016 285.938)) 36.9%, black)); /* oklch(0.205 0 0) */
-  --secondary: color-mix(in oklab, var(--lumi-theme-neutral, oklch(0.552 0.016 285.938)) 48.4%, black); /* oklch(0.269 0 0) */
+  --primary-foreground: var(--lumi-ui-primary-foreground-seeded, color-mix(in oklab, var(--lumi-neutral-seed) 36.9%, black)); /* oklch(0.205 0 0) */
+  --secondary: color-mix(in oklab, var(--lumi-neutral-seed) 48.4%, black); /* oklch(0.269 0 0) */
   --secondary-foreground: var(--foreground);
-  --muted: color-mix(in oklab, var(--lumi-theme-neutral, oklch(0.552 0.016 285.938)) 48.4%, black); /* oklch(0.269 0 0) */
-  --muted-foreground: color-mix(in oklab, var(--lumi-theme-neutral, oklch(0.552 0.016 285.938)) 65.8%, white); /* oklch(0.708 0 0) */
-  --accent: color-mix(in oklab, var(--lumi-theme-neutral, oklch(0.552 0.016 285.938)) 48.4%, black); /* oklch(0.269 0 0) */
+  --muted: color-mix(in oklab, var(--lumi-neutral-seed) 48.4%, black); /* oklch(0.269 0 0) */
+  --muted-foreground: color-mix(in oklab, var(--lumi-neutral-seed) 65.8%, white); /* oklch(0.708 0 0) */
+  --accent: color-mix(in oklab, var(--lumi-neutral-seed) 48.4%, black); /* oklch(0.269 0 0) */
   --accent-foreground: var(--foreground);
   --lumi-ui-destructive-seeded: color-mix(in oklab, var(--lumi-theme-danger) 78%, white);
   --destructive: var(--lumi-ui-destructive-seeded, oklch(0.704 0.191 22.216));
@@ -244,7 +248,7 @@
      the default seeds land on #4ade80 and #fbbf24. */
   --success: oklch(from var(--lumi-theme-success, #16814b) 0.8 calc(c * 1.4) calc(h - 4));
   --warning: oklch(from var(--lumi-theme-warning, #b66a00) 0.84 calc(c + 0.02) calc(h + 18));
-  --brand-foreground: color-mix(in oklab, var(--lumi-theme-neutral, oklch(0.552 0.016 285.938)) 26.1%, black);
+  --brand-foreground: color-mix(in oklab, var(--lumi-neutral-seed) 26.1%, black);
   --ring: color-mix(in oklab, var(--info) 90%, transparent);
   --sidebar: var(--card);
   --sidebar-foreground: var(--foreground);

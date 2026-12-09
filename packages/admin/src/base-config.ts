@@ -251,6 +251,19 @@ export const adminBaseConfigSchema = z.strictObject({
   modules: z.array(z.string().min(1)).optional(),
   /** Storage namespace for the manifest cache and workspace; each panel keeps its own below it. */
   cacheKey: z.string().min(1).optional(),
+  /** Unified OpenAI-compatible AI endpoints shared by editors across the app. */
+  ai: z.strictObject({
+    baseUrl: z.string().min(1).optional(),
+    url: z.string().min(1).optional(),
+    imageUrl: z.string().min(1).optional(),
+    model: z.string().min(1).optional(),
+    imageModel: z.string().min(1).optional(),
+    apiKey: z.string().min(1).optional(),
+    headers: z.record(z.string(), z.string()).optional(),
+    systemPrompt: z.string().optional(),
+    source: z.string().min(1).optional(),
+    dataProviderName: name.optional(),
+  }).optional(),
 }).superRefine((config, context) => {
   const lists = {
     data: adminConfigItems(config.data),

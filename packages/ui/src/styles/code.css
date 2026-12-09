@@ -63,6 +63,10 @@
   background: var(--lumi-code-bg);
   color: var(--foreground);
 }
+.lumi-code-block:not(details) {
+  display: flex;
+  flex-direction: column;
+}
 
 .lumi-code-header {
   display: flex;
@@ -134,8 +138,15 @@
 }
 .lumi-code-tab:focus-visible { box-shadow: inset 0 0 0 2px var(--ring); border-radius: var(--lumi-radius-item); }
 
-.lumi-code-body { position: relative; }
+.lumi-code-body {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
 .lumi-code-scroll {
+  flex: 1 1 auto;
   margin: 0;
   overflow: auto;
   padding-block: var(--lumi-code-pad-y);
@@ -199,12 +210,20 @@
    states); the gutter repeats the frame's resting or focused fill
    so text scrolled sideways passes under it. The frame's 1px padding and the
    host's concentric radius keep that opaque gutter off the frame's inset ring. */
-[data-slot="code-editor-frame"] { --lumi-code-gutter-bg: var(--card); }
+[data-slot="code-editor-frame"] {
+  --lumi-code-gutter-bg: var(--card);
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
 [data-theme="dark"] [data-slot="code-editor-frame"] { --lumi-code-gutter-bg: color-mix(in oklab, white 3.6%, var(--card)); }
-[data-slot="code-editor-frame"]:focus-within { --lumi-code-gutter-bg: var(--lumi-focus-bg); }
+[data-slot="code-editor"] .cm-editor { flex: 1 1 auto; }
 [data-slot="code-editor"] .cm-editor .cm-gutters { background: var(--lumi-code-gutter-bg); }
 [data-slot="code-editor"]:not([data-status="ready"]) .lumi-code-host { display: none; }
 .lumi-code-host {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
   min-height: var(--lumi-code-min-height);
   overflow: hidden;
   border-radius: max(0px, calc(var(--lumi-radius-control) - 2px));

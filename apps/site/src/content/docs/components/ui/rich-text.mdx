@@ -1,11 +1,11 @@
 ---
 title: "RichText"
-description: "带格式工具栏的 Markdown 文本输入。"
+description: "基于 Tiptap v3 的所见即所得富文本编辑器（支持 HTML 与 Markdown 双向模式）：内置标题/字号/行高/颜色/对齐/列表/任务清单、表格浮层、图片缩放、视频、附件、LaTeX 公式、Word (.docx) 导入、CodeMirror 源码高亮、画布宽度预览、智能粘贴、/ 斜杠指令，以及基于 OpenAI 协议的流式 AI 写作与多分辨率 AI 生图。"
 ---
 
 <ComponentPreview name="RichText" />
 
-带格式工具栏的 Markdown 文本输入。值始终是纯 Markdown。
+基于 Tiptap v3 的所见即所得富文本编辑器（支持 HTML 与 Markdown 双向模式）：内置标题/字号/行高/颜色/对齐/列表/任务清单、表格浮层、图片缩放、视频、附件、LaTeX 公式、Word (.docx) 导入、CodeMirror 源码高亮、画布宽度预览、智能粘贴、/ 斜杠指令，以及基于 OpenAI 协议的流式 AI 写作与多分辨率 AI 生图。
 
 ## 示例
 
@@ -35,8 +35,17 @@ description: "带格式工具栏的 Markdown 文本输入。"
 | --- | --- | --- | --- |
 | `value` | 当前值。写成 `{ "$bindState": "/路径" }` 即与页面状态双向绑定。 | `string` |  |
 | `defaultValue` | 初始值，只在没有绑定 `value` 时生效。 | `string` |  |
-| `rows` | 可见行数。 | `number` | `8` |
+| `rows` | 初始可见行数。 | `number` | `8` |
 | `autoResize` | 高度随内容自动增长，不出现滚动条。 | `boolean` | `false` |
+| `preset` | 工具栏预设：`minimal` 极简、`standard` 标准、`full` 完整（含字号/行高/上下标/视频/附件/公式/Word 导入）。 | `"minimal" \| "standard" \| "full"` | `"standard"` |
+| `format` | 输出与解析格式：`html`（默认富文本 HTML）或 `markdown`（纯 Markdown 双向模式）。 | `"html" \| "markdown"` | `"html"` |
+| `minHeight` | 编辑区最小高度（像素数或 CSS 长度）。 | `number \| string` |  |
+| `maxHeight` | 编辑区最大高度，超出后内部滚动；设为 `0` 或 `"none"` 关闭限高。 | `number \| string` | `max(560px, minHeight)` |
+| `sourceView` | 是否显示 HTML/Markdown 源码切换按钮。 | `boolean` |  |
+| `fullscreen` | 是否显示全屏编辑按钮。 | `boolean` |  |
+| `showCount` | 是否在底栏显示字符与词数统计。 | `boolean` |  |
+| `ai` | OpenAI 兼容 AI 配置对象（`url` / `imageUrl` / `baseUrl` / `model` / `imageModel` / `source` 等）；留空自动继承全局 `config.json` 中的 `ai` 配置，设为 `false` 显式关闭。 字段：`baseUrl?`、`url?`、`imageUrl?`、`model?`、`imageModel?`、`apiKey?`、`headers?`、`systemPrompt?`、`source?`、`dataProviderName?` | `false \| object` |  |
+| `aiCommands` | 自定义 AI 快捷指令列表（`{ id, label, prompt, scope? }`），追加到内置指令之后。 字段：`id`、`label`、`prompt?`、`scope?` | `object[]` |  |
 | `placeholder` | 没有值时显示的提示文字。 | `string` |  |
 | `size` | 尺寸：`sm` 紧凑，`md` 标准，`lg` 宽松。 | `"sm" \| "md" \| "lg"` | `"md"` |
 | `appearance` | 外观：`outline` 描边，`filled` 浅色填充。 | `"outline" \| "filled"` | `"outline"` |
@@ -45,6 +54,7 @@ description: "带格式工具栏的 Markdown 文本输入。"
 | `readonly` | 只读：可以查看和复制，不能修改。 | `boolean` | `false` |
 | `invalid` | 标记为校验未通过，显示错误样式。通常由 FormField 自动设置。 | `boolean` | `false` |
 | `ariaLabel` | 给读屏软件的名称。没有可见标签时必须填写。 | `string` |  |
+| `upload` | 媒体上传请求配置（继承统一 `useUpload` 链路）。 字段：`sign?`、`url?`、`method?`、`fieldName?`、`data?`、`dataProviderName?` | `object` |  |
 
 通用参数：
 

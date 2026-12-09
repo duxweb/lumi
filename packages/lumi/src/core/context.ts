@@ -54,6 +54,8 @@ export interface LumiConfig {
   upload?: UploadOptions
   /** Agent chat requests: the default endpoint, the data source and extra headers. */
   agent?: AgentConfig
+  /** OpenAI-compatible AI completion & image generation defaults shared by editors. */
+  ai?: AiConfig
   validator?: Validator
   /** Where dictionary options are read; see `dictionarySourceSchema`. */
   dictionaries?: DictionaryConfig
@@ -78,6 +80,29 @@ export interface AgentConfig {
   safeActions?: string[]
   /** The approval mode before the reader picks one. */
   approvalMode?: 'ask' | 'auto'
+}
+
+export interface AiConfig {
+  /** Base URL for OpenAI-compatible endpoints (derives `/chat/completions` & `/images/generations`). */
+  baseUrl?: string
+  /** Chat completions endpoint; relative paths resolve against the DataProvider API URL. */
+  url?: string
+  /** Image generations endpoint; relative paths resolve against the DataProvider API URL. */
+  imageUrl?: string
+  /** Optional text model name; backend proxies may select their own channel/model when omitted. */
+  model?: string
+  /** Optional image model name. */
+  imageModel?: string
+  /** Optional bearer token when calling an OpenAI-compatible server directly. */
+  apiKey?: string
+  /** Optional extra headers merged into AI requests. */
+  headers?: Record<string, string>
+  /** Optional default system prompt. */
+  systemPrompt?: string
+  /** Caller origin tag sent via `X-Lumi-Source` header and OpenAI `metadata.source` (defaults to `'richtext'`). */
+  source?: string
+  /** DataProvider name whose API URL and credentials sign relative AI requests. */
+  dataProviderName?: string
 }
 
 export interface LumiContext {

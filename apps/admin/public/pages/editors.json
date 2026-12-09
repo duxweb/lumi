@@ -1,0 +1,416 @@
+{
+  "root": "page",
+  "state": {
+    "editors": {
+      "richFull": "<h2>Release notes</h2><p>Built on <strong>Tiptap v3</strong> with <mark>WYSIWYG formatting</mark>, resizable images, video, attachments, LaTeX math <span data-lumi-math=\"inline\" data-latex=\"E = mc^2\">E = mc^2</span>, and HTML source mode.</p><div data-lumi-math=\"block\" data-latex=\"x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}\">x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}</div><blockquote><p>Select text or click inside the table below to reveal floating toolbars with tooltips.</p></blockquote><ul data-type=\"taskList\"><li data-type=\"taskItem\" data-checked=\"true\"><p>Headings, font size, line height, colors &amp; alignment</p></li><li data-type=\"taskItem\" data-checked=\"true\"><p>Resizable tables, floating toolbars, links, images, math &amp; attachments</p></li></ul><table><tbody><tr><th>Capability</th><th>Status</th></tr><tr><td>Tables &amp; column resize</td><td>Ready</td></tr><tr><td>HTML source &amp; fullscreen</td><td>Ready</td></tr></tbody></table>",
+      "richMarkdown": "## Markdown WYSIWYG\n\nWrite visually with **bold**, *italic*, `inline code`, and inline math $E = mc^2$, while reading and saving pure Markdown.\n\n$$\nx = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}\n$$\n\n- [x] GFM tables & task lists\n- [x] Click `<>` to switch directly to Markdown source\n\n| Feature | Format |\n| --- | --- |\n| Headings & lists | Markdown |\n| LaTeX formulas | `$...$` / `$$...$$` |",
+      "richStandard": "<p>Standard preset covers <strong>bold</strong>, <em>italic</em>, headings, lists, links, images, tables and HTML source.</p>",
+      "richMinimal": "<p>Minimal preset keeps only <strong>basic inline marks</strong>, lists and links for comments or short notes.</p>",
+      "json": "{\n  \"name\": \"lumi-admin\",\n  \"editor\": \"tiptap\",\n  \"features\": [\"tables\", \"media\", \"source\", \"fullscreen\"],\n  \"checkSyntax\": true\n}",
+      "goCode": "package main\n\nimport \"github.com/duxweb/aula\"\n\nfunc Register(kit *aula.Kit) {\n\tkit.AddRoute(\"GET\", \"/health\", func(c *aula.Context) error {\n\t\treturn c.JSON(200, map[string]any{\"ok\": true})\n\t})\n}\n",
+      "markdown": "## Markdown live preview\n\nWrite **Markdown** on the left and preview rendered output on the right.\n\n- Syntax-highlighted fenced code blocks\n- Task lists & tables\n- Sanitized output\n\n```json\n{ \"mode\": \"split\", \"live\": true }\n```"
+    }
+  },
+  "elements": {
+    "page": {
+      "type": "Page",
+      "props": {
+        "ariaLabel": {
+          "$t": "Editors"
+        },
+        "stack": true
+      },
+      "children": [
+        "header",
+        "sections"
+      ]
+    },
+    "header": {
+      "type": "PageHeader",
+      "props": {
+        "title": {
+          "$t": "Editors"
+        },
+        "description": {
+          "$t": "Rich text editor presets, syntax-highlighted code editor and a live Markdown split workspace"
+        }
+      },
+      "children": []
+    },
+    "sections": {
+      "type": "Stack",
+      "props": {
+        "gap": "md"
+      },
+      "children": [
+        "card-richtext-full",
+        "card-richtext-markdown",
+        "card-richtext-presets",
+        "card-code-editor",
+        "card-markdown-live"
+      ]
+    },
+    "card-richtext-full": {
+      "type": "Example",
+      "props": {
+        "id": "richtext-full",
+        "title": {
+          "$t": "Rich text editor (Full)"
+        },
+        "description": {
+          "$t": "Full WYSIWYG toolbar with headings, font size, line height, colors, alignment, lists, media uploads, floating selection & table menus, HTML source and fullscreen"
+        }
+      },
+      "children": [
+        "field-rich-full"
+      ]
+    },
+    "field-rich-full": {
+      "type": "FormField",
+      "props": {
+        "name": "richFull",
+        "label": {
+          "$t": "Article body"
+        }
+      },
+      "children": [
+        "editor-rich-full"
+      ]
+    },
+    "editor-rich-full": {
+      "type": "RichText",
+      "props": {
+        "value": {
+          "$bindState": "/editors/richFull"
+        },
+        "preset": "full",
+        "minHeight": 280,
+        "maxHeight": 560,
+        "ariaLabel": {
+          "$t": "Article body"
+        }
+      },
+      "children": []
+    },
+    "card-richtext-markdown": {
+      "type": "Example",
+      "props": {
+        "id": "richtext-markdown",
+        "title": {
+          "$t": "Rich text editor (Markdown mode)"
+        },
+        "description": {
+          "$t": "Set format=\"markdown\" to edit visually while binding pure Markdown state and toggling Markdown source"
+        }
+      },
+      "children": [
+        "richtext-md-grid"
+      ]
+    },
+    "richtext-md-grid": {
+      "type": "Grid",
+      "props": {
+        "minColumnWidth": 360,
+        "gap": "md",
+        "align": "stretch"
+      },
+      "children": [
+        "editor-rich-markdown",
+        "code-rich-markdown"
+      ]
+    },
+    "editor-rich-markdown": {
+      "type": "RichText",
+      "props": {
+        "value": {
+          "$bindState": "/editors/richMarkdown"
+        },
+        "preset": "full",
+        "format": "markdown",
+        "minHeight": 260,
+        "maxHeight": 520,
+        "className": "h-full",
+        "ariaLabel": {
+          "$t": "Markdown WYSIWYG"
+        }
+      },
+      "children": []
+    },
+    "code-rich-markdown": {
+      "type": "CodeBlock",
+      "props": {
+        "title": {
+          "$t": "Bound Markdown output"
+        },
+        "language": "markdown",
+        "wrap": true,
+        "maxHeight": 560,
+        "className": "h-full",
+        "code": {
+          "$state": "/editors/richMarkdown"
+        }
+      },
+      "children": []
+    },
+    "card-richtext-presets": {
+      "type": "Example",
+      "props": {
+        "id": "richtext-presets",
+        "title": {
+          "$t": "Rich text presets & readonly"
+        },
+        "description": {
+          "$t": "Switch between standard, minimal and readonly modes depending on the field"
+        }
+      },
+      "children": [
+        "presets-grid"
+      ]
+    },
+    "presets-grid": {
+      "type": "Grid",
+      "props": {
+        "minColumnWidth": 320,
+        "gap": "md",
+        "align": "stretch"
+      },
+      "children": [
+        "field-rich-standard",
+        "field-rich-minimal",
+        "field-rich-readonly"
+      ]
+    },
+    "field-rich-standard": {
+      "type": "FormField",
+      "props": {
+        "name": "richStandard",
+        "className": "h-full",
+        "label": {
+          "$t": "Standard preset"
+        }
+      },
+      "children": [
+        "editor-rich-standard"
+      ]
+    },
+    "editor-rich-standard": {
+      "type": "RichText",
+      "props": {
+        "value": {
+          "$bindState": "/editors/richStandard"
+        },
+        "preset": "standard",
+        "minHeight": 140,
+        "className": "flex-1",
+        "ariaLabel": {
+          "$t": "Standard preset"
+        }
+      },
+      "children": []
+    },
+    "field-rich-minimal": {
+      "type": "FormField",
+      "props": {
+        "name": "richMinimal",
+        "className": "h-full",
+        "label": {
+          "$t": "Minimal preset"
+        }
+      },
+      "children": [
+        "editor-rich-minimal"
+      ]
+    },
+    "editor-rich-minimal": {
+      "type": "RichText",
+      "props": {
+        "value": {
+          "$bindState": "/editors/richMinimal"
+        },
+        "preset": "minimal",
+        "minHeight": 140,
+        "className": "flex-1",
+        "ariaLabel": {
+          "$t": "Minimal preset"
+        }
+      },
+      "children": []
+    },
+    "field-rich-readonly": {
+      "type": "FormField",
+      "props": {
+        "name": "richReadonly",
+        "className": "h-full",
+        "label": {
+          "$t": "Read only"
+        }
+      },
+      "children": [
+        "editor-rich-readonly"
+      ]
+    },
+    "editor-rich-readonly": {
+      "type": "RichText",
+      "props": {
+        "defaultValue": "<p><strong>Locked document</strong> — formatting tools and editing are disabled in readonly mode.</p>",
+        "preset": "minimal",
+        "readonly": true,
+        "minHeight": 140,
+        "className": "flex-1",
+        "ariaLabel": {
+          "$t": "Read only"
+        }
+      },
+      "children": []
+    },
+    "card-code-editor": {
+      "type": "Example",
+      "props": {
+        "id": "code-editor",
+        "title": {
+          "$t": "Code editor"
+        },
+        "description": {
+          "$t": "CodeMirror-backed editor with syntax highlighting, line numbers, auto-indent and live JSON validation"
+        }
+      },
+      "children": [
+        "code-grid"
+      ]
+    },
+    "code-grid": {
+      "type": "Grid",
+      "props": {
+        "minColumnWidth": 360,
+        "gap": "md",
+        "align": "stretch"
+      },
+      "children": [
+        "field-code-json",
+        "field-code-go"
+      ]
+    },
+    "field-code-json": {
+      "type": "FormField",
+      "props": {
+        "name": "json",
+        "className": "h-full",
+        "label": {
+          "$t": "JSON with syntax check"
+        }
+      },
+      "children": [
+        "editor-code-json"
+      ]
+    },
+    "editor-code-json": {
+      "type": "CodeEditor",
+      "props": {
+        "value": {
+          "$bindState": "/editors/json"
+        },
+        "language": "json",
+        "checkSyntax": true,
+        "minHeight": 220,
+        "className": "flex-1",
+        "ariaLabel": {
+          "$t": "JSON with syntax check"
+        }
+      },
+      "children": []
+    },
+    "field-code-go": {
+      "type": "FormField",
+      "props": {
+        "name": "goCode",
+        "className": "h-full",
+        "label": {
+          "$t": "Go snippet"
+        }
+      },
+      "children": [
+        "editor-code-go"
+      ]
+    },
+    "editor-code-go": {
+      "type": "CodeEditor",
+      "props": {
+        "value": {
+          "$bindState": "/editors/goCode"
+        },
+        "language": "go",
+        "minHeight": 220,
+        "className": "flex-1",
+        "ariaLabel": {
+          "$t": "Go snippet"
+        }
+      },
+      "children": []
+    },
+    "card-markdown-live": {
+      "type": "Example",
+      "props": {
+        "id": "markdown-live",
+        "title": {
+          "$t": "Markdown split editor"
+        },
+        "description": {
+          "$t": "Compose CodeEditor and Markdown over shared page state for a live split preview"
+        }
+      },
+      "children": [
+        "markdown-grid"
+      ]
+    },
+    "markdown-grid": {
+      "type": "Grid",
+      "props": {
+        "minColumnWidth": 360,
+        "gap": "md",
+        "align": "stretch"
+      },
+      "children": [
+        "editor-markdown",
+        "preview-markdown"
+      ]
+    },
+    "editor-markdown": {
+      "type": "CodeEditor",
+      "props": {
+        "value": {
+          "$bindState": "/editors/markdown"
+        },
+        "language": "markdown",
+        "wrap": true,
+        "minHeight": 220,
+        "className": "h-full",
+        "ariaLabel": {
+          "$t": "Markdown source"
+        }
+      },
+      "children": []
+    },
+    "preview-markdown": {
+      "type": "Card",
+      "props": {
+        "className": "h-full",
+        "title": {
+          "$t": "Live preview"
+        }
+      },
+      "children": [
+        "markdown-rendered"
+      ]
+    },
+    "markdown-rendered": {
+      "type": "Markdown",
+      "props": {
+        "content": {
+          "$state": "/editors/markdown"
+        },
+        "size": "sm"
+      },
+      "children": []
+    }
+  }
+}

@@ -2179,9 +2179,8 @@
   min-width: 0;
   border: 1px solid var(--border);
   border-radius: var(--lumi-radius-panel);
-  /* Groups share the table header's fill, one step off the page. */
-  background: var(--lumi-surface-subtle);
-  --lumi-repeater-surface: var(--lumi-surface-subtle);
+  background: var(--card);
+  --lumi-repeater-surface: var(--card);
 }
 
 .lumi-settings-page__section-header-inner {

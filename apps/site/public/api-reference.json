@@ -2035,6 +2035,79 @@
         "members": []
       },
       {
+        "name": "AiConfig",
+        "importPath": "@duxweb/lumi",
+        "kind": "interface",
+        "description": "",
+        "type": "AiConfig",
+        "signatures": [],
+        "parameters": [],
+        "returns": [],
+        "returnFields": [],
+        "members": [
+          {
+            "name": "apiKey",
+            "type": "string | undefined",
+            "required": false,
+            "description": "Optional bearer token when calling an OpenAI-compatible server directly."
+          },
+          {
+            "name": "baseUrl",
+            "type": "string | undefined",
+            "required": false,
+            "description": "Base URL for OpenAI-compatible endpoints (derives `/chat/completions` & `/images/generations`)."
+          },
+          {
+            "name": "dataProviderName",
+            "type": "string | undefined",
+            "required": false,
+            "description": "DataProvider name whose API URL and credentials sign relative AI requests."
+          },
+          {
+            "name": "headers",
+            "type": "Record<string, string> | undefined",
+            "required": false,
+            "description": "Optional extra headers merged into AI requests."
+          },
+          {
+            "name": "imageModel",
+            "type": "string | undefined",
+            "required": false,
+            "description": "Optional image model name."
+          },
+          {
+            "name": "imageUrl",
+            "type": "string | undefined",
+            "required": false,
+            "description": "Image generations endpoint; relative paths resolve against the DataProvider API URL."
+          },
+          {
+            "name": "model",
+            "type": "string | undefined",
+            "required": false,
+            "description": "Optional text model name; backend proxies may select their own channel/model when omitted."
+          },
+          {
+            "name": "source",
+            "type": "string | undefined",
+            "required": false,
+            "description": "Caller origin tag sent via `X-Lumi-Source` header and OpenAI `metadata.source` (defaults to `'richtext'`)."
+          },
+          {
+            "name": "systemPrompt",
+            "type": "string | undefined",
+            "required": false,
+            "description": "Optional default system prompt."
+          },
+          {
+            "name": "url",
+            "type": "string | undefined",
+            "required": false,
+            "description": "Chat completions endpoint; relative paths resolve against the DataProvider API URL."
+          }
+        ]
+      },
+      {
         "name": "applyAgentChunk",
         "importPath": "@duxweb/lumi",
         "kind": "function",
@@ -5152,6 +5225,12 @@
                 "type": "AgentConfig | undefined",
                 "required": false,
                 "description": "Agent chat requests: the default endpoint, the data source and extra headers."
+              },
+              {
+                "name": "ai",
+                "type": "AiConfig | undefined",
+                "required": false,
+                "description": "OpenAI-compatible AI completion & image generation defaults shared by editors."
               },
               {
                 "name": "auditLogProvider",
@@ -8416,7 +8495,7 @@
         "importPath": "@duxweb/lumi",
         "kind": "variable",
         "description": "",
-        "type": "{ readonly 'lumi.common.all': \"All\"; readonly 'lumi.common.cancel': \"Cancel\"; readonly 'lumi.common.save': \"Save\"; readonly 'lumi.common.delete': \"Delete\"; readonly 'lumi.common.confirm': \"Confirm\"; ... 567 more ...; readonly 'lumi.agent.conversation': \"Conversation\"; }",
+        "type": "{ readonly 'lumi.common.all': \"All\"; readonly 'lumi.common.cancel': \"Cancel\"; readonly 'lumi.common.save': \"Save\"; readonly 'lumi.common.delete': \"Delete\"; readonly 'lumi.common.confirm': \"Confirm\"; ... 674 more ...; readonly 'lumi.agent.conversation': \"Conversation\"; }",
         "signatures": [],
         "parameters": [],
         "returns": [],
@@ -13608,6 +13687,12 @@
             "type": "AgentConfig | undefined",
             "required": false,
             "description": "Agent chat requests: the default endpoint, the data source and extra headers."
+          },
+          {
+            "name": "ai",
+            "type": "AiConfig | undefined",
+            "required": false,
+            "description": "OpenAI-compatible AI completion & image generation defaults shared by editors."
           },
           {
             "name": "auditLogProvider",
@@ -27656,7 +27741,7 @@
         "importPath": "@duxweb/lumi",
         "kind": "variable",
         "description": "",
-        "type": "Record<\"lumi.common.all\" | \"lumi.common.cancel\" | \"lumi.common.save\" | \"lumi.common.delete\" | \"lumi.common.confirm\" | \"lumi.common.loading\" | \"lumi.common.noData\" | \"lumi.common.yes\" | ... 564 more ... | \"lumi.agent.conversation\", string>",
+        "type": "Record<\"lumi.common.all\" | \"lumi.common.cancel\" | \"lumi.common.save\" | \"lumi.common.delete\" | \"lumi.common.confirm\" | \"lumi.common.loading\" | \"lumi.common.noData\" | \"lumi.common.yes\" | ... 671 more ... | \"lumi.agent.conversation\", string>",
         "signatures": [],
         "parameters": [],
         "returns": [],
@@ -28160,7 +28245,7 @@
         "importPath": "@duxweb/lumi-admin/catalog",
         "kind": "type",
         "description": "",
-        "type": "{ data: { url: string; name?: string | undefined; live?: string | undefined; auth?: boolean | undefined; } | { name: string; url: string; live?: string | undefined; auth?: boolean | undefined; }[]; ... 11 more ...; cacheKey?: string | undefined; }",
+        "type": "{ data: { url: string; name?: string | undefined; live?: string | undefined; auth?: boolean | undefined; } | { name: string; url: string; live?: string | undefined; auth?: boolean | undefined; }[]; ... 12 more ...; ai?: { ...; } | undefined; }",
         "signatures": [],
         "parameters": [],
         "returns": [],
@@ -28171,6 +28256,12 @@
             "type": "{ name?: string | undefined; separator?: \":\" | \".\" | undefined; format?: string | undefined; } | { name: string; separator?: \":\" | \".\" | undefined; format?: string | undefined; }[] | undefined",
             "required": false,
             "description": "The permission rules; `resource:action` when left out."
+          },
+          {
+            "name": "ai",
+            "type": "{ baseUrl?: string | undefined; url?: string | undefined; imageUrl?: string | undefined; model?: string | undefined; imageModel?: string | undefined; apiKey?: string | undefined; headers?: Record<...> | undefined; systemPrompt?: string | undefined; source?: string | undefined; dataProviderName?: string | undefined; ...",
+            "required": false,
+            "description": "Unified OpenAI-compatible AI endpoints shared by editors across the app."
           },
           {
             "name": "auth",
@@ -28251,7 +28342,7 @@
         "importPath": "@duxweb/lumi-admin/catalog",
         "kind": "variable",
         "description": "",
-        "type": "z.ZodObject<{ el: z.ZodOptional<z.ZodString>; basename: z.ZodOptional<z.ZodString>; data: z.ZodUnion<readonly [z.ZodObject<{ name: z.ZodOptional<z.ZodString>; } & { url: z.ZodString; live: z.ZodOptional<z.ZodString>; auth: z.ZodOptional<...>; }, z.core.$strict>, z.ZodArray<...>]>; ... 9 more ...; cacheKey: z.ZodOpti...",
+        "type": "z.ZodObject<{ el: z.ZodOptional<z.ZodString>; basename: z.ZodOptional<z.ZodString>; data: z.ZodUnion<readonly [z.ZodObject<{ name: z.ZodOptional<z.ZodString>; } & { url: z.ZodString; live: z.ZodOptional<z.ZodString>; auth: z.ZodOptional<...>; }, z.core.$strict>, z.ZodArray<...>]>; ... 10 more ...; ai: z.ZodOptional<...",
         "signatures": [],
         "parameters": [],
         "returns": [],
@@ -28790,6 +28881,12 @@
             "description": "Agent chat requests: the default endpoint, the data source and extra headers."
           },
           {
+            "name": "ai",
+            "type": "AiConfig | undefined",
+            "required": false,
+            "description": "OpenAI-compatible AI completion & image generation defaults shared by editors."
+          },
+          {
             "name": "assistant",
             "type": "ReactNode",
             "required": false,
@@ -29064,7 +29161,7 @@
         "members": [
           {
             "name": "config",
-            "type": "{ data: { url: string; name?: string | undefined; live?: string | undefined; auth?: boolean | undefined; } | { name: string; url: string; live?: string | undefined; auth?: boolean | undefined; }[]; ... 11 more ...; cacheKey?: string | undefined; }",
+            "type": "{ data: { url: string; name?: string | undefined; live?: string | undefined; auth?: boolean | undefined; } | { name: string; url: string; live?: string | undefined; auth?: boolean | undefined; }[]; ... 12 more ...; ai?: { ...; } | undefined; }",
             "required": true,
             "description": "The resolved config; `data`, `auth`, `access` and `panels` keep the shape they were written in, one object or a list."
           },
@@ -31084,6 +31181,189 @@
         "members": []
       },
       {
+        "name": "ChoiceMatrixColumn",
+        "importPath": "@duxweb/lumi-admin",
+        "kind": "interface",
+        "description": "",
+        "type": "ChoiceMatrixColumn",
+        "signatures": [],
+        "parameters": [],
+        "returns": [],
+        "returnFields": [],
+        "members": [
+          {
+            "name": "description",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "disabled",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "key",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": ""
+          }
+        ]
+      },
+      {
+        "name": "ChoiceMatrixRow",
+        "importPath": "@duxweb/lumi-admin",
+        "kind": "interface",
+        "description": "",
+        "type": "ChoiceMatrixRow",
+        "signatures": [],
+        "parameters": [],
+        "returns": [],
+        "returnFields": [],
+        "members": [
+          {
+            "name": "columns",
+            "type": "string[] | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "description",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "disabled",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "group",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "groupLabel",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "key",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": ""
+          }
+        ]
+      },
+      {
+        "name": "ChoiceMatrixSource",
+        "importPath": "@duxweb/lumi-admin",
+        "kind": "interface",
+        "description": "",
+        "type": "ChoiceMatrixSource",
+        "signatures": [],
+        "parameters": [],
+        "returns": [],
+        "returnFields": [],
+        "members": [
+          {
+            "name": "columnsField",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "dataProviderName",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "descriptionField",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "filters",
+            "type": "Filter[] | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "groupField",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "groupLabelField",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "keyField",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "labelField",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "meta",
+            "type": "Meta | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "pageSize",
+            "type": "number | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "resource",
+            "type": "string",
+            "required": true,
+            "description": ""
+          }
+        ]
+      },
+      {
+        "name": "ChoiceMatrixValue",
+        "importPath": "@duxweb/lumi-admin",
+        "kind": "type",
+        "description": "",
+        "type": "ChoiceMatrixValue",
+        "signatures": [],
+        "parameters": [],
+        "returns": [],
+        "returnFields": [],
+        "members": []
+      },
+      {
         "name": "compactListRows",
         "importPath": "@duxweb/lumi-admin",
         "kind": "function",
@@ -31154,6 +31434,12 @@
             "type": "AgentConfig | undefined",
             "required": false,
             "description": "Agent chat requests: the default endpoint, the data source and extra headers."
+          },
+          {
+            "name": "ai",
+            "type": "AiConfig | undefined",
+            "required": false,
+            "description": "OpenAI-compatible AI completion & image generation defaults shared by editors."
           },
           {
             "name": "assistant",
@@ -34873,7 +35159,7 @@
               },
               {
                 "name": "format",
-                "type": "\"markdown\" | \"html\" | undefined",
+                "type": "\"html\" | \"markdown\" | undefined",
                 "required": false,
                 "description": ""
               },
@@ -34977,7 +35263,7 @@
           },
           {
             "name": "format",
-            "type": "\"markdown\" | \"html\" | undefined",
+            "type": "\"html\" | \"markdown\" | undefined",
             "required": false,
             "description": ""
           },
@@ -36088,6 +36374,236 @@
           {
             "name": "state",
             "type": "LumiIdlePageState | LumiLoadingPageState | LumiRecoverablePageState | undefined",
+            "required": false,
+            "description": ""
+          }
+        ]
+      },
+      {
+        "name": "LumiChoiceMatrix",
+        "importPath": "@duxweb/lumi-admin",
+        "kind": "function",
+        "description": "Two-dimensional grouped checkbox matrix for notification routing rules,\npermission matrices, and capability toggles.",
+        "type": "(props: LumiChoiceMatrixProps) => ReactElement",
+        "signatures": [
+          "LumiChoiceMatrix(props: LumiChoiceMatrixProps): ReactElement"
+        ],
+        "parameters": [
+          {
+            "name": "props",
+            "type": "LumiChoiceMatrixProps",
+            "required": true,
+            "description": "",
+            "fields": [
+              {
+                "name": "ariaLabel",
+                "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "className",
+                "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "columns",
+                "type": "ChoiceMatrixColumn[] | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "description",
+                "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "disabled",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "emptyText",
+                "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "invalid",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "loading",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "onChange",
+                "type": "((value: Record<string, string[]> | Record<string, Record<string, boolean>>) => void) | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "readonly",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "rowHeader",
+                "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "rows",
+                "type": "ChoiceMatrixRow[] | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "selectAll",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "title",
+                "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "value",
+                "type": "ChoiceMatrixValue | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "valueFormat",
+                "type": "\"map\" | \"list\" | undefined",
+                "required": false,
+                "description": ""
+              }
+            ]
+          }
+        ],
+        "returns": [
+          "ReactElement<unknown, string | JSXElementConstructor<any>>"
+        ],
+        "returnFields": [],
+        "members": []
+      },
+      {
+        "name": "LumiChoiceMatrixProps",
+        "importPath": "@duxweb/lumi-admin",
+        "kind": "interface",
+        "description": "",
+        "type": "LumiChoiceMatrixProps",
+        "signatures": [],
+        "parameters": [],
+        "returns": [],
+        "returnFields": [],
+        "members": [
+          {
+            "name": "ariaLabel",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "className",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "columns",
+            "type": "ChoiceMatrixColumn[] | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "description",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "disabled",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "emptyText",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "invalid",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "onChange",
+            "type": "((value: Record<string, string[]> | Record<string, Record<string, boolean>>) => void) | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "readonly",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "rowHeader",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "rows",
+            "type": "ChoiceMatrixRow[] | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "selectAll",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "title",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "value",
+            "type": "ChoiceMatrixValue | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "valueFormat",
+            "type": "\"map\" | \"list\" | undefined",
             "required": false,
             "description": ""
           }
@@ -52533,7 +53049,7 @@
         "parameters": [
           {
             "name": "source",
-            "type": "string | { data: { url: string; name?: string | undefined; live?: string | undefined; auth?: boolean | undefined; } | { name: string; url: string; live?: string | undefined; auth?: boolean | undefined; }[]; ... 11 more ...; cacheKey?: string | undefined; }",
+            "type": "string | { data: { url: string; name?: string | undefined; live?: string | undefined; auth?: boolean | undefined; } | { name: string; url: string; live?: string | undefined; auth?: boolean | undefined; }[]; ... 12 more ...; ai?: { ...; } | undefined; }",
             "required": true,
             "description": "",
             "fields": []
@@ -52584,7 +53100,7 @@
           },
           {
             "name": "config",
-            "type": "{ data: { url: string; name?: string | undefined; live?: string | undefined; auth?: boolean | undefined; } | { name: string; url: string; live?: string | undefined; auth?: boolean | undefined; }[]; ... 11 more ...; cacheKey?: string | undefined; }",
+            "type": "{ data: { url: string; name?: string | undefined; live?: string | undefined; auth?: boolean | undefined; } | { name: string; url: string; live?: string | undefined; auth?: boolean | undefined; }[]; ... 12 more ...; ai?: { ...; } | undefined; }",
             "required": true,
             "description": "The validated config, with URLs resolved."
           },
@@ -52673,6 +53189,12 @@
             "type": "AgentConfig | undefined",
             "required": false,
             "description": "Agent chat requests: the default endpoint, the data source and extra headers."
+          },
+          {
+            "name": "ai",
+            "type": "AiConfig | undefined",
+            "required": false,
+            "description": "OpenAI-compatible AI completion & image generation defaults shared by editors."
           },
           {
             "name": "assistant",
@@ -52924,7 +53446,7 @@
           },
           {
             "name": "config",
-            "type": "{ data: { url: string; name?: string | undefined; live?: string | undefined; auth?: boolean | undefined; } | { name: string; url: string; live?: string | undefined; auth?: boolean | undefined; }[]; ... 11 more ...; cacheKey?: string | undefined; }",
+            "type": "{ data: { url: string; name?: string | undefined; live?: string | undefined; auth?: boolean | undefined; } | { name: string; url: string; live?: string | undefined; auth?: boolean | undefined; }[]; ... 12 more ...; ai?: { ...; } | undefined; }",
             "required": true,
             "description": "The validated config, with URLs resolved."
           },
@@ -53124,14 +53646,14 @@
           },
           {
             "name": "overrides",
-            "type": "Partial<{ data: { url: string; name?: string | undefined; live?: string | undefined; auth?: boolean | undefined; } | { name: string; url: string; live?: string | undefined; auth?: boolean | undefined; }[]; ... 11 more ...; cacheKey?: string | undefined; }> | ((loaded: Record<string, any>) => unknown)",
+            "type": "Partial<{ data: { url: string; name?: string | undefined; live?: string | undefined; auth?: boolean | undefined; } | { name: string; url: string; live?: string | undefined; auth?: boolean | undefined; }[]; ... 12 more ...; ai?: { ...; } | undefined; }> | ((loaded: Record<string, any>) => unknown)",
             "required": false,
             "description": "",
             "fields": []
           }
         ],
         "returns": [
-          "Promise<{ data: { url: string; name?: string | undefined; live?: string | undefined; auth?: boolean | undefined; } | { name: string; url: string; live?: string | undefined; auth?: boolean | undefined; }[]; ... 11 more ...; cacheKey?: string | undefined; }>"
+          "Promise<{ data: { url: string; name?: string | undefined; live?: string | undefined; auth?: boolean | undefined; } | { name: string; url: string; live?: string | undefined; auth?: boolean | undefined; }[]; ... 12 more ...; ai?: { ...; } | undefined; }>"
         ],
         "returnFields": [
           {
@@ -53139,6 +53661,12 @@
             "type": "{ name?: string | undefined; separator?: \":\" | \".\" | undefined; format?: string | undefined; } | { name: string; separator?: \":\" | \".\" | undefined; format?: string | undefined; }[] | undefined",
             "required": false,
             "description": "The permission rules; `resource:action` when left out."
+          },
+          {
+            "name": "ai",
+            "type": "{ baseUrl?: string | undefined; url?: string | undefined; imageUrl?: string | undefined; model?: string | undefined; imageModel?: string | undefined; apiKey?: string | undefined; headers?: Record<...> | undefined; systemPrompt?: string | undefined; source?: string | undefined; dataProviderName?: string | undefined; ...",
+            "required": false,
+            "description": "Unified OpenAI-compatible AI endpoints shared by editors across the app."
           },
           {
             "name": "auth",
@@ -53497,7 +54025,7 @@
         "parameters": [
           {
             "name": "config",
-            "type": "{ data: { url: string; name?: string | undefined; live?: string | undefined; auth?: boolean | undefined; } | { name: string; url: string; live?: string | undefined; auth?: boolean | undefined; }[]; ... 11 more ...; cacheKey?: string | undefined; }",
+            "type": "{ data: { url: string; name?: string | undefined; live?: string | undefined; auth?: boolean | undefined; } | { name: string; url: string; live?: string | undefined; auth?: boolean | undefined; }[]; ... 12 more ...; ai?: { ...; } | undefined; }",
             "required": true,
             "description": "",
             "fields": [
@@ -53506,6 +54034,12 @@
                 "type": "{ name?: string | undefined; separator?: \":\" | \".\" | undefined; format?: string | undefined; } | { name: string; separator?: \":\" | \".\" | undefined; format?: string | undefined; }[] | undefined",
                 "required": false,
                 "description": "The permission rules; `resource:action` when left out."
+              },
+              {
+                "name": "ai",
+                "type": "{ baseUrl?: string | undefined; url?: string | undefined; imageUrl?: string | undefined; model?: string | undefined; imageModel?: string | undefined; apiKey?: string | undefined; headers?: Record<...> | undefined; systemPrompt?: string | undefined; source?: string | undefined; dataProviderName?: string | undefined; ...",
+                "required": false,
+                "description": "Unified OpenAI-compatible AI endpoints shared by editors across the app."
               },
               {
                 "name": "auth",
@@ -54988,6 +55522,43 @@
           "(link: string | undefined) => void"
         ],
         "returnFields": [],
+        "members": []
+      },
+      {
+        "name": "useRichTextAi",
+        "importPath": "@duxweb/lumi-admin",
+        "kind": "function",
+        "description": "Resolves unified AI props (`ai` + signed `aiFetcher`) for `LumiRichText` from\n`lumi.config.ai` merged with an optional per-editor override.\nPass `false` to explicitly disable AI on a specific editor even when global\n`lumi.config.ai` is configured.",
+        "type": "(override?: RichTextAiConfig | false) => { ai?: RichTextAiConfig | false; aiFetcher?: RichTextAiFetcher; }",
+        "signatures": [
+          "useRichTextAi(override?: RichTextAiConfig | false): { ai?: RichTextAiConfig | false; aiFetcher?: RichTextAiFetcher; }"
+        ],
+        "parameters": [
+          {
+            "name": "override",
+            "type": "false | RichTextAiConfig | undefined",
+            "required": false,
+            "description": "",
+            "fields": []
+          }
+        ],
+        "returns": [
+          "{ ai?: RichTextAiConfig | false; aiFetcher?: RichTextAiFetcher; }"
+        ],
+        "returnFields": [
+          {
+            "name": "ai",
+            "type": "false | RichTextAiConfig | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "aiFetcher",
+            "type": "RichTextAiFetcher | undefined",
+            "required": false,
+            "description": ""
+          }
+        ],
         "members": []
       },
       {
@@ -69053,7 +69624,7 @@
         "importPath": "@duxweb/lumi-ui",
         "kind": "type",
         "description": "",
-        "type": "\"text\" | \"json\" | \"markdown\" | \"html\" | \"go\" | \"javascript\" | \"typescript\" | \"jsx\" | \"tsx\" | \"css\" | \"bash\" | \"yaml\" | \"sql\"",
+        "type": "\"text\" | \"html\" | \"markdown\" | \"json\" | \"go\" | \"javascript\" | \"typescript\" | \"jsx\" | \"tsx\" | \"css\" | \"bash\" | \"yaml\" | \"sql\"",
         "signatures": [],
         "parameters": [],
         "returns": [],
@@ -69065,7 +69636,7 @@
         "importPath": "@duxweb/lumi-ui/base-ui",
         "kind": "type",
         "description": "",
-        "type": "\"text\" | \"json\" | \"markdown\" | \"html\" | \"go\" | \"javascript\" | \"typescript\" | \"jsx\" | \"tsx\" | \"css\" | \"bash\" | \"yaml\" | \"sql\"",
+        "type": "\"text\" | \"html\" | \"markdown\" | \"json\" | \"go\" | \"javascript\" | \"typescript\" | \"jsx\" | \"tsx\" | \"css\" | \"bash\" | \"yaml\" | \"sql\"",
         "signatures": [],
         "parameters": [],
         "returns": [],
@@ -118095,27 +118666,39 @@
         "name": "LumiRichText",
         "importPath": "@duxweb/lumi-ui",
         "kind": "function",
-        "description": "The React component of the JSON `RichText` element. Markdown text entry with a formatting toolbar. The value stays plain Markdown.",
-        "type": "(given: RichTextProps & HostProps) => ReactElement",
+        "description": "The React component of the JSON `RichText` element. WYSIWYG HTML or Markdown rich-text editor with headings, font size, colors, alignment, lists, tables, links, images, videos, attachments, LaTeX math formulas, source view, and fullscreen mode.",
+        "type": "(props: RichTextProps & HostProps) => ReactElement",
         "signatures": [
-          "LumiRichText(given: RichTextProps & HostProps): ReactElement"
+          "LumiRichText(props: RichTextProps & HostProps): ReactElement"
         ],
         "parameters": [
           {
-            "name": "given",
-            "type": "{ name?: string | undefined; disabled?: boolean | undefined; readonly?: boolean | undefined; invalid?: boolean | undefined; ariaLabel?: string | undefined; size?: \"sm\" | \"md\" | \"lg\" | undefined; ... 9 more ...; checks?: { ...; }[] | undefined; } & { ...; } & HostProps",
+            "name": "props",
+            "type": "{ name?: string | undefined; disabled?: boolean | undefined; readonly?: boolean | undefined; invalid?: boolean | undefined; ariaLabel?: string | undefined; size?: \"sm\" | \"md\" | \"lg\" | undefined; ... 18 more ...; checks?: { ...; }[] | undefined; } & { ...; } & HostProps",
             "required": true,
             "description": "",
             "fields": [
               {
-                "name": "appearance",
-                "type": "\"outline\" | \"filled\" | undefined",
+                "name": "ai",
+                "type": "false | { baseUrl?: string | undefined; url?: string | undefined; imageUrl?: string | undefined; model?: string | undefined; imageModel?: string | undefined; apiKey?: string | undefined; headers?: Record<...> | undefined; systemPrompt?: string | undefined; source?: string | undefined; dataProviderName?: string | und...",
                 "required": false,
                 "description": ""
               },
               {
-                "name": "aria-describedby",
-                "type": "string | undefined",
+                "name": "aiCommands",
+                "type": "{ id: string; label: string; prompt?: string | undefined; scope?: \"selection\" | \"both\" | \"insert\" | undefined; }[] | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "aiFetcher",
+                "type": "RichTextAiFetcher | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "appearance",
+                "type": "\"outline\" | \"filled\" | undefined",
                 "required": false,
                 "description": ""
               },
@@ -118144,12 +118727,6 @@
                 "description": ""
               },
               {
-                "name": "children",
-                "type": "ReactNode",
-                "required": false,
-                "description": ""
-              },
-              {
                 "name": "className",
                 "type": "string | undefined",
                 "required": false,
@@ -118174,6 +118751,18 @@
                 "description": ""
               },
               {
+                "name": "format",
+                "type": "\"html\" | \"markdown\" | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "fullscreen",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
                 "name": "id",
                 "type": "string | undefined",
                 "required": false,
@@ -118186,8 +118775,32 @@
                 "description": ""
               },
               {
+                "name": "maxHeight",
+                "type": "string | number | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "minHeight",
+                "type": "string | number | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
                 "name": "name",
                 "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "onAiComplete",
+                "type": "RichTextAiCompleteHandler | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "onAiImage",
+                "type": "RichTextAiImageHandler | undefined",
                 "required": false,
                 "description": ""
               },
@@ -118198,19 +118811,31 @@
                 "description": ""
               },
               {
+                "name": "onPickMedia",
+                "type": "((kind: RichTextMediaKind) => Promise<RichTextUploadResult | null>) | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "onUpload",
+                "type": "((file: File, kind: RichTextMediaKind) => Promise<RichTextUploadResult>) | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
                 "name": "placeholder",
                 "type": "string | undefined",
                 "required": false,
                 "description": ""
               },
               {
-                "name": "readonly",
-                "type": "boolean | undefined",
+                "name": "preset",
+                "type": "\"minimal\" | \"standard\" | \"full\" | undefined",
                 "required": false,
                 "description": ""
               },
               {
-                "name": "required",
+                "name": "readonly",
                 "type": "boolean | undefined",
                 "required": false,
                 "description": ""
@@ -118222,8 +118847,20 @@
                 "description": ""
               },
               {
+                "name": "showCount",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
                 "name": "size",
                 "type": "\"sm\" | \"md\" | \"lg\" | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "sourceView",
+                "type": "boolean | undefined",
                 "required": false,
                 "description": ""
               },
@@ -118246,27 +118883,39 @@
         "name": "LumiRichText",
         "importPath": "@duxweb/lumi-ui/base-ui",
         "kind": "function",
-        "description": "The React component of the JSON `RichText` element. Markdown text entry with a formatting toolbar. The value stays plain Markdown.",
-        "type": "(given: RichTextProps & HostProps) => ReactElement",
+        "description": "The React component of the JSON `RichText` element. WYSIWYG HTML or Markdown rich-text editor with headings, font size, colors, alignment, lists, tables, links, images, videos, attachments, LaTeX math formulas, source view, and fullscreen mode.",
+        "type": "(props: RichTextProps & HostProps) => ReactElement",
         "signatures": [
-          "LumiRichText(given: RichTextProps & HostProps): ReactElement"
+          "LumiRichText(props: RichTextProps & HostProps): ReactElement"
         ],
         "parameters": [
           {
-            "name": "given",
-            "type": "{ name?: string | undefined; disabled?: boolean | undefined; readonly?: boolean | undefined; invalid?: boolean | undefined; ariaLabel?: string | undefined; size?: \"sm\" | \"md\" | \"lg\" | undefined; ... 9 more ...; checks?: { ...; }[] | undefined; } & { ...; } & HostProps",
+            "name": "props",
+            "type": "{ name?: string | undefined; disabled?: boolean | undefined; readonly?: boolean | undefined; invalid?: boolean | undefined; ariaLabel?: string | undefined; size?: \"sm\" | \"md\" | \"lg\" | undefined; ... 18 more ...; checks?: { ...; }[] | undefined; } & { ...; } & HostProps",
             "required": true,
             "description": "",
             "fields": [
               {
-                "name": "appearance",
-                "type": "\"outline\" | \"filled\" | undefined",
+                "name": "ai",
+                "type": "false | { baseUrl?: string | undefined; url?: string | undefined; imageUrl?: string | undefined; model?: string | undefined; imageModel?: string | undefined; apiKey?: string | undefined; headers?: Record<...> | undefined; systemPrompt?: string | undefined; source?: string | undefined; dataProviderName?: string | und...",
                 "required": false,
                 "description": ""
               },
               {
-                "name": "aria-describedby",
-                "type": "string | undefined",
+                "name": "aiCommands",
+                "type": "{ id: string; label: string; prompt?: string | undefined; scope?: \"selection\" | \"both\" | \"insert\" | undefined; }[] | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "aiFetcher",
+                "type": "RichTextAiFetcher | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "appearance",
+                "type": "\"outline\" | \"filled\" | undefined",
                 "required": false,
                 "description": ""
               },
@@ -118295,12 +118944,6 @@
                 "description": ""
               },
               {
-                "name": "children",
-                "type": "ReactNode",
-                "required": false,
-                "description": ""
-              },
-              {
                 "name": "className",
                 "type": "string | undefined",
                 "required": false,
@@ -118325,6 +118968,18 @@
                 "description": ""
               },
               {
+                "name": "format",
+                "type": "\"html\" | \"markdown\" | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "fullscreen",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
                 "name": "id",
                 "type": "string | undefined",
                 "required": false,
@@ -118337,8 +118992,32 @@
                 "description": ""
               },
               {
+                "name": "maxHeight",
+                "type": "string | number | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "minHeight",
+                "type": "string | number | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
                 "name": "name",
                 "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "onAiComplete",
+                "type": "RichTextAiCompleteHandler | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "onAiImage",
+                "type": "RichTextAiImageHandler | undefined",
                 "required": false,
                 "description": ""
               },
@@ -118349,19 +119028,31 @@
                 "description": ""
               },
               {
+                "name": "onPickMedia",
+                "type": "((kind: RichTextMediaKind) => Promise<RichTextUploadResult | null>) | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "onUpload",
+                "type": "((file: File, kind: RichTextMediaKind) => Promise<RichTextUploadResult>) | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
                 "name": "placeholder",
                 "type": "string | undefined",
                 "required": false,
                 "description": ""
               },
               {
-                "name": "readonly",
-                "type": "boolean | undefined",
+                "name": "preset",
+                "type": "\"minimal\" | \"standard\" | \"full\" | undefined",
                 "required": false,
                 "description": ""
               },
               {
-                "name": "required",
+                "name": "readonly",
                 "type": "boolean | undefined",
                 "required": false,
                 "description": ""
@@ -118373,8 +119064,20 @@
                 "description": ""
               },
               {
+                "name": "showCount",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
                 "name": "size",
                 "type": "\"sm\" | \"md\" | \"lg\" | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "sourceView",
+                "type": "boolean | undefined",
                 "required": false,
                 "description": ""
               },
@@ -139324,6 +140027,554 @@
         ]
       },
       {
+        "name": "RichTextAiCommand",
+        "importPath": "@duxweb/lumi-ui",
+        "kind": "interface",
+        "description": "",
+        "type": "RichTextAiCommand",
+        "signatures": [],
+        "parameters": [],
+        "returns": [],
+        "returnFields": [],
+        "members": [
+          {
+            "name": "id",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "prompt",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "scope",
+            "type": "\"selection\" | \"both\" | \"insert\" | undefined",
+            "required": false,
+            "description": ""
+          }
+        ]
+      },
+      {
+        "name": "RichTextAiCommand",
+        "importPath": "@duxweb/lumi-ui/base-ui",
+        "kind": "interface",
+        "description": "",
+        "type": "RichTextAiCommand",
+        "signatures": [],
+        "parameters": [],
+        "returns": [],
+        "returnFields": [],
+        "members": [
+          {
+            "name": "id",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "prompt",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "scope",
+            "type": "\"selection\" | \"both\" | \"insert\" | undefined",
+            "required": false,
+            "description": ""
+          }
+        ]
+      },
+      {
+        "name": "RichTextAiCompleteHandler",
+        "importPath": "@duxweb/lumi-ui",
+        "kind": "type",
+        "description": "",
+        "type": "RichTextAiCompleteHandler",
+        "signatures": [],
+        "parameters": [],
+        "returns": [],
+        "returnFields": [],
+        "members": []
+      },
+      {
+        "name": "RichTextAiCompleteHandler",
+        "importPath": "@duxweb/lumi-ui/base-ui",
+        "kind": "type",
+        "description": "",
+        "type": "RichTextAiCompleteHandler",
+        "signatures": [],
+        "parameters": [],
+        "returns": [],
+        "returnFields": [],
+        "members": []
+      },
+      {
+        "name": "RichTextAiCompleteRequest",
+        "importPath": "@duxweb/lumi-ui",
+        "kind": "interface",
+        "description": "",
+        "type": "RichTextAiCompleteRequest",
+        "signatures": [],
+        "parameters": [],
+        "returns": [],
+        "returnFields": [],
+        "members": [
+          {
+            "name": "action",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "contextAfter",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "contextBefore",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "format",
+            "type": "\"html\" | \"markdown\"",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "prompt",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "selection",
+            "type": "string",
+            "required": true,
+            "description": ""
+          }
+        ]
+      },
+      {
+        "name": "RichTextAiCompleteRequest",
+        "importPath": "@duxweb/lumi-ui/base-ui",
+        "kind": "interface",
+        "description": "",
+        "type": "RichTextAiCompleteRequest",
+        "signatures": [],
+        "parameters": [],
+        "returns": [],
+        "returnFields": [],
+        "members": [
+          {
+            "name": "action",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "contextAfter",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "contextBefore",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "format",
+            "type": "\"html\" | \"markdown\"",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "prompt",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "selection",
+            "type": "string",
+            "required": true,
+            "description": ""
+          }
+        ]
+      },
+      {
+        "name": "RichTextAiCompleteResult",
+        "importPath": "@duxweb/lumi-ui",
+        "kind": "type",
+        "description": "",
+        "type": "RichTextAiCompleteResult",
+        "signatures": [],
+        "parameters": [],
+        "returns": [],
+        "returnFields": [],
+        "members": []
+      },
+      {
+        "name": "RichTextAiCompleteResult",
+        "importPath": "@duxweb/lumi-ui/base-ui",
+        "kind": "type",
+        "description": "",
+        "type": "RichTextAiCompleteResult",
+        "signatures": [],
+        "parameters": [],
+        "returns": [],
+        "returnFields": [],
+        "members": []
+      },
+      {
+        "name": "RichTextAiConfig",
+        "importPath": "@duxweb/lumi-ui",
+        "kind": "interface",
+        "description": "",
+        "type": "RichTextAiConfig",
+        "signatures": [],
+        "parameters": [],
+        "returns": [],
+        "returnFields": [],
+        "members": [
+          {
+            "name": "apiKey",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "baseUrl",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "dataProviderName",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "headers",
+            "type": "Record<string, string> | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "imageModel",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "imageUrl",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "model",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "source",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "systemPrompt",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "url",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          }
+        ]
+      },
+      {
+        "name": "RichTextAiConfig",
+        "importPath": "@duxweb/lumi-ui/base-ui",
+        "kind": "interface",
+        "description": "",
+        "type": "RichTextAiConfig",
+        "signatures": [],
+        "parameters": [],
+        "returns": [],
+        "returnFields": [],
+        "members": [
+          {
+            "name": "apiKey",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "baseUrl",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "dataProviderName",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "headers",
+            "type": "Record<string, string> | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "imageModel",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "imageUrl",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "model",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "source",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "systemPrompt",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "url",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          }
+        ]
+      },
+      {
+        "name": "RichTextAiFetcher",
+        "importPath": "@duxweb/lumi-ui",
+        "kind": "type",
+        "description": "",
+        "type": "RichTextAiFetcher",
+        "signatures": [],
+        "parameters": [],
+        "returns": [],
+        "returnFields": [],
+        "members": []
+      },
+      {
+        "name": "RichTextAiFetcher",
+        "importPath": "@duxweb/lumi-ui/base-ui",
+        "kind": "type",
+        "description": "",
+        "type": "RichTextAiFetcher",
+        "signatures": [],
+        "parameters": [],
+        "returns": [],
+        "returnFields": [],
+        "members": []
+      },
+      {
+        "name": "RichTextAiImageAspectRatio",
+        "importPath": "@duxweb/lumi-ui",
+        "kind": "type",
+        "description": "",
+        "type": "RichTextAiImageAspectRatio",
+        "signatures": [],
+        "parameters": [],
+        "returns": [],
+        "returnFields": [],
+        "members": []
+      },
+      {
+        "name": "RichTextAiImageAspectRatio",
+        "importPath": "@duxweb/lumi-ui/base-ui",
+        "kind": "type",
+        "description": "",
+        "type": "RichTextAiImageAspectRatio",
+        "signatures": [],
+        "parameters": [],
+        "returns": [],
+        "returnFields": [],
+        "members": []
+      },
+      {
+        "name": "RichTextAiImageHandler",
+        "importPath": "@duxweb/lumi-ui",
+        "kind": "type",
+        "description": "",
+        "type": "RichTextAiImageHandler",
+        "signatures": [],
+        "parameters": [],
+        "returns": [],
+        "returnFields": [],
+        "members": []
+      },
+      {
+        "name": "RichTextAiImageHandler",
+        "importPath": "@duxweb/lumi-ui/base-ui",
+        "kind": "type",
+        "description": "",
+        "type": "RichTextAiImageHandler",
+        "signatures": [],
+        "parameters": [],
+        "returns": [],
+        "returnFields": [],
+        "members": []
+      },
+      {
+        "name": "RichTextAiImageRequest",
+        "importPath": "@duxweb/lumi-ui",
+        "kind": "interface",
+        "description": "",
+        "type": "RichTextAiImageRequest",
+        "signatures": [],
+        "parameters": [],
+        "returns": [],
+        "returnFields": [],
+        "members": [
+          {
+            "name": "aspectRatio",
+            "type": "RichTextAiImageAspectRatio",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "prompt",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "resolution",
+            "type": "RichTextAiImageResolution",
+            "required": true,
+            "description": ""
+          }
+        ]
+      },
+      {
+        "name": "RichTextAiImageRequest",
+        "importPath": "@duxweb/lumi-ui/base-ui",
+        "kind": "interface",
+        "description": "",
+        "type": "RichTextAiImageRequest",
+        "signatures": [],
+        "parameters": [],
+        "returns": [],
+        "returnFields": [],
+        "members": [
+          {
+            "name": "aspectRatio",
+            "type": "RichTextAiImageAspectRatio",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "prompt",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "resolution",
+            "type": "RichTextAiImageResolution",
+            "required": true,
+            "description": ""
+          }
+        ]
+      },
+      {
+        "name": "RichTextAiImageResolution",
+        "importPath": "@duxweb/lumi-ui",
+        "kind": "type",
+        "description": "",
+        "type": "RichTextAiImageResolution",
+        "signatures": [],
+        "parameters": [],
+        "returns": [],
+        "returnFields": [],
+        "members": []
+      },
+      {
+        "name": "RichTextAiImageResolution",
+        "importPath": "@duxweb/lumi-ui/base-ui",
+        "kind": "type",
+        "description": "",
+        "type": "RichTextAiImageResolution",
+        "signatures": [],
+        "parameters": [],
+        "returns": [],
+        "returnFields": [],
+        "members": []
+      },
+      {
+        "name": "RichTextMediaKind",
+        "importPath": "@duxweb/lumi-ui",
+        "kind": "type",
+        "description": "",
+        "type": "RichTextMediaKind",
+        "signatures": [],
+        "parameters": [],
+        "returns": [],
+        "returnFields": [],
+        "members": []
+      },
+      {
+        "name": "RichTextMediaKind",
+        "importPath": "@duxweb/lumi-ui/base-ui",
+        "kind": "type",
+        "description": "",
+        "type": "RichTextMediaKind",
+        "signatures": [],
+        "parameters": [],
+        "returns": [],
+        "returnFields": [],
+        "members": []
+      },
+      {
         "name": "RichTextProps",
         "importPath": "@duxweb/lumi-ui",
         "kind": "type",
@@ -139334,6 +140585,24 @@
         "returns": [],
         "returnFields": [],
         "members": [
+          {
+            "name": "ai",
+            "type": "false | { baseUrl?: string | undefined; url?: string | undefined; imageUrl?: string | undefined; model?: string | undefined; imageModel?: string | undefined; apiKey?: string | undefined; headers?: Record<...> | undefined; systemPrompt?: string | undefined; source?: string | undefined; dataProviderName?: string | und...",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "aiCommands",
+            "type": "{ id: string; label: string; prompt?: string | undefined; scope?: \"selection\" | \"both\" | \"insert\" | undefined; }[] | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "aiFetcher",
+            "type": "RichTextAiFetcher | undefined",
+            "required": false,
+            "description": ""
+          },
           {
             "name": "appearance",
             "type": "\"outline\" | \"filled\" | undefined",
@@ -139389,8 +140658,32 @@
             "description": ""
           },
           {
+            "name": "format",
+            "type": "\"html\" | \"markdown\" | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "fullscreen",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
             "name": "invalid",
             "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "maxHeight",
+            "type": "string | number | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "minHeight",
+            "type": "string | number | undefined",
             "required": false,
             "description": ""
           },
@@ -139401,14 +140694,44 @@
             "description": ""
           },
           {
+            "name": "onAiComplete",
+            "type": "RichTextAiCompleteHandler | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "onAiImage",
+            "type": "RichTextAiImageHandler | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
             "name": "onChange",
             "type": "((value: string) => void) | undefined",
             "required": false,
             "description": ""
           },
           {
+            "name": "onPickMedia",
+            "type": "((kind: RichTextMediaKind) => Promise<RichTextUploadResult | null>) | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "onUpload",
+            "type": "((file: File, kind: RichTextMediaKind) => Promise<RichTextUploadResult>) | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
             "name": "placeholder",
             "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "preset",
+            "type": "\"minimal\" | \"standard\" | \"full\" | undefined",
             "required": false,
             "description": ""
           },
@@ -139425,8 +140748,20 @@
             "description": ""
           },
           {
+            "name": "showCount",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
             "name": "size",
             "type": "\"sm\" | \"md\" | \"lg\" | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "sourceView",
+            "type": "boolean | undefined",
             "required": false,
             "description": ""
           },
@@ -139450,6 +140785,24 @@
         "returnFields": [],
         "members": [
           {
+            "name": "ai",
+            "type": "false | { baseUrl?: string | undefined; url?: string | undefined; imageUrl?: string | undefined; model?: string | undefined; imageModel?: string | undefined; apiKey?: string | undefined; headers?: Record<...> | undefined; systemPrompt?: string | undefined; source?: string | undefined; dataProviderName?: string | und...",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "aiCommands",
+            "type": "{ id: string; label: string; prompt?: string | undefined; scope?: \"selection\" | \"both\" | \"insert\" | undefined; }[] | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "aiFetcher",
+            "type": "RichTextAiFetcher | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
             "name": "appearance",
             "type": "\"outline\" | \"filled\" | undefined",
             "required": false,
@@ -139504,8 +140857,32 @@
             "description": ""
           },
           {
+            "name": "format",
+            "type": "\"html\" | \"markdown\" | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "fullscreen",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
             "name": "invalid",
             "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "maxHeight",
+            "type": "string | number | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "minHeight",
+            "type": "string | number | undefined",
             "required": false,
             "description": ""
           },
@@ -139516,14 +140893,44 @@
             "description": ""
           },
           {
+            "name": "onAiComplete",
+            "type": "RichTextAiCompleteHandler | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "onAiImage",
+            "type": "RichTextAiImageHandler | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
             "name": "onChange",
             "type": "((value: string) => void) | undefined",
             "required": false,
             "description": ""
           },
           {
+            "name": "onPickMedia",
+            "type": "((kind: RichTextMediaKind) => Promise<RichTextUploadResult | null>) | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "onUpload",
+            "type": "((file: File, kind: RichTextMediaKind) => Promise<RichTextUploadResult>) | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
             "name": "placeholder",
             "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "preset",
+            "type": "\"minimal\" | \"standard\" | \"full\" | undefined",
             "required": false,
             "description": ""
           },
@@ -139540,8 +140947,20 @@
             "description": ""
           },
           {
+            "name": "showCount",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
             "name": "size",
             "type": "\"sm\" | \"md\" | \"lg\" | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "sourceView",
+            "type": "boolean | undefined",
             "required": false,
             "description": ""
           },
@@ -139549,6 +140968,68 @@
             "name": "value",
             "type": "string | undefined",
             "required": false,
+            "description": ""
+          }
+        ]
+      },
+      {
+        "name": "RichTextUploadResult",
+        "importPath": "@duxweb/lumi-ui",
+        "kind": "interface",
+        "description": "",
+        "type": "RichTextUploadResult",
+        "signatures": [],
+        "parameters": [],
+        "returns": [],
+        "returnFields": [],
+        "members": [
+          {
+            "name": "name",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "size",
+            "type": "number | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "url",
+            "type": "string",
+            "required": true,
+            "description": ""
+          }
+        ]
+      },
+      {
+        "name": "RichTextUploadResult",
+        "importPath": "@duxweb/lumi-ui/base-ui",
+        "kind": "interface",
+        "description": "",
+        "type": "RichTextUploadResult",
+        "signatures": [],
+        "parameters": [],
+        "returns": [],
+        "returnFields": [],
+        "members": [
+          {
+            "name": "name",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "size",
+            "type": "number | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "url",
+            "type": "string",
+            "required": true,
             "description": ""
           }
         ]

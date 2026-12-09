@@ -19,7 +19,7 @@ import { createAdmin } from './createAdmin.js'
  * `agent` options merge over the defaults.
  */
 export type MountAdminExtensions = Omit<CreateAdminOptions, 'context' | 'manifest' | 'theme' | 'login' | 'createRouter' | 'cacheKey' | 'manifestAuth' | 'shellStorageKey' | 'pages' | 'frameOrigins'>
-  & Pick<LumiConfig, 'i18nProvider' | 'tenantProvider' | 'liveProvider' | 'auditLogProvider' | 'toastProvider' | 'notificationProvider' | 'validator' | 'upload' | 'agent' | 'env'>
+  & Pick<LumiConfig, 'i18nProvider' | 'tenantProvider' | 'liveProvider' | 'auditLogProvider' | 'toastProvider' | 'notificationProvider' | 'validator' | 'upload' | 'agent' | 'ai' | 'env'>
   & {
     /**
      * Data providers by `data` name, reached with `dataProviderName`;
@@ -220,7 +220,7 @@ export async function mountAdmin(
     loginPath: '/login',
   })
   const resolved = typeof extensions === 'function' ? await extensions({ config, panel: setup, http }) : extensions
-  const { dataProviders, authProviders, accessProviders, i18nProvider, tenantProvider, liveProvider, auditLogProvider, toastProvider, notificationProvider, validator, upload, agent, env, ...adminExtensions } = resolved
+  const { dataProviders, authProviders, accessProviders, i18nProvider, tenantProvider, liveProvider, auditLogProvider, toastProvider, notificationProvider, validator, upload, agent, ai, env, ...adminExtensions } = resolved
   const authProvider = authProviders?.[signIn.name]
   const accessProvider = accessProviders?.[setup.access.name]
   // A replaced auth provider owns the session, and the simple convention's
@@ -283,6 +283,17 @@ export async function mountAdmin(
     ...(panel.dictionaries ? { dictionaries: panel.dictionaries } : {}),
     ...(upload ? { upload } : {}),
     ...(agent ? { agent } : {}),
+    ...(ai ?? config.ai
+      ? {
+          ai: {
+            ...config.ai,
+            ...ai,
+            ...(config.ai?.headers || ai?.headers
+              ? { headers: { ...config.ai?.headers, ...ai?.headers } }
+              : {}),
+          },
+        }
+      : {}),
     ...(env ? { env } : {}),
   })
   bound.locale = () => context.i18nProvider?.getLocale()

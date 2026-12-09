@@ -1188,6 +1188,87 @@ async function answer(req: Request): Promise<Response> {
     return send(200, { data: orderStats() })
   }
 
+  if (url.pathname === '/ai/chat/completions' && req.method === 'POST') {
+    const body = (await readBody(req)) ?? {}
+    const metadata = typeof body?.metadata === 'object' && body.metadata !== null ? body.metadata as Record<string, unknown> : undefined
+    const action = req.headers.get('x-lumi-action')
+      ?? (typeof metadata?.action === 'string' ? metadata.action : 'custom')
+    const messages = Array.isArray(body?.messages) ? body.messages : []
+    const lastUser = [...messages].reverse().find((m: any) => m?.role === 'user')?.content ?? ''
+    const userText = typeof lastUser === 'string' ? lastUser.trim() : ''
+
+    const replyByAction: Record<string, string> = {
+      polish: '本文基于 **Tiptap v3** 构建，全面支持富文本排版、响应式画布与 AI 辅助写作，帮助团队以更一致的规范高效产出高质量内容。',
+      shorter: '基于 Tiptap v3 构建，支持富文本排版与 AI 辅助写作，助力高效发布。',
+      longer: '本文基于 **Tiptap v3** 构建，提供完整的所见即所得排版能力，涵盖标题层级、表格浮层、公式编辑、Markdown 双向转换与源码高亮。结合统一的 AI 写作与配图能力，编辑与运营人员可以在同一画布中完成起草、润色与发布。',
+      fix: '已完成拼写与语法校对：表达更准确、标点规范、语义流畅。',
+      translate: 'Built on **Tiptap v3**, this editor delivers rich formatting, responsive canvas previews, and OpenAI-compatible AI writing and image generation.',
+      continue: '此外，系统支持通过统一配置桥接任何兼容 OpenAI 协议的 AI 通道，无需在每个编辑器实例中重复配置接口与鉴权信息。',
+      summarize: '**内容摘要**\n- 基于 Tiptap v3 的无头富文本编辑器，零商业授权限制。\n- 内置表格、媒体、LaTeX 公式、HTML/Markdown 源码高亮与智能粘贴。\n- 支持 OpenAI 协议的流式 AI 写作与多分辨率 AI 配图。',
+      outline: '## 建议大纲\n\n### 一、背景与目标\n- 明确当前内容生产的核心痛点与效率瓶颈\n\n### 二、核心能力概览\n- 排版规范与响应式画布预览\n- AI 辅助写作与智能配图工作流\n\n### 三、落地与验收清单\n- 接入配置、权限与上线检查项',
+    }
+    const text = replyByAction[action]
+      ?? `已收到指令${userText ? `（${userText.slice(0, 60)}）` : ''}：\n\n这是一段通过标准 **OpenAI SSE 协议** 流式生成的演示内容，支持实时预览、停止生成、替换选区或插入到光标下方。`
+
+    if (body?.stream === false) {
+      return send(200, {
+        id: `chatcmpl-mock-${Date.now()}`,
+        object: 'chat.completion',
+        choices: [{ index: 0, message: { role: 'assistant', content: text }, finish_reason: 'stop' }],
+      })
+    }
+
+    const encoder = new TextEncoder()
+    const chunks = Array.from(text.matchAll(/.{1,6}/gs), m => m[0])
+    const stream = new ReadableStream<Uint8Array>({
+      async start(controller) {
+        for (const chunk of chunks) {
+          const payload = JSON.stringify({ choices: [{ index: 0, delta: { content: chunk } }] })
+          controller.enqueue(encoder.encode(`data: ${payload}\n\n`))
+          await sleep(18)
+        }
+        controller.enqueue(encoder.encode('data: [DONE]\n\n'))
+        controller.close()
+      },
+    })
+    return new Response(stream, {
+      status: 200,
+      headers: {
+        'Content-Type': 'text/event-stream; charset=utf-8',
+        'Cache-Control': 'no-cache',
+      },
+    })
+  }
+
+  if (url.pathname === '/ai/images/generations' && req.method === 'POST') {
+    const body = (await readBody(req)) ?? {}
+    await sleep(320)
+    const prompt = typeof body?.prompt === 'string' && body.prompt.trim() ? body.prompt.trim() : 'AI Illustration'
+    const size = typeof body?.size === 'string' ? body.size : '1344x768'
+    const ratio = typeof body?.aspect_ratio === 'string' ? body.aspect_ratio : '16:9'
+    const resolution = typeof body?.resolution === 'string' ? body.resolution.toUpperCase() : '1K'
+    const [wRaw, hRaw] = size.split('x').map(Number)
+    const width = Number.isFinite(wRaw) && wRaw! > 0 ? Math.min(wRaw!, 960) : 800
+    const height = Number.isFinite(hRaw) && hRaw! > 0 ? Math.round((hRaw! / (wRaw || 1)) * width) : 450
+    const safeTitle = prompt.slice(0, 42).replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c] ?? c))
+    const svg = [
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">`,
+      '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">',
+      '<stop offset="0%" stop-color="#0ea5e9"/><stop offset="50%" stop-color="#6366f1"/><stop offset="100%" stop-color="#a855f7"/>',
+      '</linearGradient></defs>',
+      `<rect width="${width}" height="${height}" rx="18" fill="url(#g)"/>`,
+      `<circle cx="${Math.round(width * 0.82)}" cy="${Math.round(height * 0.24)}" r="${Math.round(Math.min(width, height) * 0.22)}" fill="rgba(255,255,255,0.14)"/>`,
+      `<circle cx="${Math.round(width * 0.18)}" cy="${Math.round(height * 0.78)}" r="${Math.round(Math.min(width, height) * 0.28)}" fill="rgba(255,255,255,0.1)"/>`,
+      `<text x="50%" y="47%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="system-ui,-apple-system,sans-serif" font-size="${Math.max(18, Math.round(width * 0.036))}" font-weight="600">${safeTitle}</text>`,
+      `<text x="50%" y="59%" dominant-baseline="middle" text-anchor="middle" fill="rgba(255,255,255,0.84)" font-family="ui-monospace,monospace" font-size="${Math.max(12, Math.round(width * 0.02))}">AI Generated · ${ratio} · ${resolution} (${size})</text>`,
+      '</svg>',
+    ].join('')
+    return send(200, {
+      created: Math.floor(Date.now() / 1000),
+      data: [{ url: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}` }],
+    })
+  }
+
   if (url.pathname === '/agent/chat' && req.method === 'POST')
     return handleAgentChat(req, await readBody(req) ?? {})
   if (req.method === 'GET') {

@@ -1658,7 +1658,7 @@
           "$t": "Rich text"
         },
         "description": {
-          "$t": "Markdown with a formatting toolbar and a preview toggle"
+          "$t": "WYSIWYG rich-text editor with headings, colors, lists, tables, media, HTML source and fullscreen"
         }
       },
       "children": [
@@ -1671,6 +1671,8 @@
         "ariaLabel": {
           "$t": "Release notes"
         },
+        "preset": "full",
+        "minHeight": 260,
         "rows": 6,
         "value": {
           "$bindState": "/richText"
@@ -1680,6 +1682,6 @@
     }
   },
   "state": {
-    "richText": "## Release notes\n\n- Ships **markdown**\n- And `code`"
+    "richText": "<h2>Release notes</h2><p>Built on <strong>Tiptap v3</strong> with <mark>WYSIWYG formatting</mark>, resizable images, video, attachments, and HTML source mode.</p><ul data-type=\"taskList\"><li data-type=\"taskItem\" data-checked=\"true\"><label><input type=\"checkbox\" checked=\"checked\"><span></span></label><div><p>Headings, font size, colors &amp; alignment</p></div></li><li data-type=\"taskItem\" data-checked=\"true\"><label><input type=\"checkbox\" checked=\"checked\"><span></span></label><div><p>Resizable tables, links, images &amp; attachments</p></div></li></ul><table><tbody><tr><th><p>Capability</p></th><th><p>Status</p></th></tr><tr><td><p>Tables &amp; column resize</p></td><td><p>Ready</p></td></tr><tr><td><p>HTML source &amp; fullscreen</p></td><td><p>Ready</p></td></tr></tbody></table>"
   }
 }

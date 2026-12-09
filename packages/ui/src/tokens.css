@@ -179,9 +179,9 @@
   --lumi-surface-subtle: color-mix(in oklab, var(--muted) 42%, var(--card));
   /* Dark has headroom: one step toward the ground, still above 4.5:1 on a card. */
   --lumi-fg-placeholder: color-mix(in oklab, var(--muted-foreground) 88%, var(--background));
-  --lumi-hover-bg: color-mix(in oklab, var(--foreground) 11%, transparent);
+  --lumi-hover-bg: color-mix(in oklab, var(--foreground) 7%, transparent);
   --lumi-hover-fg: var(--foreground);
-  --lumi-selected-bg: color-mix(in oklab, var(--foreground) 16%, transparent);
+  --lumi-selected-bg: color-mix(in oklab, var(--foreground) 10%, transparent);
   --lumi-selected-border: color-mix(in oklab, var(--foreground) 45%, transparent);
   --lumi-selected-fg: var(--foreground);
   --lumi-selected-range-bg: color-mix(in oklab, var(--foreground) 6%, transparent);

@@ -6,7 +6,7 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { LumiTable } from '../src/components/display.js'
-import { LumiAccordion, LumiMenu, LumiTooltip } from '../src/components/interactive.js'
+import { LumiAccordion, LumiMenu, LumiTooltip, LumiTooltipProvider } from '../src/components/interactive.js'
 import { createNotifier, LumiNotifierViewport } from '../src/components/notice.js'
 import { LumiSegmentBar } from '../src/components/segments.js'
 import { createToaster, LumiToasterViewport } from '../src/components/toast.js'
@@ -242,5 +242,22 @@ describe('interactive surfaces', () => {
     const host = await mount(<LumiTooltip content="Hint"><button type="button">Target</button></LumiTooltip>)
     expect(host.querySelector('[data-slot="tooltip-trigger"] button')?.textContent).toBe('Target')
     expect(host.textContent).not.toContain('Hint')
+  })
+
+  it('shares a tooltip provider across sibling triggers', async () => {
+    const host = await mount(
+      <LumiTooltipProvider delayDuration={0} skipDelayDuration={300}>
+        <LumiTooltip content="First hint" side="right"><button type="button">First</button></LumiTooltip>
+        <LumiTooltip content="Second hint" side="right"><button type="button">Second</button></LumiTooltip>
+      </LumiTooltipProvider>,
+    )
+    const triggers = host.querySelectorAll<HTMLElement>('[data-slot="tooltip-trigger"]')
+    expect(triggers).toHaveLength(2)
+    await act(async () => {
+      triggers[0]!.querySelector('button')!.focus()
+    })
+    const tip = document.body.querySelector<HTMLElement>('[data-slot="tooltip"]')
+    expect(tip?.textContent).toContain('First hint')
+    expect(tip?.dataset.side).toBe('right')
   })
 })

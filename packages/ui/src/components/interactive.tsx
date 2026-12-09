@@ -7,7 +7,7 @@ import { POPOVER_LAYER, TOOLTIP_LAYER } from '../internal/layers.js'
 import { cn } from '../internal/utils.js'
 import { LumiButton } from './base.js'
 import { MENU_PANEL_CLASS, OPTION_CLASS } from './control.js'
-import { InsideTooltipContext, TOOLTIP_CLASS } from './tooltip-hint.js'
+import { HasTooltipProviderContext, InsideTooltipContext, TOOLTIP_CLASS, useHasTooltipProvider } from './tooltip-hint.js'
 
 export { TOOLTIP_CLASS }
 
@@ -19,37 +19,62 @@ interface HostProps {
 }
 
 /**
+ * Shares one Radix tooltip timing group across a cluster of triggers (such as
+ * a vertical icon rail), so moving from one item to the next switches hints
+ * without repeating the initial hover delay.
+ */
+export function LumiTooltipProvider({
+  delayDuration = 250,
+  skipDelayDuration = 300,
+  children,
+}: {
+  delayDuration?: number
+  skipDelayDuration?: number
+  children: ReactNode
+}): ReactElement {
+  return (
+    <TooltipPrimitive.Provider delayDuration={delayDuration} skipDelayDuration={skipDelayDuration}>
+      <HasTooltipProviderContext.Provider value={true}>
+        {children}
+      </HasTooltipProviderContext.Provider>
+    </TooltipPrimitive.Provider>
+  )
+}
+
+/**
  * A short hint on hover and keyboard focus of its single child. The child
  * keeps its own semantics; the hint is announced as its description.
  */
 export function LumiTooltip(props: TooltipProps & HostProps): ReactElement {
   const { content, side, children, className } = props
+  const hasProvider = useHasTooltipProvider()
   const only = Children.toArray(children)
   const trigger = only.length === 1 && isValidElement(only[0]) ? only[0] : <span tabIndex={0}>{children}</span>
-  return (
-    <TooltipPrimitive.Provider delayDuration={250}>
-      <TooltipPrimitive.Root>
-        <TooltipPrimitive.Trigger asChild>
-          <span data-slot="tooltip-trigger" className="inline-flex">
-            <InsideTooltipContext.Provider value={true}>
-              {trigger}
-            </InsideTooltipContext.Provider>
-          </span>
-        </TooltipPrimitive.Trigger>
-        <TooltipPrimitive.Portal>
-          <TooltipPrimitive.Content
-            data-slot="tooltip"
-            side={side ?? 'top'}
-            sideOffset={6}
-            style={TOOLTIP_LAYER}
-            className={cn(TOOLTIP_CLASS, className)}
-          >
-            {content}
-          </TooltipPrimitive.Content>
-        </TooltipPrimitive.Portal>
-      </TooltipPrimitive.Root>
-    </TooltipPrimitive.Provider>
+  const root = (
+    <TooltipPrimitive.Root>
+      <TooltipPrimitive.Trigger asChild>
+        <span data-slot="tooltip-trigger" className="inline-flex">
+          <InsideTooltipContext.Provider value={true}>
+            {trigger}
+          </InsideTooltipContext.Provider>
+        </span>
+      </TooltipPrimitive.Trigger>
+      <TooltipPrimitive.Portal>
+        <TooltipPrimitive.Content
+          data-slot="tooltip"
+          side={side ?? 'top'}
+          sideOffset={6}
+          style={TOOLTIP_LAYER}
+          className={cn(TOOLTIP_CLASS, className)}
+        >
+          {content}
+        </TooltipPrimitive.Content>
+      </TooltipPrimitive.Portal>
+    </TooltipPrimitive.Root>
   )
+  return hasProvider
+    ? root
+    : <TooltipPrimitive.Provider delayDuration={250}>{root}</TooltipPrimitive.Provider>
 }
 
 function MenuEntry({ item, onSelect }: { item: MenuItem, onSelect: (key: string) => void }): ReactElement {

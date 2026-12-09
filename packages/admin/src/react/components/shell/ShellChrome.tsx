@@ -1,7 +1,7 @@
 import type { ReactElement, ReactNode, Ref, RefObject } from 'react'
 import type { LumiAdminModule } from '../../types.js'
 import { useTranslate } from '@duxweb/lumi'
-import { LumiScrollArea } from '@duxweb/lumi-ui'
+import { LumiScrollArea, LumiTooltip } from '@duxweb/lumi-ui'
 import { useEffect, useRef } from 'react'
 import { Link, useLocation } from 'react-router'
 import { flattenAdminMenuPages } from '../../../menu.js'
@@ -212,25 +212,27 @@ export function ShellModuleEntry({
   const text = useShellText()
   const active = shell.active.module?.name === module.name
   const first = flattenAdminMenuPages(module.groups[0]?.items ?? [])[0]
+  const label = text(module.label)
   return (
-    <Link
-      to={first?.path ?? '/'}
-      data-testid={`module-${module.name}`}
-      title={text(module.label)}
-      aria-label={text(module.label)}
-      data-active={active || undefined}
-      className="lumi-shell-module relative mx-auto grid size-8 shrink-0 place-items-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      onClick={(event) => {
-        event.preventDefault()
-        shell.navigation.navigate(first?.path ?? '/')
-      }}
-    >
-      <ShellIcon
-        name={module.icon}
-        className="size-4"
-        fallback={<ShellChrome name="folder" className="size-4" />}
-      />
-    </Link>
+    <LumiTooltip content={label} side="right">
+      <Link
+        to={first?.path ?? '/'}
+        data-testid={`module-${module.name}`}
+        aria-label={label}
+        data-active={active || undefined}
+        className="lumi-shell-module relative mx-auto grid size-8 shrink-0 place-items-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        onClick={(event) => {
+          event.preventDefault()
+          shell.navigation.navigate(first?.path ?? '/')
+        }}
+      >
+        <ShellIcon
+          name={module.icon}
+          className="size-4"
+          fallback={<ShellChrome name="folder" className="size-4" />}
+        />
+      </Link>
+    </LumiTooltip>
   )
 }
 

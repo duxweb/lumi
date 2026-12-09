@@ -1648,10 +1648,24 @@ describe('createAdmin React', () => {
     const root = createRoot(container)
     await act(async () => root.render(<admin.App />))
 
-    expect(container.querySelector('[data-testid="module-home"]')).toBeTruthy()
-    expect(
-      container.querySelector('[data-testid="module-settings"]'),
-    ).toBeTruthy()
+    const homeModule = container.querySelector<HTMLElement>('[data-testid="module-home"]')
+    const settingsModule = container.querySelector<HTMLElement>('[data-testid="module-settings"]')
+    expect(homeModule).toBeTruthy()
+    expect(settingsModule).toBeTruthy()
+    expect(homeModule?.closest('[data-slot="tooltip-trigger"]')).toBeTruthy()
+    expect(homeModule?.getAttribute('aria-label')).toBe('Home')
+    expect(homeModule?.getAttribute('title')).toBeNull()
+    expect(settingsModule?.closest('[data-slot="tooltip-trigger"]')).toBeTruthy()
+    expect(settingsModule?.getAttribute('aria-label')).toBe('Settings')
+    expect(settingsModule?.getAttribute('title')).toBeNull()
+    await act(async () => {
+      settingsModule!.focus()
+    })
+    await vi.waitFor(() => {
+      const tip = document.body.querySelector<HTMLElement>('[data-slot="tooltip"]')
+      expect(tip?.textContent).toContain('Settings')
+      expect(tip?.dataset.side).toBe('right')
+    })
     expect(container.querySelector('[data-testid="nav-home"]')).toBeTruthy()
 
     await click(
@@ -1922,7 +1936,9 @@ describe('createAdmin React', () => {
     const first = focusable[0]!
     const last = focusable.at(-1)!
     expect(document.activeElement).toBe(first)
-    last.focus()
+    await act(async () => {
+      last.focus()
+    })
     await act(async () =>
       document.dispatchEvent(
         new KeyboardEvent('keydown', {
@@ -1933,7 +1949,9 @@ describe('createAdmin React', () => {
       ),
     )
     expect(document.activeElement).toBe(first)
-    first.focus()
+    await act(async () => {
+      first.focus()
+    })
     await act(async () =>
       document.dispatchEvent(
         new KeyboardEvent('keydown', {

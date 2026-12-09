@@ -2018,13 +2018,13 @@
 }
 
 .lumi-settings-page__tabs[data-orientation='vertical'] > [data-slot='tabs-list'] > [data-slot='tabs-trigger']:hover {
-  background: color-mix(in oklab, var(--muted) 60%, transparent);
+  background: color-mix(in oklab, var(--sidebar-accent) 55%, transparent);
   color: var(--foreground);
 }
 
 /* The chosen section is a neutral fill and full-strength text, not a coloured block. */
 .lumi-settings-page__tabs[data-orientation='vertical'] > [data-slot='tabs-list'] > [data-slot='tabs-trigger']:is([data-state='active'], [data-active]) {
-  background: var(--muted);
+  background: var(--sidebar-accent);
   box-shadow: none;
   color: var(--foreground);
   font-weight: var(--lumi-font-weight-normal);

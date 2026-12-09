@@ -2,7 +2,7 @@ import type { ReactElement, ReactNode } from 'react'
 import type { LumiAdminMenuGroup, LumiAdminMenuItem } from '../../types.js'
 import type { ShellChromeIcon } from '../ShellIcon.js'
 import { useLocale, useTranslate } from '@duxweb/lumi'
-import { avatarConfig, LumiAvatarDrawing, readAvatar } from '@duxweb/lumi-ui'
+import { avatarConfig, LumiAvatarDrawing, LumiTooltip, readAvatar } from '@duxweb/lumi-ui'
 import { useMemo } from 'react'
 import { useAdminDrawerOptional } from '../../routedDrawer.js'
 import {
@@ -94,31 +94,35 @@ export function ShellIconButton(props: {
   disabled?: boolean
   /** A toggle that is on reads in the info colour, as the design's `.ibtn.on`. */
   pressed?: boolean
+  tooltipSide?: 'top' | 'right' | 'bottom' | 'left'
 }): ReactElement {
   return (
-    <button
-      type="button"
-      aria-label={props.label}
-      title={props.label}
-      data-testid={props.testId}
-      data-state={props.state}
-      aria-pressed={props.pressed}
-      disabled={props.disabled}
-      className={cx(
-        'lumi-shell-icon-button inline-grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50',
-        props.className,
-      )}
-      onClick={props.onClick}
-    >
-      <ShellChrome name={props.icon} className="size-4" />
-    </button>
+    <LumiTooltip content={props.label} side={props.tooltipSide ?? 'bottom'}>
+      <button
+        type="button"
+        aria-label={props.label}
+        data-testid={props.testId}
+        data-state={props.state}
+        aria-pressed={props.pressed}
+        disabled={props.disabled}
+        className={cx(
+          'lumi-shell-icon-button inline-grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50',
+          props.className,
+        )}
+        onClick={props.onClick}
+      >
+        <ShellChrome name={props.icon} className="size-4" />
+      </button>
+    </LumiTooltip>
   )
 }
 
 export function ShellThemeToggle({
   testId,
+  tooltipSide,
 }: {
   testId?: string
+  tooltipSide?: 'top' | 'right' | 'bottom' | 'left'
 }): ReactElement {
   const shell = useShellChrome()
   const translate = useTranslate()
@@ -141,6 +145,7 @@ export function ShellThemeToggle({
       onClick={() => shell.colorMode.set(next)}
       testId={testId}
       state={shell.colorMode.preference}
+      tooltipSide={tooltipSide}
     />
   )
 }
@@ -164,24 +169,24 @@ export function ShellHeaderEnd({ theme = true }: { theme?: boolean } = {}): Reac
       {actions.map((action) => {
         const label = action.labelKey ? translate(action.labelKey, undefined, action.label) : action.label
         return (
-          <button
-            key={action.name}
-            type="button"
-            data-testid={`admin-header-${action.name}`}
-            aria-label={label}
-            title={label}
-            className="inline-grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            onClick={() => {
-              if (action.drawer)
-                drawer?.open(action.drawer)
-              if (action.href)
-                shell.navigation.navigate(action.href)
-              if (action.event)
-                void emit?.({ name: action.event, payload: {} })
-            }}
-          >
-            <ShellIcon name={action.icon} className="size-4" />
-          </button>
+          <LumiTooltip key={action.name} content={label} side="bottom">
+            <button
+              type="button"
+              data-testid={`admin-header-${action.name}`}
+              aria-label={label}
+              className="inline-grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              onClick={() => {
+                if (action.drawer)
+                  drawer?.open(action.drawer)
+                if (action.href)
+                  shell.navigation.navigate(action.href)
+                if (action.event)
+                  void emit?.({ name: action.event, payload: {} })
+              }}
+            >
+              <ShellIcon name={action.icon} className="size-4" />
+            </button>
+          </LumiTooltip>
         )
       })}
       {theme ? <ShellThemeToggle testId="admin-header-theme" /> : null}

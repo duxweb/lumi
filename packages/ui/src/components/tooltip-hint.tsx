@@ -14,25 +14,34 @@ export function useInsideTooltip(): boolean {
   return useContext(InsideTooltipContext)
 }
 
+/** Tracks whether an ancestor already provides a Radix Tooltip.Provider. */
+export const HasTooltipProviderContext = createContext(false)
+
+export function useHasTooltipProvider(): boolean {
+  return useContext(HasTooltipProviderContext)
+}
+
 export function IconButtonTooltip({ label, children }: { label: string, children: ReactElement }): ReactElement {
-  return (
-    <TooltipPrimitive.Provider delayDuration={200}>
-      <TooltipPrimitive.Root>
-        <TooltipPrimitive.Trigger asChild>
-          {children}
-        </TooltipPrimitive.Trigger>
-        <TooltipPrimitive.Portal>
-          <TooltipPrimitive.Content
-            data-slot="tooltip"
-            side="top"
-            sideOffset={6}
-            style={TOOLTIP_LAYER}
-            className={cn(TOOLTIP_CLASS)}
-          >
-            {label}
-          </TooltipPrimitive.Content>
-        </TooltipPrimitive.Portal>
-      </TooltipPrimitive.Root>
-    </TooltipPrimitive.Provider>
+  const hasProvider = useHasTooltipProvider()
+  const root = (
+    <TooltipPrimitive.Root>
+      <TooltipPrimitive.Trigger asChild>
+        {children}
+      </TooltipPrimitive.Trigger>
+      <TooltipPrimitive.Portal>
+        <TooltipPrimitive.Content
+          data-slot="tooltip"
+          side="top"
+          sideOffset={6}
+          style={TOOLTIP_LAYER}
+          className={cn(TOOLTIP_CLASS)}
+        >
+          {label}
+        </TooltipPrimitive.Content>
+      </TooltipPrimitive.Portal>
+    </TooltipPrimitive.Root>
   )
+  return hasProvider
+    ? root
+    : <TooltipPrimitive.Provider delayDuration={200}>{root}</TooltipPrimitive.Provider>
 }

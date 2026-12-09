@@ -1,6 +1,6 @@
 import type { PropsWithChildren, ReactElement } from 'react'
 import { useTranslate } from '@duxweb/lumi'
-import { LumiScrollArea } from '@duxweb/lumi-ui'
+import { LumiScrollArea, LumiTooltipProvider } from '@duxweb/lumi-ui'
 import { Link } from 'react-router'
 import { useShellChrome, useShellSidebarFooter } from './ShellContext.js'
 import { useShellContextPanelHost } from './ShellContextPanel.js'
@@ -43,13 +43,15 @@ export function LumiAdminDualShell({ children }: LumiAdminDualShellProps): React
     // scrollIntoView and fragment navigation would scroll it and offset the whole shell. Only main scrolls.
     <div data-lumi-shell data-layout="dual" className="lumi-page lumi-shell-frame fixed inset-0 flex overflow-clip text-foreground">
       <aside aria-label={translate('lumi.admin.modules', undefined, 'Modules')} className="lumi-shell-column lumi-shell-dual-rail w-14 shrink-0 flex-col items-center gap-1 py-1">
-        <ShellBrand className="mb-3 size-8 rounded-lg text-label" />
-        <LumiScrollArea className="w-full flex-1" contentClassName="flex flex-col items-center gap-1">{shell.modules.map(module => <ShellModuleEntry key={module.name} module={module} />)}</LumiScrollArea>
-        {/* Personal controls sit at the rail's foot; the header keeps page tools. */}
-        <div className="flex shrink-0 flex-col items-center gap-2 pt-2">
-          <ShellThemeToggle testId="admin-header-theme" />
-          <ShellAccountMenu placement="rail" />
-        </div>
+        <LumiTooltipProvider delayDuration={180} skipDelayDuration={300}>
+          <ShellBrand className="mb-3 size-8 rounded-lg text-label" />
+          <LumiScrollArea className="w-full flex-1" contentClassName="flex flex-col items-center gap-1">{shell.modules.map(module => <ShellModuleEntry key={module.name} module={module} />)}</LumiScrollArea>
+          {/* Personal controls sit at the rail's foot; the header keeps page tools. */}
+          <div className="flex shrink-0 flex-col items-center gap-2 pt-2">
+            <ShellThemeToggle testId="admin-header-theme" tooltipSide="right" />
+            <ShellAccountMenu placement="rail" />
+          </div>
+        </LumiTooltipProvider>
       </aside>
       {!shell.navigation.collapsed
         ? (

@@ -10,16 +10,16 @@ import type {
 } from '../../catalog/props.js'
 import {
   ArrowLeft01Icon as BackData,
-  File02Icon as SummaryData,
-  MagicWand01Icon as PolishData,
+  TextCheckIcon as FixData,
   Menu01Icon as OutlineData,
-  MinusSignIcon as ShorterData,
-  PencilEdit02Icon as WriteData,
+  MagicWand01Icon as PolishData,
   SentIcon as SendData,
+  MinusSignIcon as ShorterData,
   SparklesIcon as SparklesData,
   StopIcon as StopData,
-  TextCheckIcon as FixData,
+  File02Icon as SummaryData,
   TranslateIcon as TranslateData,
+  PencilEdit02Icon as WriteData,
 } from '@hugeicons/core-free-icons'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createOutlineIcon } from '../../icons.js'
@@ -70,18 +70,32 @@ export interface RichTextAiSelection {
   text: string
 }
 
+const AMP_RE = /&/g
+const LT_RE = /</g
+const GT_RE = />/g
+const INLINE_CODE_RE = /`([^`]+)`/g
+const INLINE_BOLD_RE = /\*\*([^*]+)\*\*/g
+const INLINE_ITALIC_RE = /\*([^*]+)\*/g
+const HTML_BLOCK_TAG_RE = /<(?:p|h[1-6]|ul|ol|li|table|blockquote|section|div|pre)\b/i
+const LINE_BREAK_RE = /\r?\n/
+const MD_HEADING_RE = /^(#{1,6})[ \t]+(\S.*)$/
+const MD_UL_RE = /^[-*+][ \t]+(\S.*)$/
+const MD_OL_RE = /^\d+\.[ \t]+(\S.*)$/
+const MD_QUOTE_RE = /^>[ \t]+(\S.*)$/
+const LEADING_NEWLINES_RE = /^(?:\r?\n)+/
+
 function escapeHtml(text: string): string {
   return text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
+    .replace(AMP_RE, '&amp;')
+    .replace(LT_RE, '&lt;')
+    .replace(GT_RE, '&gt;')
 }
 
 function inlineMarkdownToHtml(line: string): string {
   return escapeHtml(line)
-    .replace(/`([^`]+)`/g, '<code>$1</code>')
-    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-    .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+    .replace(INLINE_CODE_RE, '<code>$1</code>')
+    .replace(INLINE_BOLD_RE, '<strong>$1</strong>')
+    .replace(INLINE_ITALIC_RE, '<em>$1</em>')
 }
 
 /**
@@ -92,10 +106,10 @@ function aiOutputToHtml(raw: string): string {
   const trimmed = raw.trim()
   if (!trimmed)
     return ''
-  if (/<(?:p|h[1-6]|ul|ol|li|table|blockquote|section|div|pre)\b/i.test(trimmed))
+  if (HTML_BLOCK_TAG_RE.test(trimmed))
     return sanitizeRichTextHtml(trimmed)
 
-  const lines = trimmed.split(/\r?\n/)
+  const lines = trimmed.split(LINE_BREAK_RE)
   const html: string[] = []
   let listTag: 'ul' | 'ol' | null = null
   const closeList = (): void => {
@@ -111,14 +125,14 @@ function aiOutputToHtml(raw: string): string {
       closeList()
       continue
     }
-    const heading = /^(#{1,6})\s+(.+)$/.exec(t)
+    const heading = MD_HEADING_RE.exec(t)
     if (heading) {
       closeList()
       const level = heading[1]!.length
       html.push(`<h${level}>${inlineMarkdownToHtml(heading[2]!)}</h${level}>`)
       continue
     }
-    const ul = /^[-*+]\s+(.+)$/.exec(t)
+    const ul = MD_UL_RE.exec(t)
     if (ul) {
       if (listTag !== 'ul') {
         closeList()
@@ -128,7 +142,7 @@ function aiOutputToHtml(raw: string): string {
       html.push(`<li><p>${inlineMarkdownToHtml(ul[1]!)}</p></li>`)
       continue
     }
-    const ol = /^\d+\.\s+(.+)$/.exec(t)
+    const ol = MD_OL_RE.exec(t)
     if (ol) {
       if (listTag !== 'ol') {
         closeList()
@@ -138,7 +152,7 @@ function aiOutputToHtml(raw: string): string {
       html.push(`<li><p>${inlineMarkdownToHtml(ol[1]!)}</p></li>`)
       continue
     }
-    const quote = /^>\s+(.+)$/.exec(t)
+    const quote = MD_QUOTE_RE.exec(t)
     if (quote) {
       closeList()
       html.push(`<blockquote><p>${inlineMarkdownToHtml(quote[1]!)}</p></blockquote>`)
@@ -323,7 +337,7 @@ export function RichTextAiPopoverBody({
   }
 
   const isExpanded = Boolean(output || streaming)
-  const displayOutput = streaming ? output.replace(/^(?:\r?\n)+/, '') : output.trim()
+  const displayOutput = streaming ? output.replace(LEADING_NEWLINES_RE, '') : output.trim()
 
   return (
     <div
@@ -465,7 +479,15 @@ export function RichTextAiPopoverBody({
                 )
               : (
                   <>
-                    <Button type="button" variant="ghost" onMouseDown={e => e.preventDefault()} onClick={() => { setOutput(''); onClose() }}>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      onMouseDown={e => e.preventDefault()}
+                      onClick={() => {
+                        setOutput('')
+                        onClose()
+                      }}
+                    >
                       {t('lumi.richText.aiDiscard', 'Discard')}
                     </Button>
                     <Button

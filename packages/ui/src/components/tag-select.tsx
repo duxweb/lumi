@@ -21,7 +21,11 @@ export function LumiTagSelect(props: TagSelectProps & HostProps): ReactElement {
   const options = inputOptions ?? NO_OPTIONS
   const values = new Map(options.map(option => [optionKey(option.value), option.value]))
   const [current, setCurrent] = useControllableValue<OptionValue | OptionValue[] | null>(value, defaultValue ?? (multiple ? [] : null), onChange, Object.hasOwn(props, 'value'))
-  const selected = Array.isArray(current) ? current : current === null || current === undefined ? [] : [current]
+  const selected = Array.isArray(current)
+    ? current.filter(item => item !== null && item !== undefined && (item !== '' || values.has(optionKey(''))))
+    : current === null || current === undefined || (current === '' && !values.has(optionKey('')))
+      ? []
+      : [current]
   const keys = selected.map(optionKey)
   const label = ariaLabel ?? props['aria-label']
   const items = options.map(option => (

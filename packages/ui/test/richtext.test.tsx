@@ -62,7 +62,7 @@ beforeAll(() => {
   Range.prototype.getBoundingClientRect ??= (() => rect) as unknown as typeof Range.prototype.getBoundingClientRect
 })
 
-describe('LumiRichText (Tiptap Headless)', () => {
+describe('lumiRichText (Tiptap Headless)', () => {
   it('renders HTML content, updates via toolbar, toggles source with XSS sanitization, and toggles fullscreen', async () => {
     const changes: string[] = []
     const { container, root } = await mount(
@@ -208,7 +208,7 @@ describe('LumiRichText (Tiptap Headless)', () => {
       length: 1,
       0: { top: 0, left: 0, bottom: 10, right: 10, width: 10, height: 10, x: 0, y: 0, toJSON: () => ({}) },
       item: () => null,
-      [Symbol.iterator]: function* () {},
+      * [Symbol.iterator]() {},
     })) as unknown as typeof Range.prototype.getClientRects
     Range.prototype.getBoundingClientRect = (() => ({
       top: 0,
@@ -221,7 +221,7 @@ describe('LumiRichText (Tiptap Headless)', () => {
       y: 0,
       toJSON: () => ({}),
     })) as unknown as typeof Range.prototype.getBoundingClientRect
-    window.requestAnimationFrame = cb => window.setTimeout(() => cb(0), 0)
+    window.requestAnimationFrame = cb => window.setTimeout(cb, 0, 0)
 
     try {
       vi.resetModules()

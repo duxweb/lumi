@@ -18,11 +18,13 @@ function loadMammoth(): Promise<MammothModule> {
   return mammothPromise
 }
 
+const NON_ALNUM_RE = /[^a-z0-9]/g
+
 function extensionFromMime(mime: string): string {
   const sub = mime.split('/')[1]?.split('+')[0]?.toLowerCase()
   if (!sub || sub === 'jpeg')
     return 'jpg'
-  return sub.replace(/[^a-z0-9]/g, '') || 'png'
+  return sub.replace(NON_ALNUM_RE, '') || 'png'
 }
 
 /**

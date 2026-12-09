@@ -66,7 +66,10 @@ export function LumiCascader(given: CascaderProps & HostProps): ReactElement {
   const options = inputOptions ?? NO_OPTIONS
   const lazy = Boolean(onLoadChildren)
   const listName = ariaLabel ?? t('lumi.select.options', 'Options')
-  const [selected, setSelected] = useControllableValue<readonly OptionValue[]>(value, defaultValue, next => onChange?.(next.length ? [...next] : null))
+  const [rawSelected, setSelected] = useControllableValue<readonly OptionValue[]>(value, defaultValue, next => onChange?.(next.length ? [...next] : null))
+  const selected = Array.isArray(rawSelected)
+    ? rawSelected.filter(item => item !== null && item !== undefined && item !== '')
+    : []
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState<OptionValue[]>([])
   const [query, setQuery] = useState('')

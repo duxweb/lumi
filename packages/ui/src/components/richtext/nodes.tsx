@@ -1,10 +1,10 @@
 import type { NodeViewProps } from '@tiptap/react'
 import type { CSSProperties, ReactElement } from 'react'
 import {
-  ArrowExpand01Icon as OriginalSizeData,
   TextAlignCenterIcon as AlignCenterData,
   TextAlignLeftIcon as AlignLeftData,
   TextAlignRightIcon as AlignRightData,
+  ArrowExpand01Icon as OriginalSizeData,
 } from '@hugeicons/core-free-icons'
 import { Extension, Mark, mergeAttributes, Node } from '@tiptap/core'
 import Image from '@tiptap/extension-image'
@@ -26,7 +26,7 @@ const AlignCenterIcon = createOutlineIcon(AlignCenterData, 'align-center')
 const AlignRightIcon = createOutlineIcon(AlignRightData, 'align-right')
 const OriginalSizeIcon = createOutlineIcon(OriginalSizeData, 'original-size')
 
-const UNSAFE_CSS_RE = /(?:expression\s*\(|javascript\s*:|vbscript\s*:|behavior\s*:|-moz-binding)/i
+const UNSAFE_CSS_RE = /expression\s*\(|javascript\s*:|vbscript\s*:|behavior\s*:|-moz-binding/i
 const CONTAINER_TAGS = new Set(['section', 'div', 'article', 'figure', 'figcaption'])
 const IMAGE_OMIT_STYLE_PROPS = new Set(['width'])
 const SPAN_OMIT_STYLE_PROPS = new Set(['color', 'font-size', 'line-height'])
@@ -86,6 +86,12 @@ function sanitizeCssStyle(raw: string | null | undefined, omitProps?: Set<string
   return kept.length > 0 ? kept.join('; ') : null
 }
 
+const CAMEL_CASE_RE = /-([a-z])/g
+const PERCENT_WIDTH_RE = /^(\d+(?:\.\d+)?)%$/
+const NON_NUMERIC_DOT_RE = /[^\d.]/g
+const INLINE_MATH_RE = /^\$(?!\s)((?:\\.|[^$\n])+)(?<!\s)\$/
+const BLOCK_MATH_RE = /^\$\$(?:\r?\n)?([\s\S]+?)(?:\r?\n)?\$\$(?:\r?\n|$)/
+
 function cssToReactStyle(css: string | null | undefined): CSSProperties | undefined {
   if (!css)
     return undefined
@@ -99,7 +105,7 @@ function cssToReactStyle(css: string | null | undefined): CSSProperties | undefi
     const val = part.slice(colon + 1).trim()
     if (!prop || !val || prop.startsWith('--') || UNSAFE_CSS_RE.test(part))
       continue
-    const camel = prop.replace(/-([a-z])/g, (_, ch: string) => ch.toUpperCase())
+    const camel = prop.replace(CAMEL_CASE_RE, (_, ch: string) => ch.toUpperCase())
     out[camel] = val
     hasAny = true
   }
@@ -115,7 +121,7 @@ function sanitizeSvgHtml(raw: string): string {
 }
 
 function percentFromWidth(width: string | undefined): string {
-  const match = width?.match(/^(\d+(?:\.\d+)?)%$/)
+  const match = width?.match(PERCENT_WIDTH_RE)
   return match?.[1] ?? ''
 }
 
@@ -170,7 +176,7 @@ function MediaWidthInput({
           aria-label={t('lumi.richText.widthPercent', 'Width %')}
           placeholder="auto"
           value={draft}
-          onChange={e => setDraft(e.target.value.replace(/[^\d.]/g, ''))}
+          onChange={e => setDraft(e.target.value.replace(NON_NUMERIC_DOT_RE, ''))}
           onBlur={commit}
           onKeyDown={(e) => {
             e.stopPropagation()
@@ -728,7 +734,7 @@ export const LumiInlineMath = Node.create({
     tokenize(src: string) {
       if (src.startsWith('$$'))
         return undefined
-      const match = /^\$(?!\s)((?:\\.|[^$\n])+?)(?<!\s)\$/.exec(src)
+      const match = INLINE_MATH_RE.exec(src)
       if (!match)
         return undefined
       return {
@@ -778,7 +784,7 @@ export const LumiBlockMath = Node.create({
     level: 'block',
     start: (src: string) => src.indexOf('$$'),
     tokenize(src: string) {
-      const match = /^\$\$(?:\r?\n)?([\s\S]+?)(?:\r?\n)?\$\$(?:\r?\n|$)/.exec(src)
+      const match = BLOCK_MATH_RE.exec(src)
       if (!match)
         return undefined
       return {

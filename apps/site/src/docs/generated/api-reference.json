@@ -31269,6 +31269,12 @@
             "type": "string",
             "required": true,
             "description": ""
+          },
+          {
+            "name": "raw",
+            "type": "Record<string, unknown> | undefined",
+            "required": false,
+            "description": ""
           }
         ]
       },
@@ -36396,6 +36402,12 @@
             "description": "",
             "fields": [
               {
+                "name": "actionsHeader",
+                "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
                 "name": "ariaLabel",
                 "type": "string | undefined",
                 "required": false,
@@ -36404,6 +36416,12 @@
               {
                 "name": "className",
                 "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "collapsible",
+                "type": "boolean | undefined",
                 "required": false,
                 "description": ""
               },
@@ -36456,6 +36474,18 @@
                 "description": ""
               },
               {
+                "name": "renderRowActions",
+                "type": "((row: Record<string, unknown>, index: number) => ReactNode) | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "renderRowStatus",
+                "type": "((row: Record<string, unknown>, index: number) => ReactNode) | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
                 "name": "rowHeader",
                 "type": "string | undefined",
                 "required": false,
@@ -36468,8 +36498,32 @@
                 "description": ""
               },
               {
+                "name": "searchable",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "searchPlaceholder",
+                "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
                 "name": "selectAll",
                 "type": "boolean | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "showSummary",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "statusHeader",
+                "type": "string | undefined",
                 "required": false,
                 "description": ""
               },
@@ -36488,6 +36542,12 @@
               {
                 "name": "valueFormat",
                 "type": "\"map\" | \"list\" | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "variant",
+                "type": "\"card\" | \"embedded\" | undefined",
                 "required": false,
                 "description": ""
               }
@@ -36512,6 +36572,12 @@
         "returnFields": [],
         "members": [
           {
+            "name": "actionsHeader",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
             "name": "ariaLabel",
             "type": "string | undefined",
             "required": false,
@@ -36520,6 +36586,12 @@
           {
             "name": "className",
             "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "collapsible",
+            "type": "boolean | undefined",
             "required": false,
             "description": ""
           },
@@ -36572,6 +36644,18 @@
             "description": ""
           },
           {
+            "name": "renderRowActions",
+            "type": "((row: Record<string, unknown>, index: number) => ReactNode) | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "renderRowStatus",
+            "type": "((row: Record<string, unknown>, index: number) => ReactNode) | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
             "name": "rowHeader",
             "type": "string | undefined",
             "required": false,
@@ -36584,8 +36668,32 @@
             "description": ""
           },
           {
+            "name": "searchable",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "searchPlaceholder",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
             "name": "selectAll",
             "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "showSummary",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "statusHeader",
+            "type": "string | undefined",
             "required": false,
             "description": ""
           },
@@ -36604,6 +36712,12 @@
           {
             "name": "valueFormat",
             "type": "\"map\" | \"list\" | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "variant",
+            "type": "\"card\" | \"embedded\" | undefined",
             "required": false,
             "description": ""
           }
@@ -52096,14 +52210,14 @@
         "importPath": "@duxweb/lumi-admin",
         "kind": "function",
         "description": "An icon-only button of the shell's header; `label` is its accessible name.",
-        "type": "(props: { icon: ShellChromeIcon; label: string; onClick: () => void; testId?: string; state?: string; className?: string; disabled?: boolean; pressed?: boolean; }) => ReactElement",
+        "type": "(props: { icon: ShellChromeIcon; label: string; onClick: () => void; testId?: string; state?: string; className?: string; disabled?: boolean; pressed?: boolean; tooltipSide?: \"top\" | \"right\" | \"bottom\" | \"left\"; }) => ReactElement",
         "signatures": [
-          "LumiShellIconButton(props: { icon: ShellChromeIcon; label: string; onClick: () => void; testId?: string; state?: string; className?: string; disabled?: boolean; pressed?: boolean; }): ReactElement"
+          "LumiShellIconButton(props: { icon: ShellChromeIcon; label: string; onClick: () => void; testId?: string; state?: string; className?: string; disabled?: boolean; pressed?: boolean; tooltipSide?: \"top\" | \"right\" | \"bottom\" | \"left\"; }): ReactElement"
         ],
         "parameters": [
           {
             "name": "props",
-            "type": "{ icon: ShellChromeIcon; label: string; onClick: () => void; testId?: string; state?: string; className?: string; disabled?: boolean; pressed?: boolean; }",
+            "type": "{ icon: ShellChromeIcon; label: string; onClick: () => void; testId?: string; state?: string; className?: string; disabled?: boolean; pressed?: boolean; tooltipSide?: \"top\" | \"right\" | \"bottom\" | \"left\"; }",
             "required": true,
             "description": "",
             "fields": [
@@ -52152,6 +52266,12 @@
               {
                 "name": "testId",
                 "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "tooltipSide",
+                "type": "\"left\" | \"right\" | \"top\" | \"bottom\" | undefined",
                 "required": false,
                 "description": ""
               }
@@ -89322,14 +89442,14 @@
         "importPath": "@duxweb/lumi-ui",
         "kind": "function",
         "description": "The React component of the JSON `Checkbox` element. A single on or off choice with a label.",
-        "type": "(props: CheckboxProps & HostProps) => ReactElement",
+        "type": "(props: CheckboxProps & HostProps & { indeterminate?: boolean; }) => ReactElement",
         "signatures": [
-          "LumiCheckbox(props: CheckboxProps & HostProps): ReactElement"
+          "LumiCheckbox(props: CheckboxProps & HostProps & { indeterminate?: boolean; }): ReactElement"
         ],
         "parameters": [
           {
             "name": "props",
-            "type": "{ name?: string | undefined; disabled?: boolean | undefined; readonly?: boolean | undefined; invalid?: boolean | undefined; ariaLabel?: string | undefined; value?: boolean | undefined; ... 5 more ...; checks?: { ...; }[] | undefined; } & { ...; } & HostProps",
+            "type": "{ name?: string | undefined; disabled?: boolean | undefined; readonly?: boolean | undefined; invalid?: boolean | undefined; ariaLabel?: string | undefined; value?: boolean | undefined; ... 5 more ...; checks?: { ...; }[] | undefined; } & { ...; } & HostProps & { ...; }",
             "required": true,
             "description": "",
             "fields": [
@@ -89396,6 +89516,12 @@
               {
                 "name": "id",
                 "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "indeterminate",
+                "type": "boolean | undefined",
                 "required": false,
                 "description": ""
               },
@@ -89461,14 +89587,14 @@
         "importPath": "@duxweb/lumi-ui/base-ui",
         "kind": "function",
         "description": "The React component of the JSON `Checkbox` element. A single on or off choice with a label.",
-        "type": "(props: CheckboxProps & HostProps) => ReactElement",
+        "type": "(props: CheckboxProps & HostProps & { indeterminate?: boolean; }) => ReactElement",
         "signatures": [
-          "LumiCheckbox(props: CheckboxProps & HostProps): ReactElement"
+          "LumiCheckbox(props: CheckboxProps & HostProps & { indeterminate?: boolean; }): ReactElement"
         ],
         "parameters": [
           {
             "name": "props",
-            "type": "{ name?: string | undefined; disabled?: boolean | undefined; readonly?: boolean | undefined; invalid?: boolean | undefined; ariaLabel?: string | undefined; value?: boolean | undefined; ... 5 more ...; checks?: { ...; }[] | undefined; } & { ...; } & HostProps",
+            "type": "{ name?: string | undefined; disabled?: boolean | undefined; readonly?: boolean | undefined; invalid?: boolean | undefined; ariaLabel?: string | undefined; value?: boolean | undefined; ... 5 more ...; checks?: { ...; }[] | undefined; } & { ...; } & HostProps & { ...; }",
             "required": true,
             "description": "",
             "fields": [
@@ -89535,6 +89661,12 @@
               {
                 "name": "id",
                 "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "indeterminate",
+                "type": "boolean | undefined",
                 "required": false,
                 "description": ""
               },
@@ -112134,14 +112266,14 @@
         "importPath": "@duxweb/lumi-ui",
         "kind": "function",
         "description": "The React component of the JSON `Input` element. Single-line text entry bound to state. Supports prefix, suffix and a clear button.",
-        "type": "(given: InputProps & HostProps & InputHostProps) => ReactElement",
+        "type": "(given: Omit<InputProps, \"prefix\" | \"suffix\"> & HostProps & InputHostProps) => ReactElement",
         "signatures": [
-          "LumiInput(given: InputProps & HostProps & InputHostProps): ReactElement"
+          "LumiInput(given: Omit<InputProps, \"prefix\" | \"suffix\"> & HostProps & InputHostProps): ReactElement"
         ],
         "parameters": [
           {
             "name": "given",
-            "type": "{ name?: string | undefined; disabled?: boolean | undefined; readonly?: boolean | undefined; invalid?: boolean | undefined; ariaLabel?: string | undefined; size?: \"sm\" | \"md\" | \"lg\" | undefined; ... 13 more ...; checks?: { ...; }[] | undefined; } & { ...; } & HostProps & InputHostProps",
+            "type": "Omit<InputProps, \"prefix\" | \"suffix\"> & HostProps & InputHostProps",
             "required": true,
             "description": "",
             "fields": [
@@ -112255,9 +112387,9 @@
               },
               {
                 "name": "prefix",
-                "type": "string | undefined",
+                "type": "ReactNode",
                 "required": false,
-                "description": "Fixed text inside the outline before the value, e.g. a URL path or currency; not part of the value."
+                "description": ""
               },
               {
                 "name": "readonly",
@@ -112285,9 +112417,9 @@
               },
               {
                 "name": "suffix",
-                "type": "string | undefined",
+                "type": "ReactNode",
                 "required": false,
-                "description": "Fixed text inside the outline after the value, e.g. a unit or domain; not part of the value."
+                "description": ""
               },
               {
                 "name": "type",
@@ -112321,14 +112453,14 @@
         "importPath": "@duxweb/lumi-ui/base-ui",
         "kind": "function",
         "description": "The React component of the JSON `Input` element. Single-line text entry bound to state. Supports prefix, suffix and a clear button.",
-        "type": "(given: InputProps & HostProps & InputHostProps) => ReactElement",
+        "type": "(given: Omit<InputProps, \"prefix\" | \"suffix\"> & HostProps & InputHostProps) => ReactElement",
         "signatures": [
-          "LumiInput(given: InputProps & HostProps & InputHostProps): ReactElement"
+          "LumiInput(given: Omit<InputProps, \"prefix\" | \"suffix\"> & HostProps & InputHostProps): ReactElement"
         ],
         "parameters": [
           {
             "name": "given",
-            "type": "{ name?: string | undefined; disabled?: boolean | undefined; readonly?: boolean | undefined; invalid?: boolean | undefined; ariaLabel?: string | undefined; size?: \"sm\" | \"md\" | \"lg\" | undefined; ... 13 more ...; checks?: { ...; }[] | undefined; } & { ...; } & HostProps & InputHostProps",
+            "type": "Omit<InputProps, \"prefix\" | \"suffix\"> & HostProps & InputHostProps",
             "required": true,
             "description": "",
             "fields": [
@@ -112442,9 +112574,9 @@
               },
               {
                 "name": "prefix",
-                "type": "string | undefined",
+                "type": "ReactNode",
                 "required": false,
-                "description": "Fixed text inside the outline before the value, e.g. a URL path or currency; not part of the value."
+                "description": ""
               },
               {
                 "name": "readonly",
@@ -112472,9 +112604,9 @@
               },
               {
                 "name": "suffix",
-                "type": "string | undefined",
+                "type": "ReactNode",
                 "required": false,
-                "description": "Fixed text inside the outline after the value, e.g. a unit or domain; not part of the value."
+                "description": ""
               },
               {
                 "name": "type",
@@ -122971,7 +123103,7 @@
         "parameters": [
           {
             "name": "props",
-            "type": "{ items: { label: string; value: string; disabled?: boolean | undefined; icon?: string | undefined; description?: string | undefined; content?: string | undefined; }[]; value?: string | undefined; ... 4 more ...; 'aria-label'?: string | undefined; } & { ...; } & HostProps",
+            "type": "{ items: { label: string; value: string; disabled?: boolean | undefined; icon?: string | undefined; description?: string | undefined; content?: string | undefined; }[]; value?: string | undefined; ... 6 more ...; 'aria-label'?: string | undefined; } & { ...; } & HostProps",
             "required": true,
             "description": "",
             "fields": [
@@ -123006,6 +123138,12 @@
                 "description": ""
               },
               {
+                "name": "hideSingleBar",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": "Hides the tab bar when only one tab is visible, rendering its panel directly."
+              },
+              {
                 "name": "items",
                 "type": "{ label: string; value: string; disabled?: boolean | undefined; icon?: string | undefined; description?: string | undefined; content?: string | undefined; }[]",
                 "required": true,
@@ -123034,6 +123172,12 @@
                 "type": "\"default\" | \"line\" | undefined",
                 "required": false,
                 "description": ""
+              },
+              {
+                "name": "visibleValues",
+                "type": "string[] | undefined",
+                "required": false,
+                "description": "Restricts rendered tabs and panels to matching item values (e.g. bound to a CheckboxGroup)."
               }
             ]
           }
@@ -123056,7 +123200,7 @@
         "parameters": [
           {
             "name": "props",
-            "type": "{ items: { label: string; value: string; disabled?: boolean | undefined; icon?: string | undefined; description?: string | undefined; content?: string | undefined; }[]; value?: string | undefined; ... 4 more ...; 'aria-label'?: string | undefined; } & { ...; } & HostProps",
+            "type": "{ items: { label: string; value: string; disabled?: boolean | undefined; icon?: string | undefined; description?: string | undefined; content?: string | undefined; }[]; value?: string | undefined; ... 6 more ...; 'aria-label'?: string | undefined; } & { ...; } & HostProps",
             "required": true,
             "description": "",
             "fields": [
@@ -123091,6 +123235,12 @@
                 "description": ""
               },
               {
+                "name": "hideSingleBar",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": "Hides the tab bar when only one tab is visible, rendering its panel directly."
+              },
+              {
                 "name": "items",
                 "type": "{ label: string; value: string; disabled?: boolean | undefined; icon?: string | undefined; description?: string | undefined; content?: string | undefined; }[]",
                 "required": true,
@@ -123119,6 +123269,12 @@
                 "type": "\"default\" | \"line\" | undefined",
                 "required": false,
                 "description": ""
+              },
+              {
+                "name": "visibleValues",
+                "type": "string[] | undefined",
+                "required": false,
+                "description": "Restricts rendered tabs and panels to matching item values (e.g. bound to a CheckboxGroup)."
               }
             ]
           }
@@ -126003,6 +126159,92 @@
               {
                 "name": "side",
                 "type": "\"left\" | \"right\" | \"top\" | \"bottom\" | null | undefined",
+                "required": false,
+                "description": ""
+              }
+            ]
+          }
+        ],
+        "returns": [
+          "ReactElement<unknown, string | JSXElementConstructor<any>>"
+        ],
+        "returnFields": [],
+        "members": []
+      },
+      {
+        "name": "LumiTooltipProvider",
+        "importPath": "@duxweb/lumi-ui",
+        "kind": "function",
+        "description": "Shares one Radix tooltip timing group across a cluster of triggers (such as\na vertical icon rail), so moving from one item to the next switches hints\nwithout repeating the initial hover delay.",
+        "type": "({ delayDuration, skipDelayDuration, children, }: { delayDuration?: number; skipDelayDuration?: number; children: ReactNode; }) => ReactElement",
+        "signatures": [
+          "LumiTooltipProvider({ delayDuration, skipDelayDuration, children, }: { delayDuration?: number; skipDelayDuration?: number; children: ReactNode; }): ReactElement"
+        ],
+        "parameters": [
+          {
+            "name": "__0",
+            "type": "{ delayDuration?: number; skipDelayDuration?: number; children: ReactNode; }",
+            "required": true,
+            "description": "",
+            "fields": [
+              {
+                "name": "children",
+                "type": "ReactNode",
+                "required": true,
+                "description": ""
+              },
+              {
+                "name": "delayDuration",
+                "type": "number | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "skipDelayDuration",
+                "type": "number | undefined",
+                "required": false,
+                "description": ""
+              }
+            ]
+          }
+        ],
+        "returns": [
+          "ReactElement<unknown, string | JSXElementConstructor<any>>"
+        ],
+        "returnFields": [],
+        "members": []
+      },
+      {
+        "name": "LumiTooltipProvider",
+        "importPath": "@duxweb/lumi-ui/base-ui",
+        "kind": "function",
+        "description": "Shares one Radix tooltip timing group across a cluster of triggers (such as\na vertical icon rail), so moving from one item to the next switches hints\nwithout repeating the initial hover delay.",
+        "type": "({ delayDuration, skipDelayDuration, children, }: { delayDuration?: number; skipDelayDuration?: number; children: ReactNode; }) => ReactElement",
+        "signatures": [
+          "LumiTooltipProvider({ delayDuration, skipDelayDuration, children, }: { delayDuration?: number; skipDelayDuration?: number; children: ReactNode; }): ReactElement"
+        ],
+        "parameters": [
+          {
+            "name": "__0",
+            "type": "{ delayDuration?: number; skipDelayDuration?: number; children: ReactNode; }",
+            "required": true,
+            "description": "",
+            "fields": [
+              {
+                "name": "children",
+                "type": "ReactNode",
+                "required": true,
+                "description": ""
+              },
+              {
+                "name": "delayDuration",
+                "type": "number | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "skipDelayDuration",
+                "type": "number | undefined",
                 "required": false,
                 "description": ""
               }
@@ -144880,6 +145122,12 @@
             "description": ""
           },
           {
+            "name": "hideSingleBar",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": "Hides the tab bar when only one tab is visible, rendering its panel directly."
+          },
+          {
             "name": "items",
             "type": "{ label: string; value: string; disabled?: boolean | undefined; icon?: string | undefined; description?: string | undefined; content?: string | undefined; }[]",
             "required": true,
@@ -144902,6 +145150,12 @@
             "type": "\"default\" | \"line\" | undefined",
             "required": false,
             "description": ""
+          },
+          {
+            "name": "visibleValues",
+            "type": "string[] | undefined",
+            "required": false,
+            "description": "Restricts rendered tabs and panels to matching item values (e.g. bound to a CheckboxGroup)."
           }
         ]
       },
@@ -144941,6 +145195,12 @@
             "description": ""
           },
           {
+            "name": "hideSingleBar",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": "Hides the tab bar when only one tab is visible, rendering its panel directly."
+          },
+          {
             "name": "items",
             "type": "{ label: string; value: string; disabled?: boolean | undefined; icon?: string | undefined; description?: string | undefined; content?: string | undefined; }[]",
             "required": true,
@@ -144963,6 +145223,12 @@
             "type": "\"default\" | \"line\" | undefined",
             "required": false,
             "description": ""
+          },
+          {
+            "name": "visibleValues",
+            "type": "string[] | undefined",
+            "required": false,
+            "description": "Restricts rendered tabs and panels to matching item values (e.g. bound to a CheckboxGroup)."
           }
         ]
       },

@@ -20,6 +20,7 @@ import { LumiRating } from '../src/components/rating.js'
 import { LumiSignaturePad } from '../src/components/signature-pad.js'
 import { LumiSlider } from '../src/components/slider.js'
 import { LumiTagSelect } from '../src/components/tag-select.js'
+import { loadOutlineIconNames } from '../src/icons.js'
 import { uiRegistry } from '../src/react/index.js'
 
 const roots: Array<{ root: ReturnType<typeof createRoot>, host: HTMLElement }> = []
@@ -484,8 +485,11 @@ describe('lumiIconPicker', () => {
   it('searches the full icon set and picks a name', async () => {
     const onChange = vi.fn()
     const host = await mount(<LumiIconPicker ariaLabel="Icon" onChange={onChange} />)
-    await click(host.querySelector('[data-slot="select-trigger"]')!)
-    await vi.waitFor(() => expect(document.querySelector('[data-slot="icon-picker-grid"]')).not.toBeNull(), { timeout: 10000 })
+    await act(async () => {
+      host.querySelector<HTMLElement>('[data-slot="select-trigger"]')!.click()
+      await loadOutlineIconNames()
+    })
+    expect(document.querySelector('[data-slot="icon-picker-grid"]')).not.toBeNull()
     expect(document.querySelectorAll('[data-slot="icon-picker-grid"] button').length).toBeLessThanOrEqual(96)
     await type(document.querySelector<HTMLInputElement>('input[aria-label="Search icons…"]')!, 'home 01')
     const cell = document.querySelector<HTMLButtonElement>('[data-icon-name="home-01"]')
@@ -503,8 +507,11 @@ describe('lumiIconPicker', () => {
       expect(preview).not.toBeNull()
       expect(preview.style.color).toBe('rgb(59, 130, 246)')
       expect(preview.style.backgroundColor).toContain('color-mix')
-      await click(host.querySelector('[data-slot="select-trigger"]')!)
-      await vi.waitFor(() => expect(document.querySelector('[data-slot="icon-picker-grid"]')).not.toBeNull(), { timeout: 10000 })
+      await act(async () => {
+        host.querySelector<HTMLElement>('[data-slot="select-trigger"]')!.click()
+        await loadOutlineIconNames()
+      })
+      expect(document.querySelector('[data-slot="icon-picker-grid"]')).not.toBeNull()
       const grid = document.querySelector<HTMLElement>('[data-slot="icon-picker-grid"]')!
       expect(grid.closest('[data-vaul-no-drag]')).not.toBeNull()
       await act(async () => {

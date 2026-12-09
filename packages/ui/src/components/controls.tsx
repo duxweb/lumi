@@ -1,8 +1,8 @@
 import type { ChangeEvent, ReactElement, ReactNode } from 'react'
 import type { CheckboxGroupProps, CheckboxProps, ControlAppearance, InputProps, MultiSelectProps, NumberInputProps, OptionValue, RadioGroupProps, SelectProps, Size, SwitchProps, TagsInputProps, TextareaProps } from '../catalog/types-public.js'
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { ChevronDownIcon, ChevronUpIcon, EyeIcon, EyeOffIcon, LumiIcon, XIcon } from '../icons.js'
-import { FIELD_BARE, FIELD_DISABLED_WITHIN, FIELD_FOCUS_WITHIN, FIELD_SURFACE } from '../internal/field-surface.js'
+import { FIELD_DISABLED_WITHIN, FIELD_FOCUS_WITHIN, FIELD_SURFACE } from '../internal/field-surface.js'
 import { Button } from '../internal/shadcn/button.js'
 import { Checkbox } from '../internal/shadcn/checkbox.js'
 import { Field, FieldContent, FieldDescription, FieldLabel, FieldSet } from '../internal/shadcn/field.js'
@@ -45,8 +45,8 @@ function controlSizeClass(size: Size | undefined): string {
   return CONTROL_HEIGHT[controlSize(size)]
 }
 
-/** Browser autofill hint (`username`, `current-password`…) and password reveal toggle; host attributes, not part of the JSON props. */
-interface InputHostProps { autoComplete?: string, revealable?: boolean }
+/** Browser autofill hint (`username`, `current-password`…), password reveal toggle, and ReactNode affixes; host attributes, not part of the JSON props. */
+interface InputHostProps { autoComplete?: string, revealable?: boolean, prefix?: ReactNode, suffix?: ReactNode }
 
 /** Host-only open state hooks for {@link LumiSelect}, used by wrappers like inline editing. */
 interface SelectHostProps {
@@ -60,7 +60,7 @@ function fractionDigits(value: number): number {
   return Math.min(20, (mantissa.split('.')[1] ?? '').length + (exponent ? Number(exponent) : 0))
 }
 
-export function LumiInput(given: InputProps & HostProps & InputHostProps): ReactElement {
+export function LumiInput(given: Omit<InputProps, 'prefix' | 'suffix'> & HostProps & InputHostProps): ReactElement {
   const props = useFieldPlaceholder(given, 'enter')
   const { t } = useUiText()
   const { value, defaultValue, onChange, ariaLabel, invalid, readonly, appearance = 'outline', clearable, size, className, mask, unmask, prefix, suffix, type, revealable, ...rest } = props
@@ -198,6 +198,7 @@ export function LumiSelect(given: SelectProps & HostProps & SelectHostProps): Re
   const options = inputOptions ?? NO_OPTIONS
   const [selected, setSelected] = useControllableValue(value, defaultValue, onChange)
   const values = new Map(options.map(option => [optionKey(option.value), option.value]))
+  const isEmpty = selected === null || selected === undefined || (selected === '' && !values.has(optionKey('')))
   const hasRichOption = (list?: readonly { avatar?: unknown, image?: unknown, icon?: unknown }[]): boolean =>
     Boolean(list?.some(option => option.avatar !== undefined || Boolean(option.image) || Boolean(option.icon)))
   const explicitPopover = Boolean(filterable || props.onLoadMore || props.hasMore)
@@ -219,7 +220,7 @@ export function LumiSelect(given: SelectProps & HostProps & SelectHostProps): Re
       <SelectPopover
         {...props}
         options={options}
-        selected={selected === null ? [] : [selected]}
+        selected={isEmpty ? [] : [selected]}
         onSelect={setSelected}
         onClear={() => setSelected(null)}
         onSearch={onSearch}
@@ -228,14 +229,14 @@ export function LumiSelect(given: SelectProps & HostProps & SelectHostProps): Re
       />
     )
   }
-  const selectedKey = selected === null ? '' : optionKey(selected)
-  const hasSelectedOption = selected !== null && values.has(selectedKey)
-  const fallbackLabel = selected !== null && !hasSelectedOption
+  const selectedKey = isEmpty ? '' : optionKey(selected)
+  const hasSelectedOption = !isEmpty && values.has(selectedKey)
+  const fallbackLabel = !isEmpty && !hasSelectedOption
     ? (props.selectedOptions?.find(option => option.value === selected)?.label ?? (loading ? t('lumi.select.loading', 'Loading…') : String(selected)))
     : undefined
   return (
-    <div className={cn('lumi-select-control relative w-full min-w-0', className)} data-clearable={(clearable && selected !== null) || undefined}>
-      {name && <input type="hidden" name={name} value={selected === null ? '' : String(selected)} disabled={disabled} />}
+    <div className={cn('lumi-select-control relative w-full min-w-0', className)} data-clearable={(clearable && !isEmpty) || undefined}>
+      {name && <input type="hidden" name={name} value={isEmpty ? '' : String(selected)} disabled={disabled} />}
       <Select
         value={hasSelectedOption ? selectedKey : ''}
         defaultOpen={defaultOpen}
@@ -294,7 +295,7 @@ export function LumiSelect(given: SelectProps & HostProps & SelectHostProps): Re
                 )}
         </SelectContent>
       </Select>
-      {clearable && selected !== null && (
+      {clearable && !isEmpty && (
         <Button type="button" className="lumi-select-clear" variant="ghost" size="icon-xs" disabled={disabled || readonly || loading} aria-label={t('lumi.select.clear', 'Clear selection')} onClick={() => setSelected(null)}>
           <XIcon />
         </Button>
@@ -306,21 +307,24 @@ export function LumiSelect(given: SelectProps & HostProps & SelectHostProps): Re
 export function LumiMultiSelect(given: MultiSelectProps & HostProps): ReactElement {
   const props = useFieldPlaceholder(given, 'select')
   const { value, defaultValue = [], onChange } = props
+  const options = props.options ?? NO_OPTIONS
+  const optionKeys = new Set(options.map(option => optionKey(option.value)))
   const [selected, setSelected] = useControllableValue(value, defaultValue, onChange)
+  const normalizedSelected = (Array.isArray(selected) ? selected : []).filter(item => item !== null && item !== undefined && (item !== '' || optionKeys.has(optionKey(''))))
   return (
     <SelectPopover
       {...props}
-      options={props.options ?? NO_OPTIONS}
+      options={options}
       multiple
-      selected={selected}
-      onSelect={next => setSelected(selected.includes(next) ? selected.filter(value => value !== next) : [...selected, next])}
+      selected={normalizedSelected}
+      onSelect={next => setSelected(normalizedSelected.includes(next) ? normalizedSelected.filter(item => item !== next) : [...normalizedSelected, next])}
       onClear={() => setSelected([])}
     />
   )
 }
 
-export function LumiCheckbox(props: CheckboxProps & HostProps): ReactElement {
-  const { value, defaultValue = false, onChange, label, disabled, readonly, invalid, ariaLabel, className, name } = props
+export function LumiCheckbox(props: CheckboxProps & HostProps & { indeterminate?: boolean }): ReactElement {
+  const { value, defaultValue = false, onChange, label, disabled, readonly, invalid, indeterminate = false, ariaLabel, className, name } = props
   const [checked, setChecked] = useControllableValue(value, defaultValue, onChange)
   const generatedId = useId()
   const id = props.id ?? generatedId
@@ -331,7 +335,7 @@ export function LumiCheckbox(props: CheckboxProps & HostProps): ReactElement {
       <Checkbox
         id={id}
         className={label ? undefined : className}
-        checked={checked}
+        checked={indeterminate ? 'indeterminate' : checked}
         disabled={disabled}
         aria-readonly={readonly || undefined}
         aria-invalid={invalid}

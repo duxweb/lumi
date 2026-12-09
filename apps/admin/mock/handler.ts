@@ -3,6 +3,9 @@ import orderQueue from './pages/order-queue.json' with { type: 'json' }
 
 export { configureAgent } from './agent.ts'
 
+const MOCK_STREAM_CHUNK_RE = /.{1,6}/gs
+const MOCK_HTML_ESCAPE_RE = /[<>&"]/g
+
 /**
  * The demo backend as one platform-neutral function over Web Fetch types:
  * `server.ts` serves it from Node, and the browser build calls it in-page.
@@ -1219,7 +1222,7 @@ async function answer(req: Request): Promise<Response> {
     }
 
     const encoder = new TextEncoder()
-    const chunks = Array.from(text.matchAll(/.{1,6}/gs), m => m[0])
+    const chunks = Array.from(text.matchAll(MOCK_STREAM_CHUNK_RE), m => m[0])
     const stream = new ReadableStream<Uint8Array>({
       async start(controller) {
         for (const chunk of chunks) {
@@ -1250,7 +1253,7 @@ async function answer(req: Request): Promise<Response> {
     const [wRaw, hRaw] = size.split('x').map(Number)
     const width = Number.isFinite(wRaw) && wRaw! > 0 ? Math.min(wRaw!, 960) : 800
     const height = Number.isFinite(hRaw) && hRaw! > 0 ? Math.round((hRaw! / (wRaw || 1)) * width) : 450
-    const safeTitle = prompt.slice(0, 42).replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c] ?? c))
+    const safeTitle = prompt.slice(0, 42).replace(MOCK_HTML_ESCAPE_RE, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c] ?? c))
     const svg = [
       `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">`,
       '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">',

@@ -4,10 +4,10 @@ import type { BaseComponentProps } from '@json-render/react'
 import type { ComponentType, ReactElement } from 'react'
 import type { z } from 'zod'
 import { composeDefinitions, connectOptions, connectTree, connectUpload, dataProviderHttp, dataProviderPath, lumiRegistry, useForm, useFormatDate, useLumi, useLumiSpec, useOne, useTable, useUpload, withDictionaryOptions } from '@duxweb/lumi'
-import { uploadRequestSchema } from '@duxweb/lumi/catalog'
 import { LumiAutoComplete, LumiCascader, LumiCascaderPanel, LumiImageGrid, LumiMention, LumiMultiSelect, LumiRichText, LumiSelect, LumiTransfer, LumiTree, LumiTreeSelect, LumiUpload, rowActionsRenderer, uiRegistry, useUiText } from '@duxweb/lumi-ui'
 import { filterConditionsToQueryFilters, filterModelToConditions } from '@duxweb/lumi-ui/catalog'
 import { chartRegistry } from '@duxweb/lumi-ui/charts'
+import { uploadRequestSchema } from '@duxweb/lumi/catalog'
 import { defineCatalog } from '@json-render/core'
 import {
   defineRegistry,

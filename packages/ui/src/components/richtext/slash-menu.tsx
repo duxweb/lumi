@@ -21,6 +21,8 @@ export interface SlashMenuMatch {
   query: string
 }
 
+const SLASH_QUERY_RE = /(?:^|\s)\/([^\s/]{0,24})$/
+
 /**
  * Detects an active `/query` trigger at the current empty text selection when
  * preceded by start-of-block or whitespace, outside code blocks.
@@ -31,7 +33,7 @@ export function detectSlashQuery(editor: Editor): SlashMenuMatch | null {
     return null
   const { $from } = selection
   const textBefore = $from.parent.textBetween(0, $from.parentOffset, undefined, '\uFFFC')
-  const match = /(?:^|\s)\/([^\s/]{0,24})$/.exec(textBefore)
+  const match = SLASH_QUERY_RE.exec(textBefore)
   if (!match)
     return null
   const query = match[1] ?? ''

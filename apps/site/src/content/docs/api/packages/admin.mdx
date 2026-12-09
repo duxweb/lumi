@@ -1512,8 +1512,10 @@ LumiChoiceMatrix(props: LumiChoiceMatrixProps): ReactElement
 
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
+| `actionsHeader` | `string \| undefined` | 否 |  |
 | `ariaLabel` | `string \| undefined` | 否 |  |
 | `className` | `string \| undefined` | 否 |  |
+| `collapsible` | `boolean \| undefined` | 否 |  |
 | `columns` | `ChoiceMatrixColumn[] \| undefined` | 否 |  |
 | `description` | `string \| undefined` | 否 |  |
 | `disabled` | `boolean \| undefined` | 否 |  |
@@ -1522,12 +1524,19 @@ LumiChoiceMatrix(props: LumiChoiceMatrixProps): ReactElement
 | `loading` | `boolean \| undefined` | 否 |  |
 | `onChange` | `((value: Record<string, string[]> \| Record<string, Record<string, boolean>>) => void) \| undefined` | 否 |  |
 | `readonly` | `boolean \| undefined` | 否 |  |
+| `renderRowActions` | `((row: Record<string, unknown>, index: number) => ReactNode) \| undefined` | 否 |  |
+| `renderRowStatus` | `((row: Record<string, unknown>, index: number) => ReactNode) \| undefined` | 否 |  |
 | `rowHeader` | `string \| undefined` | 否 |  |
 | `rows` | `ChoiceMatrixRow[] \| undefined` | 否 |  |
+| `searchable` | `boolean \| undefined` | 否 |  |
+| `searchPlaceholder` | `string \| undefined` | 否 |  |
 | `selectAll` | `boolean \| undefined` | 否 |  |
+| `showSummary` | `boolean \| undefined` | 否 |  |
+| `statusHeader` | `string \| undefined` | 否 |  |
 | `title` | `string \| undefined` | 否 |  |
 | `value` | `ChoiceMatrixValue \| undefined` | 否 |  |
 | `valueFormat` | `"map" \| "list" \| undefined` | 否 |  |
+| `variant` | `"card" \| "embedded" \| undefined` | 否 |  |
 
 返回 `ReactElement<unknown, string | JSXElementConstructor<any>>`。
 
@@ -3403,12 +3412,12 @@ LumiSettingsRow({ label, description, icon, required, columns, actions, status, 
 An icon-only button of the shell's header; `label` is its accessible name.
 
 ```typescript
-LumiShellIconButton(props: { icon: ShellChromeIcon; label: string; onClick: () => void; testId?: string; state?: string; className?: string; disabled?: boolean; pressed?: boolean; }): ReactElement
+LumiShellIconButton(props: { icon: ShellChromeIcon; label: string; onClick: () => void; testId?: string; state?: string; className?: string; disabled?: boolean; pressed?: boolean; tooltipSide?: "top" | "right" | "bottom" | "left"; }): ReactElement
 ```
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `props` | `{ icon: ShellChromeIcon; label: string; onClick: () => void; testId?: string; state?: string; className?: string; disabled?: boolean; pressed?: boolean; }` | 是 |  |
+| `props` | `{ icon: ShellChromeIcon; label: string; onClick: () => void; testId?: string; state?: string; className?: string; disabled?: boolean; pressed?: boolean; tooltipSide?: "top" \| "right" \| "bottom" \| "left"; }` | 是 |  |
 
 `props` 的字段：
 
@@ -3422,6 +3431,7 @@ LumiShellIconButton(props: { icon: ShellChromeIcon; label: string; onClick: () =
 | `pressed` | `boolean \| undefined` | 否 | A toggle that is on reads in the info colour, as the design's `.ibtn.on`. |
 | `state` | `string \| undefined` | 否 |  |
 | `testId` | `string \| undefined` | 否 |  |
+| `tooltipSide` | `"left" \| "right" \| "top" \| "bottom" \| undefined` | 否 |  |
 
 返回 `ReactElement<unknown, string | JSXElementConstructor<any>>`。
 
@@ -5080,6 +5090,7 @@ interface ChoiceMatrixRow
 | `groupLabel` | `string \| undefined` | 否 |  |
 | `key` | `string` | 是 |  |
 | `label` | `string` | 是 |  |
+| `raw` | `Record<string, unknown> \| undefined` | 否 |  |
 
 ### ChoiceMatrixSource
 
@@ -5592,8 +5603,10 @@ interface LumiChoiceMatrixProps
 
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
+| `actionsHeader` | `string \| undefined` | 否 |  |
 | `ariaLabel` | `string \| undefined` | 否 |  |
 | `className` | `string \| undefined` | 否 |  |
+| `collapsible` | `boolean \| undefined` | 否 |  |
 | `columns` | `ChoiceMatrixColumn[] \| undefined` | 否 |  |
 | `description` | `string \| undefined` | 否 |  |
 | `disabled` | `boolean \| undefined` | 否 |  |
@@ -5602,12 +5615,19 @@ interface LumiChoiceMatrixProps
 | `loading` | `boolean \| undefined` | 否 |  |
 | `onChange` | `((value: Record<string, string[]> \| Record<string, Record<string, boolean>>) => void) \| undefined` | 否 |  |
 | `readonly` | `boolean \| undefined` | 否 |  |
+| `renderRowActions` | `((row: Record<string, unknown>, index: number) => ReactNode) \| undefined` | 否 |  |
+| `renderRowStatus` | `((row: Record<string, unknown>, index: number) => ReactNode) \| undefined` | 否 |  |
 | `rowHeader` | `string \| undefined` | 否 |  |
 | `rows` | `ChoiceMatrixRow[] \| undefined` | 否 |  |
+| `searchable` | `boolean \| undefined` | 否 |  |
+| `searchPlaceholder` | `string \| undefined` | 否 |  |
 | `selectAll` | `boolean \| undefined` | 否 |  |
+| `showSummary` | `boolean \| undefined` | 否 |  |
+| `statusHeader` | `string \| undefined` | 否 |  |
 | `title` | `string \| undefined` | 否 |  |
 | `value` | `ChoiceMatrixValue \| undefined` | 否 |  |
 | `valueFormat` | `"map" \| "list" \| undefined` | 否 |  |
+| `variant` | `"card" \| "embedded" \| undefined` | 否 |  |
 
 ### LumiCodeExampleProps
 

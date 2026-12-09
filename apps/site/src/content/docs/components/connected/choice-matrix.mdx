@@ -15,11 +15,19 @@ description: "二维分组勾选矩阵（静态或远程 rowsSource × columnsSo
 | `columnsSource` | 远程列数据源（`resource`、`keyField`、`labelField`、`descriptionField`）。 字段：`resource`、`dataProviderName?`、`meta?`、`filters?`、`keyField?`、`labelField?`、`descriptionField?`、`pageSize?` | `object` |  |
 | `value` | 矩阵勾选值，用 `$bindState` 双向绑定。 | `object \| null` |  |
 | `valueFormat` | 值结构：`list` 为 `Record<rowKey, colKey[]>`，`map` 为 `Record<rowKey, Record<colKey, boolean>>`。 | `"list" \| "map"` | `"list"` |
+| `variant` | 容器样式：`card` 带独立卡片框，`embedded` 嵌入外层表单或设置卡片内部。 | `"card" \| "embedded"` | `"card"` |
 | `rowHeader` | 左上角行表头标题。 | `string` |  |
+| `statusHeader` | 自定义行状态列的表头标题（配合 `rowStatus` 插槽使用）。 | `string` |  |
+| `actionsHeader` | 行操作列的表头标题（配合 `rowActions` 插槽使用）。 | `string` |  |
+| `activeRow` | 触发 `rowStatus` 或 `rowActions` 时写入的当前行数据，供弹窗或抽屉动作读取。 | `object` |  |
 | `selectAll` | 是否显示行全选与列全选复选框。 | `boolean` | `true` |
+| `searchable` | 是否在矩阵顶部显示搜索框以按行名称或分组筛选。 | `boolean` | `false` |
+| `searchPlaceholder` | 搜索框占位文案。 | `string` |  |
+| `collapsible` | 分组矩阵是否支持折叠与展开。 | `boolean` | `false` |
+| `showSummary` | 是否在顶部工具栏展示已选计数摘要。 | `boolean` | `false` |
 | `title` | 标题。 | `string` |  |
 | `description` | 标题下方的一行说明。 | `string` |  |
-| `emptyText` |  | `string` |  |
+| `emptyText` | 无数据或搜索无匹配项时的提示文案。 | `string` |  |
 | `disabled` | 禁用，不可操作。 | `boolean` | `false` |
 | `readonly` | 只读：可以查看和复制，不能修改。 | `boolean` | `false` |
 | `invalid` | 标记为校验未通过，显示错误样式。通常由 FormField 自动设置。 | `boolean` | `false` |
@@ -32,4 +40,4 @@ description: "二维分组勾选矩阵（静态或远程 rowsSource × columnsSo
 ## 事件与插槽
 
 - 事件：`change`
-- 插槽：无
+- 插槽：`rowStatus`、`rowActions`

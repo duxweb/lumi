@@ -36,6 +36,8 @@ description: "在同一位置切换并列的视图。"
 | `value` | 当前标签的 value。写成 `{ "$bindState": "/路径" }` 即与页面状态双向绑定。 | `string` |  |
 | `defaultValue` | 初始值，只在没有绑定 `value` 时生效。 | `string` |  |
 | `variant` | `default` 胶囊滑块，`line` 下边框指示线。 | `"default" \| "line"` | `"default"` |
+| `visibleValues` | 限定展示的标签及面板值列表（可绑定到多选控件以动态显隐标签页）。 | `string[]` |  |
+| `hideSingleBar` | 仅剩单个可见标签时隐藏标签栏，直接展示其面板内容。 | `boolean` | `false` |
 | `items`（必填） | 标签列表，每项 `{ label, value, disabled? }`。 字段：`label`、`value`、`disabled?`、`icon?`、`description?`、`content?` | `object[]` |  |
 
 通用参数：

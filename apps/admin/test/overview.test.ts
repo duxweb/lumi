@@ -10,9 +10,10 @@ import { CAPABILITIES, HIDDEN_ROUTES, LINKED_CAPABILITIES } from '../src/capabil
 
 const catalog = defineCatalog(schema, adminCatalogDefinitions)
 // Not drawn on their own: the data and agent connectors, the row template inside Repeater,
-// Include (another page in its place), Iframe (another site, not loaded in a thumbnail), and the agent workspace, a whole page with its own
+// Include (another page in its place), Iframe (another site, not loaded in a thumbnail),
+// SchemaFields/ChoiceMatrix (backend schema/resource-driven connected form widgets), and the agent workspace, a whole page with its own
 // route that talks to a live endpoint.
-const NOT_SHOWN = new Set(['Query', 'CanAccess', 'AssistantContext', 'AgentSession', 'AgentWorkspace', 'RepeaterRow', 'Include', 'Iframe'])
+const NOT_SHOWN = new Set(['Query', 'CanAccess', 'AssistantContext', 'AgentSession', 'AgentWorkspace', 'RepeaterRow', 'Include', 'Iframe', 'SchemaFields', 'ChoiceMatrix'])
 // Read a live resource, so their thumbnails draw the parts they render, from static rows.
 const DRAWN_FROM_PARTS = new Set(['ListPage', 'AuditLog'])
 

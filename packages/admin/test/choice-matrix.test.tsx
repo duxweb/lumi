@@ -154,10 +154,163 @@ describe('choiceMatrix catalog component', () => {
             rowsSource: { resource: 'send/scenes', keyField: 'code' },
             columnsSource: { resource: 'send/kinds', keyField: 'code' },
             value: { $bindState: '/values/matrix' },
+            variant: 'embedded',
+            searchable: true,
+            collapsible: true,
+            showSummary: true,
           },
         },
       },
     }, adminCatalog)
     expect(result.valid).toBe(true)
+  })
+
+  it('shows indeterminate state on row and column select-all checkboxes when partially selected', async () => {
+    const host = await render(
+      <LumiChoiceMatrix
+        rows={[
+          { key: 'r1', label: 'Row 1', group: 'g1', groupLabel: 'Group 1' },
+          { key: 'r2', label: 'Row 2', group: 'g1', groupLabel: 'Group 1' },
+        ]}
+        columns={[
+          { key: 'c1', label: 'Col 1' },
+          { key: 'c2', label: 'Col 2' },
+        ]}
+        value={{ r1: ['c1'], r2: [] }}
+      />,
+    )
+
+    const col1SelectAll = host.querySelector<HTMLButtonElement>('[role="checkbox"][aria-label="Col 1"]')
+    const row1SelectAll = host.querySelector<HTMLButtonElement>('[role="checkbox"][aria-label="Row 1"]')
+    const col2SelectAll = host.querySelector<HTMLButtonElement>('[role="checkbox"][aria-label="Col 2"]')
+    expect(col1SelectAll?.getAttribute('data-state')).toBe('indeterminate')
+    expect(row1SelectAll?.getAttribute('data-state')).toBe('indeterminate')
+    expect(col2SelectAll?.getAttribute('data-state')).toBe('unchecked')
+  })
+
+  it('supports collapsible groups and searchable filtering while preserving hidden selections', async () => {
+    const onChange = vi.fn()
+    const host = await render(
+      <LumiChoiceMatrix
+        rows={[
+          { key: 'r1', label: 'Withdrawal Approved', group: 'finance', groupLabel: 'Finance' },
+          { key: 'r2', label: 'Subscription Expiring', group: 'sub', groupLabel: 'Subscription' },
+        ]}
+        columns={[
+          { key: 'inbox', label: 'Inbox' },
+        ]}
+        value={{ r1: ['inbox'], r2: [] }}
+        selectAll={false}
+        searchable
+        collapsible
+        onChange={onChange}
+      />,
+    )
+
+    // Collapse Finance group
+    const toggleBtn = [...host.querySelectorAll<HTMLButtonElement>('.lumi-choice-matrix__group-toggle')][0]!
+    await act(async () => {
+      toggleBtn.click()
+    })
+    expect(host.textContent).not.toContain('Withdrawal Approved')
+    expect(host.textContent).toContain('Subscription Expiring')
+
+    // Search for "Subscription" and toggle its checkbox; r1 must remain selected
+    const input = host.querySelector<HTMLInputElement>('input')!
+    await act(async () => {
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set
+      setter?.call(input, 'Subscription')
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    const cell = host.querySelector<HTMLButtonElement>('[role="checkbox"][aria-label="Subscription Expiring - Inbox"]')!
+    await act(async () => {
+      cell.click()
+    })
+    expect(onChange).toHaveBeenCalledWith({
+      r1: ['inbox'],
+      r2: ['inbox'],
+    })
+  })
+
+  it('renders slots.rowActions and writes clicked row to activeRow', async () => {
+    const calls: GetListParams[] = []
+    const store = createStateStore({
+      matrix: { row: {} },
+      values: { matrix: {} },
+    })
+    const spec: Spec = {
+      root: 'matrix',
+      elements: {
+        matrix: {
+          type: 'ChoiceMatrix',
+          props: {
+            rowsSource: { resource: 'send/scenes', keyField: 'code', labelField: 'label', groupField: 'group', groupLabelField: 'group_label' },
+            columnsSource: { resource: 'send/kinds', keyField: 'code', labelField: 'label' },
+            value: { $bindState: '/values/matrix' },
+            activeRow: { $bindState: '/matrix/row' },
+            statusHeader: 'Template',
+            actionsHeader: 'Actions',
+            selectAll: false,
+          },
+          slots: {
+            rowStatus: ['statusBadge'],
+            rowActions: ['tplBtn'],
+          },
+          children: [],
+        },
+        statusBadge: {
+          type: 'Badge',
+          props: { label: 'Default', tone: 'neutral', appearance: 'soft' },
+          children: [],
+        },
+        tplBtn: {
+          type: 'Button',
+          props: { label: 'Template', size: 'sm', appearance: 'ghost' },
+          children: [],
+        },
+      },
+    }
+
+    const host = await render(<Renderer spec={spec} registry={adminRegistry} />, createProvider(calls), store)
+    expect(host.querySelectorAll('.lumi-choice-matrix__status-cell')).toHaveLength(2)
+    const buttons = [...host.querySelectorAll<HTMLButtonElement>('.lumi-choice-matrix__actions-cell button')]
+    expect(buttons).toHaveLength(2)
+    await act(async () => {
+      buttons[0]!.click()
+    })
+    expect(store.get('/matrix/row')).toMatchObject({
+      key: 'finance.withdrawal.approved',
+      code: 'finance.withdrawal.approved',
+      label: 'Withdrawal Approved',
+    })
+  })
+
+  it('filters Tabs by visibleValues and hides single bar when hideSingleBar is set', async () => {
+    const store = createStateStore({ kinds: ['sms'] })
+    const spec: Spec = {
+      root: 'tabs',
+      elements: {
+        tabs: {
+          type: 'Tabs',
+          props: {
+            visibleValues: { $state: '/kinds' },
+            hideSingleBar: true,
+            items: [
+              { value: 'default', label: 'Default' },
+              { value: 'sms', label: 'SMS' },
+              { value: 'email', label: 'Email' },
+            ],
+          },
+          children: ['pDefault', 'pSms', 'pEmail'],
+        },
+        pDefault: { type: 'Text', props: { text: 'DEFAULT_PANEL' }, children: [] },
+        pSms: { type: 'Text', props: { text: 'SMS_PANEL' }, children: [] },
+        pEmail: { type: 'Text', props: { text: 'EMAIL_PANEL' }, children: [] },
+      },
+    }
+    const host = await render(<Renderer spec={spec} registry={adminRegistry} />, createProvider([]), store)
+    expect(host.querySelector('[role="tablist"]')).toBeNull()
+    expect(host.textContent).toContain('SMS_PANEL')
+    expect(host.textContent).not.toContain('DEFAULT_PANEL')
   })
 })

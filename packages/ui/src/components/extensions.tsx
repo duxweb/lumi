@@ -108,7 +108,7 @@ function CascaderControl({ disabled, field, id, layout, value, onChange, transla
     <LumiCascader
       id={id}
       options={options}
-      value={selected === null ? [] : cascaderFindPath(options, selected)}
+      value={selected === null || selected === '' ? [] : cascaderFindPath(options, selected)}
       changeOnSelect
       searchable
       clearable

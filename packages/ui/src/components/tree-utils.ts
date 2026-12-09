@@ -163,9 +163,11 @@ export function splitMatch(label: string, needle: string): [string, string, stri
 }
 
 export function toValueArray(value: OptionValue | readonly OptionValue[] | null | undefined): OptionValue[] {
-  if (value === null || value === undefined)
+  if (value === null || value === undefined || value === '')
     return []
-  return Array.isArray(value) ? [...value] : [value as OptionValue]
+  return Array.isArray(value)
+    ? value.filter(item => item !== null && item !== undefined && item !== '')
+    : [value as OptionValue]
 }
 
 /** Where a dragged node lands relative to the node under the pointer. */

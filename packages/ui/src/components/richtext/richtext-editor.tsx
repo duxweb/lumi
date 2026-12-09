@@ -1,16 +1,18 @@
 import type { BubbleMenuProps } from '@tiptap/react/menus'
 import type { ReactElement } from 'react'
 import type { RichTextProps } from '../../catalog/props.js'
+import type { RichTextAiSelection } from './ai-panel.js'
+import type { SlashCommandItem, SlashMenuMatch } from './slash-menu.js'
+import type { RichTextCanvasWidth } from './toolbar.js'
 import type { HostProps } from './types.js'
 import {
   AiImageIcon as AiImageData,
-  CheckListIcon as TaskListData,
-  CodeIcon as CodeData,
+  LeftToRightListBulletIcon as BulletListData,
   CodeSquareIcon as CodeBlockData,
+  CodeIcon as CodeData,
   DeleteColumnIcon as DeleteColumnData,
   DeleteRowIcon as DeleteRowData,
-  File02Icon as SummaryData,
-  GridTableIcon as TableData,
+  MinusSignIcon as DividerData,
   Heading01Icon as H1Data,
   Heading02Icon as H2Data,
   Heading03Icon as H3Data,
@@ -20,16 +22,17 @@ import {
   InsertRowDownIcon as InsertRowDownData,
   InsertRowUpIcon as InsertRowUpData,
   LayoutTopIcon as LayoutTopData,
-  LeftToRightBlockQuoteIcon as QuoteData,
-  LeftToRightListBulletIcon as BulletListData,
+  TableCellsMergeIcon as MergeCellsData,
   LeftToRightListNumberIcon as OrderedListData,
   Menu01Icon as OutlineData,
-  MinusSignIcon as DividerData,
-  PencilEdit02Icon as WriteData,
-  StrikethroughIcon as StrikeData,
-  TableCellsMergeIcon as MergeCellsData,
+  LeftToRightBlockQuoteIcon as QuoteData,
   TableCellsSplitIcon as SplitCellData,
+  StrikethroughIcon as StrikeData,
+  File02Icon as SummaryData,
+  GridTableIcon as TableData,
+  CheckListIcon as TaskListData,
   UnderlineIcon as UnderlineData,
+  PencilEdit02Icon as WriteData,
 } from '@hugeicons/core-free-icons'
 import { EditorContent, useEditor } from '@tiptap/react'
 import { BubbleMenu } from '@tiptap/react/menus'
@@ -45,9 +48,6 @@ import { LumiAlert } from '../display.js'
 import { useFieldPlaceholder } from '../field-placeholder.js'
 import { LumiScrollArea } from '../scroll-area.js'
 import { useUiText } from '../text.js'
-import type { RichTextAiSelection } from './ai-panel.js'
-import type { SlashCommandItem, SlashMenuMatch } from './slash-menu.js'
-import type { RichTextCanvasWidth } from './toolbar.js'
 import { createOpenAiRichTextHandlers } from './ai-client.js'
 import { RichTextAiImageTab, RichTextAiPopoverBody, SparklesIcon } from './ai-panel.js'
 import {
@@ -128,15 +128,23 @@ function normalizeMaxHeight(value: number | string | undefined, contentMinHeight
   return `max(560px, ${contentMinHeight})`
 }
 
+const MD_LINE_SPLIT_RE = /\r?\n/
+const MD_FENCE_START_RE = /^\s*(`{3,}|~{3,})/
+const MD_FENCE_CLOSE_RE = /^\s*(?:`{3,}|~{3,})\s*$/
+const MD_NBSP_LINE_RE = /^[ \t]*(?:&nbsp;|\u00A0)[ \t]*$/
+const MD_AMP_ENTITY_RE = /&amp;/g
+const MD_LT_GT_ENTITY_RE = /&lt;&gt;/g
+const MD_NBSP_ENTITY_RE = /&nbsp;/g
+
 function formatMarkdownOutput(raw: string): string {
-  const lines = raw.split(/\r?\n/)
+  const lines = raw.split(MD_LINE_SPLIT_RE)
   const out: string[] = []
   let fenceChar: '`' | '~' | null = null
   let fenceLen = 0
   let consecutiveBlanks = 0
 
   for (const line of lines) {
-    const fenceMatch = /^\s*(`{3,}|~{3,})/.exec(line)
+    const fenceMatch = MD_FENCE_START_RE.exec(line)
     if (fenceMatch) {
       const marker = fenceMatch[1]!
       const ch = marker[0] as '`' | '~'
@@ -144,7 +152,7 @@ function formatMarkdownOutput(raw: string): string {
         fenceChar = ch
         fenceLen = marker.length
       }
-      else if (ch === fenceChar && marker.length >= fenceLen && /^\s*(`{3,}|~{3,})\s*$/.test(line)) {
+      else if (ch === fenceChar && marker.length >= fenceLen && MD_FENCE_CLOSE_RE.test(line)) {
         fenceChar = null
         fenceLen = 0
       }
@@ -158,7 +166,7 @@ function formatMarkdownOutput(raw: string): string {
       continue
     }
 
-    if (/^[ \t]*(?:&nbsp;|\u00A0)[ \t]*$/.test(line) || line.trim() === '') {
+    if (MD_NBSP_LINE_RE.test(line) || line.trim() === '') {
       consecutiveBlanks += 1
       if (consecutiveBlanks <= 1)
         out.push('')
@@ -168,13 +176,13 @@ function formatMarkdownOutput(raw: string): string {
     consecutiveBlanks = 0
     out.push(
       line
-        .replace(/&amp;/g, '&')
-        .replace(/&lt;&gt;/g, '<>')
-        .replace(/&nbsp;/g, ' '),
+        .replace(MD_AMP_ENTITY_RE, '&')
+        .replace(MD_LT_GT_ENTITY_RE, '<>')
+        .replace(MD_NBSP_ENTITY_RE, ' '),
     )
   }
 
-  while (out.length > 0 && out[out.length - 1] === '')
+  while (out.length > 0 && out.at(-1) === '')
     out.pop()
   return out.join('\n')
 }
@@ -252,6 +260,7 @@ export function LumiRichTextEditor(given: RichTextProps & HostProps): ReactEleme
   slashMenuOpenRef.current = Boolean(slashMenu)
   const slashDismissedPosRef = useRef<number | null>(null)
   const slashKeyDownRef = useRef<((event: KeyboardEvent) => boolean) | null>(null)
+  const syncSlashMenuRef = useRef<(instance: import('@tiptap/react').Editor | null, allowOpen: boolean) => void>(() => {})
   const lastEmittedRef = useRef<string>(current ?? '')
   const justPastedRef = useRef(false)
   const onUploadRef = useRef(onUpload)
@@ -528,13 +537,12 @@ export function LumiRichTextEditor(given: RichTextProps & HostProps): ReactEleme
     }))
   }, [locked, sourceMode])
 
-  const syncSlashMenuRef = useRef(syncSlashMenu)
   syncSlashMenuRef.current = syncSlashMenu
 
   const allSlashItems = useMemo<SlashCommandItem[]>(() => {
     if (!editor)
       return []
-    const focus = () => editor.chain().focus(undefined, { scrollIntoView: HAS_DOM_RECTS })
+    const focus = (): ReturnType<typeof editor.chain> => editor.chain().focus(undefined, { scrollIntoView: HAS_DOM_RECTS })
     const items: SlashCommandItem[] = []
     if (aiCompleteHandler) {
       items.push(
@@ -831,43 +839,43 @@ export function LumiRichTextEditor(given: RichTextProps & HostProps): ReactEleme
             {!floatingAi.open && (
               <TooltipPrimitive.Provider delayDuration={250} skipDelayDuration={120}>
                 <div ref={textBubbleRef} className="lumi-glass-panel lumi-rt-bubble" role="toolbar" aria-label={t('lumi.richText.formatting', '{name} formatting', { name: t('lumi.richText.name', 'Rich text') })}>
-                <RichTextTooltip label={t('lumi.richText.bold', 'Bold')}>
-                  <button type="button" className={cn('lumi-rt-bubble-btn', editor.isActive('bold') && 'is-active')} aria-label={t('lumi.richText.bold', 'Bold')} aria-pressed={editor.isActive('bold')} onMouseDown={e => e.preventDefault()} onClick={() => editor.chain().focus(undefined, { scrollIntoView: HAS_DOM_RECTS }).toggleBold().run()}>
-                    <BoldIcon className="size-3.5" />
-                  </button>
-                </RichTextTooltip>
-                <RichTextTooltip label={t('lumi.richText.italic', 'Italic')}>
-                  <button type="button" className={cn('lumi-rt-bubble-btn', editor.isActive('italic') && 'is-active')} aria-label={t('lumi.richText.italic', 'Italic')} aria-pressed={editor.isActive('italic')} onMouseDown={e => e.preventDefault()} onClick={() => editor.chain().focus(undefined, { scrollIntoView: HAS_DOM_RECTS }).toggleItalic().run()}>
-                    <ItalicIcon className="size-3.5" />
-                  </button>
-                </RichTextTooltip>
-                {!isMarkdown && (
-                  <RichTextTooltip label={t('lumi.richText.underline', 'Underline')}>
-                    <button type="button" className={cn('lumi-rt-bubble-btn', editor.isActive('underline') && 'is-active')} aria-label={t('lumi.richText.underline', 'Underline')} aria-pressed={editor.isActive('underline')} onMouseDown={e => e.preventDefault()} onClick={() => editor.chain().focus(undefined, { scrollIntoView: HAS_DOM_RECTS }).toggleUnderline().run()}>
-                      <UnderlineIcon className="size-3.5" />
+                  <RichTextTooltip label={t('lumi.richText.bold', 'Bold')}>
+                    <button type="button" className={cn('lumi-rt-bubble-btn', editor.isActive('bold') && 'is-active')} aria-label={t('lumi.richText.bold', 'Bold')} aria-pressed={editor.isActive('bold')} onMouseDown={e => e.preventDefault()} onClick={() => editor.chain().focus(undefined, { scrollIntoView: HAS_DOM_RECTS }).toggleBold().run()}>
+                      <BoldIcon className="size-3.5" />
                     </button>
                   </RichTextTooltip>
-                )}
-                <RichTextTooltip label={t('lumi.richText.strike', 'Strikethrough')}>
-                  <button type="button" className={cn('lumi-rt-bubble-btn', editor.isActive('strike') && 'is-active')} aria-label={t('lumi.richText.strike', 'Strikethrough')} aria-pressed={editor.isActive('strike')} onMouseDown={e => e.preventDefault()} onClick={() => editor.chain().focus(undefined, { scrollIntoView: HAS_DOM_RECTS }).toggleStrike().run()}>
-                    <StrikeIcon className="size-3.5" />
-                  </button>
-                </RichTextTooltip>
-                <RichTextTooltip label={t('lumi.richText.code', 'Inline code')}>
-                  <button type="button" className={cn('lumi-rt-bubble-btn', editor.isActive('code') && 'is-active')} aria-label={t('lumi.richText.code', 'Inline code')} aria-pressed={editor.isActive('code')} onMouseDown={e => e.preventDefault()} onClick={() => editor.chain().focus(undefined, { scrollIntoView: HAS_DOM_RECTS }).toggleCode().run()}>
-                    <CodeInlineIcon className="size-3.5" />
-                  </button>
-                </RichTextTooltip>
-                {aiCompleteHandler && (
-                  <>
-                    <span className="lumi-rt-bubble-sep" aria-hidden="true" />
-                    <RichTextTooltip label={t('lumi.richText.aiAssistant', 'AI assistant')}>
-                      <button type="button" className="lumi-rt-bubble-btn lumi-rt-bubble-btn--ai" aria-label={t('lumi.richText.aiAssistant', 'AI assistant')} onMouseDown={e => e.preventDefault()} onClick={() => openFloatingAi(null, true)}>
-                        <SparklesIcon className="size-3.5" />
+                  <RichTextTooltip label={t('lumi.richText.italic', 'Italic')}>
+                    <button type="button" className={cn('lumi-rt-bubble-btn', editor.isActive('italic') && 'is-active')} aria-label={t('lumi.richText.italic', 'Italic')} aria-pressed={editor.isActive('italic')} onMouseDown={e => e.preventDefault()} onClick={() => editor.chain().focus(undefined, { scrollIntoView: HAS_DOM_RECTS }).toggleItalic().run()}>
+                      <ItalicIcon className="size-3.5" />
+                    </button>
+                  </RichTextTooltip>
+                  {!isMarkdown && (
+                    <RichTextTooltip label={t('lumi.richText.underline', 'Underline')}>
+                      <button type="button" className={cn('lumi-rt-bubble-btn', editor.isActive('underline') && 'is-active')} aria-label={t('lumi.richText.underline', 'Underline')} aria-pressed={editor.isActive('underline')} onMouseDown={e => e.preventDefault()} onClick={() => editor.chain().focus(undefined, { scrollIntoView: HAS_DOM_RECTS }).toggleUnderline().run()}>
+                        <UnderlineIcon className="size-3.5" />
                       </button>
                     </RichTextTooltip>
-                  </>
-                )}
+                  )}
+                  <RichTextTooltip label={t('lumi.richText.strike', 'Strikethrough')}>
+                    <button type="button" className={cn('lumi-rt-bubble-btn', editor.isActive('strike') && 'is-active')} aria-label={t('lumi.richText.strike', 'Strikethrough')} aria-pressed={editor.isActive('strike')} onMouseDown={e => e.preventDefault()} onClick={() => editor.chain().focus(undefined, { scrollIntoView: HAS_DOM_RECTS }).toggleStrike().run()}>
+                      <StrikeIcon className="size-3.5" />
+                    </button>
+                  </RichTextTooltip>
+                  <RichTextTooltip label={t('lumi.richText.code', 'Inline code')}>
+                    <button type="button" className={cn('lumi-rt-bubble-btn', editor.isActive('code') && 'is-active')} aria-label={t('lumi.richText.code', 'Inline code')} aria-pressed={editor.isActive('code')} onMouseDown={e => e.preventDefault()} onClick={() => editor.chain().focus(undefined, { scrollIntoView: HAS_DOM_RECTS }).toggleCode().run()}>
+                      <CodeInlineIcon className="size-3.5" />
+                    </button>
+                  </RichTextTooltip>
+                  {aiCompleteHandler && (
+                    <>
+                      <span className="lumi-rt-bubble-sep" aria-hidden="true" />
+                      <RichTextTooltip label={t('lumi.richText.aiAssistant', 'AI assistant')}>
+                        <button type="button" className="lumi-rt-bubble-btn lumi-rt-bubble-btn--ai" aria-label={t('lumi.richText.aiAssistant', 'AI assistant')} onMouseDown={e => e.preventDefault()} onClick={() => openFloatingAi(null, true)}>
+                          <SparklesIcon className="size-3.5" />
+                        </button>
+                      </RichTextTooltip>
+                    </>
+                  )}
                 </div>
               </TooltipPrimitive.Provider>
             )}

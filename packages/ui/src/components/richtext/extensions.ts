@@ -151,29 +151,61 @@ export function sanitizeRichTextHtml(html: string): string {
   })
 }
 
+const RICH_PASTE_TAG_RE = /<(?:section|article|style|svg)\b/i
+const RICH_PASTE_STYLE_RE = /style\s*=\s*["'][^"']*(?:color\s*:|background|font-size\s*:|font-family\s*:|border|padding|margin|box-shadow|linear-gradient|display\s*:)/i
+const DATA_IMAGE_SRC_RE = /^data:image\//i
+const HTTP_URL_RE = /^https?:\/\//i
+const WHITESPACE_ONLY_RE = /^[ \t\r\n]+$/
+const WHITESPACE_GLOBAL_RE = /[ \t\r\n]+/g
+const EMPTY_BOX_TEXT_RE = /[\s\u200B]+/g
+const PRE_BLOCK_RE = /<pre\b[^>]*>[\s\S]*?<\/pre>/gi
+const TAG_BOUNDARY_RE = />\s*</g
+const SELF_CLOSING_END_RE = /\/>$/
+const MATCHING_CLOSE_TAG_RE = /^<([a-z0-9-]+)\b[^>]*>.*<\/\1>$/i
+const PRE_TOKEN_RE = /__LUMI_PRE_(\d+)__/g
+const HTML_COMMENT_RE = /<!--[\s\S]*?-->/g
+const STRIP_STYLE_XML_TITLE_RE = /<(?:style|xml|title)\b[^>]*>[\s\S]*?<\/(?:style|xml|title)>/gi
+const STRIP_PASTE_HEAD_RE = /<(?:style|xml|meta|link|title)\b[^>]*>[\s\S]*?<\/(?:style|xml|title)>/gi
+const STRIP_META_LINK_RE = /<(?:meta|link)\b[^>]*>/gi
+const STRIP_OFFICE_P_RE = /<\/?o:p[^>]*>/gi
+const COLLAPSE_WS_RE = /\s+/g
+const SPLIT_WS_RE = /\s+/
+const LANGUAGE_CLASS_RE = /^language-/i
+
+const ALLOWED_PASTE_STYLE_PROPS = new Set([
+  'text-align',
+  'font-size',
+  'line-height',
+  'width',
+  'font-weight',
+  'font-style',
+  'text-decoration',
+  'color',
+  'background-color',
+])
+
 export function hasRichPasteStyles(html: string): boolean {
   if (!html)
     return false
-  return /<(?:section|article|style|svg)\b/i.test(html)
-    || /style\s*=\s*["'][^"']*(?:color\s*:|background|font-size\s*:|font-family\s*:|border|padding|margin|box-shadow|border-radius|linear-gradient|display\s*:)/i.test(html)
+  return RICH_PASTE_TAG_RE.test(html)
+    || RICH_PASTE_STYLE_RE.test(html)
 }
 
 function normalizeHtmlImages(container: ParentNode): void {
   for (const img of Array.from(container.querySelectorAll('img'))) {
     const rawSrc = (img.getAttribute('src') ?? '').trim()
     const dataSrc = (img.getAttribute('data-src') ?? img.getAttribute('_src') ?? '').trim()
-    const effectiveSrc = (!rawSrc || /^data:image\//i.test(rawSrc)) && dataSrc ? dataSrc : rawSrc
+    const effectiveSrc = (!rawSrc || DATA_IMAGE_SRC_RE.test(rawSrc)) && dataSrc ? dataSrc : rawSrc
     if (effectiveSrc) {
       const normalized = effectiveSrc.startsWith('//') ? `https:${effectiveSrc}` : effectiveSrc
       if (normalized !== rawSrc)
         img.setAttribute('src', normalized)
-      if (/^https?:\/\//i.test(normalized) && !img.getAttribute('referrerpolicy'))
+      if (HTTP_URL_RE.test(normalized) && !img.getAttribute('referrerpolicy'))
         img.setAttribute('referrerpolicy', 'no-referrer')
     }
   }
 }
 
-const DECORATIVE_BOX_STYLE_RE = /(?:border|background|width|height|padding|transform|box-shadow)/i
 const BLOCK_CONTAINER_SELECTOR = 'section, div, article, figure, figcaption, header, footer, main, aside, nav, table, thead, tbody, tfoot, tr, ul, ol'
 const BLOCK_TAGS = new Set([
   'SECTION',
@@ -215,7 +247,7 @@ function stripInterBlockWhitespace(container: ParentNode): void {
     for (const node of Array.from(parent.childNodes)) {
       if (node.nodeType !== 3)
         continue
-      if (!/^[ \t\r\n]+$/.test(node.nodeValue ?? ''))
+      if (!WHITESPACE_ONLY_RE.test(node.nodeValue ?? ''))
         continue
       const prev = node.previousSibling
       const next = node.nextSibling
@@ -244,7 +276,7 @@ function collapseEmptyDecorativeBoxes(container: ParentNode): void {
     if (svg.children.length === 0 && (svg.textContent ?? '').trim() === '') {
       const parent = svg.parentElement
       svg.remove()
-      if (parent && parent.tagName.toUpperCase() === 'P' && !parent.querySelector('br, img, svg, video, iframe') && (parent.textContent ?? '').replace(/[ \t\r\n]+/g, '') === '')
+      if (parent && parent.tagName.toUpperCase() === 'P' && !parent.querySelector('br, img, svg, video, iframe') && (parent.textContent ?? '').replace(WHITESPACE_GLOBAL_RE, '') === '')
         parent.remove()
     }
   }
@@ -259,7 +291,7 @@ function collapseEmptyDecorativeBoxes(container: ParentNode): void {
       continue
     if (el.querySelector('img, svg, video, iframe, table, ul, ol, hr, section, div, article, figure'))
       continue
-    const text = (el.textContent ?? '').replace(/[\s\u00A0\u200B]+/g, '')
+    const text = (el.textContent ?? '').replace(EMPTY_BOX_TEXT_RE, '')
     if (text.length === 0 && el.childNodes.length > 0)
       el.innerHTML = ''
   }
@@ -276,7 +308,7 @@ function stripTrailingParagraphBreaks(container: ParentNode): void {
   for (const el of Array.from(container.querySelectorAll('p, h1, h2, h3, h4, h5, h6, li'))) {
     let tail = el.lastChild
     const trailingWhitespace: Node[] = []
-    while (tail && tail.nodeType === 3 && /^[ \t\r\n]+$/.test(tail.nodeValue ?? '')) {
+    while (tail && tail.nodeType === 3 && WHITESPACE_ONLY_RE.test(tail.nodeValue ?? '')) {
       trailingWhitespace.push(tail)
       tail = tail.previousSibling
     }
@@ -290,7 +322,7 @@ function stripTrailingParagraphBreaks(container: ParentNode): void {
 
 const FORMAT_BLOCK_OPEN_RE = /^<(?:section|div|article|figure|figcaption|p|h[1-6]|ul|ol|li|table|thead|tbody|tfoot|tr|th|td|blockquote|pre|colgroup)\b/i
 const FORMAT_BLOCK_CLOSE_RE = /^<\/(?:section|div|article|figure|figcaption|p|h[1-6]|ul|ol|li|table|thead|tbody|tfoot|tr|th|td|blockquote|pre|colgroup)>/i
-const FORMAT_VOID_BLOCK_RE = /^<(?:hr|col)\b[^>]*\/?>$/i
+const FORMAT_VOID_BLOCK_RE = /^<(?:hr|col)\b[^>]*>$/i
 
 /**
  * Formats compact single-line HTML into readable indented lines for HTML source
@@ -300,13 +332,13 @@ export function formatHtmlSource(html: string): string {
   if (!html)
     return ''
   const preBlocks: string[] = []
-  const masked = html.replace(/<pre\b[^>]*>[\s\S]*?<\/pre>/gi, (match) => {
+  const masked = html.replace(PRE_BLOCK_RE, (match) => {
     const token = `__LUMI_PRE_${preBlocks.length}__`
     preBlocks.push(match)
     return token
   })
   const tokens = masked
-    .replace(/>\s*</g, '>\n<')
+    .replace(TAG_BOUNDARY_RE, '>\n<')
     .split('\n')
     .map(line => line.trim())
     .filter(Boolean)
@@ -315,25 +347,25 @@ export function formatHtmlSource(html: string): string {
   let depth = 0
   for (const token of tokens) {
     const isClose = FORMAT_BLOCK_CLOSE_RE.test(token)
-    const isOpen = FORMAT_BLOCK_OPEN_RE.test(token) && !/\/>$/.test(token)
-    const hasMatchingClose = isOpen && /^<([a-z0-9-]+)\b[^>]*>.*<\/\1>$/i.test(token)
+    const isOpen = FORMAT_BLOCK_OPEN_RE.test(token) && !SELF_CLOSING_END_RE.test(token)
+    const hasMatchingClose = isOpen && MATCHING_CLOSE_TAG_RE.test(token)
     if (isClose && !isOpen)
       depth = Math.max(0, depth - 1)
     lines.push(`${'  '.repeat(depth)}${token}`)
     if (isOpen && !hasMatchingClose && !FORMAT_VOID_BLOCK_RE.test(token))
       depth += 1
   }
-  return lines.join('\n').replace(/__LUMI_PRE_(\d+)__/g, (_, i: string) => preBlocks[Number(i)] ?? '')
+  return lines.join('\n').replace(PRE_TOKEN_RE, (_, i: string) => preBlocks[Number(i)] ?? '')
 }
 
 export function sanitizeStyledHtml(html: string): string {
   if (!html)
     return ''
   const stripped = html
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/<(?:style|xml|title)\b[^>]*>[\s\S]*?<\/(?:style|xml|title)>/gi, '')
-    .replace(/<(?:meta|link)\b[^>]*\/?>/gi, '')
-    .replace(/<\/?o:p[^>]*>/gi, '')
+    .replace(HTML_COMMENT_RE, '')
+    .replace(STRIP_STYLE_XML_TITLE_RE, '')
+    .replace(STRIP_META_LINK_RE, '')
+    .replace(STRIP_OFFICE_P_RE, '')
   return sanitizeRichTextHtml(stripped).trim()
 }
 
@@ -341,10 +373,10 @@ export function preserveBasicPasteHtml(html: string): string {
   if (!html)
     return ''
   const stripped = html
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/<(?:style|xml|title)\b[^>]*>[\s\S]*?<\/(?:style|xml|title)>/gi, '')
-    .replace(/<(?:meta|link)\b[^>]*\/?>/gi, '')
-    .replace(/<\/?o:p[^>]*>/gi, '')
+    .replace(HTML_COMMENT_RE, '')
+    .replace(STRIP_STYLE_XML_TITLE_RE, '')
+    .replace(STRIP_META_LINK_RE, '')
+    .replace(STRIP_OFFICE_P_RE, '')
 
   if (typeof document === 'undefined')
     return sanitizeRichTextHtml(stripped)
@@ -391,18 +423,6 @@ const NEUTRAL_PASTE_COLORS = new Set([
   'rgba(255,255,255,1)',
 ])
 
-const ALLOWED_PASTE_STYLE_PROPS = new Set([
-  'text-align',
-  'font-size',
-  'line-height',
-  'width',
-  'font-weight',
-  'font-style',
-  'text-decoration',
-  'color',
-  'background-color',
-])
-
 function cleanStyleAttr(rawStyle: string, tagName: string): string {
   const kept: string[] = []
   for (const part of rawStyle.split(';')) {
@@ -416,7 +436,7 @@ function cleanStyleAttr(rawStyle: string, tagName: string): string {
     if (prop === 'background-color' && tagName !== 'MARK')
       continue
     if (prop === 'color') {
-      const normalized = val.toLowerCase().replace(/\s+/g, '')
+      const normalized = val.toLowerCase().replace(COLLAPSE_WS_RE, '')
       if (NEUTRAL_PASTE_COLORS.has(normalized))
         continue
     }
@@ -435,10 +455,10 @@ export function cleanPastedHtml(html: string): string {
   if (!html)
     return ''
   const stripped = html
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/<(?:style|xml|meta|link|title)\b[^>]*>[\s\S]*?<\/(?:style|xml|title)>/gi, '')
-    .replace(/<(?:meta|link)\b[^>]*\/?>/gi, '')
-    .replace(/<\/?o:p[^>]*>/gi, '')
+    .replace(HTML_COMMENT_RE, '')
+    .replace(STRIP_PASTE_HEAD_RE, '')
+    .replace(STRIP_META_LINK_RE, '')
+    .replace(STRIP_OFFICE_P_RE, '')
 
   if (typeof document === 'undefined')
     return sanitizeRichTextHtml(stripped)
@@ -457,7 +477,7 @@ export function cleanPastedHtml(html: string): string {
     const cls = el.getAttribute('class')
     if (cls) {
       const filtered = tag === 'CODE'
-        ? cls.split(/\s+/).filter(c => /^language-/i.test(c))
+        ? cls.split(SPLIT_WS_RE).filter(c => LANGUAGE_CLASS_RE.test(c))
         : []
       if (filtered.length > 0)
         el.setAttribute('class', filtered.join(' '))

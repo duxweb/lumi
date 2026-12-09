@@ -7,33 +7,34 @@ import type {
   RichTextMediaKind,
   RichTextUploadResult,
 } from '../../catalog/props.js'
+import type { RichTextAiSelection } from './ai-panel.js'
 import {
-  Add01Icon as PlusData,
-  ArrowLeft01Icon as BackData,
-  ArrowTurnForwardIcon as RedoData,
-  Attachment01Icon as AttachData,
-  CheckListIcon as TaskListData,
-  CodeIcon as CodeData,
-  CodeSquareIcon as CodeBlockData,
-  ColorsIcon as ColorData,
-  ComputerIcon as ComputerData,
-  Eraser01Icon as EraserData,
-  FileImportIcon as ImportWordData,
-  FullScreenIcon as FullScreenData,
-  GridTableIcon as TableData,
-  HighlighterIcon as HighlightData,
-  LeftToRightBlockQuoteIcon as QuoteData,
-  LeftToRightListNumberIcon as OrderedListData,
-  SigmaIcon as MathData,
-  SmartPhone01Icon as MobileData,
-  StrikethroughIcon as StrikeData,
-  SubscriptIcon as SubscriptData,
-  SuperscriptIcon as SuperscriptData,
-  Tablet01Icon as TabletData,
   TextAlignCenterIcon as AlignCenterData,
   TextAlignJustifyCenterIcon as AlignJustifyData,
   TextAlignLeftIcon as AlignLeftData,
   TextAlignRightIcon as AlignRightData,
+  Attachment01Icon as AttachData,
+  ArrowLeft01Icon as BackData,
+  CodeSquareIcon as CodeBlockData,
+  CodeIcon as CodeData,
+  ColorsIcon as ColorData,
+  ComputerIcon as ComputerData,
+  Eraser01Icon as EraserData,
+  FullScreenIcon as FullScreenData,
+  HighlighterIcon as HighlightData,
+  FileImportIcon as ImportWordData,
+  SigmaIcon as MathData,
+  SmartPhone01Icon as MobileData,
+  LeftToRightListNumberIcon as OrderedListData,
+  Add01Icon as PlusData,
+  LeftToRightBlockQuoteIcon as QuoteData,
+  ArrowTurnForwardIcon as RedoData,
+  StrikethroughIcon as StrikeData,
+  SubscriptIcon as SubscriptData,
+  SuperscriptIcon as SuperscriptData,
+  GridTableIcon as TableData,
+  Tablet01Icon as TabletData,
+  CheckListIcon as TaskListData,
   UnderlineIcon as UnderlineData,
   Video01Icon as VideoData,
 } from '@hugeicons/core-free-icons'
@@ -58,7 +59,6 @@ import { Textarea } from '../../internal/shadcn/textarea.js'
 import { cn } from '../../internal/utils.js'
 import { useUiText } from '../text.js'
 import { TOOLTIP_CLASS } from '../tooltip-hint.js'
-import type { RichTextAiSelection } from './ai-panel.js'
 import { RichTextAiImageTab, RichTextAiPopoverBody, SparklesIcon } from './ai-panel.js'
 import { importDocxFile } from './docx.js'
 import { useRenderedMath } from './math.js'
@@ -233,11 +233,15 @@ function ToolButton({
   )
 }
 
+const SAFE_IMAGE_URL_RE = /^(?:https?:|\/|data:image\/)/i
+const SAFE_MEDIA_URL_RE = /^(?:https?:|\/)/i
+const SAFE_LINK_HREF_RE = /^(?:https?:|mailto:|tel:|\/|#)/i
+
 function sanitizeMediaUrl(kind: RichTextMediaKind, raw: string): string | null {
   const trimmed = raw.trim()
   if (!trimmed)
     return null
-  const pattern = kind === 'image' ? /^(?:https?:|\/|data:image\/)/i : /^(?:https?:|\/)/i
+  const pattern = kind === 'image' ? SAFE_IMAGE_URL_RE : SAFE_MEDIA_URL_RE
   return pattern.test(trimmed) ? trimmed : null
 }
 
@@ -314,7 +318,7 @@ export function RichTextToolbar({
   const isFull = preset === 'full'
   const isMinimal = preset === 'minimal'
   const isMarkdown = format === 'markdown'
-  const focus = () => editor.chain().focus(undefined, { scrollIntoView: HAS_DOM_RECTS })
+  const focus = (): ReturnType<Editor['chain']> => editor.chain().focus(undefined, { scrollIntoView: HAS_DOM_RECTS })
 
   const openLinkPopover = (open: boolean): void => {
     setLinkOpen(open)
@@ -328,7 +332,7 @@ export function RichTextToolbar({
       focus().extendMarkRange('link').unsetLink().run()
     }
     else {
-      const safeHref = /^(?:https?:|mailto:|tel:|\/|#)/i.test(trimmed) ? trimmed : `https://${trimmed}`
+      const safeHref = SAFE_LINK_HREF_RE.test(trimmed) ? trimmed : `https://${trimmed}`
       focus().extendMarkRange('link').setLink({ href: safeHref }).run()
     }
     setLinkOpen(false)
@@ -711,7 +715,14 @@ export function RichTextToolbar({
                   />
                   <div className="flex items-center justify-end gap-1.5">
                     {editor.isActive('link') && (
-                      <Button type="button" variant="ghost" onClick={() => { focus().unsetLink().run(); setLinkOpen(false) }}>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        onClick={() => {
+                          focus().unsetLink().run()
+                          setLinkOpen(false)
+                        }}
+                      >
                         {t('lumi.richText.unlink', 'Unlink')}
                       </Button>
                     )}
@@ -798,7 +809,15 @@ export function RichTextToolbar({
                                   </Button>
                                 )}
                               </div>
-                              <Button type="button" variant="default" disabled={!mediaUrl.trim()} onClick={() => { insertMedia('image', { url: mediaUrl }); openMediaPopover(null) }}>
+                              <Button
+                                type="button"
+                                variant="default"
+                                disabled={!mediaUrl.trim()}
+                                onClick={() => {
+                                  insertMedia('image', { url: mediaUrl })
+                                  openMediaPopover(null)
+                                }}
+                              >
                                 {t('lumi.richText.insert', 'Insert')}
                               </Button>
                             </div>
@@ -940,7 +959,15 @@ export function RichTextToolbar({
                                   </Button>
                                 )
                               : <span />}
-                            <Button type="button" variant="default" disabled={!mediaUrl.trim()} onClick={() => { insertMedia('video', { url: mediaUrl }); openMediaPopover(null) }}>
+                            <Button
+                              type="button"
+                              variant="default"
+                              disabled={!mediaUrl.trim()}
+                              onClick={() => {
+                                insertMedia('video', { url: mediaUrl })
+                                openMediaPopover(null)
+                              }}
+                            >
                               {t('lumi.richText.insert', 'Insert')}
                             </Button>
                           </div>
@@ -975,7 +1002,15 @@ export function RichTextToolbar({
                                   </Button>
                                 )
                               : <span />}
-                            <Button type="button" variant="default" disabled={!mediaUrl.trim()} onClick={() => { insertMedia('file', { url: mediaUrl, name: mediaName.trim() || undefined }); openMediaPopover(null) }}>
+                            <Button
+                              type="button"
+                              variant="default"
+                              disabled={!mediaUrl.trim()}
+                              onClick={() => {
+                                insertMedia('file', { url: mediaUrl, name: mediaName.trim() || undefined })
+                                openMediaPopover(null)
+                              }}
+                            >
                               {t('lumi.richText.insert', 'Insert')}
                             </Button>
                           </div>
@@ -1096,20 +1131,20 @@ export function RichTextToolbar({
             </>
           )}
 
-        <input
-          ref={fileInputRef}
-          type="file"
-          className="hidden"
-          accept={mediaKind === 'image' ? 'image/*' : mediaKind === 'video' ? 'video/*' : undefined}
-          onChange={e => void handleFileChange(e)}
-        />
-        <input
-          ref={docxInputRef}
-          type="file"
-          className="hidden"
-          accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-          onChange={e => void handleDocxChange(e)}
-        />
+          <input
+            ref={fileInputRef}
+            type="file"
+            className="hidden"
+            accept={mediaKind === 'image' ? 'image/*' : mediaKind === 'video' ? 'video/*' : undefined}
+            onChange={e => void handleFileChange(e)}
+          />
+          <input
+            ref={docxInputRef}
+            type="file"
+            className="hidden"
+            accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            onChange={e => void handleDocxChange(e)}
+          />
         </div>
       </TooltipPrimitive.Provider>
     </div>

@@ -1,6 +1,6 @@
 {
   "formatVersion": 1,
-  "reason": "React-only entrypoints: the package root is the React entry and /catalog holds the framework-free definitions. Rebaselined 2026-11-06 after 32 more Lumi UI components (overlays, media, display, choice and tree controls), the Admin connected components and the redesigned Upload and charts landed; the growth is Lumi-owned component code with dependencies kept external, and maxima allow about 5% growth. Rebaselined again 2026-11-07 after the component gap work landed: CodeBlock and CodeEditor (only their shells; the grammars and CodeMirror stay in the lazy chunks below), ten Agent UI components with framework-free message schemas (re-exported from /catalog, hence ui-catalog-js), Empty, ActivityFeed, the funnel chart, ColorSwatches, the ImageGrid uploader and calendar month/year panels, plus their styles in ui-css; admin-entry-js also carries the demo's component overview thumbnails and rebuilt Developer pages. Baselines are the measured sizes and the raised maxima again allow about 5% growth. ui-shared-js is the code the root and the charts entry share: the UI text context, cn, the bundled icon map with its lazy full-set loader, and the Empty state the charts draw when there is no data (moved out of the root, not added). The full HugeIcons set is a lazy chunk of its own (admin-icons-js), loaded only for names outside the bundled icon map. Code highlighting and the code editor are lazy chunks too: *-code-highlight-js holds the Lezer grammars and the shared tag map CodeBlock loads on first render, *-code-editor-js holds CodeMirror and imports the highlighter statically so the two never split into a third shared chunk; that static import is why rolldown gives the root's dynamic import a re-export facade (ui-code-highlight-entry-js). Rebaselined 2026-11-08 after the Prose, Markdown and Html content components, the Article page, the numbered Pagination variant and the content styles landed; DOMPurify stays an external dependency of the UI package and the Admin app loads it as a lazy chunk of its own (admin-html-sanitizer-js) on the first Html block. Rebaselined 2026-11-10 after the data layer parity work: tenants, live updates, optimistic and undoable writes, CanAccess, URL-synced lists, CSV/JSON import and export, document titles and the audit log with its activity-feed view grow admin-entry-js (the demo also gains import/export buttons and a change history section); ui-js and ui-css grow by the Agent prompt input and message refinements. Baselines are the measured sizes and the maxima keep their previous headroom. Rebaselined again 2026-11-10 after code grammars became per-language chunks: the highlighter and the editor keep only JSON, every other language loads through its own import() (grammar-* for CodeBlock, language-* for CodeMirror, which re-exports the matching grammar chunk so the two never split a shared Lezer chunk), so a JSON-only page loads the highlighter at about a fifth of its former size. The highlight and editor chunks now hold those dynamic imports, hence their dynamic capabilities; code-* chunks in the UI dist are the re-export facades rolldown gives a dynamic import whose chunk is also imported statically. Existing maxima stayed or shrank; the new entries carry the measured sizes with about 5% (at least a few hundred bytes) headroom. Maxima raised 2026-11-17 by about 1% over the measured size where in-place table editing (switch and editable cells), the list search box and views, tree drag-and-drop and the localized input pushed an entry past its limit; baselines are unchanged. Raised again 2026-11-18 by about 1% over the measured size for the drawn avatars and AvatarPicker; boring-avatars stays an external dependency of the UI package.",
+  "reason": "React-only entrypoints: the package root is the React entry and /catalog holds the framework-free definitions. Rebaselined 2026-11-06 after 32 more Lumi UI components (overlays, media, display, choice and tree controls), the Admin connected components and the redesigned Upload and charts landed; the growth is Lumi-owned component code with dependencies kept external, and maxima allow about 5% growth. Rebaselined again 2026-11-07 after the component gap work landed: CodeBlock and CodeEditor (only their shells; the grammars and CodeMirror stay in the lazy chunks below), ten Agent UI components with framework-free message schemas (re-exported from /catalog, hence ui-catalog-js), Empty, ActivityFeed, the funnel chart, ColorSwatches, the ImageGrid uploader and calendar month/year panels, plus their styles in ui-css; admin-entry-js also carries the demo's component overview thumbnails and rebuilt Developer pages. Baselines are the measured sizes and the raised maxima again allow about 5% growth. ui-shared-js is the code the root and the charts entry share: the UI text context, cn, the bundled icon map with its lazy full-set loader, and the Empty state the charts draw when there is no data (moved out of the root, not added). The full HugeIcons set is a lazy chunk of its own (admin-icons-js), loaded only for names outside the bundled icon map. Code highlighting and the code editor are lazy chunks too: *-code-highlight-js holds the Lezer grammars and the shared tag map CodeBlock loads on first render, *-code-editor-js holds CodeMirror and imports the highlighter statically so the two never split into a third shared chunk; that static import is why rolldown gives the root's dynamic import a re-export facade (ui-code-highlight-entry-js). Rebaselined 2026-11-08 after the Prose, Markdown and Html content components, the Article page, the numbered Pagination variant and the content styles landed; DOMPurify stays an external dependency of the UI package and the Admin app loads it as a lazy chunk of its own (admin-html-sanitizer-js) on the first Html block. Rebaselined 2026-11-10 after the data layer parity work: tenants, live updates, optimistic and undoable writes, CanAccess, URL-synced lists, CSV/JSON import and export, document titles and the audit log with its activity-feed view grow admin-entry-js (the demo also gains import/export buttons and a change history section); ui-js and ui-css grow by the Agent prompt input and message refinements. Baselines are the measured sizes and the maxima keep their previous headroom. Rebaselined again 2026-11-10 after code grammars became per-language chunks: the highlighter and the editor keep only JSON, every other language loads through its own import() (grammar-* for CodeBlock, language-* for CodeMirror, which re-exports the matching grammar chunk so the two never split a shared Lezer chunk), so a JSON-only page loads the highlighter at about a fifth of its former size. The highlight and editor chunks now hold those dynamic imports, hence their dynamic capabilities; code-* chunks in the UI dist are the re-export facades rolldown gives a dynamic import whose chunk is also imported statically. Existing maxima stayed or shrank; the new entries carry the measured sizes with about 5% (at least a few hundred bytes) headroom. Maxima raised 2026-11-17 by about 1% over the measured size where in-place table editing (switch and editable cells), the list search box and views, tree drag-and-drop and the localized input pushed an entry past its limit; baselines are unchanged. Raised again 2026-11-18 by about 1% over the measured size for the drawn avatars and AvatarPicker; boring-avatars stays an external dependency of the UI package. Rebaselined 2026-12-09 for v0.1.2 after Tiptap v3 RichText (AI writing/image, slash commands, LaTeX/KaTeX math, Word .docx import, CodeMirror source), ChoiceMatrix, LumiTooltipProvider, and unified neutral/hover tokens landed; KaTeX and RichText stay lazy chunks.",
   "dynamicCapabilities": [
     "ui-js",
     "ui-charts-js",
@@ -14,7 +14,10 @@
     "ui-code-block-js",
     "ui-text-js",
     "ui-theme-js",
-    "ui-controls-js"
+    "ui-controls-js",
+    "ui-richtext-editor-js",
+    "admin-richtext-editor-js",
+    "ui-code-editor-wrapper-js"
   ],
   "assets": [
     {
@@ -429,12 +432,12 @@
       "name": "ui-css",
       "path": "packages/ui/dist/style.css",
       "baseline": {
-        "raw": 389567,
-        "gzip": 57042
+        "raw": 411731,
+        "gzip": 60479
       },
       "maximum": {
-        "raw": 409046,
-        "gzip": 59895
+        "raw": 432400,
+        "gzip": 63600
       }
     },
     {
@@ -1043,61 +1046,38 @@
       "name": "ui-richtext-editor-js",
       "path": "packages/ui/dist/richtext-editor-*.js",
       "baseline": {
-        "raw": 52162,
-        "gzip": 10260
+        "raw": 174048,
+        "gzip": 37042
       },
       "maximum": {
-        "raw": 58000,
-        "gzip": 12000
+        "raw": 183000,
+        "gzip": 39000
       }
     },
     {
       "name": "admin-richtext-editor-js",
       "path": "apps/admin/dist/assets/richtext-editor-*.js",
       "baseline": {
-        "raw": 549769,
-        "gzip": 168270
+        "raw": 694628,
+        "gzip": 210226
       },
       "maximum": {
-        "raw": 580000,
-        "gzip": 180000
+        "raw": 730000,
+        "gzip": 221000
       }
     },
     {
       "name": "admin-vendor-keyname-js",
       "path": "apps/admin/dist/assets/vendor-keyname-*.js",
       "baseline": {
-        "raw": 1494,
-        "gzip": 820
+        "raw": 312258,
+        "gzip": 100134
       },
       "maximum": {
-        "raw": 2200,
-        "gzip": 1200
-      }
-    },
-    {
-      "name": "ui-control-js",
-      "path": "packages/ui/dist/control-*.js",
-      "baseline": {
-        "raw": 8437,
-        "gzip": 3245
+        "raw": 328000,
+        "gzip": 105200
       },
-      "maximum": {
-        "raw": 9200,
-        "gzip": 3600
-      }
-    },
-    {
-      "name": "ui-field-placeholder-js",
-      "path": "packages/ui/dist/field-placeholder-*.js",
-      "baseline": {
-        "raw": 1186,
-        "gzip": 612
-      },
-      "maximum": {
-        "raw": 1600,
-        "gzip": 850
-      }
+      "multi": true
     },
     {
       "name": "admin-icon-attachment-js",
@@ -1115,12 +1095,72 @@
       "name": "admin-icon-video-js",
       "path": "apps/admin/dist/assets/Video01Icon-*.js",
       "baseline": {
-        "raw": 1186,
-        "gzip": 500
+        "raw": 6985,
+        "gzip": 2236
+      },
+      "maximum": {
+        "raw": 7600,
+        "gzip": 2500
+      }
+    },
+    {
+      "name": "ui-code-editor-wrapper-js",
+      "path": "packages/ui/dist/code-editor-*.js",
+      "baseline": {
+        "raw": 5683,
+        "gzip": 2260
+      },
+      "maximum": {
+        "raw": 6200,
+        "gzip": 2500
+      }
+    },
+    {
+      "name": "ui-display-js",
+      "path": "packages/ui/dist/display-*.js",
+      "baseline": {
+        "raw": 85951,
+        "gzip": 23509
+      },
+      "maximum": {
+        "raw": 90300,
+        "gzip": 24700
+      }
+    },
+    {
+      "name": "ui-languages-js",
+      "path": "packages/ui/dist/languages-*.js",
+      "baseline": {
+        "raw": 1368,
+        "gzip": 699
       },
       "maximum": {
         "raw": 1600,
-        "gzip": 750
+        "gzip": 850
+      }
+    },
+    {
+      "name": "ui-tooltip-hint-js",
+      "path": "packages/ui/dist/tooltip-hint-*.js",
+      "baseline": {
+        "raw": 21259,
+        "gzip": 6790
+      },
+      "maximum": {
+        "raw": 22400,
+        "gzip": 7200
+      }
+    },
+    {
+      "name": "admin-katex-js",
+      "path": "apps/admin/dist/assets/katex-*.js",
+      "baseline": {
+        "raw": 261313,
+        "gzip": 77166
+      },
+      "maximum": {
+        "raw": 274400,
+        "gzip": 81100
       }
     }
   ]

@@ -1,6 +1,6 @@
 import type { ComponentType, CSSProperties, ReactElement, ReactNode } from 'react'
 import type { ButtonProps, CardProps, FragmentProps, GridProps, HeadingProps, ProgressProps, SeparatorProps, StackProps, Tab, TabsProps } from '../catalog/types-public.js'
-import { Children, Fragment, useContext } from 'react'
+import { Children, Fragment, useContext, useState } from 'react'
 import { useOutlineIcon } from '../icons.js'
 import { ROW_MENU_DANGER_CLASS, ROW_MENU_ITEM_CLASS, RowActionsContext } from '../internal/row-actions.js'
 import { Button } from '../internal/shadcn/button.js'
@@ -279,27 +279,46 @@ function TabIcon({ name }: { name: string }): ReactElement | null {
 }
 
 export function LumiTabs(props: TabsProps & HostProps): ReactElement {
-  const { value, defaultValue, variant = 'default', onChange, items, children, 'aria-label': ariaLabel, ...rest } = props
-  const initial = defaultValue ?? items.find(item => !item.disabled)?.value
+  const { value, defaultValue, variant = 'default', onChange, items, visibleValues, hideSingleBar = false, children, 'aria-label': ariaLabel, ...rest } = props
   const childArray = Children.toArray(children)
+  const visibleEntries = items
+    .map((item: Tab, index) => ({ item, content: item.content ?? childArray[index] }))
+    .filter(({ item }) => !visibleValues || visibleValues.includes(item.value))
+  const firstEnabled = visibleEntries.find(({ item }) => !item.disabled)?.item.value ?? visibleEntries[0]?.item.value
+  const [internal, setInternal] = useState<string | undefined>(() => defaultValue ?? firstEnabled)
+  const current = value ?? internal
+  const effectiveValue = visibleEntries.some(({ item }) => item.value === current) ? current : firstEnabled
+  if (visibleEntries.length === 0)
+    return <></>
+  const hideList = hideSingleBar && visibleEntries.length <= 1
   return (
-    <Tabs {...rest} value={value} defaultValue={initial} onValueChange={onChange}>
-      <TabsList variant={variant} aria-label={ariaLabel}>
-        {items.map(item => (
-          <TabsTrigger key={item.value} value={item.value} disabled={item.disabled}>
-            {item.icon && <TabIcon name={item.icon} />}
-            {item.description
-              ? (
-                  <span data-slot="tabs-trigger-text">
-                    <span data-slot="tabs-trigger-label">{item.label}</span>
-                    <span data-slot="tabs-trigger-description">{item.description}</span>
-                  </span>
-                )
-              : item.label}
-          </TabsTrigger>
-        ))}
-      </TabsList>
-      {items.map((item: Tab, index) => <TabsContent key={item.value} value={item.value}>{item.content ?? childArray?.[index]}</TabsContent>)}
+    <Tabs
+      {...rest}
+      value={effectiveValue}
+      onValueChange={(next) => {
+        if (value === undefined)
+          setInternal(next)
+        onChange?.(next)
+      }}
+    >
+      {!hideList && (
+        <TabsList variant={variant} aria-label={ariaLabel}>
+          {visibleEntries.map(({ item }) => (
+            <TabsTrigger key={item.value} value={item.value} disabled={item.disabled}>
+              {item.icon && <TabIcon name={item.icon} />}
+              {item.description
+                ? (
+                    <span data-slot="tabs-trigger-text">
+                      <span data-slot="tabs-trigger-label">{item.label}</span>
+                      <span data-slot="tabs-trigger-description">{item.description}</span>
+                    </span>
+                  )
+                : item.label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      )}
+      {visibleEntries.map(({ item, content }) => <TabsContent key={item.value} value={item.value}>{content}</TabsContent>)}
     </Tabs>
   )
 }

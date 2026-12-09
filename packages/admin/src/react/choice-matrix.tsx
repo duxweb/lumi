@@ -8,14 +8,16 @@ import type {
   LumiChoiceMatrixProps,
 } from './pages/LumiChoiceMatrix.js'
 import { useList } from '@duxweb/lumi'
+import { rowActionsRenderer } from '@duxweb/lumi-ui'
 import { useBoundProp, useFieldValidation } from '@json-render/react'
-import { useMemo } from 'react'
+import { useMemo, useRef } from 'react'
 import { LumiChoiceMatrix } from './pages/LumiChoiceMatrix.js'
 
 type ChoiceMatrixContext = BaseComponentProps<
   LumiChoiceMatrixProps & {
     rowsSource?: ChoiceMatrixSource
     columnsSource?: ChoiceMatrixSource
+    activeRow?: Record<string, unknown>
     checks?: ValidationCheck[]
   }
 >
@@ -31,9 +33,26 @@ function strField(item: Record<string, unknown>, field?: string, fallbacks: stri
 }
 
 export function ChoiceMatrixBody(context: BaseComponentProps): ReactElement {
-  const { props, bindings, emit } = context as ChoiceMatrixContext
-  const { rowsSource, columnsSource, checks, value: initial, rows: staticRows, columns: staticColumns, ...rest } = props
+  const { props, bindings, emit, slots } = context as ChoiceMatrixContext
+  const { rowsSource, columnsSource, checks, activeRow: initialActiveRow, value: initial, rows: staticRows, columns: staticColumns, ...rest } = props
   const [value, setValue] = useBoundProp<LumiChoiceMatrixProps['value']>(initial, bindings?.value)
+  const [, setActiveRow] = useBoundProp<Record<string, unknown> | undefined>(initialActiveRow, bindings?.activeRow)
+  const callbacksRef = useRef({ setActiveRow, rowStatus: slots?.rowStatus, rowActions: slots?.rowActions })
+  callbacksRef.current = { setActiveRow, rowStatus: slots?.rowStatus, rowActions: slots?.rowActions }
+  const hasRowStatus = Boolean(slots?.rowStatus)
+  const renderRowStatus = useMemo(() => {
+    if (!hasRowStatus)
+      return undefined
+    return (item: Record<string, unknown>, index: number) =>
+      rowActionsRenderer(callbacksRef.current.rowStatus, callbacksRef.current.setActiveRow)?.(item, index)
+  }, [hasRowStatus])
+  const hasRowActions = Boolean(slots?.rowActions)
+  const renderRowActions = useMemo(() => {
+    if (!hasRowActions)
+      return undefined
+    return (item: Record<string, unknown>, index: number) =>
+      rowActionsRenderer(callbacksRef.current.rowActions, callbacksRef.current.setActiveRow)?.(item, index)
+  }, [hasRowActions])
   const config = useMemo(() => (checks ? { checks } : undefined), [checks])
   const validation = useFieldValidation(bindings?.value ?? '', config)
 
@@ -76,6 +95,7 @@ export function ChoiceMatrixBody(context: BaseComponentProps): ReactElement {
           groupLabel,
           disabled: Boolean(item.disabled),
           columns: cols,
+          raw: item,
         }
       })
       .filter(row => row.key !== '')
@@ -112,6 +132,8 @@ export function ChoiceMatrixBody(context: BaseComponentProps): ReactElement {
       value={value}
       loading={isLoading}
       invalid={Boolean(rest.invalid) || !validation.isValid}
+      renderRowStatus={renderRowStatus}
+      renderRowActions={renderRowActions}
       onChange={(next) => {
         setValue(next)
         emit('change')

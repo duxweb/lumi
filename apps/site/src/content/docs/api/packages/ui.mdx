@@ -3,7 +3,7 @@ title: "@duxweb/lumi-ui API"
 description: "@duxweb/lumi-ui 的全部公开方法、类型、参数和返回值。"
 ---
 
-Native json-render integration and shadcn-style React components. 入口：`@duxweb/lumi-ui`、`@duxweb/lumi-ui/base-ui`、`@duxweb/lumi-ui/designer`、`@duxweb/lumi-ui/catalog`、`@duxweb/lumi-ui/charts`、`@duxweb/lumi-ui/agent`。共 1215 个公开符号，由 TypeScript 入口自动生成。
+Native json-render integration and shadcn-style React components. 入口：`@duxweb/lumi-ui`、`@duxweb/lumi-ui/base-ui`、`@duxweb/lumi-ui/designer`、`@duxweb/lumi-ui/catalog`、`@duxweb/lumi-ui/charts`、`@duxweb/lumi-ui/agent`。共 1217 个公开符号，由 TypeScript 入口自动生成。
 
 ## 函数
 
@@ -3092,12 +3092,12 @@ LumiChatThread(props: LumiChatThreadProps): ReactElement
 The React component of the JSON `Checkbox` element. A single on or off choice with a label.
 
 ```typescript
-LumiCheckbox(props: CheckboxProps & HostProps): ReactElement
+LumiCheckbox(props: CheckboxProps & HostProps & { indeterminate?: boolean; }): ReactElement
 ```
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `props` | `{ name?: string \| undefined; disabled?: boolean \| undefined; readonly?: boolean \| undefined; invalid?: boolean \| undefined; ariaLabel?: string \| undefined; value?: boolean \| undefined; ... 5 more ...; checks?: { ...; }[] \| undefined; } & { ...; } & HostProps` | 是 |  |
+| `props` | `{ name?: string \| undefined; disabled?: boolean \| undefined; readonly?: boolean \| undefined; invalid?: boolean \| undefined; ariaLabel?: string \| undefined; value?: boolean \| undefined; ... 5 more ...; checks?: { ...; }[] \| undefined; } & { ...; } & HostProps & { ...; }` | 是 |  |
 
 `props` 的字段：
 
@@ -3114,6 +3114,7 @@ LumiCheckbox(props: CheckboxProps & HostProps): ReactElement
 | `defaultValue` | `boolean \| undefined` | 否 |  |
 | `disabled` | `boolean \| undefined` | 否 |  |
 | `id` | `string \| undefined` | 否 | 记录主键。 |
+| `indeterminate` | `boolean \| undefined` | 否 |  |
 | `invalid` | `boolean \| undefined` | 否 |  |
 | `label` | `string \| undefined` | 否 |  |
 | `name` | `string \| undefined` | 否 |  |
@@ -3132,12 +3133,12 @@ LumiCheckbox(props: CheckboxProps & HostProps): ReactElement
 The React component of the JSON `Checkbox` element. A single on or off choice with a label.
 
 ```typescript
-LumiCheckbox(props: CheckboxProps & HostProps): ReactElement
+LumiCheckbox(props: CheckboxProps & HostProps & { indeterminate?: boolean; }): ReactElement
 ```
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `props` | `{ name?: string \| undefined; disabled?: boolean \| undefined; readonly?: boolean \| undefined; invalid?: boolean \| undefined; ariaLabel?: string \| undefined; value?: boolean \| undefined; ... 5 more ...; checks?: { ...; }[] \| undefined; } & { ...; } & HostProps` | 是 |  |
+| `props` | `{ name?: string \| undefined; disabled?: boolean \| undefined; readonly?: boolean \| undefined; invalid?: boolean \| undefined; ariaLabel?: string \| undefined; value?: boolean \| undefined; ... 5 more ...; checks?: { ...; }[] \| undefined; } & { ...; } & HostProps & { ...; }` | 是 |  |
 
 `props` 的字段：
 
@@ -3154,6 +3155,7 @@ LumiCheckbox(props: CheckboxProps & HostProps): ReactElement
 | `defaultValue` | `boolean \| undefined` | 否 |  |
 | `disabled` | `boolean \| undefined` | 否 |  |
 | `id` | `string \| undefined` | 否 | 记录主键。 |
+| `indeterminate` | `boolean \| undefined` | 否 |  |
 | `invalid` | `boolean \| undefined` | 否 |  |
 | `label` | `string \| undefined` | 否 |  |
 | `name` | `string \| undefined` | 否 |  |
@@ -6564,12 +6566,12 @@ LumiInlineEdit<T = unknown>(props: LumiInlineEditProps<T>): ReactElement
 The React component of the JSON `Input` element. Single-line text entry bound to state. Supports prefix, suffix and a clear button.
 
 ```typescript
-LumiInput(given: InputProps & HostProps & InputHostProps): ReactElement
+LumiInput(given: Omit<InputProps, "prefix" | "suffix"> & HostProps & InputHostProps): ReactElement
 ```
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `given` | `{ name?: string \| undefined; disabled?: boolean \| undefined; readonly?: boolean \| undefined; invalid?: boolean \| undefined; ariaLabel?: string \| undefined; size?: "sm" \| "md" \| "lg" \| undefined; ... 13 more ...; checks?: { ...; }[] \| undefined; } & { ...; } & HostProps & InputHostProps` | 是 |  |
+| `given` | `Omit<InputProps, "prefix" \| "suffix"> & HostProps & InputHostProps` | 是 |  |
 
 `given` 的字段：
 
@@ -6593,12 +6595,12 @@ LumiInput(given: InputProps & HostProps & InputHostProps): ReactElement
 | `name` | `string \| undefined` | 否 |  |
 | `onChange` | `((value: string) => void) \| undefined` | 否 |  |
 | `placeholder` | `string \| undefined` | 否 |  |
-| `prefix` | `string \| undefined` | 否 | Fixed text inside the outline before the value, e.g. a URL path or currency; not part of the value. |
+| `prefix` | `ReactNode` | 否 |  |
 | `readonly` | `boolean \| undefined` | 否 |  |
 | `required` | `boolean \| undefined` | 否 |  |
 | `revealable` | `boolean \| undefined` | 否 |  |
 | `size` | `"sm" \| "md" \| "lg" \| undefined` | 否 |  |
-| `suffix` | `string \| undefined` | 否 | Fixed text inside the outline after the value, e.g. a unit or domain; not part of the value. |
+| `suffix` | `ReactNode` | 否 |  |
 | `type` | `string \| undefined` | 否 |  |
 | `unmask` | `boolean \| undefined` | 否 | With `mask`, binds only the typed characters instead of the masked text. |
 | `value` | `string \| number \| undefined` | 否 |  |
@@ -6612,12 +6614,12 @@ LumiInput(given: InputProps & HostProps & InputHostProps): ReactElement
 The React component of the JSON `Input` element. Single-line text entry bound to state. Supports prefix, suffix and a clear button.
 
 ```typescript
-LumiInput(given: InputProps & HostProps & InputHostProps): ReactElement
+LumiInput(given: Omit<InputProps, "prefix" | "suffix"> & HostProps & InputHostProps): ReactElement
 ```
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `given` | `{ name?: string \| undefined; disabled?: boolean \| undefined; readonly?: boolean \| undefined; invalid?: boolean \| undefined; ariaLabel?: string \| undefined; size?: "sm" \| "md" \| "lg" \| undefined; ... 13 more ...; checks?: { ...; }[] \| undefined; } & { ...; } & HostProps & InputHostProps` | 是 |  |
+| `given` | `Omit<InputProps, "prefix" \| "suffix"> & HostProps & InputHostProps` | 是 |  |
 
 `given` 的字段：
 
@@ -6641,12 +6643,12 @@ LumiInput(given: InputProps & HostProps & InputHostProps): ReactElement
 | `name` | `string \| undefined` | 否 |  |
 | `onChange` | `((value: string) => void) \| undefined` | 否 |  |
 | `placeholder` | `string \| undefined` | 否 |  |
-| `prefix` | `string \| undefined` | 否 | Fixed text inside the outline before the value, e.g. a URL path or currency; not part of the value. |
+| `prefix` | `ReactNode` | 否 |  |
 | `readonly` | `boolean \| undefined` | 否 |  |
 | `required` | `boolean \| undefined` | 否 |  |
 | `revealable` | `boolean \| undefined` | 否 |  |
 | `size` | `"sm" \| "md" \| "lg" \| undefined` | 否 |  |
-| `suffix` | `string \| undefined` | 否 | Fixed text inside the outline after the value, e.g. a unit or domain; not part of the value. |
+| `suffix` | `ReactNode` | 否 |  |
 | `type` | `string \| undefined` | 否 |  |
 | `unmask` | `boolean \| undefined` | 否 | With `mask`, binds only the typed characters instead of the masked text. |
 | `value` | `string \| number \| undefined` | 否 |  |
@@ -9549,7 +9551,7 @@ LumiTabs(props: TabsProps & HostProps): ReactElement
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `props` | `{ items: { label: string; value: string; disabled?: boolean \| undefined; icon?: string \| undefined; description?: string \| undefined; content?: string \| undefined; }[]; value?: string \| undefined; ... 4 more ...; 'aria-label'?: string \| undefined; } & { ...; } & HostProps` | 是 |  |
+| `props` | `{ items: { label: string; value: string; disabled?: boolean \| undefined; icon?: string \| undefined; description?: string \| undefined; content?: string \| undefined; }[]; value?: string \| undefined; ... 6 more ...; 'aria-label'?: string \| undefined; } & { ...; } & HostProps` | 是 |  |
 
 `props` 的字段：
 
@@ -9560,11 +9562,13 @@ LumiTabs(props: TabsProps & HostProps): ReactElement
 | `className` | `string \| undefined` | 否 |  |
 | `data-testid` | `string \| undefined` | 否 |  |
 | `defaultValue` | `string \| undefined` | 否 |  |
+| `hideSingleBar` | `boolean \| undefined` | 否 | Hides the tab bar when only one tab is visible, rendering its panel directly. |
 | `items` | `{ label: string; value: string; disabled?: boolean \| undefined; icon?: string \| undefined; description?: string \| undefined; content?: string \| undefined; }[]` | 是 |  |
 | `onChange` | `((value: string) => void) \| undefined` | 否 |  |
 | `title` | `string \| undefined` | 否 |  |
 | `value` | `string \| undefined` | 否 |  |
 | `variant` | `"default" \| "line" \| undefined` | 否 |  |
+| `visibleValues` | `string[] \| undefined` | 否 | Restricts rendered tabs and panels to matching item values (e.g. bound to a CheckboxGroup). |
 
 返回 `ReactElement<unknown, string | JSXElementConstructor<any>>`。
 
@@ -9580,7 +9584,7 @@ LumiTabs(props: TabsProps & HostProps): ReactElement
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `props` | `{ items: { label: string; value: string; disabled?: boolean \| undefined; icon?: string \| undefined; description?: string \| undefined; content?: string \| undefined; }[]; value?: string \| undefined; ... 4 more ...; 'aria-label'?: string \| undefined; } & { ...; } & HostProps` | 是 |  |
+| `props` | `{ items: { label: string; value: string; disabled?: boolean \| undefined; icon?: string \| undefined; description?: string \| undefined; content?: string \| undefined; }[]; value?: string \| undefined; ... 6 more ...; 'aria-label'?: string \| undefined; } & { ...; } & HostProps` | 是 |  |
 
 `props` 的字段：
 
@@ -9591,11 +9595,13 @@ LumiTabs(props: TabsProps & HostProps): ReactElement
 | `className` | `string \| undefined` | 否 |  |
 | `data-testid` | `string \| undefined` | 否 |  |
 | `defaultValue` | `string \| undefined` | 否 |  |
+| `hideSingleBar` | `boolean \| undefined` | 否 | Hides the tab bar when only one tab is visible, rendering its panel directly. |
 | `items` | `{ label: string; value: string; disabled?: boolean \| undefined; icon?: string \| undefined; description?: string \| undefined; content?: string \| undefined; }[]` | 是 |  |
 | `onChange` | `((value: string) => void) \| undefined` | 否 |  |
 | `title` | `string \| undefined` | 否 |  |
 | `value` | `string \| undefined` | 否 |  |
 | `variant` | `"default" \| "line" \| undefined` | 否 |  |
+| `visibleValues` | `string[] \| undefined` | 否 | Restricts rendered tabs and panels to matching item values (e.g. bound to a CheckboxGroup). |
 
 返回 `ReactElement<unknown, string | JSXElementConstructor<any>>`。
 
@@ -10404,6 +10410,56 @@ LumiTooltip(props: TooltipProps & HostProps): ReactElement
 | `content` | `string` | 是 |  |
 | `data-testid` | `string \| undefined` | 否 |  |
 | `side` | `"left" \| "right" \| "top" \| "bottom" \| null \| undefined` | 否 |  |
+
+返回 `ReactElement<unknown, string | JSXElementConstructor<any>>`。
+
+### LumiTooltipProvider
+
+Shares one Radix tooltip timing group across a cluster of triggers (such as
+a vertical icon rail), so moving from one item to the next switches hints
+without repeating the initial hover delay.
+
+```typescript
+LumiTooltipProvider({ delayDuration, skipDelayDuration, children, }: { delayDuration?: number; skipDelayDuration?: number; children: ReactNode; }): ReactElement
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `__0` | `{ delayDuration?: number; skipDelayDuration?: number; children: ReactNode; }` | 是 |  |
+
+`__0` 的字段：
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `children` | `ReactNode` | 是 |  |
+| `delayDuration` | `number \| undefined` | 否 |  |
+| `skipDelayDuration` | `number \| undefined` | 否 |  |
+
+返回 `ReactElement<unknown, string | JSXElementConstructor<any>>`。
+
+### LumiTooltipProvider
+
+导入路径：`@duxweb/lumi-ui/base-ui`
+
+Shares one Radix tooltip timing group across a cluster of triggers (such as
+a vertical icon rail), so moving from one item to the next switches hints
+without repeating the initial hover delay.
+
+```typescript
+LumiTooltipProvider({ delayDuration, skipDelayDuration, children, }: { delayDuration?: number; skipDelayDuration?: number; children: ReactNode; }): ReactElement
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `__0` | `{ delayDuration?: number; skipDelayDuration?: number; children: ReactNode; }` | 是 |  |
+
+`__0` 的字段：
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `children` | `ReactNode` | 是 |  |
+| `delayDuration` | `number \| undefined` | 否 |  |
+| `skipDelayDuration` | `number \| undefined` | 否 |  |
 
 返回 `ReactElement<unknown, string | JSXElementConstructor<any>>`。
 
@@ -26649,10 +26705,12 @@ type TabsProps = TabsProps
 | `className` | `string \| undefined` | 否 |  |
 | `data-testid` | `string \| undefined` | 否 |  |
 | `defaultValue` | `string \| undefined` | 否 |  |
+| `hideSingleBar` | `boolean \| undefined` | 否 | Hides the tab bar when only one tab is visible, rendering its panel directly. |
 | `items` | `{ label: string; value: string; disabled?: boolean \| undefined; icon?: string \| undefined; description?: string \| undefined; content?: string \| undefined; }[]` | 是 |  |
 | `onChange` | `((value: string) => void) \| undefined` | 否 |  |
 | `value` | `string \| undefined` | 否 |  |
 | `variant` | `"default" \| "line" \| undefined` | 否 |  |
+| `visibleValues` | `string[] \| undefined` | 否 | Restricts rendered tabs and panels to matching item values (e.g. bound to a CheckboxGroup). |
 
 ### TabsProps
 
@@ -26668,10 +26726,12 @@ type TabsProps = TabsProps
 | `className` | `string \| undefined` | 否 |  |
 | `data-testid` | `string \| undefined` | 否 |  |
 | `defaultValue` | `string \| undefined` | 否 |  |
+| `hideSingleBar` | `boolean \| undefined` | 否 | Hides the tab bar when only one tab is visible, rendering its panel directly. |
 | `items` | `{ label: string; value: string; disabled?: boolean \| undefined; icon?: string \| undefined; description?: string \| undefined; content?: string \| undefined; }[]` | 是 |  |
 | `onChange` | `((value: string) => void) \| undefined` | 否 |  |
 | `value` | `string \| undefined` | 否 |  |
 | `variant` | `"default" \| "line" \| undefined` | 否 |  |
+| `visibleValues` | `string[] \| undefined` | 否 | Restricts rendered tabs and panels to matching item values (e.g. bound to a CheckboxGroup). |
 
 ### TagGroupProps
 

@@ -43,8 +43,12 @@ const ACTION_INSTRUCTIONS: Record<string, string> = {
   summarize: 'Summarize the key points clearly and concisely in the same language.',
 }
 
+const TRAILING_SLASHES_RE = /\/+$/
+const LINE_SPLIT_RE = /\r?\n/
+const DATA_IMAGE_B64_PREFIX_RE = /^data:image\/[a-z+.-]+;base64,/i
+
 function joinEndpoint(baseUrl: string, path: string): string {
-  const cleanBase = baseUrl.replace(/\/+$/, '')
+  const cleanBase = baseUrl.replace(TRAILING_SLASHES_RE, '')
   const cleanPath = path.startsWith('/') ? path : `/${path}`
   return `${cleanBase}${cleanPath}`
 }
@@ -117,7 +121,7 @@ async function* readSseDeltas(body: ReadableStream<Uint8Array>, signal?: AbortSi
       if (done)
         break
       buffer += decoder.decode(value, { stream: true })
-      const lines = buffer.split(/\r?\n/)
+      const lines = buffer.split(LINE_SPLIT_RE)
       buffer = lines.pop() ?? ''
       for (const rawLine of lines) {
         const line = rawLine.trim()
@@ -159,7 +163,7 @@ async function* readSseDeltas(body: ReadableStream<Uint8Array>, signal?: AbortSi
 }
 
 function base64ToFile(b64: string, name: string): File {
-  const clean = b64.replace(/^data:image\/[a-z+.-]+;base64,/i, '')
+  const clean = b64.replace(DATA_IMAGE_B64_PREFIX_RE, '')
   const binary = atob(clean)
   const bytes = new Uint8Array(binary.length)
   for (let i = 0; i < binary.length; i += 1)

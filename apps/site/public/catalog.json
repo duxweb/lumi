@@ -20893,6 +20893,15 @@
               "line"
             ]
           },
+          "visibleValues": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "hideSingleBar": {
+            "type": "boolean"
+          },
           "items": {
             "type": "array",
             "items": {
@@ -20960,6 +20969,22 @@
           "name": "variant",
           "type": "{\"type\":\"string\",\"enum\":[\"default\",\"line\"]}",
           "typeLabel": "\"default\" | \"line\"",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "visibleValues",
+          "type": "{\"type\":\"array\",\"items\":{\"type\":\"string\"}}",
+          "typeLabel": "string[]",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "hideSingleBar",
+          "type": "{\"type\":\"boolean\"}",
+          "typeLabel": "boolean",
           "fields": [],
           "description": "",
           "required": false
@@ -42617,8 +42642,11 @@
     {
       "type": "ChoiceMatrix",
       "category": "connected",
-      "description": "Two-dimensional grouped checkbox matrix (static or remote `rowsSource` × `columnsSource`) for notification routing rules, permission matrices, or capability toggles. Binds `Record<rowKey, colKey[]>` (`valueFormat: \"list\"`, default) or `Record<rowKey, Record<colKey, boolean>>` (`\"map\"`).",
-      "slots": [],
+      "description": "Two-dimensional grouped checkbox matrix (static or remote `rowsSource` × `columnsSource`) for notification routing rules, permission matrices, or capability toggles. Binds `Record<rowKey, colKey[]>` (`valueFormat: \"list\"`, default) or `Record<rowKey, Record<colKey, boolean>>` (`\"map\"`). Supports `slots.rowStatus` (`statusHeader`) and `slots.rowActions` (`actionsHeader`) with bound `activeRow` (same pattern as ListPage/Table).",
+      "slots": [
+        "rowStatus",
+        "rowActions"
+      ],
       "events": [
         "change"
       ],
@@ -42886,10 +42914,42 @@
               "map"
             ]
           },
+          "variant": {
+            "type": "string",
+            "enum": [
+              "card",
+              "embedded"
+            ]
+          },
           "rowHeader": {
             "type": "string"
           },
+          "statusHeader": {
+            "type": "string"
+          },
+          "actionsHeader": {
+            "type": "string"
+          },
+          "activeRow": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
+          },
           "selectAll": {
+            "type": "boolean"
+          },
+          "searchable": {
+            "type": "boolean"
+          },
+          "searchPlaceholder": {
+            "type": "string"
+          },
+          "collapsible": {
+            "type": "boolean"
+          },
+          "showSummary": {
             "type": "boolean"
           },
           "title": {
@@ -43173,6 +43233,14 @@
           "required": false
         },
         {
+          "name": "variant",
+          "type": "{\"type\":\"string\",\"enum\":[\"card\",\"embedded\"]}",
+          "typeLabel": "\"card\" | \"embedded\"",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
           "name": "rowHeader",
           "type": "{\"type\":\"string\"}",
           "typeLabel": "string",
@@ -43181,7 +43249,63 @@
           "required": false
         },
         {
+          "name": "statusHeader",
+          "type": "{\"type\":\"string\"}",
+          "typeLabel": "string",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "actionsHeader",
+          "type": "{\"type\":\"string\"}",
+          "typeLabel": "string",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "activeRow",
+          "type": "{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{}}",
+          "typeLabel": "object",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
           "name": "selectAll",
+          "type": "{\"type\":\"boolean\"}",
+          "typeLabel": "boolean",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "searchable",
+          "type": "{\"type\":\"boolean\"}",
+          "typeLabel": "boolean",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "searchPlaceholder",
+          "type": "{\"type\":\"string\"}",
+          "typeLabel": "string",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "collapsible",
+          "type": "{\"type\":\"boolean\"}",
+          "typeLabel": "boolean",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "showSummary",
           "type": "{\"type\":\"boolean\"}",
           "typeLabel": "boolean",
           "fields": [],

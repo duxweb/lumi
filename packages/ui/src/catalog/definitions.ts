@@ -783,6 +783,10 @@ export const uiComponentDefinitions = {
       value: z.string().optional(),
       defaultValue: z.string().optional(),
       variant: z.enum(['default', 'line']).optional(),
+      /** Restricts rendered tabs and panels to matching item values (e.g. bound to a CheckboxGroup). */
+      visibleValues: z.array(z.string()).optional(),
+      /** Hides the tab bar when only one tab is visible, rendering its panel directly. */
+      hideSingleBar: z.boolean().optional(),
       items: z.array(
         z.strictObject({
           label: z.string(),

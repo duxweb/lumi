@@ -43769,6 +43769,309 @@
         "members": []
       },
       {
+        "name": "LumiSchemaFields",
+        "importPath": "@duxweb/lumi-admin",
+        "kind": "function",
+        "description": "Dynamic form fields driven by a declarative field schema (either passed\ndirectly via `fields` or loaded from a backend resource and matched against\n`match`). Emits either a plain object or a JSON string depending on\n`valueFormat`.",
+        "type": "(props: LumiSchemaFieldsProps) => ReactElement | null",
+        "signatures": [
+          "LumiSchemaFields(props: LumiSchemaFieldsProps): ReactElement | null"
+        ],
+        "parameters": [
+          {
+            "name": "props",
+            "type": "LumiSchemaFieldsProps",
+            "required": true,
+            "description": "",
+            "fields": [
+              {
+                "name": "ariaLabel",
+                "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "className",
+                "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "columns",
+                "type": "2 | 1 | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "description",
+                "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "disabled",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "emptyText",
+                "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "fields",
+                "type": "SchemaFieldSpec[] | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "invalid",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "loading",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "match",
+                "type": "string | number | null | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "onChange",
+                "type": "((value: Record<string, unknown> | string) => void) | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "readonly",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "showDescription",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "title",
+                "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "value",
+                "type": "string | Record<string, unknown> | null | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "valueFormat",
+                "type": "\"object\" | \"json\" | undefined",
+                "required": false,
+                "description": ""
+              }
+            ]
+          }
+        ],
+        "returns": [
+          "ReactElement<unknown, string | JSXElementConstructor<any>> | null"
+        ],
+        "returnFields": [],
+        "members": []
+      },
+      {
+        "name": "LumiSchemaFieldsProps",
+        "importPath": "@duxweb/lumi-admin",
+        "kind": "interface",
+        "description": "",
+        "type": "LumiSchemaFieldsProps",
+        "signatures": [],
+        "parameters": [],
+        "returns": [],
+        "returnFields": [],
+        "members": [
+          {
+            "name": "ariaLabel",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "className",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "columns",
+            "type": "2 | 1 | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "description",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "disabled",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "emptyText",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "fields",
+            "type": "SchemaFieldSpec[] | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "invalid",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "loading",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "match",
+            "type": "string | number | null | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "onChange",
+            "type": "((value: Record<string, unknown> | string) => void) | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "readonly",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "showDescription",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "title",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "value",
+            "type": "string | Record<string, unknown> | null | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "valueFormat",
+            "type": "\"object\" | \"json\" | undefined",
+            "required": false,
+            "description": ""
+          }
+        ]
+      },
+      {
+        "name": "LumiSchemaFieldsSource",
+        "importPath": "@duxweb/lumi-admin",
+        "kind": "interface",
+        "description": "",
+        "type": "LumiSchemaFieldsSource",
+        "signatures": [],
+        "parameters": [],
+        "returns": [],
+        "returnFields": [],
+        "members": [
+          {
+            "name": "dataProviderName",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "dependsOn",
+            "type": "Record<string, string> | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "descriptionField",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "fieldsField",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "filters",
+            "type": "Filter[] | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "keyField",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "labelField",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "meta",
+            "type": "Meta | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "pageSize",
+            "type": "number | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "resource",
+            "type": "string",
+            "required": true,
+            "description": ""
+          }
+        ]
+      },
+      {
         "name": "LumiSegmented",
         "importPath": "@duxweb/lumi-admin",
         "kind": "function",
@@ -53054,6 +53357,133 @@
         ],
         "returnFields": [],
         "members": []
+      },
+      {
+        "name": "SchemaFieldOption",
+        "importPath": "@duxweb/lumi-admin",
+        "kind": "type",
+        "description": "",
+        "type": "SchemaFieldOption",
+        "signatures": [],
+        "parameters": [],
+        "returns": [],
+        "returnFields": [],
+        "members": []
+      },
+      {
+        "name": "SchemaFieldSpec",
+        "importPath": "@duxweb/lumi-admin",
+        "kind": "interface",
+        "description": "",
+        "type": "SchemaFieldSpec",
+        "signatures": [],
+        "parameters": [],
+        "returns": [],
+        "returnFields": [],
+        "members": [
+          {
+            "name": "default",
+            "type": "unknown",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "description",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "disabled",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "help",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "key",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "label",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "language",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "max",
+            "type": "number | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "min",
+            "type": "number | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "name",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "options",
+            "type": "SchemaFieldOption[] | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "placeholder",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "readonly",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "required",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "rows",
+            "type": "number | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "step",
+            "type": "number | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "type",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          }
+        ]
       },
       {
         "name": "selectAdminPanel",

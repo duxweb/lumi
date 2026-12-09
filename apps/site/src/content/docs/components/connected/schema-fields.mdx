@@ -1,0 +1,34 @@
+---
+title: "SchemaFields"
+description: "按后端字段 Schema 动态渲染表单字段（静态 fields 或按 match 匹配远程 source，如已选支付驱动、消息驱动或订阅品类）。"
+---
+
+按后端字段 Schema 动态渲染表单字段（静态 `fields` 或按 `match` 匹配远程 `source`，如已选支付驱动、消息驱动或订阅品类）。支持普通对象或 JSON 字符串（`valueFormat: "json"`）双向绑定，并在切换 `match` 时自动应用默认值与清理旧字段。
+
+## 参数
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `fields` | 静态字段定义列表；与远程 `source` 二选一。每项支持 `key`/`name`、`label`、`type`、`required`、`default`、`placeholder`、`help`/`description`、`options` 等。 字段：`key?`、`name?`、`label?`、`type?`、`required?`、`default?`、`placeholder?`、`help?`、`description?`、`options?`、`language?`、`rows?`、`min?`、`max?`、`step?`、`disabled?`、`readonly?` | `object[]` |  |
+| `source` | 远程字段 Schema 数据源（`resource`、`keyField`、`fieldsField`、`descriptionField`、`dependsOn`），按 `match` 匹配对应条目的字段定义。 字段：`resource`、`dataProviderName?`、`meta?`、`filters?`、`dependsOn?`、`keyField?`、`fieldsField?`、`labelField?`、`descriptionField?`、`pageSize?` | `object` |  |
+| `match` | 用于匹配 `source` 中目标条目的键值，通常绑定到所选驱动或品类状态（如 `{ "$state": "/values/driver" }`）。 | `string \| number \| null` |  |
+| `value` | 当前表单值，支持普通对象或 JSON 字符串；用 `$bindState` 双向绑定。 | `object \| string \| null` |  |
+| `valueFormat` | 输出格式：`object` 输出普通对象，`json` 输出序列化后的 JSON 字符串；不填时按初始值类型自动判断。 | `"object" \| "json"` |  |
+| `title` | 字段分组标题。 | `string` |  |
+| `description` | 标题下方的一行说明。 | `string` |  |
+| `showDescription` | 是否展示所匹配 Schema 的说明文案。 | `boolean` | `true` |
+| `emptyText` | 未匹配到字段时的提示文案；不填则不渲染占位区域。 | `string` |  |
+| `columns` | 字段网格列数（`1` 或 `2`）；多行文本与代码编辑器在 2 列模式下自动跨列占满。 | `1 \| 2` | `1` |
+| `disabled` | 禁用，不可操作。 | `boolean` | `false` |
+| `readonly` | 只读：可以查看和复制，不能修改。 | `boolean` | `false` |
+| `invalid` | 标记为校验未通过，显示错误样式。通常由 FormField 自动设置。 | `boolean` | `false` |
+| `ariaLabel` | 给读屏软件的名称。没有可见标签时必须填写。 | `string` |  |
+
+通用参数：
+
+- `checks`：json-render 原生校验规则，如 `{ "type": "required", "message": "请填写" }`，提交或失焦时执行。
+
+## 事件与插槽
+
+- 事件：`change`
+- 插槽：无

@@ -10,7 +10,7 @@ Lumi uses native json-render Spec, Catalog, Registry, StateStore and handlers. L
 
 Use original JSONUIProvider/Renderer with uiRegistry for plain UI. LumiProvider optionally adds data/auth/upload services. Admin composes Lumi and Lumi UI. UI never executes remote queries. Business validators and structured field errors are separate from Spec validation. The lumi-check CLI uses the same application Catalog as runtime. JSON only contains serializable values and registered actions. Editable values have one owner, the native StateStore. QueryClient owns remote cache. Await validation and saving inside one handler; action arrays are not transactions.
 
-Components: CanAccess, Query, AgentSession, Skeleton, Spinner, Loading, Empty, Kbd, ScrollArea, Tag, TagGroup, Calendar, Listbox, Slider, RadioCards, CheckboxCards, TagSelect, Rating, ColorPicker, ColorSwatches, InputOTP, SignaturePad, IconPicker, AvatarPicker, PromptInput, ChatMessage, MessageActions, Thinking, ToolCall, Approval, AgentQuestion, AgentPlan, ChangeDiff, ContextChips, AgentMentionPicker, AgentSessionList, ChatThread, Fragment, Button, Input, Textarea, RichText, NumberInput, Select, MultiSelect, Checkbox, CheckboxGroup, RadioGroup, Switch, DatePicker, Cascader, TimePicker, DateTimePicker, DateRangePicker, Form, FormField, Table, DescriptionList, Pagination, Dialog, Drawer, Card, Tabs, Upload, Badge, Tooltip, Menu, Accordion, Popover, Popconfirm, Image, Iframe, Lightbox, Carousel, Breadcrumb, Alert, Icon, Progress, Stack, Grid, Separator, Heading, Text, Avatar, AvatarGroup, CodeBlock, CodeEditor, Prose, Markdown, Html, Frame, Filters, Stepper, TagsInput, AutoComplete, Mention, Transfer, ImageGrid, Repeater, RepeaterRow, Timeline, ActivityFeed, Tree, TreeSelect, CascaderPanel, InlineEdit, DashboardPage, DetailPage, SettingsPage, SettingsForm, DataGrid, FilterBar, EmptyState, Page, PageHeader, PageFrame, Example, AgentWorkspace, ListPage, FormPage, DashboardCard, MetricCard, StatStrip, MatrixChart, Heatmap, BarChart, ProportionList, FunnelChart, RecordList, Article, Pipeline, Segmented, SkuEditor, Kanban, ScheduleCalendar, TreeFilter, AssistantContext, Include, AuditLog, RecordPicker, Chart
+Components: CanAccess, Query, AgentSession, Skeleton, Spinner, Loading, Empty, Kbd, ScrollArea, Tag, TagGroup, Calendar, Listbox, Slider, RadioCards, CheckboxCards, TagSelect, Rating, ColorPicker, ColorSwatches, InputOTP, SignaturePad, IconPicker, AvatarPicker, PromptInput, ChatMessage, MessageActions, Thinking, ToolCall, Approval, AgentQuestion, AgentPlan, ChangeDiff, ContextChips, AgentMentionPicker, AgentSessionList, ChatThread, Fragment, Button, Input, Textarea, RichText, NumberInput, Select, MultiSelect, Checkbox, CheckboxGroup, RadioGroup, Switch, DatePicker, Cascader, TimePicker, DateTimePicker, DateRangePicker, Form, FormField, Table, DescriptionList, Pagination, Dialog, Drawer, Card, Tabs, Upload, Badge, Tooltip, Menu, Accordion, Popover, Popconfirm, Image, Iframe, Lightbox, Carousel, Breadcrumb, Alert, Icon, Progress, Stack, Grid, Separator, Heading, Text, Avatar, AvatarGroup, CodeBlock, CodeEditor, Prose, Markdown, Html, Frame, Filters, Stepper, TagsInput, AutoComplete, Mention, Transfer, ImageGrid, Repeater, RepeaterRow, Timeline, ActivityFeed, Tree, TreeSelect, CascaderPanel, InlineEdit, DashboardPage, DetailPage, SettingsPage, SettingsForm, DataGrid, FilterBar, EmptyState, Page, PageHeader, PageFrame, Example, AgentWorkspace, ListPage, FormPage, DashboardCard, MetricCard, StatStrip, MatrixChart, Heatmap, BarChart, ProportionList, FunnelChart, RecordList, Article, Pipeline, Segmented, SkuEditor, Kanban, ScheduleCalendar, TreeFilter, AssistantContext, Include, AuditLog, RecordPicker, SchemaFields, Chart
 Actions: login, logout, request, create, update, delete, invalidate, toast, notify, closeNotice, exportList, importList, submitForm, agentSend, agentStop, agentRetry, agentEvent, navigate, openDrawer, closeDrawer
 
 ---
@@ -167,7 +167,7 @@ description: "Lumi 5 个包的公开入口和符号，由 TypeScript 源码自�
 | --- | --- | --- |
 | [`@duxweb/create-lumi`](/api/packages/create/) | `@duxweb/create-lumi` | 4 |
 | [`@duxweb/lumi`](/api/packages/lumi/) | `@duxweb/lumi`、`@duxweb/lumi/catalog`、`@duxweb/lumi/validation-json-schema` | 571 |
-| [`@duxweb/lumi-admin`](/api/packages/admin/) | `@duxweb/lumi-admin`、`@duxweb/lumi-admin/catalog` | 353 |
+| [`@duxweb/lumi-admin`](/api/packages/admin/) | `@duxweb/lumi-admin`、`@duxweb/lumi-admin/catalog` | 358 |
 | [`@duxweb/lumi-check`](/api/packages/check/) | `@duxweb/lumi-check` | 11 |
 | [`@duxweb/lumi-ui`](/api/packages/ui/) | `@duxweb/lumi-ui`、`@duxweb/lumi-ui/base-ui`、`@duxweb/lumi-ui/designer`、`@duxweb/lumi-ui/catalog`、`@duxweb/lumi-ui/charts`、`@duxweb/lumi-ui/agent` | 1191 |
 
@@ -177,7 +177,7 @@ title: "@duxweb/lumi-admin API"
 description: "@duxweb/lumi-admin 的全部公开方法、类型、参数和返回值。"
 ---
 
-Native json-render Admin configuration and React application shell. 入口：`@duxweb/lumi-admin`、`@duxweb/lumi-admin/catalog`。共 353 个公开符号，由 TypeScript 入口自动生成。
+Native json-render Admin configuration and React application shell. 入口：`@duxweb/lumi-admin`、`@duxweb/lumi-admin/catalog`。共 358 个公开符号，由 TypeScript 入口自动生成。
 
 ## 函数
 
@@ -2815,6 +2815,44 @@ LumiScheduleCalendar(props: LumiScheduleCalendarProps): ReactElement
 | `weekStartsOn` | `number \| undefined` | 否 | 0 = Sunday … 6 = Saturday; defaults to the locale's first day of the week. |
 
 返回 `ReactElement<unknown, string | JSXElementConstructor<any>>`。
+
+### LumiSchemaFields
+
+Dynamic form fields driven by a declarative field schema (either passed
+directly via `fields` or loaded from a backend resource and matched against
+`match`). Emits either a plain object or a JSON string depending on
+`valueFormat`.
+
+```typescript
+LumiSchemaFields(props: LumiSchemaFieldsProps): ReactElement | null
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `props` | `LumiSchemaFieldsProps` | 是 |  |
+
+`props` 的字段：
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `ariaLabel` | `string \| undefined` | 否 |  |
+| `className` | `string \| undefined` | 否 |  |
+| `columns` | `2 \| 1 \| undefined` | 否 |  |
+| `description` | `string \| undefined` | 否 |  |
+| `disabled` | `boolean \| undefined` | 否 |  |
+| `emptyText` | `string \| undefined` | 否 |  |
+| `fields` | `SchemaFieldSpec[] \| undefined` | 否 |  |
+| `invalid` | `boolean \| undefined` | 否 |  |
+| `loading` | `boolean \| undefined` | 否 |  |
+| `match` | `string \| number \| null \| undefined` | 否 |  |
+| `onChange` | `((value: Record<string, unknown> \| string) => void) \| undefined` | 否 |  |
+| `readonly` | `boolean \| undefined` | 否 |  |
+| `showDescription` | `boolean \| undefined` | 否 |  |
+| `title` | `string \| undefined` | 否 |  |
+| `value` | `string \| Record<string, unknown> \| null \| undefined` | 否 |  |
+| `valueFormat` | `"object" \| "json" \| undefined` | 否 |  |
+
+返回 `ReactElement<unknown, string | JSXElementConstructor<any>> | null`。
 
 ### LumiSegmented
 
@@ -6751,6 +6789,50 @@ interface LumiScheduleEvent
 | `title` | `string` | 是 |  |
 | `tone` | `LumiScheduleTone \| undefined` | 否 |  |
 
+### LumiSchemaFieldsProps
+
+```typescript
+interface LumiSchemaFieldsProps
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `ariaLabel` | `string \| undefined` | 否 |  |
+| `className` | `string \| undefined` | 否 |  |
+| `columns` | `2 \| 1 \| undefined` | 否 |  |
+| `description` | `string \| undefined` | 否 |  |
+| `disabled` | `boolean \| undefined` | 否 |  |
+| `emptyText` | `string \| undefined` | 否 |  |
+| `fields` | `SchemaFieldSpec[] \| undefined` | 否 |  |
+| `invalid` | `boolean \| undefined` | 否 |  |
+| `loading` | `boolean \| undefined` | 否 |  |
+| `match` | `string \| number \| null \| undefined` | 否 |  |
+| `onChange` | `((value: Record<string, unknown> \| string) => void) \| undefined` | 否 |  |
+| `readonly` | `boolean \| undefined` | 否 |  |
+| `showDescription` | `boolean \| undefined` | 否 |  |
+| `title` | `string \| undefined` | 否 |  |
+| `value` | `string \| Record<string, unknown> \| null \| undefined` | 否 |  |
+| `valueFormat` | `"object" \| "json" \| undefined` | 否 |  |
+
+### LumiSchemaFieldsSource
+
+```typescript
+interface LumiSchemaFieldsSource
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `dataProviderName` | `string \| undefined` | 否 | 多数据源名称；省略时使用 default。 |
+| `dependsOn` | `Record<string, string> \| undefined` | 否 |  |
+| `descriptionField` | `string \| undefined` | 否 |  |
+| `fieldsField` | `string \| undefined` | 否 |  |
+| `filters` | `Filter[] \| undefined` | 否 | 筛选条件数组。 |
+| `keyField` | `string \| undefined` | 否 |  |
+| `labelField` | `string \| undefined` | 否 |  |
+| `meta` | `Meta \| undefined` | 否 | 原样传给 DataProvider 的扩展数据。 |
+| `pageSize` | `number \| undefined` | 否 | 每页条数。 |
+| `resource` | `string` | 是 | 交给 DataProvider 解释的数据目标，如 `orders`。 |
+
 ### LumiSegmentedOption
 
 ```typescript
@@ -7559,6 +7641,32 @@ interface ResolvedAdminRoute
 | `path` | `string` | 是 |  |
 | `route` | `AdminRoute` | 是 |  |
 
+### SchemaFieldSpec
+
+```typescript
+interface SchemaFieldSpec
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `default` | `unknown` | 否 |  |
+| `description` | `string \| undefined` | 否 |  |
+| `disabled` | `boolean \| undefined` | 否 |  |
+| `help` | `string \| undefined` | 否 |  |
+| `key` | `string \| undefined` | 否 |  |
+| `label` | `string \| undefined` | 否 |  |
+| `language` | `string \| undefined` | 否 |  |
+| `max` | `number \| undefined` | 否 |  |
+| `min` | `number \| undefined` | 否 |  |
+| `name` | `string \| undefined` | 否 |  |
+| `options` | `SchemaFieldOption[] \| undefined` | 否 |  |
+| `placeholder` | `string \| undefined` | 否 |  |
+| `readonly` | `boolean \| undefined` | 否 |  |
+| `required` | `boolean \| undefined` | 否 |  |
+| `rows` | `number \| undefined` | 否 |  |
+| `step` | `number \| undefined` | 否 |  |
+| `type` | `string \| undefined` | 否 |  |
+
 ### ShellBreadcrumb
 
 ```typescript
@@ -8349,6 +8457,12 @@ type MountAdminExtensions = MountAdminExtensions
 | `toastProvider` | `ToastProvider \| undefined` | 否 | Draws `toast` feedback and automatic error reports; without one they are no-ops. |
 | `upload` | `UploadOptions \| undefined` | 否 | 全局上传地址、请求头和允许的目标来源。 |
 | `validator` | `Validator \| undefined` | 否 | 统一的数据校验器，可接 AJV、Zod、Valibot 或自定义实现。 |
+
+### SchemaFieldOption
+
+```typescript
+type SchemaFieldOption = SchemaFieldOption
+```
 
 ### ShellChromeContextValue
 
@@ -47608,6 +47722,42 @@ description: "月视图和周视图的日程日历，事件显示为语义色块
 
 
 ---
+title: "SchemaFields"
+description: "按后端字段 Schema 动态渲染表单字段（静态 fields 或按 match 匹配远程 source，如已选支付驱动、消息驱动或订阅品类）。"
+---
+
+按后端字段 Schema 动态渲染表单字段（静态 `fields` 或按 `match` 匹配远程 `source`，如已选支付驱动、消息驱动或订阅品类）。支持普通对象或 JSON 字符串（`valueFormat: "json"`）双向绑定，并在切换 `match` 时自动应用默认值与清理旧字段。
+
+## 参数
+
+| 参数 | 说明 | 类型 | 默认值 |
+| --- | --- | --- | --- |
+| `fields` | 静态字段定义列表；与远程 `source` 二选一。每项支持 `key`/`name`、`label`、`type`、`required`、`default`、`placeholder`、`help`/`description`、`options` 等。 字段：`key?`、`name?`、`label?`、`type?`、`required?`、`default?`、`placeholder?`、`help?`、`description?`、`options?`、`language?`、`rows?`、`min?`、`max?`、`step?`、`disabled?`、`readonly?` | `object[]` |  |
+| `source` | 远程字段 Schema 数据源（`resource`、`keyField`、`fieldsField`、`descriptionField`、`dependsOn`），按 `match` 匹配对应条目的字段定义。 字段：`resource`、`dataProviderName?`、`meta?`、`filters?`、`dependsOn?`、`keyField?`、`fieldsField?`、`labelField?`、`descriptionField?`、`pageSize?` | `object` |  |
+| `match` | 用于匹配 `source` 中目标条目的键值，通常绑定到所选驱动或品类状态（如 `{ "$state": "/values/driver" }`）。 | `string \| number \| null` |  |
+| `value` | 当前表单值，支持普通对象或 JSON 字符串；用 `$bindState` 双向绑定。 | `object \| string \| null` |  |
+| `valueFormat` | 输出格式：`object` 输出普通对象，`json` 输出序列化后的 JSON 字符串；不填时按初始值类型自动判断。 | `"object" \| "json"` |  |
+| `title` | 字段分组标题。 | `string` |  |
+| `description` | 标题下方的一行说明。 | `string` |  |
+| `showDescription` | 是否展示所匹配 Schema 的说明文案。 | `boolean` | `true` |
+| `emptyText` | 未匹配到字段时的提示文案；不填则不渲染占位区域。 | `string` |  |
+| `columns` | 字段网格列数（`1` 或 `2`）；多行文本与代码编辑器在 2 列模式下自动跨列占满。 | `1 \| 2` | `1` |
+| `disabled` | 禁用，不可操作。 | `boolean` | `false` |
+| `readonly` | 只读：可以查看和复制，不能修改。 | `boolean` | `false` |
+| `invalid` | 标记为校验未通过，显示错误样式。通常由 FormField 自动设置。 | `boolean` | `false` |
+| `ariaLabel` | 给读屏软件的名称。没有可见标签时必须填写。 | `string` |  |
+
+通用参数：
+
+- `checks`：json-render 原生校验规则，如 `{ "type": "required", "message": "请填写" }`，提交或失焦时执行。
+
+## 事件与插槽
+
+- 事件：`change`
+- 插槽：无
+
+
+---
 title: "Segmented"
 description: "同一份数据的少量互斥视图；用 $bindState 绑定 value。"
 ---
@@ -47770,7 +47920,7 @@ description: "侧栏树，把列表缩小到一个分支，放在 ListPage 的 a
 
 ---
 title: "组件总览"
-description: "Lumi 的 141 个组件，按用途分组，每个组件一页：说明、JSON 示例和参数表。"
+description: "Lumi 的 142 个组件，按用途分组，每个组件一页：说明、JSON 示例和参数表。"
 ---
 
 页面 JSON 里的 `type` 只能是下面这些组件。每个组件页有实时预览、可复制的 JSON 示例和完整参数表。
@@ -47960,6 +48110,7 @@ description: "Lumi 的 141 个组件，按用途分组，每个组件一页：�
 | [`Include`](/components/connected/include/) | 在这个位置显示另一个 JSON 页面，用于多个页面共用的区块。 |
 | [`AuditLog`](/components/connected/audit-log/) | 来自应用审计日志提供者的资源或单条记录的变更历史，显示为动态流：谁在什么时候创建、更新（含字段）、删除或导入了什么。 |
 | [`RecordPicker`](/components/connected/record-picker/) | 表单字段，值是一条记录的键（`multiple` 时是键的列表），在对话框里从可搜索、分页的表格中选取。 |
+| [`SchemaFields`](/components/connected/schema-fields/) | 按后端字段 Schema 动态渲染表单字段（静态 `fields` 或按 `match` 匹配远程 `source`，如已选支付驱动、消息驱动或订阅品类）。 |
 
 
 ---

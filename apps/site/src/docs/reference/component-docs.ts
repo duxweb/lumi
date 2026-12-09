@@ -141,6 +141,7 @@ export const COMPONENT_LEADS: Readonly<Record<string, string>> = {
   Include: '在这个位置显示另一个 JSON 页面，用于多个页面共用的区块。第一次显示时才加载，按 src 缓存；它有自己独立的状态，params 在 /include/params 下，params 变化时重新开始。页面直接或间接引用自己，或者嵌套超过 8 层时显示错误。',
   AuditLog: '来自应用审计日志提供者的资源或单条记录的变更历史，显示为动态流：谁在什么时候创建、更新（含字段）、删除或导入了什么。每次写入该资源后刷新。放在 DetailPage 的侧栏或 DashboardCard 中。',
   RecordPicker: '表单字段，值是一条记录的键（`multiple` 时是键的列表），在对话框里从可搜索、分页的表格中选取。已选的键显示为标签；预先选中的键按 ID 读取，以便显示其名称。`searchField` 加一个搜索框，用 `like` 过滤。',
+  SchemaFields: '按后端字段 Schema 动态渲染表单字段（静态 `fields` 或按 `match` 匹配远程 `source`，如已选支付驱动、消息驱动或订阅品类）。支持普通对象或 JSON 字符串（`valueFormat: "json"`）双向绑定，并在切换 `match` 时自动应用默认值与清理旧字段。',
   AvatarPicker: '头像选择器：从一组生成的抽象头像中选取一个，或换一批重选；值为写入 `Avatar` 的 JSON 字符串。',
   InlineEdit: '行内点击编辑：常态保持占位按钮在文档流中，切入编辑时用绝对定位浮层覆盖（不挤动列宽），内置支持文本（`Input`）、数字（`NumberInput`）、选择（`Select`），也可直接包裹任意自定义编辑控件。',
   Chart: '图表，读屏软件可读，渲染引擎可选且按需加载，并以数据表作为后备。',

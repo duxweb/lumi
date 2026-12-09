@@ -799,6 +799,17 @@ export const COMPONENT_PROPS: Readonly<Record<string, Readonly<Record<string, Pr
     labelField: { text: '已选记录显示的字段；不填时依次取 `label`、`name`、`title`，再退回主键。' },
     searchField: { text: '弹窗搜索框按此字段做 `like` 筛选；不填则没有搜索框。' },
   },
+  SchemaFields: {
+    fields: { text: '静态字段定义列表；与远程 `source` 二选一。每项支持 `key`/`name`、`label`、`type`、`required`、`default`、`placeholder`、`help`/`description`、`options` 等。' },
+    source: { text: '远程字段 Schema 数据源（`resource`、`keyField`、`fieldsField`、`descriptionField`、`dependsOn`），按 `match` 匹配对应条目的字段定义。' },
+    match: { text: '用于匹配 `source` 中目标条目的键值，通常绑定到所选驱动或品类状态（如 `{ "$state": "/values/driver" }`）。' },
+    value: { text: '当前表单值，支持普通对象或 JSON 字符串；用 `$bindState` 双向绑定。' },
+    valueFormat: { text: '输出格式：`object` 输出普通对象，`json` 输出序列化后的 JSON 字符串；不填时按初始值类型自动判断。' },
+    columns: { text: '字段网格列数（`1` 或 `2`）；多行文本与代码编辑器在 2 列模式下自动跨列占满。', default: '1' },
+    title: { text: '字段分组标题。' },
+    showDescription: { text: '是否展示所匹配 Schema 的说明文案。', default: 'true' },
+    emptyText: { text: '未匹配到字段时的提示文案；不填则不渲染占位区域。' },
+  },
   MatrixChart: {
     rows: { text: '每一列的点数，越多越精细。', default: '16' },
     max: { text: '刻度上限；不填时从数据最大值向上取整。' },

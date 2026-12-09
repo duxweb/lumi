@@ -153,6 +153,10 @@ export const componentGroups = [
         "slug": "components/connected/record-picker"
       },
       {
+        "label": "SchemaFields",
+        "slug": "components/connected/schema-fields"
+      },
+      {
         "label": "Chart",
         "slug": "components/connected/chart"
       }

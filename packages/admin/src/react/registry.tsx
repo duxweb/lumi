@@ -49,6 +49,7 @@ import { LumiSettingsForm } from './pages/LumiSettingsForm.js'
 import { LumiSettingsPage } from './pages/LumiSettingsPage.js'
 import { LumiStatStrip } from './pages/LumiStatStrip.js'
 import { LumiEmptyState } from './pages/state.js'
+import { SchemaFieldsBody } from './schema-fields.js'
 import { RecordPickerBody, TreeFilterBody } from './tree-fields.js'
 
 const LazyPromptInput = lazyPanel(loadAgentBundle, 'AdminPromptInput')
@@ -226,6 +227,7 @@ const { registry: pages } = defineRegistry(pageCatalog, {
     AgentWorkspace: ({ props }) => <LazyAgentWorkspace {...props} />,
     TreeFilter: TreeFilterBody,
     RecordPicker: RecordPickerBody,
+    SchemaFields: SchemaFieldsBody,
     AssistantContext: AssistantContextElement,
     AuditLog: ({ props }) => <LumiAuditLog {...props} />,
     Include: ({ props }) => <AdminInclude src={props.src} params={props.params} />,

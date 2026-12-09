@@ -3,7 +3,7 @@ title: "@duxweb/lumi-admin API"
 description: "@duxweb/lumi-admin 的全部公开方法、类型、参数和返回值。"
 ---
 
-Native json-render Admin configuration and React application shell. 入口：`@duxweb/lumi-admin`、`@duxweb/lumi-admin/catalog`。共 353 个公开符号，由 TypeScript 入口自动生成。
+Native json-render Admin configuration and React application shell. 入口：`@duxweb/lumi-admin`、`@duxweb/lumi-admin/catalog`。共 358 个公开符号，由 TypeScript 入口自动生成。
 
 ## 函数
 
@@ -2641,6 +2641,44 @@ LumiScheduleCalendar(props: LumiScheduleCalendarProps): ReactElement
 | `weekStartsOn` | `number \| undefined` | 否 | 0 = Sunday … 6 = Saturday; defaults to the locale's first day of the week. |
 
 返回 `ReactElement<unknown, string | JSXElementConstructor<any>>`。
+
+### LumiSchemaFields
+
+Dynamic form fields driven by a declarative field schema (either passed
+directly via `fields` or loaded from a backend resource and matched against
+`match`). Emits either a plain object or a JSON string depending on
+`valueFormat`.
+
+```typescript
+LumiSchemaFields(props: LumiSchemaFieldsProps): ReactElement | null
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `props` | `LumiSchemaFieldsProps` | 是 |  |
+
+`props` 的字段：
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `ariaLabel` | `string \| undefined` | 否 |  |
+| `className` | `string \| undefined` | 否 |  |
+| `columns` | `2 \| 1 \| undefined` | 否 |  |
+| `description` | `string \| undefined` | 否 |  |
+| `disabled` | `boolean \| undefined` | 否 |  |
+| `emptyText` | `string \| undefined` | 否 |  |
+| `fields` | `SchemaFieldSpec[] \| undefined` | 否 |  |
+| `invalid` | `boolean \| undefined` | 否 |  |
+| `loading` | `boolean \| undefined` | 否 |  |
+| `match` | `string \| number \| null \| undefined` | 否 |  |
+| `onChange` | `((value: Record<string, unknown> \| string) => void) \| undefined` | 否 |  |
+| `readonly` | `boolean \| undefined` | 否 |  |
+| `showDescription` | `boolean \| undefined` | 否 |  |
+| `title` | `string \| undefined` | 否 |  |
+| `value` | `string \| Record<string, unknown> \| null \| undefined` | 否 |  |
+| `valueFormat` | `"object" \| "json" \| undefined` | 否 |  |
+
+返回 `ReactElement<unknown, string | JSXElementConstructor<any>> | null`。
 
 ### LumiSegmented
 
@@ -6577,6 +6615,50 @@ interface LumiScheduleEvent
 | `title` | `string` | 是 |  |
 | `tone` | `LumiScheduleTone \| undefined` | 否 |  |
 
+### LumiSchemaFieldsProps
+
+```typescript
+interface LumiSchemaFieldsProps
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `ariaLabel` | `string \| undefined` | 否 |  |
+| `className` | `string \| undefined` | 否 |  |
+| `columns` | `2 \| 1 \| undefined` | 否 |  |
+| `description` | `string \| undefined` | 否 |  |
+| `disabled` | `boolean \| undefined` | 否 |  |
+| `emptyText` | `string \| undefined` | 否 |  |
+| `fields` | `SchemaFieldSpec[] \| undefined` | 否 |  |
+| `invalid` | `boolean \| undefined` | 否 |  |
+| `loading` | `boolean \| undefined` | 否 |  |
+| `match` | `string \| number \| null \| undefined` | 否 |  |
+| `onChange` | `((value: Record<string, unknown> \| string) => void) \| undefined` | 否 |  |
+| `readonly` | `boolean \| undefined` | 否 |  |
+| `showDescription` | `boolean \| undefined` | 否 |  |
+| `title` | `string \| undefined` | 否 |  |
+| `value` | `string \| Record<string, unknown> \| null \| undefined` | 否 |  |
+| `valueFormat` | `"object" \| "json" \| undefined` | 否 |  |
+
+### LumiSchemaFieldsSource
+
+```typescript
+interface LumiSchemaFieldsSource
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `dataProviderName` | `string \| undefined` | 否 | 多数据源名称；省略时使用 default。 |
+| `dependsOn` | `Record<string, string> \| undefined` | 否 |  |
+| `descriptionField` | `string \| undefined` | 否 |  |
+| `fieldsField` | `string \| undefined` | 否 |  |
+| `filters` | `Filter[] \| undefined` | 否 | 筛选条件数组。 |
+| `keyField` | `string \| undefined` | 否 |  |
+| `labelField` | `string \| undefined` | 否 |  |
+| `meta` | `Meta \| undefined` | 否 | 原样传给 DataProvider 的扩展数据。 |
+| `pageSize` | `number \| undefined` | 否 | 每页条数。 |
+| `resource` | `string` | 是 | 交给 DataProvider 解释的数据目标，如 `orders`。 |
+
 ### LumiSegmentedOption
 
 ```typescript
@@ -7385,6 +7467,32 @@ interface ResolvedAdminRoute
 | `path` | `string` | 是 |  |
 | `route` | `AdminRoute` | 是 |  |
 
+### SchemaFieldSpec
+
+```typescript
+interface SchemaFieldSpec
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `default` | `unknown` | 否 |  |
+| `description` | `string \| undefined` | 否 |  |
+| `disabled` | `boolean \| undefined` | 否 |  |
+| `help` | `string \| undefined` | 否 |  |
+| `key` | `string \| undefined` | 否 |  |
+| `label` | `string \| undefined` | 否 |  |
+| `language` | `string \| undefined` | 否 |  |
+| `max` | `number \| undefined` | 否 |  |
+| `min` | `number \| undefined` | 否 |  |
+| `name` | `string \| undefined` | 否 |  |
+| `options` | `SchemaFieldOption[] \| undefined` | 否 |  |
+| `placeholder` | `string \| undefined` | 否 |  |
+| `readonly` | `boolean \| undefined` | 否 |  |
+| `required` | `boolean \| undefined` | 否 |  |
+| `rows` | `number \| undefined` | 否 |  |
+| `step` | `number \| undefined` | 否 |  |
+| `type` | `string \| undefined` | 否 |  |
+
 ### ShellBreadcrumb
 
 ```typescript
@@ -8175,6 +8283,12 @@ type MountAdminExtensions = MountAdminExtensions
 | `toastProvider` | `ToastProvider \| undefined` | 否 | Draws `toast` feedback and automatic error reports; without one they are no-ops. |
 | `upload` | `UploadOptions \| undefined` | 否 | 全局上传地址、请求头和允许的目标来源。 |
 | `validator` | `Validator \| undefined` | 否 | 统一的数据校验器，可接 AJV、Zod、Valibot 或自定义实现。 |
+
+### SchemaFieldOption
+
+```typescript
+type SchemaFieldOption = SchemaFieldOption
+```
 
 ### ShellChromeContextValue
 

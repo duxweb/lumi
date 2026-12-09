@@ -306,10 +306,10 @@ export const adminComponentDefinitions = {
         bulkActions: uiComponentDefinitions.Table.props.shape.bulkActions,
       })
       .strict(),
-    slots: ['actions', 'toolbar', 'aside', 'rowActions'],
+    slots: ['actions', 'summary', 'toolbar', 'aside', 'rowActions'],
     events: ['rowClick', 'rowAction', 'selectionChange', 'bulkAction'],
     description:
-      'Data-backed Admin list with pagination and sorting in the native page Store. `actions` holds page controls; `toolbar` sits between the header and the results, for a FilterBar whose bound value the `filters` of the list read; `rowActions` works as on Table. The footer offers `pageSizeOptions`; choosing a size reloads the first page with the same filters. With `syncWithLocation` page, page size and sort also live in the address query (`page`, `pageSize`, `sort=field:asc`), so reloads, shared links and back/forward restore them. `bulkActions` show a selection bar over the results; `bulkAction` binds the pressed value to `activeAction` beside the bound `selectedKeys`. The search box sends its text as the `keyword` filter unless `search` is `false`; `views` are tabs that each add filters, and `filterFields` sit beside the search box, or behind a Filters toggle when there are many or `filterLayout` is `panel`. A `switch` column or an `editable` one saves a changed value with an update of that one field.',
+      'Data-backed Admin list with pagination and sorting in the native page Store. `actions` holds page controls; `summary` sits below the page header and above the filters/results, for KPI / StatStrip summary cards; `toolbar` sits between the header and the results, for a FilterBar whose bound value the `filters` of the list read; `rowActions` works as on Table. The footer offers `pageSizeOptions`; choosing a size reloads the first page with the same filters. With `syncWithLocation` page, page size and sort also live in the address query (`page`, `pageSize`, `sort=field:asc`), so reloads, shared links and back/forward restore them. `bulkActions` show a selection bar over the results; `bulkAction` binds the pressed value to `activeAction` beside the bound `selectedKeys`. The search box sends its text as the `keyword` filter unless `search` is `false`; `views` are tabs that each add filters, and `filterFields` sit beside the search box, or behind a Filters toggle when there are many or `filterLayout` is `panel`. A `switch` column or an `editable` one saves a changed value with an update of that one field.',
   },
   FormPage: {
     props: dataTargetSchema

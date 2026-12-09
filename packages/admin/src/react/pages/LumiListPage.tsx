@@ -55,6 +55,8 @@ export interface LumiListPageProps extends LumiPageHeaderProps {
   stats?: readonly LumiListStat[]
   /** Standalone cards above the results, for figures the table only samples. */
   kpis?: readonly (LumiMetricCardProps & { key: string })[]
+  /** Custom summary band (e.g. Query + StatStrip / KPI cards) rendered below the header and above the filters/results. */
+  summary?: ReactNode
   /**
    * Offers the reader a column-visibility menu in the toolbar. Ignored when the
    * caller drives `grid.visibleColumns` itself, or when there is no grid.
@@ -131,7 +133,7 @@ export function compactListRows(
 }
 
 /** Summary, filters and results each own a distinct surface. */
-export function LumiListPage({ grid, results, pager, filters, toolbar, batchActions, state, frameTitle, frameDescription, stats, kpis, columnsMenu = true, allCount, aside, views, search, panel, exportDialog, ...header }: LumiListPageProps): ReactElement {
+export function LumiListPage({ grid, results, pager, filters, toolbar, batchActions, state, frameTitle, frameDescription, stats, kpis, summary, columnsMenu = true, allCount, aside, views, search, panel, exportDialog, ...header }: LumiListPageProps): ReactElement {
   const { t } = useUiText()
   const lumi = useContext(LumiContextReact)
   const insideSpec = Boolean(useLumiSpec())
@@ -384,6 +386,7 @@ export function LumiListPage({ grid, results, pager, filters, toolbar, batchActi
         </div>
       )}
       {showStats && <LumiStatStrip items={stats} />}
+      {summary != null && summary !== false && <div className="lumi-list-page__summary">{summary}</div>}
       {/* Selected rows take the filter row's place, so the table never shifts. */}
       {/* The column menu is pinned to the row's top right corner, so however the
           filters wrap it stays on the first line instead of falling to its own. */}

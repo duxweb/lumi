@@ -165,6 +165,7 @@ export function LumiMention(given: MentionProps & HostProps): ReactElement {
         align="start"
         sideOffset={6}
         collisionPadding={8}
+        onMouseDown={event => event.preventDefault()}
         onOpenAutoFocus={event => event.preventDefault()}
         onCloseAutoFocus={event => event.preventDefault()}
         onInteractOutside={(event) => {

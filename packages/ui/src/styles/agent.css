@@ -951,7 +951,7 @@ button.lumi-agent-activity-head:hover .lumi-agent-chevron { color: var(--foregro
 .lumi-agent-mention-tab:hover { background: var(--lumi-hover-bg); color: var(--foreground); }
 .lumi-agent-mention-tab[aria-selected="true"] { background: var(--lumi-selected-bg); color: var(--lumi-selected-fg); font-weight: var(--lumi-font-weight-normal); }
 .lumi-agent-mention-tab .lumi-agent-chip-icon { color: currentColor; }
-.lumi-agent-mention-list { display: flex; flex-direction: column; gap: 2px; min-width: 0; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.lumi-agent-mention-list { display: flex; flex-direction: column; gap: 2px; min-width: 0; margin: 0; padding: 0; overflow-y: auto; overscroll-behavior: contain; list-style: none; }
 .lumi-agent-mention-option {
   display: flex;
   align-items: center;
@@ -1011,7 +1011,7 @@ button.lumi-agent-activity-head:hover .lumi-agent-chevron { color: var(--foregro
 .lumi-agent-sessions-new:hover { background: color-mix(in oklab, var(--primary) 88%, var(--background)); }
 .lumi-agent-sessions-new:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .lumi-agent-sessions-new svg { width: 1rem; height: 1rem; }
-.lumi-agent-sessions-list { display: flex; flex-direction: column; gap: 1px; min-width: 0; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.lumi-agent-sessions-list { display: flex; flex-direction: column; gap: 1px; min-width: 0; margin: 0; padding: 0; overflow-y: auto; overscroll-behavior: contain; list-style: none; }
 .lumi-agent-session-item { display: flex; flex-direction: column; min-width: 0; }
 .lumi-agent-sessions-group { padding: var(--lumi-space-3) 0.625rem 0.25rem; color: var(--muted-foreground); font-size: var(--lumi-fs-caption); font-weight: var(--lumi-font-weight-normal); }
 .lumi-agent-session-item:first-child > .lumi-agent-sessions-group { padding-top: 0.25rem; }
@@ -1059,7 +1059,7 @@ button.lumi-agent-activity-head:hover .lumi-agent-chevron { color: var(--foregro
 .lumi-agent-mention-option:is([data-active], [aria-selected="true"]) .lumi-agent-mention-meta { color: var(--lumi-fg-secondary); }
 
 /* Slash commands over the composer: a mark, the label and line, the command name trailing. */
-.lumi-agent-commands { display: flex; flex-direction: column; gap: 2px; max-height: 18rem; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.lumi-agent-commands { display: flex; flex-direction: column; gap: 2px; max-height: 18rem; margin: 0; padding: 0; overflow-y: auto; overscroll-behavior: contain; list-style: none; }
 .lumi-agent-command {
   display: flex;
   align-items: center;

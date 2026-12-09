@@ -1,6 +1,6 @@
 import type { ReactElement, ReactNode, RefObject } from 'react'
 import type { PopconfirmProps, PopoverProps } from '../catalog/types-public.js'
-import { Children, useContext, useEffect, useId, useRef, useState } from 'react'
+import { Children, useContext, useEffect, useId, useRef } from 'react'
 import { ChevronDownIcon, HelpCircleIcon, WarningIcon } from '../icons.js'
 import { RowActionsContext } from '../internal/row-actions.js'
 import { Popover, PopoverContent, PopoverTrigger } from '../internal/shadcn/popover.js'
@@ -107,30 +107,14 @@ const PANEL_CLASS = 'gap-3 max-h-[min(36rem,calc(var(--radix-popover-content-ava
 export function LumiPopover(props: PopoverProps & HostProps & { trigger?: ReactNode, footer?: ReactNode }): ReactElement {
   const { label, icon, appearance, size, shape, title, description, side, align, width, open, defaultOpen, confirmText, cancelText, tone, onOpenChange, onConfirm, onCancel, trigger, footer, children, className, 'data-testid': testId, 'aria-label': ariaLabel } = props
   const [current, setOpen] = useControllableValue(open ?? undefined, defaultOpen ?? false, onOpenChange)
-  const [contentNode, setContentNode] = useState<HTMLDivElement | null>(null)
   const titleId = useId()
   const descriptionId = useId()
   const hasFooter = Boolean(confirmText || cancelText || Children.count(footer))
-  // Portaled popovers sit outside a Drawer/Dialog's DOM subtree, so react-remove-scroll
-  // on `document` blocks scrolling unless native wheel/touchmove events stop on the panel.
-  useEffect(() => {
-    if (!contentNode)
-      return
-    const stop = (event: Event): void => event.stopPropagation()
-    contentNode.addEventListener('wheel', stop, { passive: true })
-    contentNode.addEventListener('touchmove', stop, { passive: true })
-    return () => {
-      contentNode.removeEventListener('wheel', stop)
-      contentNode.removeEventListener('touchmove', stop)
-    }
-  }, [contentNode])
   return (
     <Popover open={current} onOpenChange={setOpen}>
       <Trigger slot={trigger} button={{ label, icon, appearance, size, shape }} open={current} name={ariaLabel ?? label ?? title ?? undefined} className={className} testId={testId} />
       <PopoverContent
-        ref={setContentNode}
         data-lumi-popover="panel"
-        data-vaul-no-drag=""
         side={side ?? 'bottom'}
         align={align ?? 'center'}
         sideOffset={6}

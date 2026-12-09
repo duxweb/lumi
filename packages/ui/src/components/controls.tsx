@@ -400,10 +400,10 @@ export function LumiRadioGroup(props: RadioGroupProps & HostProps): ReactElement
   const unavailable = disabled || readonly
   return (
     <>
-      {name && <input type="hidden" name={name} value={selected === undefined ? '' : String(selected)} disabled={disabled} />}
+      {name && <input type="hidden" name={name} value={selected === undefined || selected === null ? '' : String(selected)} disabled={disabled} />}
       <RadioGroup
         className={className}
-        value={selected === undefined ? '' : optionKey(selected)}
+        value={selected === undefined || selected === null ? '' : optionKey(selected)}
         disabled={disabled}
         aria-readonly={readonly || undefined}
         aria-label={ariaLabel}

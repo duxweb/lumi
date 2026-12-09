@@ -41072,9 +41072,9 @@
         "importPath": "@duxweb/lumi-admin",
         "kind": "function",
         "description": "Summary, filters and results each own a distinct surface.",
-        "type": "({ grid, results, pager, filters, toolbar, batchActions, state, frameTitle, frameDescription, stats, kpis, columnsMenu, allCount, aside, views, search, panel, exportDialog, ...header }: LumiListPageProps) => ReactElement",
+        "type": "({ grid, results, pager, filters, toolbar, batchActions, state, frameTitle, frameDescription, stats, kpis, summary, columnsMenu, allCount, aside, views, search, panel, exportDialog, ...header }: LumiListPageProps) => ReactElement",
         "signatures": [
-          "LumiListPage({ grid, results, pager, filters, toolbar, batchActions, state, frameTitle, frameDescription, stats, kpis, columnsMenu, allCount, aside, views, search, panel, exportDialog, ...header }: LumiListPageProps): ReactElement"
+          "LumiListPage({ grid, results, pager, filters, toolbar, batchActions, state, frameTitle, frameDescription, stats, kpis, summary, columnsMenu, allCount, aside, views, search, panel, exportDialog, ...header }: LumiListPageProps): ReactElement"
         ],
         "parameters": [
           {
@@ -41202,6 +41202,12 @@
                 "type": "readonly LumiListStat[] | undefined",
                 "required": false,
                 "description": "Figures that summarise the rows below, shown as independent summary cards.\nUse this or `kpis`, never both: they say the same thing at two scales."
+              },
+              {
+                "name": "summary",
+                "type": "ReactNode",
+                "required": false,
+                "description": "Custom summary band (e.g. Query + StatStrip / KPI cards) rendered below the header and above the filters/results."
               },
               {
                 "name": "title",
@@ -41421,6 +41427,12 @@
             "type": "readonly LumiListStat[] | undefined",
             "required": false,
             "description": "Figures that summarise the rows below, shown as independent summary cards.\nUse this or `kpis`, never both: they say the same thing at two scales."
+          },
+          {
+            "name": "summary",
+            "type": "ReactNode",
+            "required": false,
+            "description": "Custom summary band (e.g. Query + StatStrip / KPI cards) rendered below the header and above the filters/results."
           },
           {
             "name": "title",

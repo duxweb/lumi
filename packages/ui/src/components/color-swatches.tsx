@@ -148,7 +148,7 @@ export function LumiColorSwatches(props: ColorSwatchesProps & HostProps): ReactE
                 <AddIcon aria-hidden />
               </button>
             </PopoverTrigger>
-            <PopoverContent id={panelId} data-vaul-no-drag="" align="start" collisionPadding={8} className="gap-3" aria-label={t('lumi.color.panel', '{name} choices', { name: label })} data-slot="color-picker-panel">
+            <PopoverContent id={panelId} align="start" collisionPadding={8} className="max-h-(--radix-popover-content-available-height) gap-3 overflow-y-auto overscroll-contain" aria-label={t('lumi.color.panel', '{name} choices', { name: label })} data-slot="color-picker-panel">
               <ColorPanel color={color} presets={NO_PRESETS} onChoose={choose} />
             </PopoverContent>
           </Popover>

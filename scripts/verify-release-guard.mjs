@@ -36,7 +36,7 @@ const versionGuardRun = /^\s+pnpm verify:release-version$/mu
 const mainAncestryRun = /^\s+git merge-base --is-ancestor HEAD origin\/main$/mu
 const fullE2ERun = /^\s+pnpm e2e:full \$\{\{ matrix.projects \}\}$/mu
 const workflowDispatchEvent = /^ {2}workflow_dispatch:/mu
-const releaseCommitSkipIf = /^ {4}if: github\.event_name != 'push' \|\| !startsWith\(github\.event\.head_commit\.message, 'chore\(release\):'\)\n/gmu
+const releaseCommitSkipIf = /^ {4}if: github\.event_name != 'push' \|\| !startsWith\(github\.ref, 'refs\/heads\/'\) \|\| !startsWith\(github\.event\.head_commit\.message, 'chore\(release\):'\)\n/gmu
 const requiredJobs = ['lint', 'types', 'unit', 'build']
 const requiredProjects = ['base-admin', 'foundation-admin', 'react-admin', 'react-demo', 'site']
 
@@ -190,6 +190,7 @@ expectConfigurationFailure('missing E2E project', manifest, replaceE2e(' --proje
 expectConfigurationFailure('filtered E2E tests', manifest, replaceE2e('--project=react-admin', '--project=react-admin --grep=@smoke'))
 expectConfigurationFailure('verification without lint', manifest, replaceCi('run: pnpm lint', 'run: pnpm typecheck'))
 expectConfigurationFailure('optional check', manifest, replaceCi('  unit:\n', '  unit:\n    if: false\n'))
+expectConfigurationFailure('tag push skipped by release dedupe', manifest, replaceCi(' || !startsWith(github.ref, \'refs/heads/\')', ''))
 expectConfigurationFailure('publishing on main', manifest, replaceRelease('tags: [\'v*\']', 'branches: [main]'))
 expectConfigurationFailure('missing main checks', manifest, replaceCi('  push:\n    branches: [main]\n', ''))
 expectConfigurationFailure('missing version guard', manifest, replaceRelease('pnpm verify:release-version', 'pnpm --version'))

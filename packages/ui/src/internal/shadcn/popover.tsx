@@ -4,6 +4,7 @@ import { Popover as PopoverPrimitive } from 'radix-ui'
 import * as React from 'react'
 
 import { POPOVER_LAYER } from '../layers.js'
+import { usePortalScrollIsolation } from '../portal-scroll.js'
 import { RowActionsContext } from '../row-actions.js'
 import { cn } from '../utils.js'
 
@@ -25,12 +26,17 @@ function PopoverContent({
   sideOffset = 4,
   style,
   children,
+  ref,
   ...props
 }: React.ComponentProps<typeof PopoverPrimitive.Content>): React.ReactElement | null {
+  const mergedRef = usePortalScrollIsolation(ref)
+
   return (
     <PopoverPrimitive.Portal>
       <PopoverPrimitive.Content
+        ref={mergedRef}
         data-slot="popover-content"
+        data-vaul-no-drag=""
         align={align}
         sideOffset={sideOffset}
         style={{ ...POPOVER_LAYER, ...style }}

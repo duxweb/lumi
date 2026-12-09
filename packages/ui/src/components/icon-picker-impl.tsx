@@ -47,7 +47,6 @@ export function LumiIconPicker(props: IconPickerProps & HostProps): ReactElement
   const { value, defaultValue = '', color, onChange, placeholder = t('lumi.icon.placeholder', 'Pick an icon'), clearable, size = 'md', appearance = 'outline', name, disabled, readonly, invalid, error, ariaLabel, className, id } = props
   const [current, setCurrent] = useControllableValue(value, defaultValue, onChange)
   const [open, setOpen] = useState(false)
-  const [contentNode, setContentNode] = useState<HTMLDivElement | null>(null)
   const [names, setNames] = useState<string[]>()
   const [query, setQuery] = useState('')
   const [limit, setLimit] = useState(PAGE)
@@ -56,18 +55,6 @@ export function LumiIconPicker(props: IconPickerProps & HostProps): ReactElement
   const label = ariaLabel ?? props['aria-label'] ?? t('lumi.icon.name', 'Icon')
   const locked = disabled || readonly
   const tint = color ? normalizeHex(color) : undefined
-
-  useEffect(() => {
-    if (!contentNode)
-      return
-    const stop = (event: Event): void => event.stopPropagation()
-    contentNode.addEventListener('wheel', stop, { passive: true })
-    contentNode.addEventListener('touchmove', stop, { passive: true })
-    return () => {
-      contentNode.removeEventListener('wheel', stop)
-      contentNode.removeEventListener('touchmove', stop)
-    }
-  }, [contentNode])
 
   useEffect(() => {
     if (!open || names)
@@ -163,12 +150,10 @@ export function LumiIconPicker(props: IconPickerProps & HostProps): ReactElement
             </Button>
           </PopoverTrigger>
           <PopoverContent
-            ref={setContentNode}
             id={panelId}
-            data-vaul-no-drag=""
             align="start"
             collisionPadding={8}
-            className="w-[calc(var(--lumi-control-md)*8+var(--lumi-popover-padding)*2+1.75rem)] max-w-[calc(100vw-1rem)] gap-0 overflow-hidden p-0"
+            className="max-h-(--radix-popover-content-available-height) w-[calc(var(--lumi-control-md)*8+var(--lumi-popover-padding)*2+1.75rem)] max-w-[calc(100vw-1rem)] gap-0 overflow-hidden p-0"
             aria-label={t('lumi.icon.panel', '{name} choices', { name: label })}
             onOpenAutoFocus={(event) => {
               event.preventDefault()
@@ -211,7 +196,7 @@ export function LumiIconPicker(props: IconPickerProps & HostProps): ReactElement
                       ref={grid}
                       role="group"
                       aria-label={t('lumi.icon.results', '{count} icons', { count: matches.length })}
-                      className="grid h-60 w-full grid-cols-8 content-start gap-0.5 overflow-y-auto overscroll-contain p-(--lumi-popover-padding)"
+                      className="grid h-60 min-h-0 w-full shrink grid-cols-8 content-start gap-0.5 overflow-y-auto overscroll-contain p-(--lumi-popover-padding)"
                       data-slot="icon-picker-grid"
                       onKeyDown={navigate}
                       onScroll={(event) => {
@@ -224,7 +209,7 @@ export function LumiIconPicker(props: IconPickerProps & HostProps): ReactElement
                     </div>
                   )}
             {names && (
-              <p className="m-0 flex items-center justify-between gap-2 border-t border-border px-(--lumi-popover-padding) py-2 text-meta text-muted-foreground" data-slot="icon-picker-footer">
+              <p className="m-0 flex shrink-0 items-center justify-between gap-2 border-t border-border px-(--lumi-popover-padding) py-2 text-meta text-muted-foreground" data-slot="icon-picker-footer">
                 <span>{t('lumi.icon.results', '{count} icons', { count: matches.length })}</span>
                 {current && <span className="truncate font-mono">{current}</span>}
               </p>

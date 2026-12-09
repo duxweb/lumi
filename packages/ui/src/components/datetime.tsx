@@ -117,7 +117,7 @@ export function LumiDatePicker(given: DatePickerProps & HostProps): ReactElement
     <Popover open={open} onOpenChange={setOpen}>
       {name && <input type="hidden" name={name} value={selected ?? ''} disabled={props.disabled} />}
       <PickerTrigger {...trigger} icon={CalendarIcon} text={date && format(date, DATE)} placeholder={placeholder} onClear={() => setSelected('')} />
-      <PopoverContent align="start" className={CONTENT_PANEL_CLASS}>
+      <PopoverContent align="start" collisionPadding={8} className={cn(CONTENT_PANEL_CLASS, FIT_VIEWPORT_CLASS)}>
         <Calendar
           mode="single"
           captionLayout={captionLayout}
@@ -243,7 +243,7 @@ export function LumiTimePicker(given: TimePickerProps & HostProps): ReactElement
     <Popover open={open} onOpenChange={setOpen}>
       {name && <input type="hidden" name={name} value={selected ?? ''} disabled={props.disabled} />}
       <PickerTrigger {...trigger} icon={ClockIcon} text={time && formatTime(time, seconds)} placeholder={placeholder} onClear={() => setSelected('')} />
-      <PopoverContent align="start" className={cn(MENU_PANEL_CLASS, 'min-w-0')}>
+      <PopoverContent align="start" collisionPadding={8} className={cn(MENU_PANEL_CLASS, FIT_VIEWPORT_CLASS, 'min-w-0')}>
         <TimeColumns
           value={time}
           step={step}

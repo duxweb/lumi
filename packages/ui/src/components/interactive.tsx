@@ -4,9 +4,10 @@ import { Accordion as AccordionPrimitive, DropdownMenu as MenuPrimitive, Tooltip
 import { Children, isValidElement } from 'react'
 import { ChevronDownIcon, useOutlineIcon } from '../icons.js'
 import { POPOVER_LAYER, TOOLTIP_LAYER } from '../internal/layers.js'
+import { usePortalScrollIsolation } from '../internal/portal-scroll.js'
 import { cn } from '../internal/utils.js'
 import { LumiButton } from './base.js'
-import { MENU_PANEL_CLASS, OPTION_CLASS } from './control.js'
+import { MENU_PANEL_CLASS, MENU_SCROLL_CLASS, OPTION_CLASS } from './control.js'
 import { HasTooltipProviderContext, InsideTooltipContext, TOOLTIP_CLASS, useHasTooltipProvider } from './tooltip-hint.js'
 
 export { TOOLTIP_CLASS }
@@ -102,6 +103,7 @@ function MenuEntry({ item, onSelect }: { item: MenuItem, onSelect: (key: string)
 export function LumiMenu(props: MenuProps & HostProps & { onSelect?: (key: string) => void }): ReactElement {
   const { label, icon, appearance, size, shape, align, items, onSelect, className, 'data-testid': testId } = props
   const iconOnly = (shape === 'circle' || shape === 'square') && Boolean(icon)
+  const contentRef = usePortalScrollIsolation<HTMLDivElement>()
   return (
     <MenuPrimitive.Root modal={false}>
       <MenuPrimitive.Trigger asChild>
@@ -120,11 +122,13 @@ export function LumiMenu(props: MenuProps & HostProps & { onSelect?: (key: strin
       </MenuPrimitive.Trigger>
       <MenuPrimitive.Portal>
         <MenuPrimitive.Content
+          ref={contentRef}
           data-slot="menu"
+          data-vaul-no-drag=""
           align={align ?? 'start'}
           sideOffset={4}
           style={POPOVER_LAYER}
-          className={cn('flex flex-col rounded-overlay text-popover-foreground outline-hidden data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95', MENU_PANEL_CLASS)}
+          className={cn('flex flex-col rounded-overlay text-popover-foreground outline-hidden data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95', MENU_PANEL_CLASS, MENU_SCROLL_CLASS)}
         >
           {items.map((item, index) => (
             <span key={item.key} className="contents">

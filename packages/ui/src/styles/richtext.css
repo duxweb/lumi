@@ -868,6 +868,7 @@
   padding: 4px;
   max-height: 224px;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .lumi-rt-ai-error {
@@ -891,6 +892,7 @@
 .lumi-rt-ai-preview__text {
   max-height: 200px;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 10px 12px;
   color: var(--foreground);
   font-size: var(--lumi-fs-body);
@@ -1037,6 +1039,7 @@
   width: 220px;
   max-height: 280px;
   overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 4px;
   border-radius: 8px;
   pointer-events: auto;

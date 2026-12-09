@@ -230,6 +230,7 @@ export function LumiAutoComplete(given: AutoCompleteProps & HostProps): ReactEle
         className="lumi-select-popover gap-0 overflow-hidden p-0"
         align="start"
         collisionPadding={8}
+        onMouseDown={event => event.preventDefault()}
         onOpenAutoFocus={event => event.preventDefault()}
         onCloseAutoFocus={event => event.preventDefault()}
         onInteractOutside={(event) => {

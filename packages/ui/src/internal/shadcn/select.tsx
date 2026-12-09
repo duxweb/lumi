@@ -4,6 +4,7 @@ import * as React from 'react'
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon } from '../../icons.js'
 import { FIELD_DISABLED, FIELD_FOCUS, FIELD_SURFACE } from '../field-surface.js'
 import { POPOVER_LAYER } from '../layers.js'
+import { usePortalScrollIsolation } from '../portal-scroll.js'
 import { cn } from '../utils.js'
 
 function Select({
@@ -66,15 +67,20 @@ function SelectContent({
   position = 'item-aligned',
   align = 'center',
   style,
+  ref,
   ...props
 }: React.ComponentProps<typeof SelectPrimitive.Content>): React.ReactElement | null {
+  const mergedRef = usePortalScrollIsolation(ref)
+
   return (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Content
+        ref={mergedRef}
         data-slot="select-content"
+        data-vaul-no-drag=""
         data-align-trigger={position === 'item-aligned'}
         style={{ ...POPOVER_LAYER, ...style }}
-        className={cn('lumi-glass-panel relative max-h-(--radix-select-content-available-height) min-w-(--lumi-menu-min-width) origin-(--radix-select-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-overlay text-popover-foreground duration-100 data-[align-trigger=true]:animate-none data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95', position === 'popper' && 'data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1', className)}
+        className={cn('lumi-glass-panel relative max-h-(--radix-select-content-available-height) min-w-(--lumi-menu-min-width) origin-(--radix-select-content-transform-origin) overflow-x-hidden overflow-y-auto overscroll-contain rounded-overlay text-popover-foreground duration-100 data-[align-trigger=true]:animate-none data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95', position === 'popper' && 'data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1', className)}
         position={position}
         align={align}
         {...props}
@@ -85,7 +91,7 @@ function SelectContent({
           className={cn(
             'data-[position=popper]:h-(--radix-select-trigger-height) data-[position=popper]:w-full data-[position=popper]:min-w-(--radix-select-trigger-width)',
             // Rows sit inside the shared menu inset, like every other list panel.
-            'p-(--lumi-menu-padding)',
+            'overscroll-contain p-(--lumi-menu-padding)',
           )}
         >
           {children}

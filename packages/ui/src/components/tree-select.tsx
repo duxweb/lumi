@@ -68,19 +68,6 @@ export function LumiTreeSelect(given: TreeSelectProps & HostProps): ReactElement
   const popupId = useId()
   const panel = useRef<HTMLDivElement>(null)
   const search = useRef<HTMLInputElement>(null)
-
-  useEffect(() => {
-    const node = panel.current
-    if (!open || !node)
-      return
-    const stop = (event: Event): void => event.stopPropagation()
-    node.addEventListener('wheel', stop, { passive: true })
-    node.addEventListener('touchmove', stop, { passive: true })
-    return () => {
-      node.removeEventListener('wheel', stop)
-      node.removeEventListener('touchmove', stop)
-    }
-  }, [open])
   const remembered = useRef(new Map<string, string>())
   const unavailable = Boolean(disabled || readonly)
   const index = useMemo(() => indexTree(items), [items])
@@ -174,7 +161,6 @@ export function LumiTreeSelect(given: TreeSelectProps & HostProps): ReactElement
         <PopoverContent
           id={popupId}
           ref={panel}
-          data-vaul-no-drag=""
           className="lumi-select-popover lumi-tree-select__popover gap-0 overflow-hidden p-0"
           aria-label={t('lumi.select.choices', '{name} choices', { name: listName })}
           align="start"

@@ -124,7 +124,7 @@ export function LumiCascaderPanel(props: CascaderPanelProps & HostProps): ReactE
       aria-describedby={rest['aria-describedby']}
     >
       {name && <input type="hidden" name={name} value={JSON.stringify(multiple ? paths : (paths[0] ?? []))} disabled={disabled} />}
-      <div className="flex divide-x divide-border overflow-x-auto" data-slot="cascader-columns">
+      <div className="flex divide-x divide-border overflow-x-auto overscroll-contain" data-slot="cascader-columns">
         {columns.map((column, level) => (
           <div
             key={level}
@@ -132,7 +132,7 @@ export function LumiCascaderPanel(props: CascaderPanelProps & HostProps): ReactE
             aria-label={t('lumi.cascader.level', '{name} level {level}', { name: listName, level: level + 1 })}
             aria-multiselectable={multiple || undefined}
             aria-busy={column.loading || undefined}
-            className="flex max-h-72 w-(--lumi-menu-min-width) shrink-0 flex-col gap-0.5 overflow-y-auto p-(--lumi-menu-padding)"
+            className="flex max-h-72 w-(--lumi-menu-min-width) shrink-0 flex-col gap-0.5 overflow-y-auto overscroll-contain p-(--lumi-menu-padding)"
           >
             {column.loading && (
               <p className="flex h-control-md items-center gap-2 px-inset-sm text-control text-muted-foreground" role="status">

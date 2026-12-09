@@ -49,6 +49,7 @@
   border-inline-end: 1px solid var(--border);
   background: var(--lumi-surface-subtle);
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .lumi-import-dialog__sidebar-fields {
   display: flex;
@@ -235,6 +236,7 @@
   .lumi-import-dialog__body {
     flex-direction: column;
     overflow-y: auto;
+    overscroll-behavior: contain;
   }
   .lumi-import-dialog__sidebar {
     width: 100%;

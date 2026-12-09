@@ -4,9 +4,10 @@ import { DropdownMenu as MenuPrimitive } from 'radix-ui'
 import { Fragment } from 'react'
 import { MoreHorizontalIcon, useOutlineIcon } from '../icons.js'
 import { POPOVER_LAYER } from '../internal/layers.js'
+import { usePortalScrollIsolation } from '../internal/portal-scroll.js'
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '../internal/shadcn/breadcrumb.js'
 import { cn } from '../internal/utils.js'
-import { MENU_PANEL_CLASS, OPTION_CLASS } from './control.js'
+import { MENU_PANEL_CLASS, MENU_SCROLL_CLASS, OPTION_CLASS } from './control.js'
 import { useUiText } from './text.js'
 
 interface HostProps {
@@ -41,6 +42,7 @@ function Crumb({ item, current, onSelect }: { item: BreadcrumbEntry, current: bo
 
 function Overflow({ items, onSelect }: { items: BreadcrumbEntry[], onSelect: (key: string) => void }): ReactElement {
   const { t } = useUiText()
+  const contentRef = usePortalScrollIsolation<HTMLDivElement>()
   return (
     <MenuPrimitive.Root modal={false}>
       <MenuPrimitive.Trigger
@@ -52,11 +54,13 @@ function Overflow({ items, onSelect }: { items: BreadcrumbEntry[], onSelect: (ke
       </MenuPrimitive.Trigger>
       <MenuPrimitive.Portal>
         <MenuPrimitive.Content
+          ref={contentRef}
           data-slot="menu"
+          data-vaul-no-drag=""
           align="start"
           sideOffset={4}
           style={POPOVER_LAYER}
-          className={cn('flex flex-col rounded-overlay text-popover-foreground outline-hidden data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95', MENU_PANEL_CLASS)}
+          className={cn('flex flex-col rounded-overlay text-popover-foreground outline-hidden data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95', MENU_PANEL_CLASS, MENU_SCROLL_CLASS)}
         >
           {items.map(item => (
             <MenuPrimitive.Item

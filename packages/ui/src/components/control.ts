@@ -51,6 +51,9 @@ export const OPTION_CLASS = 'flex h-control-md shrink-0 items-center gap-2 round
 /** A list panel: options or menu items on the frosted surface, hugged by the menu inset. */
 export const MENU_PANEL_CLASS = 'lumi-glass-panel w-auto min-w-(--lumi-menu-min-width) max-w-[calc(100vw-1rem)] gap-0.5 p-(--lumi-menu-padding)'
 
+/** Viewport-bounded scroll area for portaled popover and dropdown menus that may hold long lists. */
+export const MENU_SCROLL_CLASS = 'max-h-[min(24rem,calc(var(--radix-popover-content-available-height,var(--radix-dropdown-menu-content-available-height,80vh))-0.5rem))] overflow-x-hidden overflow-y-auto overscroll-contain'
+
 /** A panel holding a calendar or other content rather than a list. */
 export const CONTENT_PANEL_CLASS = 'w-auto max-w-[calc(100vw-1rem)] p-(--lumi-popover-padding)'
 

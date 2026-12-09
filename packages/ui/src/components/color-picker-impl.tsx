@@ -71,7 +71,7 @@ export function LumiColorPicker(props: ColorPickerProps & HostProps): ReactEleme
               <ChevronDownIcon className="text-muted-foreground" />
             </Button>
           </PopoverTrigger>
-          <PopoverContent id={panelId} align="start" collisionPadding={8} className="gap-3" aria-label={t('lumi.color.panel', '{name} choices', { name: label })} data-slot="color-picker-panel">
+          <PopoverContent id={panelId} align="start" collisionPadding={8} className="max-h-(--radix-popover-content-available-height) gap-3 overflow-y-auto overscroll-contain" aria-label={t('lumi.color.panel', '{name} choices', { name: label })} data-slot="color-picker-panel">
             <ColorPanel color={color} presets={swatches} onChoose={next => !locked && setCurrent(next)} />
           </PopoverContent>
         </Popover>

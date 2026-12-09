@@ -137,7 +137,7 @@
 
 /* TreeSelect panel and the inline cascader columns. */
 .lumi-tree-select__popover { display: flex; flex-direction: column; min-width: 14rem; }
-.lumi-tree-select__body { min-height: 0; max-height: 18rem; overflow-y: auto; padding: var(--lumi-menu-padding); }
+.lumi-tree-select__body { min-height: 0; max-height: 18rem; overflow-y: auto; overscroll-behavior: contain; padding: var(--lumi-menu-padding); }
 /* Inline panels have no fill of their own: a hairline frame on whatever surface holds them. */
 .lumi-cascader-panel { display: flex; width: max-content; max-width: 100%; align-self: flex-start; border: 1px solid var(--border); border-radius: var(--lumi-radius-control); background: transparent; }
 .lumi-cascader-panel[data-invalid] { border-color: var(--destructive); }
@@ -152,7 +152,7 @@
 .lumi-tree__editor { flex: 1; min-width: 0; padding-block: var(--lumi-space-1); }
 .lumi-tree__edit-controls { display: flex; min-width: 0; align-items: center; gap: var(--lumi-space-1); }
 .lumi-tree__edit-controls input { min-width: 0; flex: 1; height: var(--lumi-control-sm); }
-.lumi-tree__action-panel { width: 18rem; max-width: calc(100vw - 1rem); max-height: var(--radix-popover-content-available-height); overflow-y: auto; }
+.lumi-tree__action-panel { width: 18rem; max-width: calc(100vw - 1rem); max-height: var(--radix-popover-content-available-height); overflow-y: auto; overscroll-behavior: contain; }
 .lumi-tree__action-panel [role="menuitem"] { justify-content: flex-start; width: 100%; }
 .lumi-tree__action-heading { margin: 0; font-size: var(--lumi-fs-label); font-weight: var(--lumi-font-weight-medium); overflow-wrap: anywhere; }
 .lumi-tree__action-hint, .lumi-tree__action-error { margin: 0; font-size: var(--lumi-fs-caption); overflow-wrap: anywhere; white-space: normal; }

@@ -21,7 +21,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '../internal/shadcn/popo
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow, TableScrollOwnedContext } from '../internal/shadcn/table.js'
 import { cn } from '../internal/utils.js'
 import { LumiAvatar } from './avatar.js'
-import { EMPTY_TEXT, MENU_PANEL_CLASS, OPTION_CLASS, text } from './control.js'
+import { EMPTY_TEXT, MENU_PANEL_CLASS, MENU_SCROLL_CLASS, OPTION_CLASS, text } from './control.js'
 import { LumiSelect, LumiSwitch } from './controls.js'
 import { LumiEmpty } from './empty.js'
 import { LumiInlineEdit } from './inline-edit.js'
@@ -305,7 +305,7 @@ function RowActionsMenu(props: { rowId: string | number, children: ReactNode }):
             </Button>
           </PopoverTrigger>
           <PopoverContent
-            className={MENU_PANEL_CLASS}
+            className={cn(MENU_PANEL_CLASS, MENU_SCROLL_CLASS)}
             align="end"
             aria-label={t('lumi.table.actionsForRow', 'Actions for row {id}', { id: props.rowId })}
             onFocusOutside={(event) => {
@@ -343,7 +343,7 @@ function RowActions(props: { actions: TableAction[], row: Record<string, unknown
           <MoreVerticalIcon />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className={MENU_PANEL_CLASS} align="end" aria-label={t('lumi.table.actionsForRow', 'Actions for row {id}', { id: props.rowId })} onClick={event => event.stopPropagation()}>
+      <PopoverContent className={cn(MENU_PANEL_CLASS, MENU_SCROLL_CLASS)} align="end" aria-label={t('lumi.table.actionsForRow', 'Actions for row {id}', { id: props.rowId })} onClick={event => event.stopPropagation()}>
         {props.actions.map((action) => {
           // Menu items share the option row; a danger item is red text, not a filled button.
           return (

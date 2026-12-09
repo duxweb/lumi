@@ -1,6 +1,6 @@
 import type { KeyboardEvent, ReactElement, ReactNode } from 'react'
 import type { CascaderOption, CascaderProps, OptionValue } from '../catalog/types-public.js'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { CheckIcon, ChevronDownIcon, ChevronRightIcon, SearchRemoveIcon, XIcon } from '../icons.js'
 import { Button } from '../internal/shadcn/button.js'
 import { Popover, PopoverContent, PopoverTrigger } from '../internal/shadcn/popover.js'
@@ -74,20 +74,6 @@ export function LumiCascader(given: CascaderProps & HostProps): ReactElement {
   const [active, setActive] = useState<OptionValue[]>([])
   const [query, setQuery] = useState('')
   const [pending, setPending] = useState<ReadonlySet<string>>(() => new Set())
-  const panel = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const node = panel.current
-    if (!open || !node)
-      return
-    const stop = (event: Event): void => event.stopPropagation()
-    node.addEventListener('wheel', stop, { passive: true })
-    node.addEventListener('touchmove', stop, { passive: true })
-    return () => {
-      node.removeEventListener('wheel', stop)
-      node.removeEventListener('touchmove', stop)
-    }
-  }, [open])
   const chosen = cascaderPathOptions(options, selected)
   const text = chosen.length ? chosen.map(option => option.label).join(separator) : undefined
   const trail = cascaderPathOptions(options, active)
@@ -187,13 +173,13 @@ export function LumiCascader(given: CascaderProps & HostProps): ReactElement {
           </Button>
         )}
       </div>
-      <PopoverContent ref={panel} align="start" data-vaul-no-drag="" className="w-auto max-w-[calc(100vw-1rem)] gap-0 p-0" data-slot="cascader-panel">
+      <PopoverContent align="start" collisionPadding={8} className="max-h-(--radix-popover-content-available-height) w-auto max-w-[calc(100vw-1rem)] gap-0 overflow-hidden p-0" data-slot="cascader-panel">
         {searchable && (
           <PanelSearch value={query} aria-label={t('lumi.select.searchOf', '{name} search', { name: listName })} onValueChange={setQuery} />
         )}
         {query.trim()
           ? (
-              <div role="listbox" aria-label={t('lumi.cascader.results', 'Search results')} className="flex max-h-72 min-w-56 flex-col gap-0.5 overflow-y-auto p-(--lumi-menu-padding)">
+              <div role="listbox" aria-label={t('lumi.cascader.results', 'Search results')} className="flex min-h-0 max-h-72 min-w-56 flex-1 flex-col gap-0.5 overflow-y-auto overscroll-contain p-(--lumi-menu-padding)">
                 {matches.length
                   ? matches.map(path => (
                       <button
@@ -211,9 +197,9 @@ export function LumiCascader(given: CascaderProps & HostProps): ReactElement {
               </div>
             )
           : (
-              <div className="flex divide-x divide-border overflow-x-auto" data-slot="cascader-columns">
+              <div className="flex min-h-0 flex-1 divide-x divide-border overflow-x-auto overscroll-contain" data-slot="cascader-columns">
                 {columns.map((column, level) => (
-                  <div key={level} role="listbox" aria-label={t('lumi.cascader.level', '{name} level {level}', { name: listName, level: level + 1 })} aria-busy={!column || undefined} className="flex max-h-72 w-(--lumi-menu-min-width) shrink-0 flex-col gap-0.5 overflow-y-auto p-(--lumi-menu-padding)">
+                  <div key={level} role="listbox" aria-label={t('lumi.cascader.level', '{name} level {level}', { name: listName, level: level + 1 })} aria-busy={!column || undefined} className="flex min-h-0 max-h-72 w-(--lumi-menu-min-width) shrink-0 flex-col gap-0.5 overflow-y-auto overscroll-contain p-(--lumi-menu-padding)">
                     {!column && (
                       <p className="flex h-control-md items-center gap-2 px-inset-sm text-control text-muted-foreground" role="status">
                         <Spinner aria-hidden role="presentation" />

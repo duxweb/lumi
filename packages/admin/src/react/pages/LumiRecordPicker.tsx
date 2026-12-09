@@ -40,7 +40,9 @@ const SEARCH_DELAY = 300
 function toIds(value: ID | ID[] | null | undefined): ID[] {
   if (value === null || value === undefined || value === '')
     return []
-  return Array.isArray(value) ? value : [value]
+  return Array.isArray(value)
+    ? value.filter(item => item !== null && item !== undefined && item !== '')
+    : [value]
 }
 
 /**

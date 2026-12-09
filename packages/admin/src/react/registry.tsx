@@ -473,6 +473,7 @@ const { registry: pages } = defineRegistry(pageCatalog, {
           description={props.description}
           state={props.state}
           actions={slots?.actions}
+          summary={slots?.summary}
           aside={slots?.aside}
           toolbar={slots?.toolbar}
           views={views?.length

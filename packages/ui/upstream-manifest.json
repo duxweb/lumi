@@ -204,7 +204,7 @@
       "upstreamPath": "apps/v4/registry/new-york-v4/ui/popover.tsx",
       "destination": "src/internal/shadcn/popover.tsx",
       "upstreamSha256": "31c350309ff5d3034e6ecf1b0eda75ba8855bdbf987fc7ad6d71f0ef07c5a447",
-      "localSha256": "155f7cb22acb0f5e14ceba2754f1613b24526047f876b8eeb9bcfd5ac9f0274c"
+      "localSha256": "8d79e24ac820bab304d36dfe99fb820f88bac36cb737be7d29ef7eddff304fd9"
     },
     {
       "repository": "https://github.com/shadcn-ui/ui",
@@ -240,7 +240,7 @@
       "upstreamPath": "apps/v4/registry/new-york-v4/ui/select.tsx",
       "destination": "src/internal/shadcn/select.tsx",
       "upstreamSha256": "0b796a108a4eb5ba52d9ad938b7aea36dc56ae66c703a6d0a23dbc24f96daff3",
-      "localSha256": "b418cd3f7f572cd814382e4a5e07e0913667d8bb840a606e2164e19e0ef011a0"
+      "localSha256": "b8a25b3c6bf57862566535de432531dc1b13a80293868e85217db722ea494dcc"
     },
     {
       "repository": "https://github.com/shadcn-ui/ui",

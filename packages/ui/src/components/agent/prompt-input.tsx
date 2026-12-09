@@ -5,9 +5,10 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { AlertCircleIcon, ArrowUpStemIcon, CheckIcon, ChevronDownIcon, XIcon } from '../../icons.js'
 import { formatFileSize } from '../../internal/file-size.js'
 import { POPOVER_LAYER } from '../../internal/layers.js'
+import { usePortalScrollIsolation } from '../../internal/portal-scroll.js'
 import { Popover, PopoverAnchor, PopoverContent } from '../../internal/shadcn/popover.js'
 import { cn } from '../../internal/utils.js'
-import { MENU_PANEL_CLASS, OPTION_CLASS, useControllableValue } from '../control.js'
+import { MENU_PANEL_CLASS, MENU_SCROLL_CLASS, OPTION_CLASS, useControllableValue } from '../control.js'
 import { SpinnerGlyph } from '../spinner.js'
 import { useUiText } from '../text.js'
 import { ContextChip } from './context-chips.js'
@@ -82,6 +83,7 @@ function AttachmentChip({ file, onRemove }: { file: AgentAttachment, onRemove?: 
 function ModelPicker({ value, models, disabled, onChange }: { value?: string | undefined, models: NonNullable<PromptInputProps['models']>, disabled?: boolean | undefined, onChange: (value: string) => void }): ReactElement {
   const { t } = useUiText()
   const current = models.find(model => model.value === value) ?? models[0]
+  const contentRef = usePortalScrollIsolation<HTMLDivElement>()
   return (
     <MenuPrimitive.Root modal={false}>
       <MenuPrimitive.Trigger asChild disabled={disabled}>
@@ -92,12 +94,14 @@ function ModelPicker({ value, models, disabled, onChange }: { value?: string | u
       </MenuPrimitive.Trigger>
       <MenuPrimitive.Portal>
         <MenuPrimitive.Content
+          ref={contentRef}
           data-slot="menu"
+          data-vaul-no-drag=""
           align="start"
           side="top"
           sideOffset={6}
           style={POPOVER_LAYER}
-          className={cn('flex flex-col rounded-overlay text-popover-foreground outline-hidden data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95', MENU_PANEL_CLASS)}
+          className={cn('flex flex-col rounded-overlay text-popover-foreground outline-hidden data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95', MENU_PANEL_CLASS, MENU_SCROLL_CLASS)}
         >
           <MenuPrimitive.RadioGroup value={current?.value} onValueChange={onChange}>
             {models.map(model => (
@@ -129,6 +133,7 @@ function ApprovalModePicker({ value, disabled, onChange }: { value: 'ask' | 'aut
     { value: 'auto' as const, icon: <FlashIcon aria-hidden />, label: t('lumi.agent.approvalAuto', 'Full access'), description: t('lumi.agent.approvalAutoHint', 'The agent acts without asking') },
   ]
   const current = modes.find(mode => mode.value === value) ?? modes[0]!
+  const contentRef = usePortalScrollIsolation<HTMLDivElement>()
   return (
     <MenuPrimitive.Root modal={false}>
       <MenuPrimitive.Trigger asChild disabled={disabled}>
@@ -140,12 +145,14 @@ function ApprovalModePicker({ value, disabled, onChange }: { value: 'ask' | 'aut
       </MenuPrimitive.Trigger>
       <MenuPrimitive.Portal>
         <MenuPrimitive.Content
+          ref={contentRef}
           data-slot="menu"
+          data-vaul-no-drag=""
           align="start"
           side="top"
           sideOffset={6}
           style={POPOVER_LAYER}
-          className={cn('flex flex-col rounded-overlay text-popover-foreground outline-hidden data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95', MENU_PANEL_CLASS)}
+          className={cn('flex flex-col rounded-overlay text-popover-foreground outline-hidden data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95', MENU_PANEL_CLASS, MENU_SCROLL_CLASS)}
         >
           <MenuPrimitive.RadioGroup value={current.value} onValueChange={next => onChange(next === 'auto' ? 'auto' : 'ask')}>
             {modes.map(mode => (
@@ -382,6 +389,7 @@ export function LumiPromptInput(props: LumiPromptInputProps): ReactElement {
           data-slot="prompt-commands"
           onOpenAutoFocus={event => event.preventDefault()}
           onCloseAutoFocus={event => event.preventDefault()}
+          onMouseDown={event => event.preventDefault()}
           onInteractOutside={(event) => {
             // Typing goes on in the box, so pressing it keeps the list open.
             if (box.current?.contains(event.target as Node))

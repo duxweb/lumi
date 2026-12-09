@@ -2287,7 +2287,7 @@ LumiKanban(props: LumiKanbanProps): ReactElement
 Summary, filters and results each own a distinct surface.
 
 ```typescript
-LumiListPage({ grid, results, pager, filters, toolbar, batchActions, state, frameTitle, frameDescription, stats, kpis, columnsMenu, allCount, aside, views, search, panel, exportDialog, ...header }: LumiListPageProps): ReactElement
+LumiListPage({ grid, results, pager, filters, toolbar, batchActions, state, frameTitle, frameDescription, stats, kpis, summary, columnsMenu, allCount, aside, views, search, panel, exportDialog, ...header }: LumiListPageProps): ReactElement
 ```
 
 | 参数 | 类型 | 必填 | 说明 |
@@ -2318,6 +2318,7 @@ LumiListPage({ grid, results, pager, filters, toolbar, batchActions, state, fram
 | `search` | `LumiListSearch \| undefined` | 否 | A search box at the end of the views band; the caller applies the text. |
 | `state` | `LumiPageState \| undefined` | 否 |  |
 | `stats` | `readonly LumiListStat[] \| undefined` | 否 | Figures that summarise the rows below, shown as independent summary cards. Use this or `kpis`, never both: they say the same thing at two scales. |
+| `summary` | `ReactNode` | 否 | Custom summary band (e.g. Query + StatStrip / KPI cards) rendered below the header and above the filters/results. |
 | `title` | `string` | 是 |  |
 | `toolbar` | `ReactNode` | 否 | What sits between the header and the results in place of `filters`, e.g. a FilterBar element of a JSON page. |
 | `views` | `LumiListViews \| undefined` | 否 | Named views of the same list, as tabs leading the results, e.g. All, Enabled and Disabled. The caller applies the chosen view's filters. |
@@ -6501,6 +6502,7 @@ interface LumiListPageProps
 | `search` | `LumiListSearch \| undefined` | 否 | A search box at the end of the views band; the caller applies the text. |
 | `state` | `LumiPageState \| undefined` | 否 |  |
 | `stats` | `readonly LumiListStat[] \| undefined` | 否 | Figures that summarise the rows below, shown as independent summary cards. Use this or `kpis`, never both: they say the same thing at two scales. |
+| `summary` | `ReactNode` | 否 | Custom summary band (e.g. Query + StatStrip / KPI cards) rendered below the header and above the filters/results. |
 | `title` | `string` | 是 |  |
 | `toolbar` | `ReactNode` | 否 | What sits between the header and the results in place of `filters`, e.g. a FilterBar element of a JSON page. |
 | `views` | `LumiListViews \| undefined` | 否 | Named views of the same list, as tabs leading the results, e.g. All, Enabled and Disabled. The caller applies the chosen view's filters. |
@@ -48013,7 +48015,7 @@ description: "有数据来源的 Admin 列表，分页和排序保存在原生�
 ## 事件与插槽
 
 - 事件：`rowClick`、`rowAction`、`selectionChange`、`bulkAction`
-- 插槽：`actions`、`toolbar`、`aside`、`rowActions`
+- 插槽：`actions`、`summary`、`toolbar`、`aside`、`rowActions`
 
 
 ---

@@ -64,9 +64,14 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
-        // The full HugeIcons set loads on demand; a stable name keeps it apart
-        // from the entry chunk, which shares the `index` module name.
-        chunkFileNames: chunk => chunk.facadeModuleId?.includes('@hugeicons/core-free-icons') ? 'assets/icons-[hash].js' : 'assets/[name]-[hash].js',
+        // Keep lazy vendor chunks that happen to be named `index` apart from the entry chunk.
+        chunkFileNames: (chunk) => {
+          if (chunk.facadeModuleId?.includes('@hugeicons/core-free-icons'))
+            return 'assets/icons-[hash].js'
+          if (chunk.name === 'index')
+            return 'assets/vendor-keyname-[hash].js'
+          return 'assets/[name]-[hash].js'
+        },
       },
     },
   },

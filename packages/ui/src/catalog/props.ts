@@ -167,8 +167,18 @@ export type TextareaProps = z.input<typeof uiComponentDefinitions.Textarea.props
   onChange?: ((value: string) => void) | undefined
 }
 
+export interface RichTextUploadResult {
+  url: string
+  name?: string
+  size?: number
+}
+
+export type RichTextMediaKind = 'image' | 'video' | 'file'
+
 export type RichTextProps = z.input<typeof uiComponentDefinitions.RichText.props> & {
   onChange?: ((value: string) => void) | undefined
+  onUpload?: ((file: File, kind: RichTextMediaKind) => Promise<RichTextUploadResult>) | undefined
+  onPickMedia?: ((kind: RichTextMediaKind) => Promise<RichTextUploadResult | null>) | undefined
 }
 
 export type NumberInputProps = z.input<typeof uiComponentDefinitions.NumberInput.props> & {

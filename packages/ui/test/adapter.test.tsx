@@ -578,19 +578,17 @@ describe('shadcn renderer adapter', () => {
     container.remove()
   })
 
-  it('wraps the selection and toggles line marks in RichText', async () => {
+  it('renders WYSIWYG RichText editor with formatting toolbar and source toggle', async () => {
     const changes: string[] = []
-    const { container, root } = await mount(<LumiRichText defaultValue="release notes" ariaLabel="Body" onChange={next => changes.push(next)} />)
-    const field = container.querySelector<HTMLTextAreaElement>('textarea')!
-    field.setSelectionRange(0, 7)
-    await act(async () => container.querySelector<HTMLButtonElement>('button[aria-label="Bold"]')!.click())
-    expect(changes.at(-1)).toBe('**release** notes')
-    field.setSelectionRange(0, 0)
+    const { container, root } = await mount(<LumiRichText defaultValue="<p>release notes</p>" ariaLabel="Body" onChange={next => changes.push(next)} />)
+    // Wait for lazy Tiptap editor chunk to resolve
+    for (let i = 0; i < 20 && !container.querySelector('.lumi-rt-prosemirror'); i++)
+      await act(async () => new Promise(resolve => setTimeout(resolve, 10)))
+    const editorEl = container.querySelector('.lumi-rt-prosemirror')
+    expect(editorEl?.textContent).toContain('release notes')
+    expect(container.querySelector('[role="toolbar"]')).toBeTruthy()
     await act(async () => container.querySelector<HTMLButtonElement>('button[aria-label="Bullet list"]')!.click())
-    expect(changes.at(-1)).toBe('- **release** notes')
-    await act(async () => container.querySelector<HTMLButtonElement>('button[aria-label="Bullet list"]')!.click())
-    expect(changes.at(-1)).toBe('**release** notes')
-    expect(container.querySelector('[role="toolbar"]')?.getAttribute('aria-label')).toBe('Body formatting')
+    expect(changes.at(-1)).toContain('<ul>')
     await act(async () => root.unmount())
     container.remove()
   })

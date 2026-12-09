@@ -2,8 +2,8 @@ import type { FilterModel } from '@duxweb/lumi-ui/catalog'
 import type { BaseComponentProps } from '@json-render/react'
 import type { ComponentType, ReactElement } from 'react'
 import type { z } from 'zod'
-import { composeDefinitions, connectOptions, connectTree, connectUpload, lumiRegistry, useForm, useFormatDate, useLumi, useLumiSpec, useOne, useTable, withDictionaryOptions } from '@duxweb/lumi'
-import { LumiAutoComplete, LumiCascader, LumiCascaderPanel, LumiImageGrid, LumiMention, LumiMultiSelect, LumiSelect, LumiTransfer, LumiTree, LumiTreeSelect, LumiUpload, rowActionsRenderer, uiRegistry, useUiText } from '@duxweb/lumi-ui'
+import { composeDefinitions, connectOptions, connectTree, connectUpload, lumiRegistry, useForm, useFormatDate, useLumi, useLumiSpec, useOne, useTable, useUpload, withDictionaryOptions } from '@duxweb/lumi'
+import { LumiAutoComplete, LumiCascader, LumiCascaderPanel, LumiImageGrid, LumiMention, LumiMultiSelect, LumiRichText, LumiSelect, LumiTransfer, LumiTree, LumiTreeSelect, LumiUpload, rowActionsRenderer, uiRegistry, useUiText } from '@duxweb/lumi-ui'
 import { filterConditionsToQueryFilters, filterModelToConditions } from '@duxweb/lumi-ui/catalog'
 import { chartRegistry } from '@duxweb/lumi-ui/charts'
 import { defineCatalog } from '@json-render/core'
@@ -70,6 +70,7 @@ const pageCatalog = defineCatalog(schema, {
     FormField: adminCatalogDefinitions.components.FormField,
     Upload: adminCatalogDefinitions.components.Upload,
     ImageGrid: adminCatalogDefinitions.components.ImageGrid,
+    RichText: adminCatalogDefinitions.components.RichText,
     Tree: adminCatalogDefinitions.components.Tree,
     TreeSelect: adminCatalogDefinitions.components.TreeSelect,
     Cascader: adminCatalogDefinitions.components.Cascader,
@@ -213,6 +214,27 @@ const { registry: pages } = defineRegistry(pageCatalog, {
     Example: ExampleBody,
     Upload: connectUpload(LumiUpload),
     ImageGrid: connectUpload(LumiImageGrid),
+    RichText: ({ props, bindings, emit }) => {
+      const [value, setValue] = useBoundProp(props.value, bindings?.value)
+      const lumi = useLumi()
+      const { uploadFile } = useUpload()
+      const hasUpload = Boolean(lumi.config.upload?.url || lumi.config.upload?.sign)
+      const handleUpload = useCallback(async (file: File) => {
+        const res = await uploadFile(file)
+        return { url: res.url, name: res.name ?? file.name, size: res.size ?? file.size }
+      }, [uploadFile])
+      return (
+        <LumiRichText
+          {...props}
+          value={value}
+          onUpload={hasUpload ? handleUpload : undefined}
+          onChange={(next) => {
+            setValue(next)
+            emit('change')
+          }}
+        />
+      )
+    },
     Tree: connectTree(LumiTree, { expanded: true, move: true }),
     TreeSelect: connectTree(LumiTreeSelect),
     Cascader: connectTree(LumiCascader, { itemsProp: 'options' }),
@@ -585,7 +607,7 @@ export const adminRegistry = composeDefinitions(
     CheckboxGroup: withDictionaryOptions(uiRegistry.CheckboxGroup as ComponentType<any>),
     Table: withDictionaryColumns(uiRegistry.Table as ComponentType<any>),
   },
-  { override: ['FormField', 'RadioGroup', 'CheckboxGroup', 'Table', 'Upload', 'ImageGrid', 'Tree', 'TreeSelect', 'Cascader', 'CascaderPanel', 'Select', 'MultiSelect', 'AutoComplete', 'Mention', 'Transfer', 'PromptInput', 'AgentMentionPicker'] },
+  { override: ['FormField', 'RadioGroup', 'CheckboxGroup', 'Table', 'Upload', 'ImageGrid', 'RichText', 'Tree', 'TreeSelect', 'Cascader', 'CascaderPanel', 'Select', 'MultiSelect', 'AutoComplete', 'Mention', 'Transfer', 'PromptInput', 'AgentMentionPicker'] },
 )
 
 function ExampleBody({ props, children }: BaseComponentProps<z.input<typeof adminComponentDefinitions.Example.props>>): ReactElement {

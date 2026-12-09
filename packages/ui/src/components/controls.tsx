@@ -1,8 +1,7 @@
 import type { ChangeEvent, ReactElement, ReactNode } from 'react'
-import type { CheckboxGroupProps, CheckboxProps, ControlAppearance, InputProps, MultiSelectProps, NumberInputProps, OptionValue, RadioGroupProps, RichTextProps, SelectProps, Size, SwitchProps, TagsInputProps, TextareaProps } from '../catalog/types-public.js'
-import type { UiText } from './text.js'
+import type { CheckboxGroupProps, CheckboxProps, ControlAppearance, InputProps, MultiSelectProps, NumberInputProps, OptionValue, RadioGroupProps, SelectProps, Size, SwitchProps, TagsInputProps, TextareaProps } from '../catalog/types-public.js'
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
-import { BoldIcon, ChevronDownIcon, ChevronUpIcon, EyeIcon, EyeOffIcon, Heading2Icon, ItalicIcon, LinkIcon, ListIcon, LumiIcon, XIcon } from '../icons.js'
+import { ChevronDownIcon, ChevronUpIcon, EyeIcon, EyeOffIcon, LumiIcon, XIcon } from '../icons.js'
 import { FIELD_BARE, FIELD_DISABLED_WITHIN, FIELD_FOCUS_WITHIN, FIELD_SURFACE } from '../internal/field-surface.js'
 import { Button } from '../internal/shadcn/button.js'
 import { Checkbox } from '../internal/shadcn/checkbox.js'
@@ -127,88 +126,7 @@ export function LumiTextarea(given: TextareaProps & HostProps): ReactElement {
  * protocol declares — nothing here needs an editor engine or a paste sanitizer.
  * `wrap` surrounds the selection, `prefix` opens the line the caret sits on.
  */
-interface RichTextMark {
-  value: string
-  label: string
-  Icon: typeof BoldIcon
-  sample: string
-  wrap?: readonly [string, string]
-  prefix?: string
-}
-
-function richTextMarks(t: UiText['t']): RichTextMark[] {
-  return [
-    { value: 'bold', label: t('lumi.richText.bold', 'Bold'), Icon: BoldIcon, wrap: ['**', '**'] as const, sample: t('lumi.richText.boldSample', 'bold text') },
-    { value: 'italic', label: t('lumi.richText.italic', 'Italic'), Icon: ItalicIcon, wrap: ['_', '_'] as const, sample: t('lumi.richText.italicSample', 'italic text') },
-    { value: 'heading', label: t('lumi.richText.heading', 'Heading'), Icon: Heading2Icon, prefix: '## ', sample: t('lumi.richText.heading', 'Heading') },
-    { value: 'bullet', label: t('lumi.richText.bullet', 'Bullet list'), Icon: ListIcon, prefix: '- ', sample: t('lumi.richText.bulletSample', 'List item') },
-    { value: 'link', label: t('lumi.richText.link', 'Link'), Icon: LinkIcon, wrap: ['[', '](https://)'] as const, sample: t('lumi.richText.linkSample', 'label') },
-  ]
-}
-
-export function LumiRichText(given: RichTextProps & HostProps): ReactElement {
-  const props = useFieldPlaceholder(given, 'enter')
-  const { t } = useUiText()
-  const marks = richTextMarks(t)
-  const { value, defaultValue, onChange, ariaLabel, invalid, readonly, appearance = 'outline', autoResize, size, className, rows = 8, ...rest } = props
-  const [current, setCurrent] = useControllableValue(value, defaultValue ?? '', next => onChange?.(String(next)))
-  const field = useRef<HTMLTextAreaElement>(null)
-  const caret = useRef<number | undefined>(undefined)
-  const locked = readonly || props.disabled
-  useEffect(() => {
-    if (caret.current === undefined || !field.current)
-      return
-    field.current.focus()
-    field.current.setSelectionRange(caret.current, caret.current)
-    caret.current = undefined
-  }, [current])
-  const apply = (mark: RichTextMark): void => {
-    const target = field.current
-    if (!target || locked)
-      return
-    const text = current ?? ''
-    const [start, end] = [target.selectionStart, target.selectionEnd]
-    const selected = text.slice(start, end) || mark.sample
-    if (mark.prefix) {
-      // Line marks toggle on the line holding the caret, so pressing the button
-      // twice leaves the text as it was found.
-      const lineStart = text.lastIndexOf('\n', start - 1) + 1
-      const marked = text.slice(lineStart).startsWith(mark.prefix)
-      caret.current = marked ? Math.max(lineStart, end - mark.prefix.length) : end + mark.prefix.length
-      setCurrent(marked
-        ? `${text.slice(0, lineStart)}${text.slice(lineStart + mark.prefix.length)}`
-        : `${text.slice(0, lineStart)}${mark.prefix}${text.slice(lineStart)}`)
-      return
-    }
-    const [before, after] = mark.wrap!
-    caret.current = start + before.length + selected.length
-    setCurrent(`${text.slice(0, start)}${before}${selected}${after}${text.slice(end)}`)
-  }
-  return (
-    <div className={cn(FIELD_SURFACE, FIELD_FOCUS_WITHIN, FIELD_DISABLED_WITHIN, 'transition-colors', className)} data-slot="lumi-rich-text" data-appearance={appearance} data-lumi-control-size={controlSize(size)} data-disabled={props.disabled || undefined}>
-      <div className="flex flex-wrap items-center gap-0.5 border-b border-input px-1.5 py-1" role="toolbar" aria-label={t('lumi.richText.formatting', '{name} formatting', { name: ariaLabel ?? t('lumi.richText.name', 'Rich text') })}>
-        {marks.map(mark => (
-          // A disabled editor already fades as a whole; its buttons do not fade twice.
-          <Button key={mark.value} type="button" variant="ghost" size="icon-sm" className={props.disabled ? 'disabled:opacity-100' : undefined} disabled={locked} aria-label={mark.label} onClick={() => apply(mark)}>
-            <mark.Icon />
-          </Button>
-        ))}
-      </div>
-      <Textarea
-        {...rest}
-        ref={field}
-        className={cn(FIELD_BARE, autoResize && 'field-sizing-content resize-none')}
-        value={current}
-        rows={rows}
-        aria-label={ariaLabel}
-        aria-invalid={invalid}
-        readOnly={readonly}
-        data-auto-resize={autoResize || undefined}
-        onChange={event => setCurrent(event.target.value)}
-      />
-    </div>
-  )
-}
+export { LumiRichText } from './richtext.js'
 
 export function LumiNumberInput(given: NumberInputProps & HostProps): ReactElement {
   const props = useFieldPlaceholder(given, 'enter')

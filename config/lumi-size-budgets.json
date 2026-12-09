@@ -13,7 +13,8 @@
     "ui-shared-spinner-js",
     "ui-code-block-js",
     "ui-text-js",
-    "ui-theme-js"
+    "ui-theme-js",
+    "ui-controls-js"
   ],
   "assets": [
     {
@@ -684,8 +685,8 @@
         "gzip": 561
       },
       "maximum": {
-        "raw": 1733,
-        "gzip": 711
+        "raw": 1900,
+        "gzip": 750
       }
     },
     {
@@ -720,8 +721,8 @@
         "gzip": 193
       },
       "maximum": {
-        "raw": 514,
-        "gzip": 343
+        "raw": 650,
+        "gzip": 400
       }
     },
     {
@@ -1036,6 +1037,90 @@
       "maximum": {
         "raw": 7830,
         "gzip": 3375
+      }
+    },
+    {
+      "name": "ui-richtext-editor-js",
+      "path": "packages/ui/dist/richtext-editor-*.js",
+      "baseline": {
+        "raw": 52162,
+        "gzip": 10260
+      },
+      "maximum": {
+        "raw": 58000,
+        "gzip": 12000
+      }
+    },
+    {
+      "name": "admin-richtext-editor-js",
+      "path": "apps/admin/dist/assets/richtext-editor-*.js",
+      "baseline": {
+        "raw": 549769,
+        "gzip": 168270
+      },
+      "maximum": {
+        "raw": 580000,
+        "gzip": 180000
+      }
+    },
+    {
+      "name": "admin-vendor-keyname-js",
+      "path": "apps/admin/dist/assets/vendor-keyname-*.js",
+      "baseline": {
+        "raw": 1494,
+        "gzip": 820
+      },
+      "maximum": {
+        "raw": 2200,
+        "gzip": 1200
+      }
+    },
+    {
+      "name": "ui-control-js",
+      "path": "packages/ui/dist/control-*.js",
+      "baseline": {
+        "raw": 8437,
+        "gzip": 3245
+      },
+      "maximum": {
+        "raw": 9200,
+        "gzip": 3600
+      }
+    },
+    {
+      "name": "ui-field-placeholder-js",
+      "path": "packages/ui/dist/field-placeholder-*.js",
+      "baseline": {
+        "raw": 1186,
+        "gzip": 612
+      },
+      "maximum": {
+        "raw": 1600,
+        "gzip": 850
+      }
+    },
+    {
+      "name": "admin-icon-attachment-js",
+      "path": "apps/admin/dist/assets/Attachment01Icon-*.js",
+      "baseline": {
+        "raw": 492,
+        "gzip": 277
+      },
+      "maximum": {
+        "raw": 800,
+        "gzip": 450
+      }
+    },
+    {
+      "name": "admin-icon-video-js",
+      "path": "apps/admin/dist/assets/Video01Icon-*.js",
+      "baseline": {
+        "raw": 1186,
+        "gzip": 500
+      },
+      "maximum": {
+        "raw": 1600,
+        "gzip": 750
       }
     }
   ]

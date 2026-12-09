@@ -204,11 +204,17 @@ export const uiComponentDefinitions = {
       defaultValue: z.string().optional(),
       rows: z.number().optional(),
       autoResize: z.boolean().optional(),
+      preset: z.enum(['minimal', 'standard', 'full']).optional(),
+      minHeight: z.union([z.number(), z.string()]).optional(),
+      maxHeight: z.union([z.number(), z.string()]).optional(),
+      sourceView: z.boolean().optional(),
+      fullscreen: z.boolean().optional(),
+      showCount: z.boolean().optional(),
       ...inputFieldBaseShape,
     }),
     slots: [],
     events: ['change'],
-    description: 'Markdown text entry with a formatting toolbar. The value stays plain Markdown.',
+    description: 'WYSIWYG HTML rich-text editor with headings, font size, colors, alignment, lists, tables, links, images, videos, attachments, HTML source view, and fullscreen mode.',
   },
   NumberInput: {
     props: withControlProps({

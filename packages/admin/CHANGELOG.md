@@ -1,5 +1,13 @@
 # @duxweb/lumi-admin
 
+## 0.1.2
+
+### Patch Changes
+
+- Add `ChoiceMatrix` component with grouped rows, search, collapsible sections, embedded variant, and `rowStatus`/`rowActions` slots.
+- Add right-aligned `LumiTooltip` hints to the dual-shell module rail and shell icon buttons, and unify selected nav background with `--sidebar-accent`.
+- Bridge global `ai` config from `config.json` into `RichText`.
+
 ## 0.1.1
 
 ### Patch Changes

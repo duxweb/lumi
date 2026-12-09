@@ -1,5 +1,11 @@
 # @duxweb/lumi
 
+## 0.1.2
+
+### Patch Changes
+
+- Add global AI config bridge for connected editor workflows.
+
 ## 0.1.1
 
 ### Patch Changes

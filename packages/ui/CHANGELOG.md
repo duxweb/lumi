@@ -1,5 +1,13 @@
 # @duxweb/lumi-ui
 
+## 0.1.2
+
+### Patch Changes
+
+- Upgrade `LumiRichText` to lazy-loaded Tiptap v3 WYSIWYG editor with OpenAI-compatible AI writing/image generation, `/` slash commands, LaTeX math, Word `.docx` import, Markdown mode, and CodeMirror HTML/Markdown source view.
+- Add `LumiTooltipProvider` for shared tooltip timing groups and widen `LumiInput` host `prefix`/`suffix` types.
+- Add `Tabs` `visibleValues`/`hideSingleBar`, empty-string selection handling across select/cascader/tag-select/tree controls, and unified neutral/hover/selected tokens.
+
 ## 0.1.1
 
 ### Patch Changes

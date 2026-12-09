@@ -1,5 +1,11 @@
 # @duxweb/lumi-check
 
+## 0.1.2
+
+### Patch Changes
+
+- Update Catalog schemas for `ChoiceMatrix`, `RichText` AI/Markdown options, and `Tabs` visibility props.
+
 ## 0.1.1
 
 ### Patch Changes

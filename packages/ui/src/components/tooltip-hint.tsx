@@ -1,6 +1,6 @@
-import type { ReactElement } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import { Tooltip as TooltipPrimitive } from 'radix-ui'
-import { createContext, useContext } from 'react'
+import { createContext, useContext, useRef, useState } from 'react'
 import { TOOLTIP_LAYER } from '../internal/layers.js'
 import { cn } from '../internal/utils.js'
 
@@ -44,4 +44,60 @@ export function IconButtonTooltip({ label, children }: { label: string, children
   return hasProvider
     ? root
     : <TooltipPrimitive.Provider delayDuration={200}>{root}</TooltipPrimitive.Provider>
+}
+
+export function OverflowText({
+  text,
+  enabled,
+  slot,
+  className,
+  children,
+}: {
+  text?: string
+  enabled?: boolean
+  slot: string
+  className?: string
+  children: ReactNode
+}): ReactElement {
+  const spanRef = useRef<HTMLSpanElement>(null)
+  const [open, setOpen] = useState(false)
+  const hasProvider = useHasTooltipProvider()
+
+  if (!enabled || !text) {
+    return <span className={className} data-slot={slot}>{children}</span>
+  }
+
+  const isOverflowing = (): boolean => {
+    const el = spanRef.current
+    if (!el)
+      return false
+    return el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1
+  }
+
+  const root = (
+    <TooltipPrimitive.Root
+      open={open}
+      onOpenChange={next => setOpen(next && isOverflowing())}
+    >
+      <TooltipPrimitive.Trigger asChild>
+        <span ref={spanRef} className={className} data-slot={slot}>
+          {children}
+        </span>
+      </TooltipPrimitive.Trigger>
+      <TooltipPrimitive.Portal>
+        <TooltipPrimitive.Content
+          data-slot="tooltip"
+          side="top"
+          sideOffset={6}
+          style={TOOLTIP_LAYER}
+          className={cn(TOOLTIP_CLASS, 'max-w-sm break-words')}
+        >
+          {text}
+        </TooltipPrimitive.Content>
+      </TooltipPrimitive.Portal>
+    </TooltipPrimitive.Root>
+  )
+  return hasProvider
+    ? root
+    : <TooltipPrimitive.Provider delayDuration={250}>{root}</TooltipPrimitive.Provider>
 }

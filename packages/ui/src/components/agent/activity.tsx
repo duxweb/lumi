@@ -8,7 +8,7 @@ import { LumiMarkdown } from './markdown.js'
 import { formatDuration, useElapsed, useReducedMotion } from './shared.js'
 import { StepRow } from './thinking.js'
 import { ActivityHead, roundStatus, Timeline, TimelineRow } from './timeline.js'
-import { ToolCallRow } from './tool-call.js'
+import { resolveToolLabel, ToolCallRow } from './tool-call.js'
 
 export type ActivityPart = AgentReasoningPart | AgentToolCallPart
 
@@ -39,12 +39,12 @@ function settledTime(parts: readonly ActivityPart[]): number | undefined {
 }
 
 /** The current phase of a running group: the reasoning label, else the running tool. */
-function runningDetail(parts: readonly ActivityPart[], streaming: boolean): string | undefined {
+function runningDetail(parts: readonly ActivityPart[], streaming: boolean, t: UiText['t']): string | undefined {
   const current = parts.findLast(part => isRunning(part, streaming))
   if (current?.type === 'reasoning')
     return current.label ?? undefined
   if (current?.type === 'tool-call')
-    return current.title ?? current.toolName
+    return resolveToolLabel(current.toolName, current.title, t)
   return undefined
 }
 
@@ -65,7 +65,7 @@ export function AgentActivity({ parts, streaming, failed: messageFailed, leading
   const failed = Boolean(messageFailed) || parts.some(part => part.type === 'tool-call' && part.status === 'error')
   const state = running ? 'streaming' : failed ? 'error' : 'done'
   const label = roundStatus(state, t)
-  const detail = running ? runningDetail(parts, streaming) : settledDetail(parts, t)
+  const detail = running ? runningDetail(parts, streaming, t) : settledDetail(parts, t)
   const taken = settledTime(parts)
   const rows = parts.flatMap((part, index) => {
     if (part.type === 'tool-call') {

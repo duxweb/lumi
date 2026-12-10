@@ -13,7 +13,7 @@ description: "表单字段，值是一条记录的键（multiple 时是键的列
 | `dataProviderName` | 使用哪个 DataProvider。只有一个时不用填。 | `string` |  |
 | `meta` | 原样传给 DataProvider 的附加参数，如自定义请求头或查询字段。 | `object` |  |
 | `filters` | 筛选条件，每项 `{ field, operator, value }`，会传给 DataProvider。 字段：`field`、`operator`、`value` | `object[]` |  |
-| `columns`（必填） | 弹窗表格的列，每项 `{ field, label }`，同 DataGrid。 字段：`field`、`label?`、`width?`、`sortable?`、`align?`、`kind?`、`hidden?`、`editable?`、`editor?`、`lockedField?`、`options?`、`dictionary?`、`valueMap?`、`toneMap?`、`descriptionField?`、`imageField?`、`iconField?`、`colorField?`、`labelField?`、`avatar?`、`initials?`、`truncate?`、`wrap?`、`fixed?`、`currency?`、`actions?` | `object[]` |  |
+| `columns`（必填） | 弹窗表格的列，每项 `{ field, label }`，同 DataGrid。 字段：`field`、`label?`、`width?`、`sortable?`、`align?`、`kind?`、`hidden?`、`editable?`、`editor?`、`lockedField?`、`options?`、`dictionary?`、`valueMap?`、`toneMap?`、`descriptionField?`、`imageField?`、`imageFit?`、`imageRatio?`、`iconField?`、`colorField?`、`labelField?`、`avatar?`、`initials?`、`truncate?`、`wrap?`、`copyable?`、`copyField?`、`fixed?`、`currency?`、`actions?` | `object[]` |  |
 | `rowKey` | 每行数据里用作唯一键的字段名。 | `string` | `"id"` |
 | `labelField` | 已选记录显示的字段；不填时依次取 `label`、`name`、`title`，再退回主键。 | `string` |  |
 | `searchField` | 弹窗搜索框按此字段做 `like` 筛选；不填则没有搜索框。 | `string` |  |

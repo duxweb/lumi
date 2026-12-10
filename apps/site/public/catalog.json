@@ -19340,6 +19340,21 @@
                 "imageField": {
                   "type": "string"
                 },
+                "imageFit": {
+                  "type": "string",
+                  "enum": [
+                    "cover",
+                    "contain"
+                  ]
+                },
+                "imageRatio": {
+                  "type": "string",
+                  "enum": [
+                    "square",
+                    "landscape",
+                    "portrait"
+                  ]
+                },
                 "iconField": {
                   "type": "string"
                 },
@@ -19360,6 +19375,12 @@
                 },
                 "wrap": {
                   "type": "boolean"
+                },
+                "copyable": {
+                  "type": "boolean"
+                },
+                "copyField": {
+                  "type": "string"
                 },
                 "fixed": {
                   "anyOf": [
@@ -19671,7 +19692,7 @@
         },
         {
           "name": "columns",
-          "type": "{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"width\":{\"type\":\"string\"},\"sortable\":{\"type\":\"boolean\"},\"align\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"left\"},{\"type\":\"string\",\"const\":\"right\"},{\"type\":\"string\",\"const\":\"center\"}]},\"kind\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"text\"},{\"type\":\"string\",\"const\":\"date\"},{\"type\":\"string\",\"const\":\"datetime\"},{\"type\":\"string\",\"const\":\"code\"},{\"type\":\"string\",\"const\":\"badge\"},{\"type\":\"string\",\"const\":\"tags\"},{\"type\":\"string\",\"const\":\"entity\"},{\"type\":\"string\",\"const\":\"currency\"},{\"type\":\"string\",\"const\":\"switch\"},{\"type\":\"string\",\"const\":\"actions\"}]},\"hidden\":{\"type\":\"boolean\"},\"editable\":{\"type\":\"boolean\"},\"editor\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"text\"},{\"type\":\"string\",\"const\":\"number\"},{\"type\":\"string\",\"const\":\"select\"}]},\"lockedField\":{\"type\":\"string\"},\"options\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"label\":{\"type\":\"string\"},\"value\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"number\"},{\"type\":\"boolean\"}]}},\"required\":[\"label\",\"value\"],\"additionalProperties\":false}},\"dictionary\":{\"type\":\"string\"},\"valueMap\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"type\":\"string\"}},\"toneMap\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"danger\"},{\"type\":\"string\",\"const\":\"neutral\"},{\"type\":\"string\",\"const\":\"primary\"},{\"type\":\"string\",\"const\":\"success\"},{\"type\":\"string\",\"const\":\"warning\"},{\"type\":\"string\",\"const\":\"info\"},{\"type\":\"string\",\"const\":\"brand\"}]}},\"descriptionField\":{\"type\":\"string\"},\"imageField\":{\"type\":\"string\"},\"iconField\":{\"type\":\"string\"},\"colorField\":{\"type\":\"string\"},\"labelField\":{\"type\":\"string\"},\"avatar\":{\"type\":\"boolean\"},\"initials\":{\"type\":\"boolean\"},\"truncate\":{\"type\":\"boolean\"},\"wrap\":{\"type\":\"boolean\"},\"fixed\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"left\"},{\"type\":\"string\",\"const\":\"right\"}]},\"currency\":{\"type\":\"string\"},\"actions\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"icon\":{\"type\":\"string\"},\"tone\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"danger\"},{\"type\":\"string\",\"const\":\"neutral\"},{\"type\":\"string\",\"const\":\"primary\"},{\"type\":\"string\",\"const\":\"success\"},{\"type\":\"string\",\"const\":\"warning\"},{\"type\":\"string\",\"const\":\"info\"}]},\"disabled\":{\"type\":\"boolean\"}},\"required\":[\"value\",\"label\"],\"additionalProperties\":false}}},\"required\":[\"field\"],\"additionalProperties\":false}}",
+          "type": "{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"width\":{\"type\":\"string\"},\"sortable\":{\"type\":\"boolean\"},\"align\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"left\"},{\"type\":\"string\",\"const\":\"right\"},{\"type\":\"string\",\"const\":\"center\"}]},\"kind\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"text\"},{\"type\":\"string\",\"const\":\"date\"},{\"type\":\"string\",\"const\":\"datetime\"},{\"type\":\"string\",\"const\":\"code\"},{\"type\":\"string\",\"const\":\"badge\"},{\"type\":\"string\",\"const\":\"tags\"},{\"type\":\"string\",\"const\":\"entity\"},{\"type\":\"string\",\"const\":\"currency\"},{\"type\":\"string\",\"const\":\"switch\"},{\"type\":\"string\",\"const\":\"actions\"}]},\"hidden\":{\"type\":\"boolean\"},\"editable\":{\"type\":\"boolean\"},\"editor\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"text\"},{\"type\":\"string\",\"const\":\"number\"},{\"type\":\"string\",\"const\":\"select\"}]},\"lockedField\":{\"type\":\"string\"},\"options\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"label\":{\"type\":\"string\"},\"value\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"number\"},{\"type\":\"boolean\"}]}},\"required\":[\"label\",\"value\"],\"additionalProperties\":false}},\"dictionary\":{\"type\":\"string\"},\"valueMap\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"type\":\"string\"}},\"toneMap\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"danger\"},{\"type\":\"string\",\"const\":\"neutral\"},{\"type\":\"string\",\"const\":\"primary\"},{\"type\":\"string\",\"const\":\"success\"},{\"type\":\"string\",\"const\":\"warning\"},{\"type\":\"string\",\"const\":\"info\"},{\"type\":\"string\",\"const\":\"brand\"}]}},\"descriptionField\":{\"type\":\"string\"},\"imageField\":{\"type\":\"string\"},\"imageFit\":{\"type\":\"string\",\"enum\":[\"cover\",\"contain\"]},\"imageRatio\":{\"type\":\"string\",\"enum\":[\"square\",\"landscape\",\"portrait\"]},\"iconField\":{\"type\":\"string\"},\"colorField\":{\"type\":\"string\"},\"labelField\":{\"type\":\"string\"},\"avatar\":{\"type\":\"boolean\"},\"initials\":{\"type\":\"boolean\"},\"truncate\":{\"type\":\"boolean\"},\"wrap\":{\"type\":\"boolean\"},\"copyable\":{\"type\":\"boolean\"},\"copyField\":{\"type\":\"string\"},\"fixed\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"left\"},{\"type\":\"string\",\"const\":\"right\"}]},\"currency\":{\"type\":\"string\"},\"actions\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"icon\":{\"type\":\"string\"},\"tone\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"danger\"},{\"type\":\"string\",\"const\":\"neutral\"},{\"type\":\"string\",\"const\":\"primary\"},{\"type\":\"string\",\"const\":\"success\"},{\"type\":\"string\",\"const\":\"warning\"},{\"type\":\"string\",\"const\":\"info\"}]},\"disabled\":{\"type\":\"boolean\"}},\"required\":[\"value\",\"label\"],\"additionalProperties\":false}}},\"required\":[\"field\"],\"additionalProperties\":false}}",
           "typeLabel": "object[]",
           "fields": [
             {
@@ -19755,6 +19776,16 @@
               "required": false
             },
             {
+              "name": "imageFit",
+              "type": "\"cover\" | \"contain\"",
+              "required": false
+            },
+            {
+              "name": "imageRatio",
+              "type": "\"square\" | \"landscape\" | \"portrait\"",
+              "required": false
+            },
+            {
               "name": "iconField",
               "type": "string",
               "required": false
@@ -19787,6 +19818,16 @@
             {
               "name": "wrap",
               "type": "boolean",
+              "required": false
+            },
+            {
+              "name": "copyable",
+              "type": "boolean",
+              "required": false
+            },
+            {
+              "name": "copyField",
+              "type": "string",
               "required": false
             },
             {
@@ -33761,6 +33802,21 @@
                 "imageField": {
                   "type": "string"
                 },
+                "imageFit": {
+                  "type": "string",
+                  "enum": [
+                    "cover",
+                    "contain"
+                  ]
+                },
+                "imageRatio": {
+                  "type": "string",
+                  "enum": [
+                    "square",
+                    "landscape",
+                    "portrait"
+                  ]
+                },
                 "iconField": {
                   "type": "string"
                 },
@@ -33781,6 +33837,12 @@
                 },
                 "wrap": {
                   "type": "boolean"
+                },
+                "copyable": {
+                  "type": "boolean"
+                },
+                "copyField": {
+                  "type": "string"
                 },
                 "fixed": {
                   "anyOf": [
@@ -34127,6 +34189,9 @@
             "items": {
               "type": "number"
             }
+          },
+          "aiReference": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -34149,7 +34214,7 @@
         },
         {
           "name": "columns",
-          "type": "{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"width\":{\"type\":\"string\"},\"sortable\":{\"type\":\"boolean\"},\"align\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"left\"},{\"type\":\"string\",\"const\":\"right\"},{\"type\":\"string\",\"const\":\"center\"}]},\"kind\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"text\"},{\"type\":\"string\",\"const\":\"date\"},{\"type\":\"string\",\"const\":\"datetime\"},{\"type\":\"string\",\"const\":\"code\"},{\"type\":\"string\",\"const\":\"badge\"},{\"type\":\"string\",\"const\":\"tags\"},{\"type\":\"string\",\"const\":\"entity\"},{\"type\":\"string\",\"const\":\"currency\"},{\"type\":\"string\",\"const\":\"switch\"},{\"type\":\"string\",\"const\":\"actions\"}]},\"hidden\":{\"type\":\"boolean\"},\"editable\":{\"type\":\"boolean\"},\"editor\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"text\"},{\"type\":\"string\",\"const\":\"number\"},{\"type\":\"string\",\"const\":\"select\"}]},\"lockedField\":{\"type\":\"string\"},\"options\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"label\":{\"type\":\"string\"},\"value\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"number\"},{\"type\":\"boolean\"}]}},\"required\":[\"label\",\"value\"],\"additionalProperties\":false}},\"dictionary\":{\"type\":\"string\"},\"valueMap\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"type\":\"string\"}},\"toneMap\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"danger\"},{\"type\":\"string\",\"const\":\"neutral\"},{\"type\":\"string\",\"const\":\"primary\"},{\"type\":\"string\",\"const\":\"success\"},{\"type\":\"string\",\"const\":\"warning\"},{\"type\":\"string\",\"const\":\"info\"},{\"type\":\"string\",\"const\":\"brand\"}]}},\"descriptionField\":{\"type\":\"string\"},\"imageField\":{\"type\":\"string\"},\"iconField\":{\"type\":\"string\"},\"colorField\":{\"type\":\"string\"},\"labelField\":{\"type\":\"string\"},\"avatar\":{\"type\":\"boolean\"},\"initials\":{\"type\":\"boolean\"},\"truncate\":{\"type\":\"boolean\"},\"wrap\":{\"type\":\"boolean\"},\"fixed\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"left\"},{\"type\":\"string\",\"const\":\"right\"}]},\"currency\":{\"type\":\"string\"},\"actions\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"icon\":{\"type\":\"string\"},\"tone\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"danger\"},{\"type\":\"string\",\"const\":\"neutral\"},{\"type\":\"string\",\"const\":\"primary\"},{\"type\":\"string\",\"const\":\"success\"},{\"type\":\"string\",\"const\":\"warning\"},{\"type\":\"string\",\"const\":\"info\"}]},\"disabled\":{\"type\":\"boolean\"}},\"required\":[\"value\",\"label\"],\"additionalProperties\":false}}},\"required\":[\"field\"],\"additionalProperties\":false}}",
+          "type": "{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"width\":{\"type\":\"string\"},\"sortable\":{\"type\":\"boolean\"},\"align\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"left\"},{\"type\":\"string\",\"const\":\"right\"},{\"type\":\"string\",\"const\":\"center\"}]},\"kind\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"text\"},{\"type\":\"string\",\"const\":\"date\"},{\"type\":\"string\",\"const\":\"datetime\"},{\"type\":\"string\",\"const\":\"code\"},{\"type\":\"string\",\"const\":\"badge\"},{\"type\":\"string\",\"const\":\"tags\"},{\"type\":\"string\",\"const\":\"entity\"},{\"type\":\"string\",\"const\":\"currency\"},{\"type\":\"string\",\"const\":\"switch\"},{\"type\":\"string\",\"const\":\"actions\"}]},\"hidden\":{\"type\":\"boolean\"},\"editable\":{\"type\":\"boolean\"},\"editor\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"text\"},{\"type\":\"string\",\"const\":\"number\"},{\"type\":\"string\",\"const\":\"select\"}]},\"lockedField\":{\"type\":\"string\"},\"options\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"label\":{\"type\":\"string\"},\"value\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"number\"},{\"type\":\"boolean\"}]}},\"required\":[\"label\",\"value\"],\"additionalProperties\":false}},\"dictionary\":{\"type\":\"string\"},\"valueMap\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"type\":\"string\"}},\"toneMap\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"danger\"},{\"type\":\"string\",\"const\":\"neutral\"},{\"type\":\"string\",\"const\":\"primary\"},{\"type\":\"string\",\"const\":\"success\"},{\"type\":\"string\",\"const\":\"warning\"},{\"type\":\"string\",\"const\":\"info\"},{\"type\":\"string\",\"const\":\"brand\"}]}},\"descriptionField\":{\"type\":\"string\"},\"imageField\":{\"type\":\"string\"},\"imageFit\":{\"type\":\"string\",\"enum\":[\"cover\",\"contain\"]},\"imageRatio\":{\"type\":\"string\",\"enum\":[\"square\",\"landscape\",\"portrait\"]},\"iconField\":{\"type\":\"string\"},\"colorField\":{\"type\":\"string\"},\"labelField\":{\"type\":\"string\"},\"avatar\":{\"type\":\"boolean\"},\"initials\":{\"type\":\"boolean\"},\"truncate\":{\"type\":\"boolean\"},\"wrap\":{\"type\":\"boolean\"},\"copyable\":{\"type\":\"boolean\"},\"copyField\":{\"type\":\"string\"},\"fixed\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"left\"},{\"type\":\"string\",\"const\":\"right\"}]},\"currency\":{\"type\":\"string\"},\"actions\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"icon\":{\"type\":\"string\"},\"tone\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"danger\"},{\"type\":\"string\",\"const\":\"neutral\"},{\"type\":\"string\",\"const\":\"primary\"},{\"type\":\"string\",\"const\":\"success\"},{\"type\":\"string\",\"const\":\"warning\"},{\"type\":\"string\",\"const\":\"info\"}]},\"disabled\":{\"type\":\"boolean\"}},\"required\":[\"value\",\"label\"],\"additionalProperties\":false}}},\"required\":[\"field\"],\"additionalProperties\":false}}",
           "typeLabel": "object[]",
           "fields": [
             {
@@ -34233,6 +34298,16 @@
               "required": false
             },
             {
+              "name": "imageFit",
+              "type": "\"cover\" | \"contain\"",
+              "required": false
+            },
+            {
+              "name": "imageRatio",
+              "type": "\"square\" | \"landscape\" | \"portrait\"",
+              "required": false
+            },
+            {
               "name": "iconField",
               "type": "string",
               "required": false
@@ -34265,6 +34340,16 @@
             {
               "name": "wrap",
               "type": "boolean",
+              "required": false
+            },
+            {
+              "name": "copyable",
+              "type": "boolean",
+              "required": false
+            },
+            {
+              "name": "copyField",
+              "type": "string",
               "required": false
             },
             {
@@ -34598,6 +34683,14 @@
           "name": "pageSizeOptions",
           "type": "{\"type\":\"array\",\"items\":{\"type\":\"number\"}}",
           "typeLabel": "number[]",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "aiReference",
+          "type": "{\"type\":\"boolean\"}",
+          "typeLabel": "boolean",
           "fields": [],
           "description": "",
           "required": false
@@ -36299,6 +36392,21 @@
                 "imageField": {
                   "type": "string"
                 },
+                "imageFit": {
+                  "type": "string",
+                  "enum": [
+                    "cover",
+                    "contain"
+                  ]
+                },
+                "imageRatio": {
+                  "type": "string",
+                  "enum": [
+                    "square",
+                    "landscape",
+                    "portrait"
+                  ]
+                },
                 "iconField": {
                   "type": "string"
                 },
@@ -36319,6 +36427,12 @@
                 },
                 "wrap": {
                   "type": "boolean"
+                },
+                "copyable": {
+                  "type": "boolean"
+                },
+                "copyField": {
+                  "type": "string"
                 },
                 "fixed": {
                   "anyOf": [
@@ -36765,6 +36879,9 @@
               ],
               "additionalProperties": false
             }
+          },
+          "aiReference": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -36902,7 +37019,7 @@
         },
         {
           "name": "columns",
-          "type": "{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"width\":{\"type\":\"string\"},\"sortable\":{\"type\":\"boolean\"},\"align\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"left\"},{\"type\":\"string\",\"const\":\"right\"},{\"type\":\"string\",\"const\":\"center\"}]},\"kind\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"text\"},{\"type\":\"string\",\"const\":\"date\"},{\"type\":\"string\",\"const\":\"datetime\"},{\"type\":\"string\",\"const\":\"code\"},{\"type\":\"string\",\"const\":\"badge\"},{\"type\":\"string\",\"const\":\"tags\"},{\"type\":\"string\",\"const\":\"entity\"},{\"type\":\"string\",\"const\":\"currency\"},{\"type\":\"string\",\"const\":\"switch\"},{\"type\":\"string\",\"const\":\"actions\"}]},\"hidden\":{\"type\":\"boolean\"},\"editable\":{\"type\":\"boolean\"},\"editor\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"text\"},{\"type\":\"string\",\"const\":\"number\"},{\"type\":\"string\",\"const\":\"select\"}]},\"lockedField\":{\"type\":\"string\"},\"options\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"label\":{\"type\":\"string\"},\"value\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"number\"},{\"type\":\"boolean\"}]}},\"required\":[\"label\",\"value\"],\"additionalProperties\":false}},\"dictionary\":{\"type\":\"string\"},\"valueMap\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"type\":\"string\"}},\"toneMap\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"danger\"},{\"type\":\"string\",\"const\":\"neutral\"},{\"type\":\"string\",\"const\":\"primary\"},{\"type\":\"string\",\"const\":\"success\"},{\"type\":\"string\",\"const\":\"warning\"},{\"type\":\"string\",\"const\":\"info\"},{\"type\":\"string\",\"const\":\"brand\"}]}},\"descriptionField\":{\"type\":\"string\"},\"imageField\":{\"type\":\"string\"},\"iconField\":{\"type\":\"string\"},\"colorField\":{\"type\":\"string\"},\"labelField\":{\"type\":\"string\"},\"avatar\":{\"type\":\"boolean\"},\"initials\":{\"type\":\"boolean\"},\"truncate\":{\"type\":\"boolean\"},\"wrap\":{\"type\":\"boolean\"},\"fixed\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"left\"},{\"type\":\"string\",\"const\":\"right\"}]},\"currency\":{\"type\":\"string\"},\"actions\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"icon\":{\"type\":\"string\"},\"tone\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"danger\"},{\"type\":\"string\",\"const\":\"neutral\"},{\"type\":\"string\",\"const\":\"primary\"},{\"type\":\"string\",\"const\":\"success\"},{\"type\":\"string\",\"const\":\"warning\"},{\"type\":\"string\",\"const\":\"info\"}]},\"disabled\":{\"type\":\"boolean\"}},\"required\":[\"value\",\"label\"],\"additionalProperties\":false}}},\"required\":[\"field\"],\"additionalProperties\":false}}",
+          "type": "{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"width\":{\"type\":\"string\"},\"sortable\":{\"type\":\"boolean\"},\"align\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"left\"},{\"type\":\"string\",\"const\":\"right\"},{\"type\":\"string\",\"const\":\"center\"}]},\"kind\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"text\"},{\"type\":\"string\",\"const\":\"date\"},{\"type\":\"string\",\"const\":\"datetime\"},{\"type\":\"string\",\"const\":\"code\"},{\"type\":\"string\",\"const\":\"badge\"},{\"type\":\"string\",\"const\":\"tags\"},{\"type\":\"string\",\"const\":\"entity\"},{\"type\":\"string\",\"const\":\"currency\"},{\"type\":\"string\",\"const\":\"switch\"},{\"type\":\"string\",\"const\":\"actions\"}]},\"hidden\":{\"type\":\"boolean\"},\"editable\":{\"type\":\"boolean\"},\"editor\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"text\"},{\"type\":\"string\",\"const\":\"number\"},{\"type\":\"string\",\"const\":\"select\"}]},\"lockedField\":{\"type\":\"string\"},\"options\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"label\":{\"type\":\"string\"},\"value\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"number\"},{\"type\":\"boolean\"}]}},\"required\":[\"label\",\"value\"],\"additionalProperties\":false}},\"dictionary\":{\"type\":\"string\"},\"valueMap\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"type\":\"string\"}},\"toneMap\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"danger\"},{\"type\":\"string\",\"const\":\"neutral\"},{\"type\":\"string\",\"const\":\"primary\"},{\"type\":\"string\",\"const\":\"success\"},{\"type\":\"string\",\"const\":\"warning\"},{\"type\":\"string\",\"const\":\"info\"},{\"type\":\"string\",\"const\":\"brand\"}]}},\"descriptionField\":{\"type\":\"string\"},\"imageField\":{\"type\":\"string\"},\"imageFit\":{\"type\":\"string\",\"enum\":[\"cover\",\"contain\"]},\"imageRatio\":{\"type\":\"string\",\"enum\":[\"square\",\"landscape\",\"portrait\"]},\"iconField\":{\"type\":\"string\"},\"colorField\":{\"type\":\"string\"},\"labelField\":{\"type\":\"string\"},\"avatar\":{\"type\":\"boolean\"},\"initials\":{\"type\":\"boolean\"},\"truncate\":{\"type\":\"boolean\"},\"wrap\":{\"type\":\"boolean\"},\"copyable\":{\"type\":\"boolean\"},\"copyField\":{\"type\":\"string\"},\"fixed\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"left\"},{\"type\":\"string\",\"const\":\"right\"}]},\"currency\":{\"type\":\"string\"},\"actions\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"icon\":{\"type\":\"string\"},\"tone\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"danger\"},{\"type\":\"string\",\"const\":\"neutral\"},{\"type\":\"string\",\"const\":\"primary\"},{\"type\":\"string\",\"const\":\"success\"},{\"type\":\"string\",\"const\":\"warning\"},{\"type\":\"string\",\"const\":\"info\"}]},\"disabled\":{\"type\":\"boolean\"}},\"required\":[\"value\",\"label\"],\"additionalProperties\":false}}},\"required\":[\"field\"],\"additionalProperties\":false}}",
           "typeLabel": "object[]",
           "fields": [
             {
@@ -36986,6 +37103,16 @@
               "required": false
             },
             {
+              "name": "imageFit",
+              "type": "\"cover\" | \"contain\"",
+              "required": false
+            },
+            {
+              "name": "imageRatio",
+              "type": "\"square\" | \"landscape\" | \"portrait\"",
+              "required": false
+            },
+            {
               "name": "iconField",
               "type": "string",
               "required": false
@@ -37018,6 +37145,16 @@
             {
               "name": "wrap",
               "type": "boolean",
+              "required": false
+            },
+            {
+              "name": "copyable",
+              "type": "boolean",
+              "required": false
+            },
+            {
+              "name": "copyField",
+              "type": "string",
               "required": false
             },
             {
@@ -37282,6 +37419,14 @@
               "required": false
             }
           ],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "aiReference",
+          "type": "{\"type\":\"boolean\"}",
+          "typeLabel": "boolean",
+          "fields": [],
           "description": "",
           "required": false
         }
@@ -41498,6 +41643,21 @@
                 "imageField": {
                   "type": "string"
                 },
+                "imageFit": {
+                  "type": "string",
+                  "enum": [
+                    "cover",
+                    "contain"
+                  ]
+                },
+                "imageRatio": {
+                  "type": "string",
+                  "enum": [
+                    "square",
+                    "landscape",
+                    "portrait"
+                  ]
+                },
                 "iconField": {
                   "type": "string"
                 },
@@ -41518,6 +41678,12 @@
                 },
                 "wrap": {
                   "type": "boolean"
+                },
+                "copyable": {
+                  "type": "boolean"
+                },
+                "copyField": {
+                  "type": "string"
                 },
                 "fixed": {
                   "anyOf": [
@@ -41769,7 +41935,7 @@
         },
         {
           "name": "columns",
-          "type": "{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"width\":{\"type\":\"string\"},\"sortable\":{\"type\":\"boolean\"},\"align\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"left\"},{\"type\":\"string\",\"const\":\"right\"},{\"type\":\"string\",\"const\":\"center\"}]},\"kind\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"text\"},{\"type\":\"string\",\"const\":\"date\"},{\"type\":\"string\",\"const\":\"datetime\"},{\"type\":\"string\",\"const\":\"code\"},{\"type\":\"string\",\"const\":\"badge\"},{\"type\":\"string\",\"const\":\"tags\"},{\"type\":\"string\",\"const\":\"entity\"},{\"type\":\"string\",\"const\":\"currency\"},{\"type\":\"string\",\"const\":\"switch\"},{\"type\":\"string\",\"const\":\"actions\"}]},\"hidden\":{\"type\":\"boolean\"},\"editable\":{\"type\":\"boolean\"},\"editor\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"text\"},{\"type\":\"string\",\"const\":\"number\"},{\"type\":\"string\",\"const\":\"select\"}]},\"lockedField\":{\"type\":\"string\"},\"options\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"label\":{\"type\":\"string\"},\"value\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"number\"},{\"type\":\"boolean\"}]}},\"required\":[\"label\",\"value\"],\"additionalProperties\":false}},\"dictionary\":{\"type\":\"string\"},\"valueMap\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"type\":\"string\"}},\"toneMap\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"danger\"},{\"type\":\"string\",\"const\":\"neutral\"},{\"type\":\"string\",\"const\":\"primary\"},{\"type\":\"string\",\"const\":\"success\"},{\"type\":\"string\",\"const\":\"warning\"},{\"type\":\"string\",\"const\":\"info\"},{\"type\":\"string\",\"const\":\"brand\"}]}},\"descriptionField\":{\"type\":\"string\"},\"imageField\":{\"type\":\"string\"},\"iconField\":{\"type\":\"string\"},\"colorField\":{\"type\":\"string\"},\"labelField\":{\"type\":\"string\"},\"avatar\":{\"type\":\"boolean\"},\"initials\":{\"type\":\"boolean\"},\"truncate\":{\"type\":\"boolean\"},\"wrap\":{\"type\":\"boolean\"},\"fixed\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"left\"},{\"type\":\"string\",\"const\":\"right\"}]},\"currency\":{\"type\":\"string\"},\"actions\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"icon\":{\"type\":\"string\"},\"tone\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"danger\"},{\"type\":\"string\",\"const\":\"neutral\"},{\"type\":\"string\",\"const\":\"primary\"},{\"type\":\"string\",\"const\":\"success\"},{\"type\":\"string\",\"const\":\"warning\"},{\"type\":\"string\",\"const\":\"info\"}]},\"disabled\":{\"type\":\"boolean\"}},\"required\":[\"value\",\"label\"],\"additionalProperties\":false}}},\"required\":[\"field\"],\"additionalProperties\":false}}",
+          "type": "{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"width\":{\"type\":\"string\"},\"sortable\":{\"type\":\"boolean\"},\"align\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"left\"},{\"type\":\"string\",\"const\":\"right\"},{\"type\":\"string\",\"const\":\"center\"}]},\"kind\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"text\"},{\"type\":\"string\",\"const\":\"date\"},{\"type\":\"string\",\"const\":\"datetime\"},{\"type\":\"string\",\"const\":\"code\"},{\"type\":\"string\",\"const\":\"badge\"},{\"type\":\"string\",\"const\":\"tags\"},{\"type\":\"string\",\"const\":\"entity\"},{\"type\":\"string\",\"const\":\"currency\"},{\"type\":\"string\",\"const\":\"switch\"},{\"type\":\"string\",\"const\":\"actions\"}]},\"hidden\":{\"type\":\"boolean\"},\"editable\":{\"type\":\"boolean\"},\"editor\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"text\"},{\"type\":\"string\",\"const\":\"number\"},{\"type\":\"string\",\"const\":\"select\"}]},\"lockedField\":{\"type\":\"string\"},\"options\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"label\":{\"type\":\"string\"},\"value\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"number\"},{\"type\":\"boolean\"}]}},\"required\":[\"label\",\"value\"],\"additionalProperties\":false}},\"dictionary\":{\"type\":\"string\"},\"valueMap\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"type\":\"string\"}},\"toneMap\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"danger\"},{\"type\":\"string\",\"const\":\"neutral\"},{\"type\":\"string\",\"const\":\"primary\"},{\"type\":\"string\",\"const\":\"success\"},{\"type\":\"string\",\"const\":\"warning\"},{\"type\":\"string\",\"const\":\"info\"},{\"type\":\"string\",\"const\":\"brand\"}]}},\"descriptionField\":{\"type\":\"string\"},\"imageField\":{\"type\":\"string\"},\"imageFit\":{\"type\":\"string\",\"enum\":[\"cover\",\"contain\"]},\"imageRatio\":{\"type\":\"string\",\"enum\":[\"square\",\"landscape\",\"portrait\"]},\"iconField\":{\"type\":\"string\"},\"colorField\":{\"type\":\"string\"},\"labelField\":{\"type\":\"string\"},\"avatar\":{\"type\":\"boolean\"},\"initials\":{\"type\":\"boolean\"},\"truncate\":{\"type\":\"boolean\"},\"wrap\":{\"type\":\"boolean\"},\"copyable\":{\"type\":\"boolean\"},\"copyField\":{\"type\":\"string\"},\"fixed\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"left\"},{\"type\":\"string\",\"const\":\"right\"}]},\"currency\":{\"type\":\"string\"},\"actions\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"icon\":{\"type\":\"string\"},\"tone\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"danger\"},{\"type\":\"string\",\"const\":\"neutral\"},{\"type\":\"string\",\"const\":\"primary\"},{\"type\":\"string\",\"const\":\"success\"},{\"type\":\"string\",\"const\":\"warning\"},{\"type\":\"string\",\"const\":\"info\"}]},\"disabled\":{\"type\":\"boolean\"}},\"required\":[\"value\",\"label\"],\"additionalProperties\":false}}},\"required\":[\"field\"],\"additionalProperties\":false}}",
           "typeLabel": "object[]",
           "fields": [
             {
@@ -41853,6 +42019,16 @@
               "required": false
             },
             {
+              "name": "imageFit",
+              "type": "\"cover\" | \"contain\"",
+              "required": false
+            },
+            {
+              "name": "imageRatio",
+              "type": "\"square\" | \"landscape\" | \"portrait\"",
+              "required": false
+            },
+            {
               "name": "iconField",
               "type": "string",
               "required": false
@@ -41885,6 +42061,16 @@
             {
               "name": "wrap",
               "type": "boolean",
+              "required": false
+            },
+            {
+              "name": "copyable",
+              "type": "boolean",
+              "required": false
+            },
+            {
+              "name": "copyField",
+              "type": "string",
               "required": false
             },
             {

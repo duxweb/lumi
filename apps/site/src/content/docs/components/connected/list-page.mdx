@@ -16,7 +16,7 @@ description: "有数据来源的 Admin 列表，分页和排序保存在原生�
 | `description` | 标题下方的一行说明。 | `string` |  |
 | `state` | 页面状态：加载中、空、出错、无权限等，`{ kind, title?, reason?, nextStep? }`。不填时正常显示内容。 字段：`kind`、`title`、`reason`、`nextStep`、`actionLabel?`、`disabled?` | `object` |  |
 | `statePath`（必填） | 列表的分页、筛选、勾选状态存放在页面状态里的路径。 | `string` |  |
-| `columns`（必填） | 列定义，同 Table 的 `columns`。 字段：`field`、`label?`、`width?`、`sortable?`、`align?`、`kind?`、`hidden?`、`editable?`、`editor?`、`lockedField?`、`options?`、`dictionary?`、`valueMap?`、`toneMap?`、`descriptionField?`、`imageField?`、`iconField?`、`colorField?`、`labelField?`、`avatar?`、`initials?`、`truncate?`、`wrap?`、`fixed?`、`currency?`、`actions?` | `object[]` |  |
+| `columns`（必填） | 列定义，同 Table 的 `columns`。 字段：`field`、`label?`、`width?`、`sortable?`、`align?`、`kind?`、`hidden?`、`editable?`、`editor?`、`lockedField?`、`options?`、`dictionary?`、`valueMap?`、`toneMap?`、`descriptionField?`、`imageField?`、`imageFit?`、`imageRatio?`、`iconField?`、`colorField?`、`labelField?`、`avatar?`、`initials?`、`truncate?`、`wrap?`、`copyable?`、`copyField?`、`fixed?`、`currency?`、`actions?` | `object[]` |  |
 | `rowKey` | 每行数据里用作唯一键的字段名。 | `string` | `"id"` |
 | `tree` | 按树形展示嵌套行：以每行的子节点数组展开与收起，首列显示层级缩进与展开按钮。 | `boolean` | `false` |
 | `childrenField` | 树形行里存放子节点数组的字段名。 | `string` | `"children"` |
@@ -34,6 +34,7 @@ description: "有数据来源的 Admin 列表，分页和排序保存在原生�
 | `activeAction` | 最近一次点击的行操作名。通常绑定到状态。 | `string` |  |
 | `selectable` | 显示勾选列，可以多选行。 | `boolean` | `false` |
 | `bulkActions` | 勾选行后出现的批量操作按钮，每项 `{ action, label, tone? }`。 字段：`value`、`label`、`icon?`、`tone?`、`disabled?` | `object[]` |  |
+| `aiReference` |  | `boolean` |  |
 
 ## 事件与插槽
 

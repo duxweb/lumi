@@ -8495,7 +8495,7 @@
         "importPath": "@duxweb/lumi",
         "kind": "variable",
         "description": "",
-        "type": "{ readonly 'lumi.common.all': \"All\"; readonly 'lumi.common.cancel': \"Cancel\"; readonly 'lumi.common.save': \"Save\"; readonly 'lumi.common.delete': \"Delete\"; readonly 'lumi.common.confirm': \"Confirm\"; ... 674 more ...; readonly 'lumi.agent.conversation': \"Conversation\"; }",
+        "type": "{ readonly 'lumi.common.all': \"All\"; readonly 'lumi.common.cancel': \"Cancel\"; readonly 'lumi.common.save': \"Save\"; readonly 'lumi.common.delete': \"Delete\"; readonly 'lumi.common.confirm': \"Confirm\"; ... 681 more ...; readonly 'lumi.agent.conversation': \"Conversation\"; }",
         "signatures": [],
         "parameters": [],
         "returns": [],
@@ -27741,7 +27741,7 @@
         "importPath": "@duxweb/lumi",
         "kind": "variable",
         "description": "",
-        "type": "Record<\"lumi.common.all\" | \"lumi.common.cancel\" | \"lumi.common.save\" | \"lumi.common.delete\" | \"lumi.common.confirm\" | \"lumi.common.loading\" | \"lumi.common.noData\" | \"lumi.common.yes\" | ... 671 more ... | \"lumi.agent.conversation\", string>",
+        "type": "Record<\"lumi.common.all\" | \"lumi.common.cancel\" | \"lumi.common.save\" | \"lumi.common.delete\" | \"lumi.common.confirm\" | \"lumi.common.loading\" | \"lumi.common.noData\" | \"lumi.common.yes\" | ... 678 more ... | \"lumi.agent.conversation\", string>",
         "signatures": [],
         "parameters": [],
         "returns": [],
@@ -37403,6 +37403,12 @@
                 "description": ""
               },
               {
+                "name": "aiReference",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": "Show the leading \"Reference in chat\" quick button in each row's actions column when the AI assistant is enabled (defaults to true)."
+              },
+              {
                 "name": "aria-label",
                 "type": "string | undefined",
                 "required": false,
@@ -37440,7 +37446,7 @@
               },
               {
                 "name": "columns",
-                "type": "{ field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; kind?: \"date\" | \"text\" | \"badge\" | ... 7 more ... | undefined; ... 19 more ...; actions?: { ...; }[] | undefined; }[]",
+                "type": "{ field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; kind?: \"date\" | \"text\" | \"badge\" | ... 7 more ... | undefined; ... 23 more ...; actions?: { ...; }[] | undefined; }[]",
                 "required": true,
                 "description": ""
               },
@@ -37473,6 +37479,12 @@
                 "type": "ReactNode",
                 "required": false,
                 "description": "Leads the footer, before the row count; a list page puts its column menu here."
+              },
+              {
+                "name": "hideSelectionBar",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": "Suppresses the grid's own selection bar when an enclosing list page renders it."
               },
               {
                 "name": "highlightField",
@@ -37569,6 +37581,12 @@
                 "type": "((row: Record<string, unknown>, index: number) => ReactNode) | undefined",
                 "required": false,
                 "description": "Controls drawn inline in each row's `actions` column, in place of the\ncolumn's `actions` menu: each control carries its own command."
+              },
+              {
+                "name": "renderRowLeadingActions",
+                "type": "((row: Record<string, unknown>, index: number, rowId: string | number) => ReactNode) | undefined",
+                "required": false,
+                "description": "Leading controls drawn inline before the row's `⋯` actions menu inside the\n`actions` column (e.g. a quick \"Reference in chat\" button)."
               },
               {
                 "name": "rowKey",
@@ -37675,6 +37693,12 @@
             "description": ""
           },
           {
+            "name": "aiReference",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": "Show the leading \"Reference in chat\" quick button in each row's actions column when the AI assistant is enabled (defaults to true)."
+          },
+          {
             "name": "aria-label",
             "type": "string | undefined",
             "required": false,
@@ -37712,7 +37736,7 @@
           },
           {
             "name": "columns",
-            "type": "{ field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; kind?: \"date\" | \"text\" | \"badge\" | ... 7 more ... | undefined; ... 19 more ...; actions?: { ...; }[] | undefined; }[]",
+            "type": "{ field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; kind?: \"date\" | \"text\" | \"badge\" | ... 7 more ... | undefined; ... 23 more ...; actions?: { ...; }[] | undefined; }[]",
             "required": true,
             "description": ""
           },
@@ -37745,6 +37769,12 @@
             "type": "ReactNode",
             "required": false,
             "description": "Leads the footer, before the row count; a list page puts its column menu here."
+          },
+          {
+            "name": "hideSelectionBar",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": "Suppresses the grid's own selection bar when an enclosing list page renders it."
           },
           {
             "name": "highlightField",
@@ -37841,6 +37871,12 @@
             "type": "((row: Record<string, unknown>, index: number) => ReactNode) | undefined",
             "required": false,
             "description": "Controls drawn inline in each row's `actions` column, in place of the\ncolumn's `actions` menu: each control carries its own command."
+          },
+          {
+            "name": "renderRowLeadingActions",
+            "type": "((row: Record<string, unknown>, index: number, rowId: string | number) => ReactNode) | undefined",
+            "required": false,
+            "description": "Leading controls drawn inline before the row's `⋯` actions menu inside the\n`actions` column (e.g. a quick \"Reference in chat\" button)."
           },
           {
             "name": "rowKey",
@@ -43639,7 +43675,7 @@
               },
               {
                 "name": "columns",
-                "type": "{ field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; kind?: \"date\" | \"text\" | \"badge\" | ... 7 more ... | undefined; ... 19 more ...; actions?: { ...; }[] | undefined; }[]",
+                "type": "{ field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; kind?: \"date\" | \"text\" | \"badge\" | ... 7 more ... | undefined; ... 23 more ...; actions?: { ...; }[] | undefined; }[]",
                 "required": true,
                 "description": ""
               },
@@ -43785,7 +43821,7 @@
           },
           {
             "name": "columns",
-            "type": "{ field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; kind?: \"date\" | \"text\" | \"badge\" | ... 7 more ... | undefined; ... 19 more ...; actions?: { ...; }[] | undefined; }[]",
+            "type": "{ field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; kind?: \"date\" | \"text\" | \"badge\" | ... 7 more ... | undefined; ... 23 more ...; actions?: { ...; }[] | undefined; }[]",
             "required": true,
             "description": ""
           },
@@ -122571,7 +122607,7 @@
         "parameters": [
           {
             "name": "props",
-            "type": "{ rows: Record<string, unknown>[]; columns: { field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; ... 20 more ...; actions?: { ...; }[] | undefined; }[]; ... 22 more ...; 'aria-label'?: string | undefined; } & { ...; ...",
+            "type": "{ rows: Record<string, unknown>[]; columns: { field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; ... 24 more ...; actions?: { ...; }[] | undefined; }[]; ... 22 more ...; 'aria-label'?: string | undefined; } & { ...; ...",
             "required": true,
             "description": "",
             "fields": [
@@ -122625,7 +122661,7 @@
               },
               {
                 "name": "columns",
-                "type": "{ field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; kind?: \"date\" | \"text\" | \"badge\" | ... 7 more ... | undefined; ... 19 more ...; actions?: { ...; }[] | undefined; }[]",
+                "type": "{ field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; kind?: \"date\" | \"text\" | \"badge\" | ... 7 more ... | undefined; ... 23 more ...; actions?: { ...; }[] | undefined; }[]",
                 "required": true,
                 "description": ""
               },
@@ -122718,6 +122754,12 @@
                 "type": "((row: Record<string, unknown>, index: number) => ReactNode) | undefined",
                 "required": false,
                 "description": "Controls drawn inline in each row's `actions` column, in place of the\ncolumn's `actions` menu: each control carries its own command."
+              },
+              {
+                "name": "renderRowLeadingActions",
+                "type": "((row: Record<string, unknown>, index: number, rowId: string | number) => ReactNode) | undefined",
+                "required": false,
+                "description": "Leading controls drawn inline before the row's `⋯` actions menu inside the\n`actions` column (e.g. a quick \"Reference in chat\" button)."
               },
               {
                 "name": "role",
@@ -122812,7 +122854,7 @@
         "parameters": [
           {
             "name": "props",
-            "type": "{ rows: Record<string, unknown>[]; columns: { field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; ... 20 more ...; actions?: { ...; }[] | undefined; }[]; ... 22 more ...; 'aria-label'?: string | undefined; } & { ...; ...",
+            "type": "{ rows: Record<string, unknown>[]; columns: { field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; ... 24 more ...; actions?: { ...; }[] | undefined; }[]; ... 22 more ...; 'aria-label'?: string | undefined; } & { ...; ...",
             "required": true,
             "description": "",
             "fields": [
@@ -122866,7 +122908,7 @@
               },
               {
                 "name": "columns",
-                "type": "{ field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; kind?: \"date\" | \"text\" | \"badge\" | ... 7 more ... | undefined; ... 19 more ...; actions?: { ...; }[] | undefined; }[]",
+                "type": "{ field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; kind?: \"date\" | \"text\" | \"badge\" | ... 7 more ... | undefined; ... 23 more ...; actions?: { ...; }[] | undefined; }[]",
                 "required": true,
                 "description": ""
               },
@@ -122959,6 +123001,12 @@
                 "type": "((row: Record<string, unknown>, index: number) => ReactNode) | undefined",
                 "required": false,
                 "description": "Controls drawn inline in each row's `actions` column, in place of the\ncolumn's `actions` menu: each control carries its own command."
+              },
+              {
+                "name": "renderRowLeadingActions",
+                "type": "((row: Record<string, unknown>, index: number, rowId: string | number) => ReactNode) | undefined",
+                "required": false,
+                "description": "Leading controls drawn inline before the row's `⋯` actions menu inside the\n`actions` column (e.g. a quick \"Reference in chat\" button)."
               },
               {
                 "name": "role",
@@ -144298,6 +144346,18 @@
             "description": ""
           },
           {
+            "name": "copyable",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": "Adds an inline click-to-copy icon button beside the cell value (`text` / `code` columns)."
+          },
+          {
+            "name": "copyField",
+            "type": "string | undefined",
+            "required": false,
+            "description": "Optional row field holding the full value to copy when the displayed cell is abbreviated or masked."
+          },
+          {
             "name": "currency",
             "type": "string | undefined",
             "required": false,
@@ -144349,7 +144409,19 @@
             "name": "imageField",
             "type": "string | undefined",
             "required": false,
-            "description": ""
+            "description": "Image URL field for an `entity` column; renders a uniform thumbnail frame with a placeholder when empty or broken so every row aligns."
+          },
+          {
+            "name": "imageFit",
+            "type": "\"cover\" | \"contain\" | undefined",
+            "required": false,
+            "description": "How the thumbnail fills its frame on an `entity` column: `cover` (default, center-cropped fill) or `contain` (fit inside with padding)."
+          },
+          {
+            "name": "imageRatio",
+            "type": "\"square\" | \"landscape\" | \"portrait\" | undefined",
+            "required": false,
+            "description": "Aspect frame for an `entity` thumbnail: `square` (default, 36×36), `landscape` (56×36, ~16:10), or `portrait` (32×40)."
           },
           {
             "name": "initials",
@@ -144461,6 +144533,18 @@
             "description": ""
           },
           {
+            "name": "copyable",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": "Adds an inline click-to-copy icon button beside the cell value (`text` / `code` columns)."
+          },
+          {
+            "name": "copyField",
+            "type": "string | undefined",
+            "required": false,
+            "description": "Optional row field holding the full value to copy when the displayed cell is abbreviated or masked."
+          },
+          {
             "name": "currency",
             "type": "string | undefined",
             "required": false,
@@ -144512,7 +144596,19 @@
             "name": "imageField",
             "type": "string | undefined",
             "required": false,
-            "description": ""
+            "description": "Image URL field for an `entity` column; renders a uniform thumbnail frame with a placeholder when empty or broken so every row aligns."
+          },
+          {
+            "name": "imageFit",
+            "type": "\"cover\" | \"contain\" | undefined",
+            "required": false,
+            "description": "How the thumbnail fills its frame on an `entity` column: `cover` (default, center-cropped fill) or `contain` (fit inside with padding)."
+          },
+          {
+            "name": "imageRatio",
+            "type": "\"square\" | \"landscape\" | \"portrait\" | undefined",
+            "required": false,
+            "description": "Aspect frame for an `entity` thumbnail: `square` (default, 36×36), `landscape` (56×36, ~16:10), or `portrait` (32×40)."
           },
           {
             "name": "initials",
@@ -144643,7 +144739,7 @@
           },
           {
             "name": "columns",
-            "type": "{ field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; kind?: \"date\" | \"text\" | \"badge\" | ... 7 more ... | undefined; ... 19 more ...; actions?: { ...; }[] | undefined; }[]",
+            "type": "{ field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; kind?: \"date\" | \"text\" | \"badge\" | ... 7 more ... | undefined; ... 23 more ...; actions?: { ...; }[] | undefined; }[]",
             "required": true,
             "description": ""
           },
@@ -144842,7 +144938,7 @@
           },
           {
             "name": "columns",
-            "type": "{ field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; kind?: \"date\" | \"text\" | \"badge\" | ... 7 more ... | undefined; ... 19 more ...; actions?: { ...; }[] | undefined; }[]",
+            "type": "{ field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; kind?: \"date\" | \"text\" | \"badge\" | ... 7 more ... | undefined; ... 23 more ...; actions?: { ...; }[] | undefined; }[]",
             "required": true,
             "description": ""
           },
@@ -145064,6 +145160,12 @@
             "type": "((row: Record<string, unknown>, index: number) => ReactNode) | undefined",
             "required": false,
             "description": "Controls drawn inline in each row's `actions` column, in place of the\ncolumn's `actions` menu: each control carries its own command."
+          },
+          {
+            "name": "renderRowLeadingActions",
+            "type": "((row: Record<string, unknown>, index: number, rowId: string | number) => ReactNode) | undefined",
+            "required": false,
+            "description": "Leading controls drawn inline before the row's `⋯` actions menu inside the\n`actions` column (e.g. a quick \"Reference in chat\" button)."
           }
         ]
       },
@@ -145095,6 +145197,12 @@
             "type": "((row: Record<string, unknown>, index: number) => ReactNode) | undefined",
             "required": false,
             "description": "Controls drawn inline in each row's `actions` column, in place of the\ncolumn's `actions` menu: each control carries its own command."
+          },
+          {
+            "name": "renderRowLeadingActions",
+            "type": "((row: Record<string, unknown>, index: number, rowId: string | number) => ReactNode) | undefined",
+            "required": false,
+            "description": "Leading controls drawn inline before the row's `⋯` actions menu inside the\n`actions` column (e.g. a quick \"Reference in chat\" button)."
           }
         ]
       },

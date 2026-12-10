@@ -22,6 +22,7 @@ import { LumiAgentQuestion } from '../src/components/agent/question.js'
 import { LumiAgentSessionList } from '../src/components/agent/session-list.js'
 import { LumiThinking } from '../src/components/agent/thinking.js'
 import { LumiToolCall } from '../src/components/agent/tool-call.js'
+import { LumiUiTextProvider } from '../src/components/text.js'
 import { uiRegistry } from '../src/react/index.js'
 
 const roots: Array<{ root: ReturnType<typeof createRoot>, host: HTMLElement }> = []
@@ -900,5 +901,35 @@ describe('chat thread and JSON wiring', () => {
     const activity = host.querySelector('[data-slot="agent-activity"]')!
     expect(activity.getAttribute('data-state')).toBe('error')
     expect(host.querySelector('[data-slot="activity-toggle"]')?.textContent).not.toContain('Processing')
+  })
+
+  it('translates built-in and host tool names via lumi.agent.tool.* and derives concise input summaries', async () => {
+    const dict: Record<string, string> = {
+      'lumi.agent.tool.ui_navigate': 'Navigate to page',
+      'lumi.agent.tool.admin.api.write': 'Update admin data',
+    }
+    const host = await mount(
+      <LumiUiTextProvider locale="en-US" translate={(key, _params, fallback) => dict[key] ?? fallback ?? key}>
+        <LumiChatMessage
+          id="tool-i18n"
+          role="assistant"
+          status="streaming"
+          parts={[
+            { type: 'tool-call', toolCallId: 't1', toolName: 'ui_navigate', input: { path: '/ai/credits' }, status: 'success' },
+            { type: 'tool-call', toolCallId: 't2', toolName: 'admin.api.write', input: { method: 'post', path: '/api/admin/credits/adjust' }, status: 'running' },
+            { type: 'tool-call', toolCallId: 't3', toolName: 'custom.mcp_tool', status: 'success' },
+            { type: 'tool-call', toolCallId: 't4', toolName: 'ui_click', title: 'Explicit title', input: { label: 'Save' }, status: 'success' },
+          ]}
+        />
+      </LumiUiTextProvider>,
+    )
+    const names = Array.from(host.querySelectorAll('[data-slot="tool-call"] .lumi-agent-tl-name'), el => el.textContent)
+    expect(names).toEqual(['Navigate to page', 'Update admin data', 'custom.mcp_tool', 'Explicit title'])
+
+    const summaries = Array.from(host.querySelectorAll('[data-slot="tool-call"] .lumi-agent-tl-summary'), el => el.textContent)
+    expect(summaries).toEqual(['/ai/credits', 'POST /api/admin/credits/adjust', 'Save'])
+
+    // Running pill tooltip carries the translated active tool name.
+    expect(host.querySelector('[data-slot="activity-toggle"]')?.getAttribute('title')).toBe('Update admin data')
   })
 })

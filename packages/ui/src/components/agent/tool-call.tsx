@@ -1,5 +1,6 @@
 import type { ReactElement, ReactNode } from 'react'
 import type { AgentToolStatus, ToolCallProps } from '../../catalog/types-public.js'
+import type { UiText } from '../text.js'
 import { AlertCircleIcon, ClockIcon, useOutlineIcon } from '../../icons.js'
 import { cn } from '../../internal/utils.js'
 import { LumiCodeBlock } from '../code-block.js'
@@ -7,6 +8,85 @@ import { SpinnerGlyph } from '../spinner.js'
 import { useUiText } from '../text.js'
 import { formatValue, useReducedMotion, WrenchIcon } from './shared.js'
 import { Timeline, TimelineRow } from './timeline.js'
+
+const BUILTIN_TOOL_LABELS: Record<string, string> = {
+  ui_navigate: 'Open page',
+  ui_set_state: 'Update page state',
+  ui_highlight: 'Highlight on page',
+  ui_snapshot: 'Read current page',
+  ui_trigger: 'Trigger page action',
+  ui_click: 'Click page control',
+  ui_fill: 'Fill page field',
+}
+
+const WHITESPACE_RE = /\s+/g
+
+function compactText(value: unknown, max = 60): string | undefined {
+  if (typeof value !== 'string')
+    return undefined
+  const text = value.replace(WHITESPACE_RE, ' ').trim()
+  if (!text)
+    return undefined
+  return text.length > max ? `${text.slice(0, max - 1)}…` : text
+}
+
+/**
+ * Resolves the human-readable display label for a tool call.
+ * Priority: explicit `title` (when different from `toolName`) > i18n `lumi.agent.tool.<toolName>` > built-in English fallback > raw `toolName`.
+ */
+export function resolveToolLabel(toolName: string, title: string | undefined, t: UiText['t']): string {
+  const custom = title?.trim()
+  if (custom && custom !== toolName)
+    return custom
+  return t(`lumi.agent.tool.${toolName}`, BUILTIN_TOOL_LABELS[toolName] ?? toolName)
+}
+
+/**
+ * Derives a compact one-line contextual summary from known tool inputs when no explicit summary is given.
+ * Unknown tools return `undefined` so arbitrary custom tool calls stay clean.
+ */
+export function resolveToolSummary(toolName: string, input: unknown, summary: string | undefined): string | undefined {
+  if (summary)
+    return summary
+  if (!input || typeof input !== 'object' || Array.isArray(input))
+    return undefined
+  const record = input as Record<string, unknown>
+  switch (toolName) {
+    case 'ui_navigate':
+    case 'ui_set_state':
+    case 'admin.api.get':
+    case 'admin.api.delete':
+    case 'skill.read_file':
+      return compactText(record.path)
+    case 'admin.api.write': {
+      const method = typeof record.method === 'string' ? record.method.trim().toUpperCase() : ''
+      const path = typeof record.path === 'string' ? record.path.trim() : ''
+      return compactText([method, path].filter(Boolean).join(' '))
+    }
+    case 'admin.api.list':
+      return compactText(record.keyword ?? record.prefix)
+    case 'ui_click':
+      return compactText(record.label ?? record.id)
+    case 'ui_fill':
+      return compactText(record.field)
+    case 'ui_trigger':
+      return compactText(record.event)
+    case 'ui_highlight': {
+      const element = compactText(record.element)
+      if (element)
+        return element
+      if (Array.isArray(record.keys) && record.keys.length > 0)
+        return compactText(`#${record.keys.slice(0, 3).map(String).join(', ')}`)
+      return undefined
+    }
+    case 'skill.load':
+      return compactText(record.slug)
+    case 'web.search':
+      return compactText(record.query)
+    default:
+      return undefined
+  }
+}
 
 interface HostProps { 'className'?: string, 'data-testid'?: string, 'aria-label'?: string, 'children'?: ReactNode }
 
@@ -35,10 +115,12 @@ function Payload({ label, value }: { label: string, value: unknown }): ReactElem
  */
 export function ToolCallRow(props: ToolCallProps & HostProps): ReactElement {
   const { t } = useUiText()
-  const { toolName, title, icon, status, output, errorText, summary, defaultOpen, className } = props
+  const { toolName, title, icon, status, input, output, errorText, summary, defaultOpen, className } = props
   // Only host attributes reach the row; a message part carries protocol fields too.
   const rest = { 'data-testid': props['data-testid'], 'aria-label': props['aria-label'] }
   const reduced = useReducedMotion()
+  const label = resolveToolLabel(toolName, title, t)
+  const resolvedSummary = resolveToolSummary(toolName, input, summary)
   const statusLabel = {
     pending: t('lumi.agent.toolPending', 'Queued'),
     running: t('lumi.agent.toolRunning', 'Running'),
@@ -65,8 +147,8 @@ export function ToolCallRow(props: ToolCallProps & HostProps): ReactElement {
       tone={status === 'error' ? 'danger' : status === 'pending' ? 'muted' : undefined}
       running={status === 'running' && !reduced}
       icon={<ToolRowIcon status={status} icon={icon} />}
-      name={title ?? toolName}
-      summary={status === 'error' && !summary ? statusLabel : summary}
+      name={label}
+      summary={status === 'error' && !resolvedSummary ? statusLabel : resolvedSummary}
       srStatus={statusLabel}
       detail={detail}
       defaultOpen={defaultOpen}

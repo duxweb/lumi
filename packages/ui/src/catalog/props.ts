@@ -89,7 +89,12 @@ export interface TableColumn {
   valueMap?: Record<string, string>
   toneMap?: Record<string, BadgeTone>
   descriptionField?: string
+  /** Image URL field for an `entity` column; renders a uniform thumbnail frame with a placeholder when empty or broken so every row aligns. */
   imageField?: string
+  /** How the thumbnail fills its frame on an `entity` column: `cover` (default, center-cropped fill) or `contain` (fit inside with padding). */
+  imageFit?: 'cover' | 'contain'
+  /** Aspect frame for an `entity` thumbnail: `square` (default, 36×36), `landscape` (56×36, ~16:10), or `portrait` (32×40). */
+  imageRatio?: 'square' | 'landscape' | 'portrait'
   iconField?: string
   colorField?: string
   /**
@@ -108,6 +113,10 @@ export interface TableColumn {
    * widening the table. Narrow tables keep it readable and scroll instead.
    */
   wrap?: boolean
+  /** Adds an inline click-to-copy icon button beside the cell value (`text` / `code` columns). */
+  copyable?: boolean
+  /** Optional row field holding the full value to copy when the displayed cell is abbreviated or masked. */
+  copyField?: string
   /**
    * Keeps the column in view while a wide table scrolls sideways: `left` pins
    * it to the start edge, `right` to the end. Pinned columns gather at their

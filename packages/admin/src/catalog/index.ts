@@ -180,6 +180,8 @@ export const adminComponentDefinitions = {
       total: z.number().nonnegative(),
       state: recoverableState.optional(),
       pageSizeOptions: z.array(z.number()).optional(),
+      /** Show the leading "Reference in chat" quick button in each row's actions column when the AI assistant is enabled (defaults to true). */
+      aiReference: z.boolean().optional(),
     }),
     slots: ['rowActions'],
     events: [
@@ -304,6 +306,8 @@ export const adminComponentDefinitions = {
         activeAction: z.string().optional(),
         selectable: z.boolean().optional(),
         bulkActions: uiComponentDefinitions.Table.props.shape.bulkActions,
+        /** Show the leading "Reference in chat" quick button in each row's actions column when the AI assistant is enabled (defaults to true). */
+        aiReference: z.boolean().optional(),
       })
       .strict(),
     slots: ['actions', 'summary', 'toolbar', 'aside', 'rowActions'],

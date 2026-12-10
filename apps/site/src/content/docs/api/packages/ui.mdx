@@ -9397,7 +9397,7 @@ LumiTable(props: TableProps & TableSlots & HostProps): ReactElement
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `props` | `{ rows: Record<string, unknown>[]; columns: { field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; ... 20 more ...; actions?: { ...; }[] \| undefined; }[]; ... 22 more ...; 'aria-label'?: string \| undefined; } & { ...; ...` | 是 |  |
+| `props` | `{ rows: Record<string, unknown>[]; columns: { field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; ... 24 more ...; actions?: { ...; }[] \| undefined; }[]; ... 22 more ...; 'aria-label'?: string \| undefined; } & { ...; ...` | 是 |  |
 
 `props` 的字段：
 
@@ -9411,7 +9411,7 @@ LumiTable(props: TableProps & TableSlots & HostProps): ReactElement
 | `childrenField` | `string \| undefined` | 否 |  |
 | `className` | `string \| undefined` | 否 |  |
 | `columnOrder` | `string[] \| undefined` | 否 |  |
-| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; kind?: "date" \| "text" \| "badge" \| ... 7 more ... \| undefined; ... 19 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
+| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; kind?: "date" \| "text" \| "badge" \| ... 7 more ... \| undefined; ... 23 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
 | `data-testid` | `string \| undefined` | 否 |  |
 | `defaultExpandDepth` | `number \| undefined` | 否 | Levels open at first sight: 0 shows only top-level rows, 1 also their children. |
 | `empty` | `string \| { title: string; description?: string \| undefined; icon?: string \| undefined; } \| undefined` | 否 | The empty state: a title, or `{ title, description?, icon? }`; `""` leaves no row, for a host that draws its own. |
@@ -9427,6 +9427,7 @@ LumiTable(props: TableProps & TableSlots & HostProps): ReactElement
 | `onSort` | `((sorters: Sorter[]) => void) \| undefined` | 否 |  |
 | `renderCell` | `((row: Record<string, unknown>, column: TableColumn, index: number) => ReactNode) \| undefined` | 否 | Custom cell renderer for host-side React tables (e.g. inline checkboxes or selects in a permission matrix). Returning `undefined` falls back to the built-in column renderer. |
 | `renderRowActions` | `((row: Record<string, unknown>, index: number) => ReactNode) \| undefined` | 否 | Controls drawn inline in each row's `actions` column, in place of the column's `actions` menu: each control carries its own command. |
+| `renderRowLeadingActions` | `((row: Record<string, unknown>, index: number, rowId: string \| number) => ReactNode) \| undefined` | 否 | Leading controls drawn inline before the row's `⋯` actions menu inside the `actions` column (e.g. a quick "Reference in chat" button). |
 | `role` | `string \| undefined` | 否 |  |
 | `rowKey` | `string \| undefined` | 否 |  |
 | `rows` | `Record<string, unknown>[]` | 是 |  |
@@ -9454,7 +9455,7 @@ LumiTable(props: TableProps & TableSlots & HostProps): ReactElement
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `props` | `{ rows: Record<string, unknown>[]; columns: { field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; ... 20 more ...; actions?: { ...; }[] \| undefined; }[]; ... 22 more ...; 'aria-label'?: string \| undefined; } & { ...; ...` | 是 |  |
+| `props` | `{ rows: Record<string, unknown>[]; columns: { field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; ... 24 more ...; actions?: { ...; }[] \| undefined; }[]; ... 22 more ...; 'aria-label'?: string \| undefined; } & { ...; ...` | 是 |  |
 
 `props` 的字段：
 
@@ -9468,7 +9469,7 @@ LumiTable(props: TableProps & TableSlots & HostProps): ReactElement
 | `childrenField` | `string \| undefined` | 否 |  |
 | `className` | `string \| undefined` | 否 |  |
 | `columnOrder` | `string[] \| undefined` | 否 |  |
-| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; kind?: "date" \| "text" \| "badge" \| ... 7 more ... \| undefined; ... 19 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
+| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; kind?: "date" \| "text" \| "badge" \| ... 7 more ... \| undefined; ... 23 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
 | `data-testid` | `string \| undefined` | 否 |  |
 | `defaultExpandDepth` | `number \| undefined` | 否 | Levels open at first sight: 0 shows only top-level rows, 1 also their children. |
 | `empty` | `string \| { title: string; description?: string \| undefined; icon?: string \| undefined; } \| undefined` | 否 | The empty state: a title, or `{ title, description?, icon? }`; `""` leaves no row, for a host that draws its own. |
@@ -9484,6 +9485,7 @@ LumiTable(props: TableProps & TableSlots & HostProps): ReactElement
 | `onSort` | `((sorters: Sorter[]) => void) \| undefined` | 否 |  |
 | `renderCell` | `((row: Record<string, unknown>, column: TableColumn, index: number) => ReactNode) \| undefined` | 否 | Custom cell renderer for host-side React tables (e.g. inline checkboxes or selects in a permission matrix). Returning `undefined` falls back to the built-in column renderer. |
 | `renderRowActions` | `((row: Record<string, unknown>, index: number) => ReactNode) \| undefined` | 否 | Controls drawn inline in each row's `actions` column, in place of the column's `actions` menu: each control carries its own command. |
+| `renderRowLeadingActions` | `((row: Record<string, unknown>, index: number, rowId: string \| number) => ReactNode) \| undefined` | 否 | Leading controls drawn inline before the row's `⋯` actions menu inside the `actions` column (e.g. a quick "Reference in chat" button). |
 | `role` | `string \| undefined` | 否 |  |
 | `rowKey` | `string \| undefined` | 否 |  |
 | `rows` | `Record<string, unknown>[]` | 是 |  |
@@ -17679,6 +17681,8 @@ interface TableColumn
 | `align` | `"left" \| "right" \| "center" \| undefined` | 否 |  |
 | `avatar` | `boolean \| undefined` | 否 | The row is a person: their avatar beside the name. |
 | `colorField` | `string \| undefined` | 否 |  |
+| `copyable` | `boolean \| undefined` | 否 | Adds an inline click-to-copy icon button beside the cell value (`text` / `code` columns). |
+| `copyField` | `string \| undefined` | 否 | Optional row field holding the full value to copy when the displayed cell is abbreviated or masked. |
 | `currency` | `string \| undefined` | 否 | ISO 4217 code for `currency` columns. Without it the amount is formatted as a plain decimal. |
 | `descriptionField` | `string \| undefined` | 否 |  |
 | `editable` | `boolean \| undefined` | 否 | Lets the reader change the value in its cell: click the text to type a new one, or pick from `options`. The host saves the change. |
@@ -17687,7 +17691,9 @@ interface TableColumn
 | `fixed` | `"left" \| "right" \| undefined` | 否 | Keeps the column in view while a wide table scrolls sideways: `left` pins it to the start edge, `right` to the end. Pinned columns gather at their edge in their own order and stack without overlapping; give them a `width` so the scrolling columns keep their room. |
 | `hidden` | `boolean \| undefined` | 否 | Starts out of view. A host with a column menu, such as a list page, lets the reader show it; an id is the usual case. |
 | `iconField` | `string \| undefined` | 否 |  |
-| `imageField` | `string \| undefined` | 否 |  |
+| `imageField` | `string \| undefined` | 否 | Image URL field for an `entity` column; renders a uniform thumbnail frame with a placeholder when empty or broken so every row aligns. |
+| `imageFit` | `"cover" \| "contain" \| undefined` | 否 | How the thumbnail fills its frame on an `entity` column: `cover` (default, center-cropped fill) or `contain` (fit inside with padding). |
+| `imageRatio` | `"square" \| "landscape" \| "portrait" \| undefined` | 否 | Aspect frame for an `entity` thumbnail: `square` (default, 36×36), `landscape` (56×36, ~16:10), or `portrait` (32×40). |
 | `initials` | `boolean \| undefined` | 否 | Same as `avatar`. |
 | `kind` | `"date" \| "text" \| "badge" \| "actions" \| "datetime" \| "code" \| "tags" \| "entity" \| "currency" \| "switch" \| undefined` | 否 | `code` is a machine identifier — a SKU, a reference, an id. It reads in a monospace face and steps back, because nobody scans it for meaning; they scan it for a match. `switch` shows a boolean as a switch, which the reader flips in the row when the column is `editable`. |
 | `label` | `string \| undefined` | 否 |  |
@@ -17715,6 +17721,8 @@ interface TableColumn
 | `align` | `"left" \| "right" \| "center" \| undefined` | 否 |  |
 | `avatar` | `boolean \| undefined` | 否 | The row is a person: their avatar beside the name. |
 | `colorField` | `string \| undefined` | 否 |  |
+| `copyable` | `boolean \| undefined` | 否 | Adds an inline click-to-copy icon button beside the cell value (`text` / `code` columns). |
+| `copyField` | `string \| undefined` | 否 | Optional row field holding the full value to copy when the displayed cell is abbreviated or masked. |
 | `currency` | `string \| undefined` | 否 | ISO 4217 code for `currency` columns. Without it the amount is formatted as a plain decimal. |
 | `descriptionField` | `string \| undefined` | 否 |  |
 | `editable` | `boolean \| undefined` | 否 | Lets the reader change the value in its cell: click the text to type a new one, or pick from `options`. The host saves the change. |
@@ -17723,7 +17731,9 @@ interface TableColumn
 | `fixed` | `"left" \| "right" \| undefined` | 否 | Keeps the column in view while a wide table scrolls sideways: `left` pins it to the start edge, `right` to the end. Pinned columns gather at their edge in their own order and stack without overlapping; give them a `width` so the scrolling columns keep their room. |
 | `hidden` | `boolean \| undefined` | 否 | Starts out of view. A host with a column menu, such as a list page, lets the reader show it; an id is the usual case. |
 | `iconField` | `string \| undefined` | 否 |  |
-| `imageField` | `string \| undefined` | 否 |  |
+| `imageField` | `string \| undefined` | 否 | Image URL field for an `entity` column; renders a uniform thumbnail frame with a placeholder when empty or broken so every row aligns. |
+| `imageFit` | `"cover" \| "contain" \| undefined` | 否 | How the thumbnail fills its frame on an `entity` column: `cover` (default, center-cropped fill) or `contain` (fit inside with padding). |
+| `imageRatio` | `"square" \| "landscape" \| "portrait" \| undefined` | 否 | Aspect frame for an `entity` thumbnail: `square` (default, 36×36), `landscape` (56×36, ~16:10), or `portrait` (32×40). |
 | `initials` | `boolean \| undefined` | 否 | Same as `avatar`. |
 | `kind` | `"date" \| "text" \| "badge" \| "actions" \| "datetime" \| "code" \| "tags" \| "entity" \| "currency" \| "switch" \| undefined` | 否 | `code` is a machine identifier — a SKU, a reference, an id. It reads in a monospace face and steps back, because nobody scans it for meaning; they scan it for a match. `switch` shows a boolean as a switch, which the reader flips in the row when the column is `editable`. |
 | `label` | `string \| undefined` | 否 |  |
@@ -17778,6 +17788,7 @@ interface TableSlots
 | `onCellEdit` | `((edit: TableCellEdit) => void \| Promise<unknown>) \| undefined` | 否 | Saves a value the reader changed in an `editable` cell or a `switch` column. The cell shows the new value while the returned promise is pending and goes back to the row's value if it rejects; the host then updates `rows`. |
 | `renderCell` | `((row: Record<string, unknown>, column: TableColumn, index: number) => ReactNode) \| undefined` | 否 | Custom cell renderer for host-side React tables (e.g. inline checkboxes or selects in a permission matrix). Returning `undefined` falls back to the built-in column renderer. |
 | `renderRowActions` | `((row: Record<string, unknown>, index: number) => ReactNode) \| undefined` | 否 | Controls drawn inline in each row's `actions` column, in place of the column's `actions` menu: each control carries its own command. |
+| `renderRowLeadingActions` | `((row: Record<string, unknown>, index: number, rowId: string \| number) => ReactNode) \| undefined` | 否 | Leading controls drawn inline before the row's `⋯` actions menu inside the `actions` column (e.g. a quick "Reference in chat" button). |
 
 ### TableSlots
 
@@ -17794,6 +17805,7 @@ interface TableSlots
 | `onCellEdit` | `((edit: TableCellEdit) => void \| Promise<unknown>) \| undefined` | 否 | Saves a value the reader changed in an `editable` cell or a `switch` column. The cell shows the new value while the returned promise is pending and goes back to the row's value if it rejects; the host then updates `rows`. |
 | `renderCell` | `((row: Record<string, unknown>, column: TableColumn, index: number) => ReactNode) \| undefined` | 否 | Custom cell renderer for host-side React tables (e.g. inline checkboxes or selects in a permission matrix). Returning `undefined` falls back to the built-in column renderer. |
 | `renderRowActions` | `((row: Record<string, unknown>, index: number) => ReactNode) \| undefined` | 否 | Controls drawn inline in each row's `actions` column, in place of the column's `actions` menu: each control carries its own command. |
+| `renderRowLeadingActions` | `((row: Record<string, unknown>, index: number, rowId: string \| number) => ReactNode) \| undefined` | 否 | Leading controls drawn inline before the row's `⋯` actions menu inside the `actions` column (e.g. a quick "Reference in chat" button). |
 
 ### TimelineItem
 
@@ -26626,7 +26638,7 @@ type TableProps = TableProps
 | `childrenField` | `string \| undefined` | 否 |  |
 | `className` | `string \| undefined` | 否 |  |
 | `columnOrder` | `string[] \| undefined` | 否 |  |
-| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; kind?: "date" \| "text" \| "badge" \| ... 7 more ... \| undefined; ... 19 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
+| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; kind?: "date" \| "text" \| "badge" \| ... 7 more ... \| undefined; ... 23 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
 | `data-testid` | `string \| undefined` | 否 |  |
 | `defaultExpandDepth` | `number \| undefined` | 否 | Levels open at first sight: 0 shows only top-level rows, 1 also their children. |
 | `empty` | `string \| { title: string; description?: string \| undefined; icon?: string \| undefined; } \| undefined` | 否 | The empty state: a title, or `{ title, description?, icon? }`; `""` leaves no row, for a host that draws its own. |
@@ -26668,7 +26680,7 @@ type TableProps = TableProps
 | `childrenField` | `string \| undefined` | 否 |  |
 | `className` | `string \| undefined` | 否 |  |
 | `columnOrder` | `string[] \| undefined` | 否 |  |
-| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; kind?: "date" \| "text" \| "badge" \| ... 7 more ... \| undefined; ... 19 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
+| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; kind?: "date" \| "text" \| "badge" \| ... 7 more ... \| undefined; ... 23 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
 | `data-testid` | `string \| undefined` | 否 |  |
 | `defaultExpandDepth` | `number \| undefined` | 否 | Levels open at first sight: 0 shows only top-level rows, 1 also their children. |
 | `empty` | `string \| { title: string; description?: string \| undefined; icon?: string \| undefined; } \| undefined` | 否 | The empty state: a title, or `{ title, description?, icon? }`; `""` leaves no row, for a host that draws its own. |

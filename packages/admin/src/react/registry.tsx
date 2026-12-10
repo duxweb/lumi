@@ -522,6 +522,7 @@ const { registry: pages } = defineRegistry(pageCatalog, {
               emit('bulkAction')
             },
             renderRowActions,
+            aiReference: props.aiReference,
             state: table.query.error
               ? {
                   kind: 'error',

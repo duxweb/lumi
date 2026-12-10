@@ -7,7 +7,7 @@ import type { LumiPageHeaderProps } from './LumiPage.js'
 import type { LumiListStat } from './LumiStatStrip.js'
 import type { LumiPageState } from './state.js'
 import { LumiContextReact, useLumiSpec } from '@duxweb/lumi'
-import { LumiIcon, LumiInput, LumiSelectionExtras, LumiPagination as Pagination, LumiSelectionBar as SelectionBar, useUiText } from '@duxweb/lumi-ui'
+import { LumiIcon, LumiInput, LumiPagination as Pagination, LumiSelectionBar as SelectionBar, useUiText } from '@duxweb/lumi-ui'
 import { useContext, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { LumiColumnsMenu } from './LumiColumnsMenu.js'
 import { gridPageSizes, gridSelection, LumiDataGrid } from './LumiDataGrid.js'
@@ -452,10 +452,8 @@ function ListSurface({ grid, results, pager, batch, showViews, viewsStart, views
         {results
           ? <div className="lumi-list-page__results">{results}</div>
           : grid && (
-          // The list draws the selection bar in its views row; the grid must not draw another.
-            <LumiSelectionExtras extras={[]}>
-              <LumiDataGrid {...grid} bulkActions={undefined} visibleColumns={visibleColumns} />
-            </LumiSelectionExtras>
+          // The list draws the selection bar in its views row; the grid suppresses its own while keeping selection extras for row-level AI references.
+            <LumiDataGrid {...grid} bulkActions={undefined} hideSelectionBar visibleColumns={visibleColumns} />
           )}
         {results && pager && (
           <div className="lumi-data-grid__pagination">

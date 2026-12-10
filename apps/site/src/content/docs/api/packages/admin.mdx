@@ -1675,18 +1675,20 @@ LumiDataGrid(props: LumiDataGridProps): ReactElement
 | --- | --- | --- | --- |
 | `activeAction` | `string \| undefined` | 否 |  |
 | `activeRow` | `Record<string, unknown> \| undefined` | 否 |  |
+| `aiReference` | `boolean \| undefined` | 否 | Show the leading "Reference in chat" quick button in each row's actions column when the AI assistant is enabled (defaults to true). |
 | `aria-label` | `string \| undefined` | 否 |  |
 | `ariaLabel` | `string \| undefined` | 否 |  |
 | `bulkActions` | `{ value: string; label: string; icon?: string \| undefined; tone?: "success" \| "warning" \| "danger" \| "info" \| "neutral" \| "primary" \| undefined; disabled?: boolean \| undefined; }[] \| undefined` | 否 |  |
 | `childrenField` | `string \| undefined` | 否 |  |
 | `className` | `string \| undefined` | 否 |  |
 | `columnOrder` | `string[] \| undefined` | 否 |  |
-| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; kind?: "date" \| "text" \| "badge" \| ... 7 more ... \| undefined; ... 19 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
+| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; kind?: "date" \| "text" \| "badge" \| ... 7 more ... \| undefined; ... 23 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
 | `data-testid` | `string \| undefined` | 否 |  |
 | `defaultExpandDepth` | `number \| undefined` | 否 | Levels open at first sight: 0 shows only top-level rows, 1 also their children. |
 | `disabled` | `boolean \| undefined` | 否 |  |
 | `expandedKeys` | `(string \| number)[] \| undefined` | 否 | Keys of the open rows; bind it to keep them in state. |
 | `footerStart` | `ReactNode` | 否 | Leads the footer, before the row count; a list page puts its column menu here. |
+| `hideSelectionBar` | `boolean \| undefined` | 否 | Suppresses the grid's own selection bar when an enclosing list page renders it. |
 | `highlightField` | `string \| undefined` | 否 |  |
 | `loading` | `boolean \| undefined` | 否 |  |
 | `onBulkAction` | `((value: { action: string; keys: Array<string \| number>; }) => void) \| undefined` | 否 |  |
@@ -1703,6 +1705,7 @@ LumiDataGrid(props: LumiDataGridProps): ReactElement
 | `pageSizeOptions` | `number[] \| undefined` | 否 |  |
 | `renderCell` | `((row: Record<string, unknown>, column: TableColumn, index: number) => ReactNode) \| undefined` | 否 | Custom cell renderer for host-side React tables (e.g. inline checkboxes or selects in a permission matrix). Returning `undefined` falls back to the built-in column renderer. |
 | `renderRowActions` | `((row: Record<string, unknown>, index: number) => ReactNode) \| undefined` | 否 | Controls drawn inline in each row's `actions` column, in place of the column's `actions` menu: each control carries its own command. |
+| `renderRowLeadingActions` | `((row: Record<string, unknown>, index: number, rowId: string \| number) => ReactNode) \| undefined` | 否 | Leading controls drawn inline before the row's `⋯` actions menu inside the `actions` column (e.g. a quick "Reference in chat" button). |
 | `rowKey` | `string \| undefined` | 否 |  |
 | `rows` | `Record<string, unknown>[]` | 是 |  |
 | `selectable` | `boolean \| undefined` | 否 |  |
@@ -2582,7 +2585,7 @@ LumiRecordPicker(props: LumiRecordPickerProps): ReactElement
 | --- | --- | --- | --- |
 | `ariaLabel` | `string \| undefined` | 否 |  |
 | `className` | `string \| undefined` | 否 |  |
-| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; kind?: "date" \| "text" \| "badge" \| ... 7 more ... \| undefined; ... 19 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
+| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; kind?: "date" \| "text" \| "badge" \| ... 7 more ... \| undefined; ... 23 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
 | `dataProviderName` | `string \| undefined` | 否 | 多数据源名称；省略时使用 default。 |
 | `description` | `string \| undefined` | 否 |  |
 | `disabled` | `boolean \| undefined` | 否 |  |
@@ -5731,18 +5734,20 @@ interface LumiDataGridProps
 | --- | --- | --- | --- |
 | `activeAction` | `string \| undefined` | 否 |  |
 | `activeRow` | `Record<string, unknown> \| undefined` | 否 |  |
+| `aiReference` | `boolean \| undefined` | 否 | Show the leading "Reference in chat" quick button in each row's actions column when the AI assistant is enabled (defaults to true). |
 | `aria-label` | `string \| undefined` | 否 |  |
 | `ariaLabel` | `string \| undefined` | 否 |  |
 | `bulkActions` | `{ value: string; label: string; icon?: string \| undefined; tone?: "success" \| "warning" \| "danger" \| "info" \| "neutral" \| "primary" \| undefined; disabled?: boolean \| undefined; }[] \| undefined` | 否 |  |
 | `childrenField` | `string \| undefined` | 否 |  |
 | `className` | `string \| undefined` | 否 |  |
 | `columnOrder` | `string[] \| undefined` | 否 |  |
-| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; kind?: "date" \| "text" \| "badge" \| ... 7 more ... \| undefined; ... 19 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
+| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; kind?: "date" \| "text" \| "badge" \| ... 7 more ... \| undefined; ... 23 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
 | `data-testid` | `string \| undefined` | 否 |  |
 | `defaultExpandDepth` | `number \| undefined` | 否 | Levels open at first sight: 0 shows only top-level rows, 1 also their children. |
 | `disabled` | `boolean \| undefined` | 否 |  |
 | `expandedKeys` | `(string \| number)[] \| undefined` | 否 | Keys of the open rows; bind it to keep them in state. |
 | `footerStart` | `ReactNode` | 否 | Leads the footer, before the row count; a list page puts its column menu here. |
+| `hideSelectionBar` | `boolean \| undefined` | 否 | Suppresses the grid's own selection bar when an enclosing list page renders it. |
 | `highlightField` | `string \| undefined` | 否 |  |
 | `loading` | `boolean \| undefined` | 否 |  |
 | `onBulkAction` | `((value: { action: string; keys: Array<string \| number>; }) => void) \| undefined` | 否 |  |
@@ -5759,6 +5764,7 @@ interface LumiDataGridProps
 | `pageSizeOptions` | `number[] \| undefined` | 否 |  |
 | `renderCell` | `((row: Record<string, unknown>, column: TableColumn, index: number) => ReactNode) \| undefined` | 否 | Custom cell renderer for host-side React tables (e.g. inline checkboxes or selects in a permission matrix). Returning `undefined` falls back to the built-in column renderer. |
 | `renderRowActions` | `((row: Record<string, unknown>, index: number) => ReactNode) \| undefined` | 否 | Controls drawn inline in each row's `actions` column, in place of the column's `actions` menu: each control carries its own command. |
+| `renderRowLeadingActions` | `((row: Record<string, unknown>, index: number, rowId: string \| number) => ReactNode) \| undefined` | 否 | Leading controls drawn inline before the row's `⋯` actions menu inside the `actions` column (e.g. a quick "Reference in chat" button). |
 | `rowKey` | `string \| undefined` | 否 |  |
 | `rows` | `Record<string, unknown>[]` | 是 |  |
 | `selectable` | `boolean \| undefined` | 否 |  |
@@ -6686,7 +6692,7 @@ interface LumiRecordPickerProps
 | --- | --- | --- | --- |
 | `ariaLabel` | `string \| undefined` | 否 |  |
 | `className` | `string \| undefined` | 否 |  |
-| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; kind?: "date" \| "text" \| "badge" \| ... 7 more ... \| undefined; ... 19 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
+| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; kind?: "date" \| "text" \| "badge" \| ... 7 more ... \| undefined; ... 23 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
 | `dataProviderName` | `string \| undefined` | 否 | 多数据源名称；省略时使用 default。 |
 | `description` | `string \| undefined` | 否 |  |
 | `disabled` | `boolean \| undefined` | 否 |  |

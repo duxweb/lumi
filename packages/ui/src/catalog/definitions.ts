@@ -622,7 +622,12 @@ export const uiComponentDefinitions = {
               )
               .optional(),
             descriptionField: z.string().optional(),
+            /** Image URL field for an `entity` column; renders a uniform thumbnail frame with a placeholder when empty or broken so every row aligns. */
             imageField: z.string().optional(),
+            /** How the thumbnail fills its frame on an `entity` column: `cover` (default, center-cropped fill) or `contain` (fit inside with padding, e.g. for logos). */
+            imageFit: z.enum(['cover', 'contain']).optional(),
+            /** Aspect frame for an `entity` thumbnail: `square` (default, 36×36), `landscape` (56×36, ~16:10), or `portrait` (32×40). */
+            imageRatio: z.enum(['square', 'landscape', 'portrait']).optional(),
             /** Icon name for an `entity` column (renders a rounded icon tile beside the name). */
             iconField: z.string().optional(),
             /** Hex color (`#rrggbb`) for an `entity` icon tile: tinted translucent background with the icon in that color. */
@@ -634,6 +639,10 @@ export const uiComponentDefinitions = {
             initials: z.boolean().optional(),
             truncate: z.boolean().optional(),
             wrap: z.boolean().optional(),
+            /** Adds an inline click-to-copy icon button beside the cell value (`text` / `code` columns). */
+            copyable: z.boolean().optional(),
+            /** Optional row field holding the full value to copy when the displayed cell is abbreviated or masked. */
+            copyField: z.string().optional(),
             /** Pins the column to the start (`left`) or end (`right`) edge while the table scrolls sideways. */
             fixed: z.union([z.literal('left'), z.literal('right')]).optional(),
             currency: z.string().optional(),

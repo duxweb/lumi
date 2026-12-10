@@ -48,7 +48,7 @@
       "upstreamPath": "apps/v4/registry/new-york-v4/ui/button.tsx",
       "destination": "src/internal/shadcn/button.tsx",
       "upstreamSha256": "cc36af0f8b5019c33cc039fbf03bb952a513072b15b55b53c592b78af3e5f4c4",
-      "localSha256": "3c2b28846479b66e5cce44554cd395379ecfe8045418d7abb4ef0e9acbfd9d81"
+      "localSha256": "c7c832b046198a54ffae59cdf2f2cbb00d8ffc5e2d2760138af312e772a62319"
     },
     {
       "repository": "https://github.com/shadcn-ui/ui",

@@ -10,7 +10,7 @@ description: "受控的 Admin 结果网格，带分页。"
 | 参数 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
 | `rows`（必填） | 表格数据。 | `object[]` |  |
-| `columns`（必填） | 列定义，同 Table。 字段：`field`、`label?`、`width?`、`sortable?`、`align?`、`kind?`、`hidden?`、`editable?`、`editor?`、`lockedField?`、`options?`、`dictionary?`、`valueMap?`、`toneMap?`、`descriptionField?`、`imageField?`、`iconField?`、`colorField?`、`labelField?`、`avatar?`、`initials?`、`truncate?`、`wrap?`、`fixed?`、`currency?`、`actions?` | `object[]` |  |
+| `columns`（必填） | 列定义，同 Table。 字段：`field`、`label?`、`width?`、`sortable?`、`align?`、`kind?`、`hidden?`、`editable?`、`editor?`、`lockedField?`、`options?`、`dictionary?`、`valueMap?`、`toneMap?`、`descriptionField?`、`imageField?`、`imageFit?`、`imageRatio?`、`iconField?`、`colorField?`、`labelField?`、`avatar?`、`initials?`、`truncate?`、`wrap?`、`copyable?`、`copyField?`、`fixed?`、`currency?`、`actions?` | `object[]` |  |
 | `bulkActions` | 勾选行后出现的批量操作按钮，每项 `{ action, label, tone? }`。 字段：`value`、`label`、`icon?`、`tone?`、`disabled?` | `object[]` |  |
 | `visibleColumns` | 只显示这些字段对应的列，不填显示全部。 | `string[]` |  |
 | `columnOrder` | 列的显示顺序，按字段名排列。 | `string[]` |  |
@@ -35,6 +35,7 @@ description: "受控的 Admin 结果网格，带分页。"
 | `pageSize`（必填） | 每页条数。 | `integer` |  |
 | `state` | 页面状态：加载中、空、出错、无权限等，`{ kind, title?, reason?, nextStep? }`。不填时正常显示内容。 字段：`kind`、`title`、`reason`、`nextStep`、`actionLabel?`、`disabled?` | `object` |  |
 | `pageSizeOptions` | 可选的每页条数，如 `[10, 20, 50]`。不填则不显示切换。 | `number[]` |  |
+| `aiReference` |  | `boolean` |  |
 
 通用参数：
 

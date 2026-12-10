@@ -1450,7 +1450,16 @@ textarea[data-slot="textarea"]:not([data-auto-resize="true"]) { field-sizing: fi
    their text can break anywhere (so they demand no minimum width) but clamps to
    one line, so nothing ellipsizes until the row genuinely cannot fit. */
 [data-slot="table"]:has([data-truncate]) :is([data-slot="table-head"], [data-slot="table-cell"]):not([data-truncate]) { width: 1%; }
-[data-slot="table-cell"][data-truncate] :is([data-slot="table-truncate"], [data-slot="table-entity-name"], [data-slot="table-entity-description"]) {
+[data-slot="table-cell"][data-truncate] [data-slot="table-copyable"] {
+  display: flex;
+  max-width: 100%;
+  min-width: 0;
+}
+[data-slot="table-cell"][data-truncate] [data-slot="table-copyable"] > :is([data-slot="table-code"], [data-slot="table-copyable-value"]) {
+  flex: 1 1 0%;
+  min-width: 0;
+}
+[data-slot="table-cell"][data-truncate] :is([data-slot="table-truncate"], [data-slot="table-entity-name"], [data-slot="table-entity-description"], [data-slot="table-copyable"] > [data-slot="table-code"], [data-slot="table-copyable-value"]) {
   display: -webkit-box;
   overflow: hidden;
   white-space: normal;

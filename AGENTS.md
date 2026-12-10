@@ -44,7 +44,7 @@ The old core/schema/runtime/react/vue packages and Rust/WASM protocol engine are
 
 ## Code and dependencies
 
-- Monorepo, pnpm, ESM-only, strict TypeScript. Source comments are English; architecture documents may be Chinese.
+- Monorepo, pnpm, ESM-only, strict TypeScript. Global English-first code standard: all source code, comments, built-in prompts, assistant presets, tool descriptions, error messages, and test names/fixtures MUST be written in English. Non-English UI strings belong strictly in locale files (e.g. `messages.ts` locale maps, `locales/zh-CN.json`) or localized docs (`*.zh-CN.md`, `docs/zh-cn/`).
 - Use `import type` and `export type` under verbatimModuleSyntax.
 - Versions come from the pnpm catalog. Shared runtime singletons, including React, json-render, TanStack and workspace product packages, belong in peerDependencies + devDependencies.
 - CLI/server implementation dependencies may be regular dependencies so tools install independently; preserve shared runtime peers where identity matters. Root development tooling belongs in devDependencies.

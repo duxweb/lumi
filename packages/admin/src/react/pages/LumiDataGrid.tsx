@@ -1,7 +1,7 @@
 import type { PaginationProps, SelectionExtra, TableProps, TableSelection, TableSlots } from '@duxweb/lumi-ui'
 import type { ReactElement, ReactNode } from 'react'
 import type { LumiRecoverablePageState } from './state.js'
-import { LumiScrollArea, LumiSelectionExtras, LumiTableScrollOwner, LumiPagination as Pagination, LumiSelectionBar as SelectionBar, LumiTable as Table, useSelectionExtras, useUiText } from '@duxweb/lumi-ui'
+import { LumiButton, LumiScrollArea, LumiSelectionExtras, LumiTableScrollOwner, LumiPagination as Pagination, LumiSelectionBar as SelectionBar, LumiTable as Table, useSelectionExtras, useUiText } from '@duxweb/lumi-ui'
 import { useCallback, useMemo } from 'react'
 import { LumiEmptyState } from './state.js'
 
@@ -33,6 +33,10 @@ export interface LumiDataGridProps extends Omit<TableProps, 'loading' | 'empty' 
   ariaLabel?: string
   /** Leads the footer, before the row count; a list page puts its column menu here. */
   footerStart?: ReactNode
+  /** Show the leading "Reference in chat" quick button in each row's actions column when the AI assistant is enabled (defaults to true). */
+  aiReference?: boolean
+  /** Suppresses the grid's own selection bar when an enclosing list page renders it. */
+  hideSelectionBar?: boolean
 }
 
 const NO_EXTRAS: readonly SelectionExtra[] = []
@@ -70,6 +74,8 @@ export function LumiDataGrid(props: LumiDataGridProps): ReactElement {
     bulkActions,
     onBulkAction,
     footerStart,
+    aiReference,
+    hideSelectionBar,
     ...tableProps
   } = props
   const inferredEmpty: LumiRecoverablePageState | undefined = !loading && !state && tableProps.rows.length === 0
@@ -87,9 +93,32 @@ export function LumiDataGrid(props: LumiDataGridProps): ReactElement {
   // Only the skeleton drops interactive chrome. A refetch behind current rows
   // keeps the same columns and checkboxes — swapping them would make the table
   // jump on every filter change — and just ignores input until it settles.
+  const referenceExtra = aiReference === false ? undefined : extras.find(extra => extra.value === 'agent-reference')
+  const hasLeadingActions = Boolean(referenceExtra || tableProps.renderRowLeadingActions)
+  const resolvedRowLeadingActions = useMemo<TableSlots['renderRowLeadingActions']>(() => {
+    if (!hasLeadingActions)
+      return undefined
+    return (row, index, rowId) => (
+      <>
+        {referenceExtra && (
+          <LumiButton
+            size="sm"
+            appearance="ghost"
+            shape="square"
+            icon={referenceExtra.icon ?? 'bubble-chat'}
+            label={referenceExtra.label}
+            disabled={disabled}
+            data-slot="table-row-reference"
+            onClick={() => referenceExtra.onSelect({ keys: [rowId], rows: [row] })}
+          />
+        )}
+        {tableProps.renderRowLeadingActions?.(row, index, rowId)}
+      </>
+    )
+  }, [hasLeadingActions, referenceExtra, disabled, tableProps.renderRowLeadingActions])
   const columns = useMemo(() => {
     const shaped = tableProps.columns.map(column => column.kind === 'actions'
-      ? { ...column, label: column.label ?? actionsLabel, width: column.width ?? '72px', align: 'right' as const, fixed: column.fixed ?? 'right' as const }
+      ? { ...column, label: column.label ?? actionsLabel, width: column.width ?? (hasLeadingActions ? '88px' : '72px'), align: 'right' as const, fixed: column.fixed ?? 'right' as const }
       : column)
     return loading
       ? shaped.map(column => ({
@@ -98,8 +127,8 @@ export function LumiDataGrid(props: LumiDataGridProps): ReactElement {
           actions: column.actions ? [] : undefined,
         }))
       : shaped
-  }, [tableProps.columns, loading, actionsLabel])
-  const showSelectionBar = Boolean(tableProps.selectable && (bulkActions || extras.length) && tableProps.selectedKeys?.length)
+  }, [tableProps.columns, loading, actionsLabel, hasLeadingActions])
+  const showSelectionBar = Boolean(!hideSelectionBar && tableProps.selectable && (bulkActions || extras.length) && tableProps.selectedKeys?.length)
   const selection = useMemo(
     () => showSelectionBar && tableProps.selectedKeys
       ? gridSelection(tableProps.selectedKeys, tableProps.rows, tableProps.rowKey, tableProps.tree ? (tableProps.childrenField ?? 'children') : undefined)
@@ -196,6 +225,7 @@ export function LumiDataGrid(props: LumiDataGridProps): ReactElement {
               onRowClick={guardedOnRowClick}
               onRowAction={guardedOnRowAction}
               renderRowActions={loading ? undefined : tableProps.renderRowActions}
+              renderRowLeadingActions={loading ? undefined : resolvedRowLeadingActions}
               onSelectionChange={guardedOnSelectionChange}
             />
           </LumiSelectionExtras>

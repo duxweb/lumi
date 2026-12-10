@@ -541,6 +541,62 @@ describe('shadcn renderer adapter', () => {
     container.remove()
   })
 
+  it('enforces explicit width on truncated copyable columns and preserves overflow slots', async () => {
+    const { container, root } = await mount(
+      <LumiTable
+        rows={[{ id: 1, name: 'Template', summary: 'Very long description', slug: 'gh-seedance-ugc-15-1aec9fd3f3c1' }]}
+        columns={[
+          { field: 'name', label: 'Name', kind: 'entity', descriptionField: 'summary', truncate: true },
+          { field: 'slug', label: 'Slug', kind: 'code', copyable: true, truncate: true, width: '220px' },
+        ]}
+      />,
+    )
+    const slugHead = container.querySelector<HTMLElement>('th[data-field="slug"]')!
+    const slugCell = container.querySelector<HTMLElement>('td[data-field="slug"]')!
+    expect(slugHead.style.width).toBe('220px')
+    expect(slugHead.style.minWidth).toBe('220px')
+    expect(slugCell.style.width).toBe('220px')
+    expect(slugCell.style.minWidth).toBe('220px')
+    expect(slugCell.style.maxWidth).toBe('220px')
+    expect(container.querySelector('[data-slot="table-code"]')?.textContent).toBe('gh-seedance-ugc-15-1aec9fd3f3c1')
+    expect(container.querySelector('[data-slot="table-entity-description"]')?.textContent).toBe('Very long description')
+    await act(async () => root.unmount())
+    container.remove()
+  })
+
+  it('renders aligned media frames with cover/contain fit and placeholders for empty or broken entity images', async () => {
+    const { container, root } = await mount(
+      <LumiTable
+        rows={[
+          { id: 1, name: 'With cover', description: 'Has photo', cover: '/cover.png' },
+          { id: 2, name: 'No cover', description: 'Empty image', cover: '' },
+        ]}
+        columns={[
+          { field: 'name', label: 'Template', kind: 'entity', descriptionField: 'description', imageField: 'cover', imageFit: 'contain', imageRatio: 'landscape' },
+        ]}
+      />,
+    )
+    const frames = container.querySelectorAll<HTMLElement>('[data-slot="table-entity-image"]')
+    expect(frames).toHaveLength(2)
+    expect(frames[0]?.hasAttribute('data-placeholder')).toBe(false)
+    expect(frames[0]?.className).toContain('h-9 w-14')
+    const img = frames[0]?.querySelector('img')
+    expect(img?.getAttribute('src')).toBe('/cover.png')
+    expect(img?.className).toContain('object-contain')
+
+    expect(frames[1]?.hasAttribute('data-placeholder')).toBe(true)
+    expect(frames[1]?.querySelector('svg')).not.toBeNull()
+
+    await act(async () => {
+      img?.dispatchEvent(new Event('error'))
+    })
+    expect(frames[0]?.hasAttribute('data-placeholder')).toBe(true)
+    expect(frames[0]?.querySelector('svg')).not.toBeNull()
+
+    await act(async () => root.unmount())
+    container.remove()
+  })
+
   it('keeps sorting and column order controlled by the neutral table contract', async () => {
     const sorts: Array<Array<{ field: string, order: 'asc' | 'desc' }>> = []
     const rows = [{ id: 7, name: 'Ada', status: 'Active' }]

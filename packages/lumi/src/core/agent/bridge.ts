@@ -977,7 +977,7 @@ export function createAgentBridge(options: AgentBridgeOptions = {}): AgentBridge
 
   const tools: Record<string, AgentClientTool> = {
     ui_navigate: {
-      description: 'Open a page of the app by its path, one of `routes` in the UI snapshot. Returns the opened page UI snapshot (elements, controls and state) so you can act on it immediately.',
+      description: 'Open a page of the app by its path, one of `routes` in the UI snapshot, so the reader can view or filter it on screen. Returns the opened page UI snapshot (elements, controls and state) so you can act on it immediately. Do not navigate just to run a backend API mutation or direct chat query.',
       inputSchema: { type: 'object', properties: { path: { type: 'string', description: 'The path, e.g. /orders' } }, required: ['path'], additionalProperties: false },
       async execute(input) {
         const path = String(record(input)?.path ?? '')
@@ -1015,7 +1015,7 @@ export function createAgentBridge(options: AgentBridgeOptions = {}): AgentBridge
       },
     },
     ui_set_state: {
-      description: 'Set a value the page binds, such as filters, a selection, form values or whether a dialog is open. `path` must be a `bind` path of an element in the UI snapshot, or below one; prefer the narrowest path, e.g. /draft/title rather than /draft. Form values are only filled in: the reader reviews and submits. Values the reader changed since the snapshot, and the field they are typing in, are kept and listed in `kept`.',
+      description: 'Set a value the page binds, primarily for list filters, search, tabs, pagination, selection, or explicitly requested form pre-filling. `path` must be a `bind` path of an element in the UI snapshot, or below one; prefer the narrowest path, e.g. /draft/title rather than /draft. Form values are only filled in: the reader reviews and submits. Values the reader changed since the snapshot, and the field they are typing in, are kept and listed in `kept`.',
       inputSchema: { type: 'object', properties: { path: { type: 'string', description: 'A JSON Pointer state path, e.g. /filters/q' }, value: { description: 'The new value' } }, required: ['path', 'value'], additionalProperties: false },
       execute(input) {
         const current = requireSeenPage()
@@ -1101,7 +1101,7 @@ export function createAgentBridge(options: AgentBridgeOptions = {}): AgentBridge
       },
     },
     ui_trigger: {
-      description: 'Fire a light event of an element in the UI snapshot, one of its `events`, as if the reader pressed it: switching a tab, opening a drawer, refreshing a list. For row-level actions (such as opening an edit drawer), pass `rowId` to select that row first. Events that change data are listed under `writes` and are refused here: do business writes with your backend tools, or leave the button to the reader. When opening a drawer or changing the view, returns the updated UI snapshot.',
+      description: 'Fire a light event of an element in the UI snapshot, one of its `events`, as if the reader pressed it: switching a tab, refreshing a list, or opening a drawer when the reader explicitly asked to open/pre-fill a form. For row-level actions, pass `rowId` to select that row first. Events that change data are listed under `writes` and are refused here: do business writes with your backend tools instead of driving UI forms. When opening a drawer or changing the view, returns the updated UI snapshot.',
       inputSchema: {
         type: 'object',
         properties: {
@@ -1184,7 +1184,7 @@ export function createAgentBridge(options: AgentBridgeOptions = {}): AgentBridge
       },
     },
     ui_click: {
-      description: 'Click a visible button, tab, switch, checkbox, radio, combobox, option, menuitem or link on the current page, open dialog or open popover (from `page.controls`) by its `id` (preferred when multiple controls share a label) or `label`. Destructive or data-mutating buttons ask for approval in ask mode.',
+      description: 'Click a visible button, tab, switch, checkbox, radio, combobox, option, menuitem or link on the current page, open dialog or open popover (from `page.controls`) by its `id` (preferred when multiple controls share a label) or `label`. Use only for UI browsing, filtering, custom-page interaction, or when the reader explicitly asks to open/interact with a UI control — never click through edit drawers or modals to mutate data when backend write APIs exist. Destructive or data-mutating buttons ask for approval in ask mode.',
       inputSchema: {
         type: 'object',
         properties: {
@@ -1244,7 +1244,7 @@ export function createAgentBridge(options: AgentBridgeOptions = {}): AgentBridge
       },
     },
     ui_fill: {
-      description: 'Fill a visible input, search box, textarea, contenteditable or native select field on the current page or open dialog by its `id`, `name`, `label` or `placeholder` from `page.controls`. Pass `submit: true` to press Enter after filling (useful for search boxes). Leaves the field the reader is currently typing in untouched.',
+      description: 'Fill a visible input, search box, textarea, contenteditable or native select field on the current page or open dialog by its `id`, `name`, `label` or `placeholder` from `page.controls`. Use for visible search/filter inputs or when the reader explicitly asks to pre-fill a form — never fill and submit drawers/modals for routine data mutations when backend write APIs exist. Pass `submit: true` to press Enter after filling (useful for search boxes). Leaves the field the reader is currently typing in untouched.',
       inputSchema: {
         type: 'object',
         properties: {

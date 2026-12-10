@@ -6,7 +6,7 @@ import type { FixedPin, FixedSide } from '../internal/fixed-columns.js'
 import type { InlineEditType } from './inline-edit.js'
 import { functionalUpdate, useTable } from '@tanstack/react-table'
 import { createContext, memo, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { AlertCircleIcon, ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon, CheckCircleIcon, InfoIcon, LumiIcon, MoreHorizontalIcon, MoreVerticalIcon, XIcon } from '../icons.js'
+import { AlertCircleIcon, ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon, CheckCircleIcon, CheckIcon, CopyIcon, ImageIcon, InfoIcon, LumiIcon, MoreHorizontalIcon, MoreVerticalIcon, XIcon } from '../icons.js'
 import { lumiDataTableFeatures } from '../internal/data-table/features.js'
 import { fixedCellProps, fixedSide, orderFixedColumns, pinCells, useFixedColumns } from '../internal/fixed-columns.js'
 import { paginationRange } from '../internal/pagination-range.js'
@@ -21,12 +21,14 @@ import { Popover, PopoverContent, PopoverTrigger } from '../internal/shadcn/popo
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow, TableScrollOwnedContext } from '../internal/shadcn/table.js'
 import { cn } from '../internal/utils.js'
 import { LumiAvatar } from './avatar.js'
+import { copyText } from './code-block.js'
 import { EMPTY_TEXT, MENU_PANEL_CLASS, MENU_SCROLL_CLASS, OPTION_CLASS, text } from './control.js'
 import { LumiSelect, LumiSwitch } from './controls.js'
 import { LumiEmpty } from './empty.js'
 import { LumiInlineEdit } from './inline-edit.js'
 import { LumiSkeletonShape } from './skeleton.js'
 import { useUiText } from './text.js'
+import { OverflowText } from './tooltip-hint.js'
 import { treeGuides } from './tree-utils.js'
 
 interface HostProps { 'className'?: string, 'children'?: ReactNode, 'data-testid'?: string, 'role'?: string }
@@ -242,7 +244,51 @@ const tableScrollBox = (table: HTMLTableElement): HTMLElement | null => table.cl
 
 const columnAlign = (column: TableColumn): TableColumn['align'] => column.align ?? (column.kind === 'currency' || column.kind === 'date' || column.kind === 'datetime' ? 'right' : undefined)
 
+function columnCellStyle(column: TableColumn): CSSProperties {
+  const textAlign = columnAlign(column)
+  if (column.width === undefined)
+    return { textAlign }
+  if (column.truncate)
+    return { width: column.width, minWidth: column.width, maxWidth: column.width, textAlign }
+  return { width: column.width, textAlign }
+}
+
 const HEX_COLOR_RE = /^#[0-9a-f]{6}$/i
+
+const ENTITY_IMAGE_SIZE = {
+  square: 'size-9',
+  landscape: 'h-9 w-14',
+  portrait: 'h-10 w-8',
+} as const
+
+function EntityImage({ src, fit, ratio }: { src?: string, fit?: 'cover' | 'contain', ratio?: 'square' | 'landscape' | 'portrait' }): ReactElement {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null)
+  const broken = !src || failedSrc === src
+  return (
+    <span
+      aria-hidden
+      data-slot="table-entity-image"
+      data-placeholder={broken ? '' : undefined}
+      className={cn(
+        'inline-flex shrink-0 items-center justify-center overflow-hidden rounded-control border border-border bg-muted text-muted-foreground/60',
+        ENTITY_IMAGE_SIZE[ratio ?? 'square'],
+      )}
+    >
+      {broken
+        ? <ImageIcon className="size-4" />
+        : (
+            <img
+              className={cn('size-full', fit === 'contain' ? 'object-contain p-1' : 'object-cover')}
+              src={src}
+              alt=""
+              loading="lazy"
+              referrerPolicy="no-referrer"
+              onError={() => setFailedSrc(src)}
+            />
+          )}
+    </span>
+  )
+}
 
 function EntityCell({ column, row }: { column: TableColumn, row: Record<string, unknown> }): ReactElement {
   const image = stringValue(row, column.imageField)
@@ -269,10 +315,10 @@ function EntityCell({ column, row }: { column: TableColumn, row: Record<string, 
                 <LumiIcon name={icon || 'sparkles'} size={18} />
               </span>
             )
-          : image && <img className="size-9 shrink-0 rounded-item border object-cover" src={image} alt="" />}
-      <span className="min-w-0">
-        <span className="block truncate font-medium" data-slot="table-entity-name" title={column.truncate && typeof name === 'string' ? name : undefined}>{name}</span>
-        {description && <span className="block truncate text-xs text-muted-foreground" data-slot="table-entity-description">{description}</span>}
+          : column.imageField && <EntityImage src={image} fit={column.imageFit} ratio={column.imageRatio} />}
+      <span className="min-w-0 flex-1">
+        <OverflowText slot="table-entity-name" className="block truncate font-medium" enabled={column.truncate} text={typeof name === 'string' ? name : undefined}>{name}</OverflowText>
+        {description && <OverflowText slot="table-entity-description" className="block truncate text-xs text-muted-foreground" enabled={column.truncate} text={description}>{description}</OverflowText>}
       </span>
     </span>
   )
@@ -485,6 +531,11 @@ export interface TableSlots {
    */
   renderRowActions?: ((row: Record<string, unknown>, index: number) => ReactNode) | undefined
   /**
+   * Leading controls drawn inline before the row's `⋯` actions menu inside the
+   * `actions` column (e.g. a quick "Reference in chat" button).
+   */
+  renderRowLeadingActions?: ((row: Record<string, unknown>, index: number, rowId: string | number) => ReactNode) | undefined
+  /**
    * Custom cell renderer for host-side React tables (e.g. inline checkboxes or
    * selects in a permission matrix). Returning `undefined` falls back to the
    * built-in column renderer.
@@ -533,6 +584,37 @@ const rowLocked = (row: Record<string, unknown>, column: TableColumn): boolean =
 
 export { EMPTY_TEXT }
 const EMPTY_CELL = <span className="text-muted-foreground" data-slot="table-cell-empty" aria-hidden>{EMPTY_TEXT}</span>
+
+function CellCopyButton({ value }: { value: string }): ReactElement {
+  const { t } = useUiText()
+  const [copied, setCopied] = useState(false)
+  useEffect(() => {
+    if (!copied)
+      return
+    const timer = setTimeout(setCopied, 2000, false)
+    return () => clearTimeout(timer)
+  }, [copied])
+  const label = copied ? t('lumi.common.copied', 'Copied') : t('lumi.common.copy', 'Copy')
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon-xs"
+      className="shrink-0 text-muted-foreground hover:text-foreground"
+      aria-label={label}
+      title={label}
+      data-slot="table-cell-copy"
+      data-copied={copied || undefined}
+      onClick={(event) => {
+        event.stopPropagation()
+        copyText(value).then(() => setCopied(true), () => {})
+      }}
+      onKeyDown={event => event.stopPropagation()}
+    >
+      {copied ? <CheckIcon /> : <CopyIcon />}
+    </Button>
+  )
+}
 
 function blank(value: unknown): boolean {
   return value === null || value === undefined || value === '' || (Array.isArray(value) && value.length === 0)
@@ -647,9 +729,9 @@ const LumiTableRow = memo(({
         </TableCell>
       )}
       {shown.map((column, cellIndex) => {
-        const pin = fixedCellProps(pins[firstColumn + cellIndex], { textAlign: columnAlign(column) })
-        const content = column.truncate && column.kind !== 'entity'
-          ? <span className="block truncate" data-slot="table-truncate" title={stringValue(row, column.labelField) ?? stringValue(row, column.field)}>{renderCell(row, column, rowKey, rowIndex)}</span>
+        const pin = fixedCellProps(pins[firstColumn + cellIndex], columnCellStyle(column))
+        const content = column.truncate && column.kind !== 'entity' && !column.copyable
+          ? <OverflowText slot="table-truncate" className="block truncate" enabled text={stringValue(row, column.labelField) ?? stringValue(row, column.field)}>{renderCell(row, column, rowKey, rowIndex)}</OverflowText>
           : renderCell(row, column, rowKey, rowIndex)
         const branch = treeColumn && cellIndex === 0
         const open = branch && canExpand && expanded
@@ -692,7 +774,7 @@ const LumiTableRow = memo(({
 
 export function LumiTable(props: TableProps & TableSlots & HostProps): ReactElement {
   const { t, locale } = useUiText()
-  const { rows: inputRows, columns, visibleColumns, columnOrder, sorters: controlledSorters, rowKey = 'id', highlightField, tree, childrenField = 'children', defaultExpandDepth = 0, expandedKeys: controlledExpanded, onExpandedChange, loading, empty = t('lumi.common.noData', 'No data'), showHeader, selectable, selectedKeys = EMPTY_KEYS, total, summary, totals, bulkActions, onSelectionChange, onBulkAction, onSort, onRowClick, onRowAction, renderRowActions, renderCell: customRenderCell, onCellEdit, className, ...rest } = props
+  const { rows: inputRows, columns, visibleColumns, columnOrder, sorters: controlledSorters, rowKey = 'id', highlightField, tree, childrenField = 'children', defaultExpandDepth = 0, expandedKeys: controlledExpanded, onExpandedChange, loading, empty = t('lumi.common.noData', 'No data'), showHeader, selectable, selectedKeys = EMPTY_KEYS, total, summary, totals, bulkActions, onSelectionChange, onBulkAction, onSort, onRowClick, onRowAction, renderRowActions, renderRowLeadingActions, renderCell: customRenderCell, onCellEdit, className, ...rest } = props
   const rows = inputRows ?? EMPTY_ROWS
   const extras = useSelectionExtras()
   const frame = useRef<HTMLDivElement>(null)
@@ -876,8 +958,25 @@ export function LumiTable(props: TableProps & TableSlots & HostProps): ReactElem
       const items = Array.isArray(value) ? value : value === null || value === undefined ? [] : [value]
       return <span className="flex flex-wrap gap-1" data-slot="table-tags">{items.map(item => <LumiBadge key={String(item)} label={column.valueMap?.[String(item)] ?? String(item)} tone={column.toneMap?.[String(item)] ?? 'neutral'} appearance="soft" />)}</span>
     }
-    if (column.kind === 'code')
-      return <span className="text-[length:var(--lumi-fs-label)] text-muted-foreground tabular-nums" data-slot="table-code">{cellValue(row, column.field, column.valueMap)}</span>
+    if (column.kind === 'code') {
+      const shown = cellValue(row, column.field, column.valueMap)
+      const fullTitle = column.truncate ? (stringValue(row, column.labelField) ?? stringValue(row, column.field)) : undefined
+      const codeNode = column.copyable
+        ? <OverflowText slot="table-code" className="min-w-0 truncate text-[length:var(--lumi-fs-label)] text-muted-foreground tabular-nums" enabled={column.truncate} text={fullTitle}>{shown}</OverflowText>
+        : <span className="text-[length:var(--lumi-fs-label)] text-muted-foreground tabular-nums" data-slot="table-code">{shown}</span>
+      if (column.copyable) {
+        const copyVal = (column.copyField ? stringValue(row, column.copyField) : undefined) ?? stringValue(row, column.field) ?? ''
+        if (copyVal) {
+          return (
+            <span className="inline-flex max-w-full min-w-0 items-center gap-1" data-slot="table-copyable">
+              {codeNode}
+              <CellCopyButton value={copyVal} />
+            </span>
+          )
+        }
+      }
+      return codeNode
+    }
     if (column.kind === 'entity')
       return <EntityCell column={column} row={row} />
     if (column.kind === 'date') {
@@ -892,15 +991,39 @@ export function LumiTable(props: TableProps & TableSlots & HostProps): ReactElem
       // The row opens on click; a control inside it must not open it too.
       return (
         <span className="inline-flex items-center justify-end gap-1" data-slot="table-row-actions" onClick={event => event.stopPropagation()} onKeyDown={event => event.stopPropagation()}>
+          {renderRowLeadingActions?.(row, index, key)}
           <RowActionsMenu rowId={key}>{renderRowActions(row, index)}</RowActionsMenu>
         </span>
       )
     }
-    if (column.kind === 'actions')
-      return <RowActions actions={column.actions ?? []} row={row} rowId={key} onAction={onRowAction} />
+    if (column.kind === 'actions') {
+      const leading = renderRowLeadingActions?.(row, index, key)
+      if (!leading && !(column.actions?.length))
+        return null
+      return (
+        <span className="inline-flex items-center justify-end gap-1" data-slot="table-row-actions" onClick={event => event.stopPropagation()} onKeyDown={event => event.stopPropagation()}>
+          {leading}
+          <RowActions actions={column.actions ?? []} row={row} rowId={key} onAction={onRowAction} />
+        </span>
+      )
+    }
     const shown = stringValue(row, column.labelField) ?? cellValue(row, column.field, column.valueMap)
-    return shown === null || shown === undefined || shown === '' ? EMPTY_CELL : shown
-  }, [locale, renderRowActions, onRowAction])
+    if (shown === null || shown === undefined || shown === '')
+      return EMPTY_CELL
+    if (column.copyable) {
+      const copyVal = (column.copyField ? stringValue(row, column.copyField) : undefined) ?? stringValue(row, column.field) ?? String(shown)
+      if (copyVal) {
+        const fullTitle = column.truncate ? (stringValue(row, column.labelField) ?? stringValue(row, column.field)) : undefined
+        return (
+          <span className="inline-flex max-w-full min-w-0 items-center gap-1" data-slot="table-copyable">
+            <OverflowText slot="table-copyable-value" className="min-w-0 truncate" enabled={column.truncate} text={fullTitle}>{shown}</OverflowText>
+            <CellCopyButton value={copyVal} />
+          </span>
+        )
+      }
+    }
+    return shown
+  }, [locale, renderRowActions, renderRowLeadingActions, onRowAction])
   const renderCell = useCallback((row: Record<string, unknown>, column: TableColumn, key: string | number, index: number): ReactNode => {
     if (customRenderCell) {
       const custom = customRenderCell(row, column, index)
@@ -948,7 +1071,7 @@ export function LumiTable(props: TableProps & TableSlots & HostProps): ReactElem
             )}
             {table.getHeaderGroups().flatMap(group => group.headers).map((header, index) => {
               const column = columnById.get(header.column.id)!
-              const pin = pinAt(firstColumn + index, { width: column.width, textAlign: columnAlign(column) })
+              const pin = pinAt(firstColumn + index, columnCellStyle(column))
               const activeOrder = header.column.getIsSorted()
               const SortIcon = activeOrder === 'asc' ? ArrowUpIcon : activeOrder === 'desc' ? ArrowDownIcon : ArrowUpDownIcon
               // The label sits flush with the values below it, so a right-aligned

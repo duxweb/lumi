@@ -1,5 +1,12 @@
 # @duxweb/lumi
 
+## 0.1.4
+
+### Patch Changes
+
+- Add built-in `en-US` and `zh-CN` translations (`lumi.agent.tool.ui_*`) for browser UI agent tools.
+- Tighten `ui_navigate`, `ui_set_state`, `ui_trigger`, `ui_click`, and `ui_fill` tool descriptions to distinguish UI navigation/filtering from backend data mutations.
+
 ## 0.1.3
 
 ### Patch Changes

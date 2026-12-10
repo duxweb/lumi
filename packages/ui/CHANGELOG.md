@@ -1,5 +1,13 @@
 # @duxweb/lumi-ui
 
+## 0.1.4
+
+### Patch Changes
+
+- Add `renderRowLeadingActions` slot to `LumiTable` for leading inline row action controls.
+- Localize agent tool call labels via `lumi.agent.tool.<toolName>` and derive concise one-line input summaries in `ToolCallRow` and `AgentActivity`.
+- Upgrade `EntityCell` with uniform image frame, placeholder icon fallback, `imageFit`, and `imageRatio` props; add `OverflowText` tooltip and `copyable` cell truncation; remove button press-shrink jitter.
+
 ## 0.1.3
 
 ### Patch Changes

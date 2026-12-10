@@ -1,5 +1,11 @@
 # @duxweb/create-lumi
 
+## 0.1.4
+
+### Patch Changes
+
+- Update AI authoring skill with global English-first code standard and sync workspace version `0.1.4`.
+
 ## 0.1.3
 
 ### Patch Changes

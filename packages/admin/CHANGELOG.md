@@ -1,5 +1,12 @@
 # @duxweb/lumi-admin
 
+## 0.1.4
+
+### Patch Changes
+
+- Add automatic row-level "Reference in chat" quick icon button before row actions in `LumiDataGrid` and `LumiListPage` (controlled by `aiReference`, default `true`) when the AI assistant is enabled.
+- Preserve `LumiSelectionExtras` inside `LumiListPage` via `hideSelectionBar` on `LumiDataGrid` without duplicating the selection bar.
+
 ## 0.1.3
 
 ### Patch Changes

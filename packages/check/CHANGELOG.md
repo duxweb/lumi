@@ -1,5 +1,11 @@
 # @duxweb/lumi-check
 
+## 0.1.4
+
+### Patch Changes
+
+- Sync Catalog schema with `aiReference` on `DataGrid`/`ListPage`, `EntityCell` `imageFit`/`imageRatio`, and workspace version `0.1.4`.
+
 ## 0.1.3
 
 ### Patch Changes

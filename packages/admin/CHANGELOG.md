@@ -1,5 +1,11 @@
 # @duxweb/lumi-admin
 
+## 0.1.6
+
+### Patch Changes
+
+- Tighten vertical spacing between collapsed sidebar menu groups (`data-collapsed` drops trailing header margin and following group padding).
+
 ## 0.1.5
 
 ### Patch Changes

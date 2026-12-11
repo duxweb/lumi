@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { hugeiconsExportName, loadOutlineIcon } from '../src/icons.js'
+import { hugeiconsExportName, loadOutlineIcon, loadOutlineIconNames } from '../src/icons.js'
 
 describe('icons by name', () => {
   it('maps kebab and prefixed names to HugeIcons exports', () => {
@@ -60,5 +60,15 @@ describe('icons by name', () => {
     for (const name of required) {
       expect(await loadOutlineIcon(name), `expected icon "${name}" to resolve`).toBeDefined()
     }
+  })
+
+  it('resolves full 6704 HugeIcons library and supports -01 suffix fallback', async () => {
+    const names = await loadOutlineIconNames()
+    expect(names.length).toBeGreaterThan(6000)
+    // Fallback: user-edit -> UserEdit01Icon, shield-01 -> ShieldIcon
+    expect(await loadOutlineIcon('user-edit')).toBeDefined()
+    expect(await loadOutlineIcon('shield-01')).toBeDefined()
+    // Previously unbundled Hugeicons icon works without allowlist
+    expect(await loadOutlineIcon('airplane-01')).toBeDefined()
   })
 })

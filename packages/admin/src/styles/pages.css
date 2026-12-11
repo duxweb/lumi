@@ -517,8 +517,8 @@
   align-items: center;
   justify-content: center;
   padding: var(--lumi-space-6);
-  background: color-mix(in oklab, var(--card) 72%, transparent);
-  backdrop-filter: blur(2px);
+  background: color-mix(in oklab, var(--card) 82%, transparent);
+  backdrop-filter: blur(4px);
 }
 
 .lumi-data-grid__overlay--loading {
@@ -526,12 +526,8 @@
   backdrop-filter: blur(1.5px);
 }
 
-.lumi-data-grid__overlay-card {
-  width: min(100%, 22rem);
-  border: 1px solid var(--border);
-  border-radius: var(--lumi-radius-panel);
-  background: color-mix(in oklab, var(--card) 96%, transparent);
-  box-shadow: var(--lumi-shadow-md, 0 8px 24px -8px rgb(0 0 0 / 0.28));
+.lumi-data-grid__overlay-content {
+  width: min(100%, 24rem);
 }
 
 .lumi-data-grid__loading-pill {

@@ -243,7 +243,7 @@ export function LumiDataGrid(props: LumiDataGridProps): ReactElement {
         )}
         {showStateOverlay && visibleState && (
           <div className="lumi-data-grid__overlay" data-slot="data-grid-overlay" data-kind={visibleState.kind}>
-            <div className="lumi-data-grid__overlay-card">
+            <div className="lumi-data-grid__overlay-content">
               <LumiEmptyState compact {...visibleState} />
             </div>
           </div>

@@ -1,5 +1,11 @@
 # @duxweb/lumi
 
+## 0.1.7
+
+### Patch Changes
+
+- Add `lumi.common.copy` and `lumi.common.copied` translations for `en-US` and `zh-CN`.
+
 ## 0.1.6
 
 ### Patch Changes

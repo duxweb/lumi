@@ -1,5 +1,11 @@
 # @duxweb/lumi-ui
 
+## 0.1.7
+
+### Patch Changes
+
+- Align single-column Cascader/CascaderPanel width with panel search input and prevent intrinsic input overflow.
+
 ## 0.1.6
 
 ### Patch Changes

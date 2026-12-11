@@ -600,11 +600,14 @@ describe('lumi Admin Shell M2', () => {
     const generalItems = document.getElementById(
       general.getAttribute('aria-controls')!,
     )!
+    const generalGroup = general.closest('.lumi-shell-menu-group')!
     expect(general.getAttribute('aria-expanded')).toBe('true')
+    expect(generalGroup.hasAttribute('data-collapsed')).toBe(false)
     expect(generalItems.hidden).toBe(false)
 
     await act(async () => general.click())
     expect(general.getAttribute('aria-expanded')).toBe('false')
+    expect(generalGroup.hasAttribute('data-collapsed')).toBe(true)
     expect(generalItems.hidden).toBe(true)
     expect(
       mounted.container
@@ -625,6 +628,7 @@ describe('lumi Admin Shell M2', () => {
     await vi.waitFor(() =>
       expect(general.getAttribute('aria-expanded')).toBe('true'),
     )
+    expect(generalGroup.hasAttribute('data-collapsed')).toBe(false)
     expect(generalItems.hidden).toBe(false)
 
     await mounted.cleanup()

@@ -174,20 +174,30 @@ details[open] > summary.lumi-shell-workspace-head {
   box-shadow: inset 0 0 0 0.5px var(--ring);
 }
 
-/* Menu groups are separated by their label and by whitespace, never a rule. */
+/* Menu groups are separated by their label and by whitespace, never a rule.
+   Collapsed groups drop their trailing gap and following group padding so
+   collapsed rows stack compactly using the parent flex gap. */
 .lumi-shell-menu-group + .lumi-shell-menu-group {
-  padding-top: var(--lumi-space-5);
+  padding-top: var(--lumi-space-4);
+}
+
+.lumi-shell-menu-group[data-collapsed] + .lumi-shell-menu-group {
+  padding-top: 0;
 }
 
 /* Three steps in the sidebar: a small faint group label, entries in near-full
    text, and the open page lifted by a stronger fill, subtle leading bar, and full text (never bolded). */
 .lumi-shell-menu-group > :first-child {
-  height: 1.5rem;
-  margin-block-end: var(--lumi-space-2);
+  height: 1.75rem;
+  margin-block-end: var(--lumi-space-1);
   color: var(--muted-foreground);
   font-size: var(--lumi-fs-caption);
   font-weight: var(--lumi-font-weight-normal);
   letter-spacing: 0.015em;
+}
+
+.lumi-shell-menu-group[data-collapsed] > :first-child {
+  margin-block-end: 0;
 }
 
 .lumi-shell-menu-group .lumi-shell-nav-link:not([aria-current='page']) {

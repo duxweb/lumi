@@ -154,8 +154,13 @@ export function ShellMenuGroup({
       setExpanded(true)
   }, [searching])
 
+  const collapsed = collapsible && !expanded
+
   return (
-    <div className={cx('space-y-0.5', panel && 'lumi-shell-menu-group')}>
+    <div
+      data-collapsed={collapsed ? '' : undefined}
+      className={cx(!collapsed && 'space-y-0.5', panel && 'lumi-shell-menu-group')}
+    >
       {collapsible
         ? (
             <button
@@ -186,7 +191,7 @@ export function ShellMenuGroup({
           )}
       <div
         id={contentId}
-        hidden={collapsible && !expanded}
+        hidden={collapsed}
         className="space-y-0.5"
       >
         {group.items.map(item => (

@@ -1,5 +1,12 @@
 # @duxweb/lumi-admin
 
+## 0.1.5
+
+### Patch Changes
+
+- Lift `LumiDetailPage` header, description, and actions into `LumiDrawer` sticky header/footer with an internally scrollable body.
+- Add busy-state disabling during refetch and a Retry action on `ListPage` load errors; polish `LumiDataGrid` and `LumiRecordPicker`.
+
 ## 0.1.4
 
 ### Patch Changes

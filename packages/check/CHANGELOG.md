@@ -1,5 +1,11 @@
 # @duxweb/lumi-check
 
+## 0.1.5
+
+### Patch Changes
+
+- Sync Catalog schema with `Table` `kind: "metrics"` columns and workspace version `0.1.5`.
+
 ## 0.1.4
 
 ### Patch Changes

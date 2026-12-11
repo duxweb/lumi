@@ -1,5 +1,11 @@
 # @duxweb/lumi
 
+## 0.1.5
+
+### Patch Changes
+
+- Raise default `pageSize` from `10` to `20` in `useTable` and `useInfiniteList`.
+
 ## 0.1.4
 
 ### Patch Changes

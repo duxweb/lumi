@@ -1,5 +1,11 @@
 # @duxweb/create-lumi
 
+## 0.1.5
+
+### Patch Changes
+
+- Sync workspace package versions to `0.1.5`.
+
 ## 0.1.4
 
 ### Patch Changes

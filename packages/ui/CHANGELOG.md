@@ -1,5 +1,11 @@
 # @duxweb/lumi-ui
 
+## 0.1.5
+
+### Patch Changes
+
+- Add `kind: "metrics"` table column (`metrics`, `metricLayout`, and `metricPopover` hover/click breakdown popover) with supporting icons and styles.
+
 ## 0.1.4
 
 ### Patch Changes

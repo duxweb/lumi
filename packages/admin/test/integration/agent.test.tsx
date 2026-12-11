@@ -283,7 +283,11 @@ it('populates the @ mention picker with admin menu pages and merges extra mentio
     expect(mentionBtn).toBeTruthy()
     await act(async () => {
       mentionBtn!.click()
-      await new Promise(resolve => setTimeout(resolve, 20))
+      for (let i = 0; i < 50; i++) {
+        await new Promise(resolve => setTimeout(resolve, 20))
+        if (document.querySelectorAll('[data-slot="prompt-mention"] [role="tab"]').length > 0)
+          break
+      }
     })
     const picker = document.querySelector('[data-slot="prompt-mention"]')
     expect(picker).toBeTruthy()

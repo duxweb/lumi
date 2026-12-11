@@ -483,6 +483,7 @@ export const COMPONENT_PROPS: Readonly<Record<string, Readonly<Record<string, Pr
     rows: { text: '表格数据。' },
     summary: { text: '表格上方的简短摘要。' },
     page: { text: '当前页码。' },
+    aiReference: { text: '开启 AI 助手时，在每行操作列最前显示“引用到对话”快捷按钮。', default: 'true' },
   },
   DescriptionList: {
     items: { text: '字段列表，每项 `{ label, value }`。' },
@@ -772,6 +773,7 @@ export const COMPONENT_PROPS: Readonly<Record<string, Readonly<Record<string, Pr
     filterFields: { text: '附属于表格的筛选字段，值会并入列表 `filters`；字段可配 `source` 从资源加载选项。' },
     filterLayout: { text: '`inline` 把筛选放在搜索框旁；`panel` 收进“筛选”按钮后。不填时超过四个字段自动收进面板。' },
     search: { text: '搜索框；传 `false` 隐藏。输入文字按 `field` 过滤，默认为 `keyword`。' },
+    aiReference: { text: '开启 AI 助手时，在每行操作列最前显示“引用到对话”快捷按钮。', default: 'true' },
   },
   FormPage: {
     resultPath: { text: 'Store the successful response at this page-state path before saved actions run, for example a one-time credential result.' },

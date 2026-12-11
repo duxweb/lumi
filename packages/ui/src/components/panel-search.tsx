@@ -53,6 +53,7 @@ export function PanelSearch({ value, onValueChange, loading, clearable = true, i
     <div className={cn('lumi-panel-search shrink-0', className)} data-slot="panel-search" data-variant={variant} data-disabled={disabled || undefined}>
       <SearchIcon className="lumi-panel-search__icon" aria-hidden />
       <input
+        size={1}
         {...input}
         ref={attach}
         type="text"

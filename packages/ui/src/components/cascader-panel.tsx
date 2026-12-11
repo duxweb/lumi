@@ -132,7 +132,10 @@ export function LumiCascaderPanel(props: CascaderPanelProps & HostProps): ReactE
             aria-label={t('lumi.cascader.level', '{name} level {level}', { name: listName, level: level + 1 })}
             aria-multiselectable={multiple || undefined}
             aria-busy={column.loading || undefined}
-            className="flex max-h-72 w-(--lumi-menu-min-width) shrink-0 flex-col gap-0.5 overflow-y-auto overscroll-contain p-(--lumi-menu-padding)"
+            className={cn(
+              'flex max-h-72 flex-col gap-0.5 overflow-y-auto overscroll-contain p-(--lumi-menu-padding)',
+              columns.length === 1 ? 'min-w-(--lumi-menu-min-width) flex-1' : 'w-(--lumi-menu-min-width) shrink-0',
+            )}
           >
             {column.loading && (
               <p className="flex h-control-md items-center gap-2 px-inset-sm text-control text-muted-foreground" role="status">

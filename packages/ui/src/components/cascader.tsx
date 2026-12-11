@@ -199,7 +199,16 @@ export function LumiCascader(given: CascaderProps & HostProps): ReactElement {
           : (
               <div className="flex min-h-0 flex-1 divide-x divide-border overflow-x-auto overscroll-contain" data-slot="cascader-columns">
                 {columns.map((column, level) => (
-                  <div key={level} role="listbox" aria-label={t('lumi.cascader.level', '{name} level {level}', { name: listName, level: level + 1 })} aria-busy={!column || undefined} className="flex min-h-0 max-h-72 w-(--lumi-menu-min-width) shrink-0 flex-col gap-0.5 overflow-y-auto overscroll-contain p-(--lumi-menu-padding)">
+                  <div
+                    key={level}
+                    role="listbox"
+                    aria-label={t('lumi.cascader.level', '{name} level {level}', { name: listName, level: level + 1 })}
+                    aria-busy={!column || undefined}
+                    className={cn(
+                      'flex min-h-0 max-h-72 flex-col gap-0.5 overflow-y-auto overscroll-contain p-(--lumi-menu-padding)',
+                      columns.length === 1 ? 'min-w-(--lumi-menu-min-width) flex-1' : 'w-(--lumi-menu-min-width) shrink-0',
+                    )}
+                  >
                     {!column && (
                       <p className="flex h-control-md items-center gap-2 px-inset-sm text-control text-muted-foreground" role="status">
                         <Spinner aria-hidden role="presentation" />

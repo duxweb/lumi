@@ -61,6 +61,10 @@ const brandToneSchema = z.union([
   z.literal('info'),
   z.literal('brand'),
 ])
+const metricToneSchema = z.union([
+  brandToneSchema,
+  z.literal('purple'),
+])
 const directionSchema = z.union([z.literal('row'), z.literal('column')])
 const panelOrLabelSchema = z.union([z.literal('panel'), z.literal('label')])
 const stepStatusSchema = z.union([
@@ -593,6 +597,7 @@ export const uiComponentDefinitions = {
                 z.literal('badge'),
                 z.literal('tags'),
                 z.literal('entity'),
+                z.literal('metrics'),
                 z.literal('currency'),
                 z.literal('switch'),
                 z.literal('actions'),
@@ -646,6 +651,33 @@ export const uiComponentDefinitions = {
             /** Pins the column to the start (`left`) or end (`right`) edge while the table scrolls sideways. */
             fixed: z.union([z.literal('left'), z.literal('right')]).optional(),
             currency: z.string().optional(),
+            /** Compact metric items rendered inside a `metrics` column cell. */
+            metrics: z.array(z.strictObject({
+              field: z.string(),
+              label: z.string().optional(),
+              icon: z.string().optional(),
+              tone: metricToneSchema.optional(),
+              colorValue: z.boolean().optional(),
+              row: z.union([z.literal(1), z.literal(2)]).optional(),
+              hideEmpty: z.boolean().optional(),
+            })).optional(),
+            /** Visual layout of a `metrics` column: `inline` (default) or `kv` (aligned label/value stack with accent rail). */
+            metricLayout: z.union([z.literal('inline'), z.literal('kv')]).optional(),
+            /** Shows a subtle 2px left vertical accent rail on a `metrics` column (defaults to `true` for `kv`). */
+            metricAccent: z.boolean().optional(),
+            /** Optional info-icon breakdown popover attached to a `metrics` column cell. */
+            metricPopover: z.strictObject({
+              title: z.string().optional(),
+              items: z.array(z.strictObject({
+                field: z.string(),
+                label: z.string(),
+                tone: metricToneSchema.optional(),
+                emphasis: z.boolean().optional(),
+                divider: z.boolean().optional(),
+                hideEmpty: z.boolean().optional(),
+              })),
+              description: z.string().optional(),
+            }).optional(),
             actions: z.array(tableActionSchema).optional(),
           }),
         ),

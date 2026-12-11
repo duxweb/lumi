@@ -597,6 +597,107 @@ describe('shadcn renderer adapter', () => {
     container.remove()
   })
 
+  it('renders multi-metric cells with icons, reserves multi-row placeholders, supports kv rail layout, and opens breakdown popover', async () => {
+    const { container, root } = await mount(
+      <LumiTable
+        rows={[
+          { id: 1, total_tokens: 9009, input_label: '4,055', output_label: '90', cache_compact: '4.9K', cache_write: '0', total_label: '9,009', tps: '5.8 tok/s', duration_label: '15.39s', ttft_label: '12.25s' },
+          { id: 2, total_tokens: 1836, input_label: '223', output_label: '1,613', cache_compact: '', cache_write: '0', total_label: '1,836', tps: '-', duration_label: '22.5s', ttft_label: '-' },
+          { id: 3, total_tokens: 0, input_label: '0', output_label: '0', cache_compact: '', cache_write: '0', total_label: '0', tps: '-', duration_label: '-', ttft_label: '-' },
+        ]}
+        columns={[
+          {
+            field: 'total_tokens',
+            label: 'Token',
+            kind: 'metrics',
+            width: '210px',
+            metrics: [
+              { field: 'input_label', icon: 'arrow-down', tone: 'success', row: 1 },
+              { field: 'output_label', icon: 'arrow-up', tone: 'purple', row: 1 },
+              { field: 'cache_compact', icon: 'inbox', tone: 'info', colorValue: true, row: 2 },
+            ],
+            metricPopover: {
+              title: 'Token breakdown',
+              items: [
+                { field: 'input_label', label: 'Input' },
+                { field: 'output_label', label: 'Output' },
+                { field: 'cache_write', label: 'Cache write' },
+                { field: 'total_label', label: 'Total', tone: 'info', emphasis: true, divider: true },
+                { field: 'tps', label: 'TPS', divider: true, hideEmpty: true },
+              ],
+              description: 'Output tokens divided by total duration.',
+            },
+          },
+          {
+            field: 'duration_ms',
+            label: 'Latency',
+            kind: 'metrics',
+            metricLayout: 'kv',
+            metrics: [
+              { field: 'duration_label', label: 'Total', tone: 'success', colorValue: true, row: 1 },
+              { field: 'ttft_label', label: 'TTFT', tone: 'warning', colorValue: true, row: 2 },
+            ],
+          },
+        ]}
+      />,
+    )
+    const rows = container.querySelectorAll<HTMLElement>('tbody tr')
+    expect(rows).toHaveLength(3)
+
+    // Row 1 inline metrics: both lines populated with color tones and enforced minWidth
+    const tokenCell0 = rows[0]?.querySelectorAll<HTMLElement>('td')[0]
+    expect(tokenCell0?.style.minWidth).toBe('210px')
+    expect(tokenCell0?.textContent).toContain('4,055')
+    expect(tokenCell0?.textContent).toContain('90')
+    expect(tokenCell0?.textContent).toContain('4.9K')
+    expect(tokenCell0?.querySelectorAll('[data-row]')).toHaveLength(2)
+
+    // Row 2 inline metrics: row 2 still reserved with muted `-` placeholder
+    const tokenCell1 = rows[1]?.querySelectorAll<HTMLElement>('td')[0]
+    expect(tokenCell1?.querySelectorAll('[data-row]')).toHaveLength(2)
+    expect(tokenCell1?.querySelector('[data-row="2"]')?.textContent).toContain('-')
+    expect(tokenCell1?.querySelector('[data-row="2"] [data-slot="table-metrics-tone"]')).toBeNull()
+
+    // Row 3 all-empty inline metrics: still reserves 2 rows, hides info button, never tints `-`
+    const tokenCell2 = rows[2]?.querySelectorAll<HTMLElement>('td')[0]
+    expect(tokenCell2?.querySelectorAll('[data-row]')).toHaveLength(2)
+    expect(tokenCell2?.querySelector('[data-slot="table-metrics-tone"]')).toBeNull()
+    expect(tokenCell2?.querySelector('[data-slot="table-metrics-info"]')).toBeNull()
+
+    // KV rail layout on latency column
+    const latencyCell0 = rows[0]?.querySelectorAll<HTMLElement>('td')[1]
+    expect(latencyCell0?.querySelector('[data-slot="table-metrics-rail"]')?.getAttribute('data-rail-tone')).toBe('dual')
+    expect(latencyCell0?.querySelector('[data-slot="table-metrics-kv"]')?.textContent).toContain('15.39s')
+    expect(latencyCell0?.querySelector('[data-slot="table-metrics-kv"]')?.textContent).toContain('12.25s')
+
+    const latencyCell1 = rows[1]?.querySelectorAll<HTMLElement>('td')[1]
+    expect(latencyCell1?.querySelector('[data-slot="table-metrics-rail"]')?.getAttribute('data-rail-tone')).toBe('success')
+    expect(latencyCell1?.querySelector('[data-slot="table-metrics-kv"]')?.textContent).toContain('22.5s')
+    expect(latencyCell1?.querySelector('[data-slot="table-metrics-kv"]')?.textContent).toContain('-')
+
+    const latencyCell2 = rows[2]?.querySelectorAll<HTMLElement>('td')[1]
+    expect(latencyCell2?.querySelector('[data-slot="table-metrics-rail"]')?.getAttribute('data-rail-tone')).toBeNull()
+    expect(latencyCell2?.querySelector('[data-slot="table-metrics-tone"]')).toBeNull()
+
+    // Breakdown popover opens on click
+    const infoButton = tokenCell0?.querySelector<HTMLButtonElement>('[data-slot="table-metrics-info"]')
+    expect(infoButton).not.toBeNull()
+    await act(async () => {
+      infoButton?.click()
+    })
+    const popover = document.body.querySelector('[data-slot="table-metrics-popover"]')
+    expect(popover).not.toBeNull()
+    expect(popover?.textContent).toContain('Token breakdown')
+    expect(popover?.textContent).toContain('Cache write')
+    expect(popover?.textContent).toContain('0')
+    expect(popover?.textContent).toContain('9,009')
+    expect(popover?.textContent).toContain('5.8 tok/s')
+    expect(popover?.textContent).toContain('Output tokens divided by total duration.')
+
+    await act(async () => root.unmount())
+    container.remove()
+  })
+
   it('keeps sorting and column order controlled by the neutral table contract', async () => {
     const sorts: Array<Array<{ field: string, order: 'asc' | 'desc' }>> = []
     const rows = [{ id: 7, name: 'Ada', status: 'Active' }]

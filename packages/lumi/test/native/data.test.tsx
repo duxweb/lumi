@@ -340,7 +340,7 @@ describe('react data services', () => {
     await act(async () => root.render(<LumiProvider context={context} registry={{}} queryClient={queryClient}><Probe /></LumiProvider>))
     await act(async () => {
       table.setPage(3)
-      await expect.poll(() => table.rows).toEqual([{ id: '3x10' }])
+      await expect.poll(() => table.rows).toEqual([{ id: '3x20' }])
     })
     const before = getList.mock.calls.length
     await act(async () => {

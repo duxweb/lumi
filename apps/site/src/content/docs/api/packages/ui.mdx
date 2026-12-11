@@ -3,7 +3,7 @@ title: "@duxweb/lumi-ui API"
 description: "@duxweb/lumi-ui 的全部公开方法、类型、参数和返回值。"
 ---
 
-Native json-render integration and shadcn-style React components. 入口：`@duxweb/lumi-ui`、`@duxweb/lumi-ui/base-ui`、`@duxweb/lumi-ui/designer`、`@duxweb/lumi-ui/catalog`、`@duxweb/lumi-ui/charts`、`@duxweb/lumi-ui/agent`。共 1217 个公开符号，由 TypeScript 入口自动生成。
+Native json-render integration and shadcn-style React components. 入口：`@duxweb/lumi-ui`、`@duxweb/lumi-ui/base-ui`、`@duxweb/lumi-ui/designer`、`@duxweb/lumi-ui/catalog`、`@duxweb/lumi-ui/charts`、`@duxweb/lumi-ui/agent`。共 1225 个公开符号，由 TypeScript 入口自动生成。
 
 ## 函数
 
@@ -9397,7 +9397,7 @@ LumiTable(props: TableProps & TableSlots & HostProps): ReactElement
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `props` | `{ rows: Record<string, unknown>[]; columns: { field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; ... 24 more ...; actions?: { ...; }[] \| undefined; }[]; ... 22 more ...; 'aria-label'?: string \| undefined; } & { ...; ...` | 是 |  |
+| `props` | `{ rows: Record<string, unknown>[]; columns: { field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; ... 28 more ...; actions?: { ...; }[] \| undefined; }[]; ... 22 more ...; 'aria-label'?: string \| undefined; } & { ...; ...` | 是 |  |
 
 `props` 的字段：
 
@@ -9411,7 +9411,7 @@ LumiTable(props: TableProps & TableSlots & HostProps): ReactElement
 | `childrenField` | `string \| undefined` | 否 |  |
 | `className` | `string \| undefined` | 否 |  |
 | `columnOrder` | `string[] \| undefined` | 否 |  |
-| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; kind?: "date" \| "text" \| "badge" \| ... 7 more ... \| undefined; ... 23 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
+| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; kind?: "date" \| "text" \| "badge" \| ... 8 more ... \| undefined; ... 27 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
 | `data-testid` | `string \| undefined` | 否 |  |
 | `defaultExpandDepth` | `number \| undefined` | 否 | Levels open at first sight: 0 shows only top-level rows, 1 also their children. |
 | `empty` | `string \| { title: string; description?: string \| undefined; icon?: string \| undefined; } \| undefined` | 否 | The empty state: a title, or `{ title, description?, icon? }`; `""` leaves no row, for a host that draws its own. |
@@ -9455,7 +9455,7 @@ LumiTable(props: TableProps & TableSlots & HostProps): ReactElement
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `props` | `{ rows: Record<string, unknown>[]; columns: { field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; ... 24 more ...; actions?: { ...; }[] \| undefined; }[]; ... 22 more ...; 'aria-label'?: string \| undefined; } & { ...; ...` | 是 |  |
+| `props` | `{ rows: Record<string, unknown>[]; columns: { field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; ... 28 more ...; actions?: { ...; }[] \| undefined; }[]; ... 22 more ...; 'aria-label'?: string \| undefined; } & { ...; ...` | 是 |  |
 
 `props` 的字段：
 
@@ -9469,7 +9469,7 @@ LumiTable(props: TableProps & TableSlots & HostProps): ReactElement
 | `childrenField` | `string \| undefined` | 否 |  |
 | `className` | `string \| undefined` | 否 |  |
 | `columnOrder` | `string[] \| undefined` | 否 |  |
-| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; kind?: "date" \| "text" \| "badge" \| ... 7 more ... \| undefined; ... 23 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
+| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; kind?: "date" \| "text" \| "badge" \| ... 8 more ... \| undefined; ... 27 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
 | `data-testid` | `string \| undefined` | 否 |  |
 | `defaultExpandDepth` | `number \| undefined` | 否 | Levels open at first sight: 0 shows only top-level rows, 1 also their children. |
 | `empty` | `string \| { title: string; description?: string \| undefined; icon?: string \| undefined; } \| undefined` | 否 | The empty state: a title, or `{ title, description?, icon? }`; `""` leaves no row, for a host that draws its own. |
@@ -17695,10 +17695,14 @@ interface TableColumn
 | `imageFit` | `"cover" \| "contain" \| undefined` | 否 | How the thumbnail fills its frame on an `entity` column: `cover` (default, center-cropped fill) or `contain` (fit inside with padding). |
 | `imageRatio` | `"square" \| "landscape" \| "portrait" \| undefined` | 否 | Aspect frame for an `entity` thumbnail: `square` (default, 36×36), `landscape` (56×36, ~16:10), or `portrait` (32×40). |
 | `initials` | `boolean \| undefined` | 否 | Same as `avatar`. |
-| `kind` | `"date" \| "text" \| "badge" \| "actions" \| "datetime" \| "code" \| "tags" \| "entity" \| "currency" \| "switch" \| undefined` | 否 | `code` is a machine identifier — a SKU, a reference, an id. It reads in a monospace face and steps back, because nobody scans it for meaning; they scan it for a match. `switch` shows a boolean as a switch, which the reader flips in the row when the column is `editable`. |
+| `kind` | `"date" \| "text" \| "badge" \| "actions" \| "datetime" \| "code" \| "tags" \| "entity" \| "metrics" \| "currency" \| "switch" \| undefined` | 否 | `code` is a machine identifier — a SKU, a reference, an id. It reads in a monospace face and steps back, because nobody scans it for meaning; they scan it for a match. `switch` shows a boolean as a switch, which the reader flips in the row when the column is `editable`. |
 | `label` | `string \| undefined` | 否 |  |
 | `labelField` | `string \| undefined` | 否 | Reads the displayed text from another field of the row while `field` keeps the code that `toneMap` colours, e.g. `Overdue 26h` over an `overdue` state. |
 | `lockedField` | `string \| undefined` | 否 | A row field that, when truthy, locks that row's cell against editing, e.g. the switch of the account that is signed in. |
+| `metricAccent` | `boolean \| undefined` | 否 | Shows a subtle 2px left vertical accent rail on a `metrics` column (defaults to `true` for `kv`, `false` for `inline`). |
+| `metricLayout` | `"inline" \| "kv" \| undefined` | 否 | Visual layout of a `metrics` column: `inline` (default icon+value rows) or `kv` (aligned label/value stack with accent rail). |
+| `metricPopover` | `TableMetricPopover \| undefined` | 否 | Optional info-icon breakdown popover attached to a `metrics` column cell. |
+| `metrics` | `TableMetricItem[] \| undefined` | 否 | Compact metric items rendered inside a `metrics` column cell. |
 | `options` | `{ label: string; value: string \| number \| boolean; }[] \| undefined` | 否 | Choices of an editable cell, which then edits as a select. |
 | `sortable` | `boolean \| undefined` | 否 |  |
 | `toneMap` | `Record<string, "success" \| "brand" \| "warning" \| "danger" \| "info" \| "neutral" \| "primary"> \| undefined` | 否 |  |
@@ -17735,10 +17739,14 @@ interface TableColumn
 | `imageFit` | `"cover" \| "contain" \| undefined` | 否 | How the thumbnail fills its frame on an `entity` column: `cover` (default, center-cropped fill) or `contain` (fit inside with padding). |
 | `imageRatio` | `"square" \| "landscape" \| "portrait" \| undefined` | 否 | Aspect frame for an `entity` thumbnail: `square` (default, 36×36), `landscape` (56×36, ~16:10), or `portrait` (32×40). |
 | `initials` | `boolean \| undefined` | 否 | Same as `avatar`. |
-| `kind` | `"date" \| "text" \| "badge" \| "actions" \| "datetime" \| "code" \| "tags" \| "entity" \| "currency" \| "switch" \| undefined` | 否 | `code` is a machine identifier — a SKU, a reference, an id. It reads in a monospace face and steps back, because nobody scans it for meaning; they scan it for a match. `switch` shows a boolean as a switch, which the reader flips in the row when the column is `editable`. |
+| `kind` | `"date" \| "text" \| "badge" \| "actions" \| "datetime" \| "code" \| "tags" \| "entity" \| "metrics" \| "currency" \| "switch" \| undefined` | 否 | `code` is a machine identifier — a SKU, a reference, an id. It reads in a monospace face and steps back, because nobody scans it for meaning; they scan it for a match. `switch` shows a boolean as a switch, which the reader flips in the row when the column is `editable`. |
 | `label` | `string \| undefined` | 否 |  |
 | `labelField` | `string \| undefined` | 否 | Reads the displayed text from another field of the row while `field` keeps the code that `toneMap` colours, e.g. `Overdue 26h` over an `overdue` state. |
 | `lockedField` | `string \| undefined` | 否 | A row field that, when truthy, locks that row's cell against editing, e.g. the switch of the account that is signed in. |
+| `metricAccent` | `boolean \| undefined` | 否 | Shows a subtle 2px left vertical accent rail on a `metrics` column (defaults to `true` for `kv`, `false` for `inline`). |
+| `metricLayout` | `"inline" \| "kv" \| undefined` | 否 | Visual layout of a `metrics` column: `inline` (default icon+value rows) or `kv` (aligned label/value stack with accent rail). |
+| `metricPopover` | `TableMetricPopover \| undefined` | 否 | Optional info-icon breakdown popover attached to a `metrics` column cell. |
+| `metrics` | `TableMetricItem[] \| undefined` | 否 | Compact metric items rendered inside a `metrics` column cell. |
 | `options` | `{ label: string; value: string \| number \| boolean; }[] \| undefined` | 否 | Choices of an editable cell, which then edits as a select. |
 | `sortable` | `boolean \| undefined` | 否 |  |
 | `toneMap` | `Record<string, "success" \| "brand" \| "warning" \| "danger" \| "info" \| "neutral" \| "primary"> \| undefined` | 否 |  |
@@ -17746,6 +17754,98 @@ interface TableColumn
 | `valueMap` | `Record<string, string> \| undefined` | 否 |  |
 | `width` | `string \| undefined` | 否 |  |
 | `wrap` | `boolean \| undefined` | 否 | Prose such as a description or a note wraps inside the column instead of widening the table. Narrow tables keep it readable and scroll instead. |
+
+### TableMetricDetailRow
+
+```typescript
+interface TableMetricDetailRow
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `divider` | `boolean \| undefined` | 否 | Draws a subtle separator line above this row. |
+| `emphasis` | `boolean \| undefined` | 否 | Emphasizes the row with a top divider and bold value. |
+| `field` | `string` | 是 | Row field holding the formatted detail value. |
+| `hideEmpty` | `boolean \| undefined` | 否 | Hide this row when the field value is empty/0/"-". |
+| `label` | `string` | 是 | Label on the left of the breakdown row. |
+| `tone` | `MetricTone \| undefined` | 否 | Optional tone for the right-aligned value. |
+
+### TableMetricDetailRow
+
+导入路径：`@duxweb/lumi-ui/base-ui`
+
+```typescript
+interface TableMetricDetailRow
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `divider` | `boolean \| undefined` | 否 | Draws a subtle separator line above this row. |
+| `emphasis` | `boolean \| undefined` | 否 | Emphasizes the row with a top divider and bold value. |
+| `field` | `string` | 是 | Row field holding the formatted detail value. |
+| `hideEmpty` | `boolean \| undefined` | 否 | Hide this row when the field value is empty/0/"-". |
+| `label` | `string` | 是 | Label on the left of the breakdown row. |
+| `tone` | `MetricTone \| undefined` | 否 | Optional tone for the right-aligned value. |
+
+### TableMetricItem
+
+```typescript
+interface TableMetricItem
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `colorValue` | `boolean \| undefined` | 否 | When true, also tints the value text with `tone`. Default false keeps value crisp foreground. |
+| `field` | `string` | 是 | Row field holding the formatted string or number to display. |
+| `hideEmpty` | `boolean \| undefined` | 否 | Omit this item when the row's field value is empty, null, undefined, "-", 0, or "0". |
+| `icon` | `string \| undefined` | 否 | Optional icon name resolved by LumiIcon (e.g. "arrow-down", "arrow-up", "inbox", "clock"). |
+| `label` | `string \| undefined` | 否 | Optional short inline label shown before the value (e.g. "TTFT"). |
+| `row` | `2 \| 1 \| undefined` | 否 | Visual line inside the cell: 1 (primary line, default) or 2 (secondary line below). |
+| `tone` | `MetricTone \| undefined` | 否 | Color tone applied to the icon (and to the value when `colorValue` is true). |
+
+### TableMetricItem
+
+导入路径：`@duxweb/lumi-ui/base-ui`
+
+```typescript
+interface TableMetricItem
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `colorValue` | `boolean \| undefined` | 否 | When true, also tints the value text with `tone`. Default false keeps value crisp foreground. |
+| `field` | `string` | 是 | Row field holding the formatted string or number to display. |
+| `hideEmpty` | `boolean \| undefined` | 否 | Omit this item when the row's field value is empty, null, undefined, "-", 0, or "0". |
+| `icon` | `string \| undefined` | 否 | Optional icon name resolved by LumiIcon (e.g. "arrow-down", "arrow-up", "inbox", "clock"). |
+| `label` | `string \| undefined` | 否 | Optional short inline label shown before the value (e.g. "TTFT"). |
+| `row` | `2 \| 1 \| undefined` | 否 | Visual line inside the cell: 1 (primary line, default) or 2 (secondary line below). |
+| `tone` | `MetricTone \| undefined` | 否 | Color tone applied to the icon (and to the value when `colorValue` is true). |
+
+### TableMetricPopover
+
+```typescript
+interface TableMetricPopover
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `description` | `string \| undefined` | 否 | Optional muted footnote paragraph below the rows. |
+| `items` | `TableMetricDetailRow[]` | 是 | Breakdown rows shown inside the popover. |
+| `title` | `string \| undefined` | 否 | Popover heading (e.g. "Token breakdown"). |
+
+### TableMetricPopover
+
+导入路径：`@duxweb/lumi-ui/base-ui`
+
+```typescript
+interface TableMetricPopover
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `description` | `string \| undefined` | 否 | Optional muted footnote paragraph below the rows. |
+| `items` | `TableMetricDetailRow[]` | 是 | Breakdown rows shown inside the popover. |
+| `title` | `string \| undefined` | 否 | Popover heading (e.g. "Token breakdown"). |
 
 ### TableSelection
 
@@ -24008,6 +24108,20 @@ type MessageActionsProps = MessageActionsProps
 | `onRegenerate` | `(() => void) \| undefined` | 否 |  |
 | `text` | `string \| undefined` | 否 | The text Copy puts on the clipboard. |
 
+### MetricTone
+
+```typescript
+type MetricTone = MetricTone
+```
+
+### MetricTone
+
+导入路径：`@duxweb/lumi-ui/base-ui`
+
+```typescript
+type MetricTone = MetricTone
+```
+
 ### MultiSelectProps
 
 ```typescript
@@ -26638,7 +26752,7 @@ type TableProps = TableProps
 | `childrenField` | `string \| undefined` | 否 |  |
 | `className` | `string \| undefined` | 否 |  |
 | `columnOrder` | `string[] \| undefined` | 否 |  |
-| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; kind?: "date" \| "text" \| "badge" \| ... 7 more ... \| undefined; ... 23 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
+| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; kind?: "date" \| "text" \| "badge" \| ... 8 more ... \| undefined; ... 27 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
 | `data-testid` | `string \| undefined` | 否 |  |
 | `defaultExpandDepth` | `number \| undefined` | 否 | Levels open at first sight: 0 shows only top-level rows, 1 also their children. |
 | `empty` | `string \| { title: string; description?: string \| undefined; icon?: string \| undefined; } \| undefined` | 否 | The empty state: a title, or `{ title, description?, icon? }`; `""` leaves no row, for a host that draws its own. |
@@ -26680,7 +26794,7 @@ type TableProps = TableProps
 | `childrenField` | `string \| undefined` | 否 |  |
 | `className` | `string \| undefined` | 否 |  |
 | `columnOrder` | `string[] \| undefined` | 否 |  |
-| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; kind?: "date" \| "text" \| "badge" \| ... 7 more ... \| undefined; ... 23 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
+| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; kind?: "date" \| "text" \| "badge" \| ... 8 more ... \| undefined; ... 27 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
 | `data-testid` | `string \| undefined` | 否 |  |
 | `defaultExpandDepth` | `number \| undefined` | 否 | Levels open at first sight: 0 shows only top-level rows, 1 also their children. |
 | `empty` | `string \| { title: string; description?: string \| undefined; icon?: string \| undefined; } \| undefined` | 否 | The empty state: a title, or `{ title, description?, icon? }`; `""` leaves no row, for a host that draws its own. |

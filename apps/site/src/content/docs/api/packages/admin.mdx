@@ -1682,7 +1682,7 @@ LumiDataGrid(props: LumiDataGridProps): ReactElement
 | `childrenField` | `string \| undefined` | 否 |  |
 | `className` | `string \| undefined` | 否 |  |
 | `columnOrder` | `string[] \| undefined` | 否 |  |
-| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; kind?: "date" \| "text" \| "badge" \| ... 7 more ... \| undefined; ... 23 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
+| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; kind?: "date" \| "text" \| "badge" \| ... 8 more ... \| undefined; ... 27 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
 | `data-testid` | `string \| undefined` | 否 |  |
 | `defaultExpandDepth` | `number \| undefined` | 否 | Levels open at first sight: 0 shows only top-level rows, 1 also their children. |
 | `disabled` | `boolean \| undefined` | 否 |  |
@@ -2585,7 +2585,7 @@ LumiRecordPicker(props: LumiRecordPickerProps): ReactElement
 | --- | --- | --- | --- |
 | `ariaLabel` | `string \| undefined` | 否 |  |
 | `className` | `string \| undefined` | 否 |  |
-| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; kind?: "date" \| "text" \| "badge" \| ... 7 more ... \| undefined; ... 23 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
+| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; kind?: "date" \| "text" \| "badge" \| ... 8 more ... \| undefined; ... 27 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
 | `dataProviderName` | `string \| undefined` | 否 | 多数据源名称；省略时使用 default。 |
 | `description` | `string \| undefined` | 否 |  |
 | `disabled` | `boolean \| undefined` | 否 |  |
@@ -5741,7 +5741,7 @@ interface LumiDataGridProps
 | `childrenField` | `string \| undefined` | 否 |  |
 | `className` | `string \| undefined` | 否 |  |
 | `columnOrder` | `string[] \| undefined` | 否 |  |
-| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; kind?: "date" \| "text" \| "badge" \| ... 7 more ... \| undefined; ... 23 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
+| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; kind?: "date" \| "text" \| "badge" \| ... 8 more ... \| undefined; ... 27 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
 | `data-testid` | `string \| undefined` | 否 |  |
 | `defaultExpandDepth` | `number \| undefined` | 否 | Levels open at first sight: 0 shows only top-level rows, 1 also their children. |
 | `disabled` | `boolean \| undefined` | 否 |  |
@@ -5803,6 +5803,7 @@ interface LumiDetailField
 | `hint` | `ReactNode` | 否 | One quiet line under the value, e.g. `$60 discount applied`. |
 | `key` | `string` | 是 |  |
 | `label` | `string` | 是 |  |
+| `span` | `"full" \| undefined` | 否 | Span the full width of the field grid for long text or JSON values. |
 | `value` | `ReactNode` | 是 |  |
 
 ### LumiDetailItems
@@ -6692,7 +6693,7 @@ interface LumiRecordPickerProps
 | --- | --- | --- | --- |
 | `ariaLabel` | `string \| undefined` | 否 |  |
 | `className` | `string \| undefined` | 否 |  |
-| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; kind?: "date" \| "text" \| "badge" \| ... 7 more ... \| undefined; ... 23 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
+| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; kind?: "date" \| "text" \| "badge" \| ... 8 more ... \| undefined; ... 27 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
 | `dataProviderName` | `string \| undefined` | 否 | 多数据源名称；省略时使用 default。 |
 | `description` | `string \| undefined` | 否 |  |
 | `disabled` | `boolean \| undefined` | 否 |  |

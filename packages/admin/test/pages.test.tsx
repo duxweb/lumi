@@ -516,9 +516,60 @@ describe('admin page composition', () => {
           '.lumi-data-grid__pagination button',
         )?.disabled,
       ).toBe(true)
+      expect(
+        mounted.container.querySelector('[data-slot="data-grid-loading-overlay"]'),
+      ).not.toBeNull()
       await mounted.cleanup()
     },
   )
+
+  it('covers existing rows with a centered overlay on error while rendering inline state when empty', async () => {
+    const retry = vi.fn()
+    const errorState = {
+      kind: 'error' as const,
+      title: 'Could not load records',
+      reason: 'Failed to fetch',
+      nextStep: 'Try refreshing the page',
+      actionLabel: 'Retry',
+      onAction: retry,
+    }
+    const withRows = await render(
+      <LumiDataGrid
+        rows={[{ id: 1, name: 'Lumi' }]}
+        columns={[{ field: 'name', label: 'Name' }]}
+        page={1}
+        pageSize={20}
+        total={1}
+        state={errorState}
+        onPageChange={() => {}}
+      />,
+    )
+    const overlay = withRows.container.querySelector('[data-slot="data-grid-overlay"]')
+    expect(overlay).not.toBeNull()
+    expect(overlay?.getAttribute('data-kind')).toBe('error')
+    expect(withRows.container.querySelector('[data-slot="data-grid-state"]')).toBeNull()
+    expect(withRows.container.querySelector('[data-slot="data-grid-loading-overlay"]')).toBeNull()
+    await act(async () => {
+      overlay?.querySelector<HTMLButtonElement>('button')?.click()
+    })
+    expect(retry).toHaveBeenCalledOnce()
+    await withRows.cleanup()
+
+    const emptyErr = await render(
+      <LumiDataGrid
+        rows={[]}
+        columns={[{ field: 'name', label: 'Name' }]}
+        page={1}
+        pageSize={20}
+        total={0}
+        state={errorState}
+        onPageChange={() => {}}
+      />,
+    )
+    expect(emptyErr.container.querySelector('[data-slot="data-grid-overlay"]')).toBeNull()
+    expect(emptyErr.container.querySelector('[data-slot="data-grid-state"]')).not.toBeNull()
+    await emptyErr.cleanup()
+  })
 
   it('separates summaries from results and picks one summary tier at a time', async () => {
     const grid = {

@@ -473,7 +473,7 @@ export const { registry: uiRegistry } = defineRegistry(uiCatalog, {
         <LumiPagination
           {...props}
           page={page ?? 1}
-          pageSize={pageSize ?? 10}
+          pageSize={pageSize ?? 20}
           onPageChange={(value) => {
             setPage(value)
             emit('pageChange')

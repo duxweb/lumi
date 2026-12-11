@@ -52,6 +52,49 @@ export interface TableAction {
   disabled?: boolean
 }
 
+export type MetricTone = BadgeTone | 'purple'
+
+export interface TableMetricItem {
+  /** Row field holding the formatted string or number to display. */
+  field: string
+  /** Optional short inline label shown before the value (e.g. "TTFT"). */
+  label?: string
+  /** Optional icon name resolved by LumiIcon (e.g. "arrow-down", "arrow-up", "inbox", "clock"). */
+  icon?: string
+  /** Color tone applied to the icon (and to the value when `colorValue` is true). */
+  tone?: MetricTone
+  /** When true, also tints the value text with `tone`. Default false keeps value crisp foreground. */
+  colorValue?: boolean
+  /** Visual line inside the cell: 1 (primary line, default) or 2 (secondary line below). */
+  row?: 1 | 2
+  /** Omit this item when the row's field value is empty, null, undefined, "-", 0, or "0". */
+  hideEmpty?: boolean
+}
+
+export interface TableMetricDetailRow {
+  /** Row field holding the formatted detail value. */
+  field: string
+  /** Label on the left of the breakdown row. */
+  label: string
+  /** Optional tone for the right-aligned value. */
+  tone?: MetricTone
+  /** Emphasizes the row with a top divider and bold value. */
+  emphasis?: boolean
+  /** Draws a subtle separator line above this row. */
+  divider?: boolean
+  /** Hide this row when the field value is empty/0/"-". */
+  hideEmpty?: boolean
+}
+
+export interface TableMetricPopover {
+  /** Popover heading (e.g. "Token breakdown"). */
+  title?: string
+  /** Breakdown rows shown inside the popover. */
+  items: TableMetricDetailRow[]
+  /** Optional muted footnote paragraph below the rows. */
+  description?: string
+}
+
 export interface TableColumn {
   field: string
   label?: string
@@ -66,7 +109,7 @@ export interface TableColumn {
    * `switch` shows a boolean as a switch, which the reader flips in the row
    * when the column is `editable`.
    */
-  kind?: 'text' | 'code' | 'badge' | 'tags' | 'entity' | 'date' | 'datetime' | 'currency' | 'switch' | 'actions'
+  kind?: 'text' | 'code' | 'badge' | 'tags' | 'entity' | 'metrics' | 'date' | 'datetime' | 'currency' | 'switch' | 'actions'
   /**
    * Lets the reader change the value in its cell: click the text to type a
    * new one, or pick from `options`. The host saves the change.
@@ -130,6 +173,14 @@ export interface TableColumn {
   initials?: boolean
   /** ISO 4217 code for `currency` columns. Without it the amount is formatted as a plain decimal. */
   currency?: string
+  /** Compact metric items rendered inside a `metrics` column cell. */
+  metrics?: TableMetricItem[]
+  /** Visual layout of a `metrics` column: `inline` (default icon+value rows) or `kv` (aligned label/value stack with accent rail). */
+  metricLayout?: 'inline' | 'kv'
+  /** Shows a subtle 2px left vertical accent rail on a `metrics` column (defaults to `true` for `kv`, `false` for `inline`). */
+  metricAccent?: boolean
+  /** Optional info-icon breakdown popover attached to a `metrics` column cell. */
+  metricPopover?: TableMetricPopover
   actions?: TableAction[]
 }
 

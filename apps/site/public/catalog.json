@@ -19218,6 +19218,10 @@
                     },
                     {
                       "type": "string",
+                      "const": "metrics"
+                    },
+                    {
+                      "type": "string",
                       "const": "currency"
                     },
                     {
@@ -19396,6 +19400,183 @@
                 },
                 "currency": {
                   "type": "string"
+                },
+                "metrics": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "field": {
+                        "type": "string"
+                      },
+                      "label": {
+                        "type": "string"
+                      },
+                      "icon": {
+                        "type": "string"
+                      },
+                      "tone": {
+                        "anyOf": [
+                          {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "const": "danger"
+                              },
+                              {
+                                "type": "string",
+                                "const": "neutral"
+                              },
+                              {
+                                "type": "string",
+                                "const": "primary"
+                              },
+                              {
+                                "type": "string",
+                                "const": "success"
+                              },
+                              {
+                                "type": "string",
+                                "const": "warning"
+                              },
+                              {
+                                "type": "string",
+                                "const": "info"
+                              },
+                              {
+                                "type": "string",
+                                "const": "brand"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "string",
+                            "const": "purple"
+                          }
+                        ]
+                      },
+                      "colorValue": {
+                        "type": "boolean"
+                      },
+                      "row": {
+                        "anyOf": [
+                          {
+                            "type": "number",
+                            "const": 1
+                          },
+                          {
+                            "type": "number",
+                            "const": 2
+                          }
+                        ]
+                      },
+                      "hideEmpty": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "field"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "metricLayout": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "const": "inline"
+                    },
+                    {
+                      "type": "string",
+                      "const": "kv"
+                    }
+                  ]
+                },
+                "metricAccent": {
+                  "type": "boolean"
+                },
+                "metricPopover": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "tone": {
+                            "anyOf": [
+                              {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "const": "danger"
+                                  },
+                                  {
+                                    "type": "string",
+                                    "const": "neutral"
+                                  },
+                                  {
+                                    "type": "string",
+                                    "const": "primary"
+                                  },
+                                  {
+                                    "type": "string",
+                                    "const": "success"
+                                  },
+                                  {
+                                    "type": "string",
+                                    "const": "warning"
+                                  },
+                                  {
+                                    "type": "string",
+                                    "const": "info"
+                                  },
+                                  {
+                                    "type": "string",
+                                    "const": "brand"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "const": "purple"
+                              }
+                            ]
+                          },
+                          "emphasis": {
+                            "type": "boolean"
+                          },
+                          "divider": {
+                            "type": "boolean"
+                          },
+                          "hideEmpty": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "field",
+                          "label"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "description": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false
                 },
                 "actions": {
                   "type": "array",
@@ -19692,7 +19873,7 @@
         },
         {
           "name": "columns",
-          "type": "{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"width\":{\"type\":\"string\"},\"sortable\":{\"type\":\"boolean\"},\"align\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"left\"},{\"type\":\"string\",\"const\":\"right\"},{\"type\":\"string\",\"const\":\"center\"}]},\"kind\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"text\"},{\"type\":\"string\",\"const\":\"date\"},{\"type\":\"string\",\"const\":\"datetime\"},{\"type\":\"string\",\"const\":\"code\"},{\"type\":\"string\",\"const\":\"badge\"},{\"type\":\"string\",\"const\":\"tags\"},{\"type\":\"string\",\"const\":\"entity\"},{\"type\":\"string\",\"const\":\"currency\"},{\"type\":\"string\",\"const\":\"switch\"},{\"type\":\"string\",\"const\":\"actions\"}]},\"hidden\":{\"type\":\"boolean\"},\"editable\":{\"type\":\"boolean\"},\"editor\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"text\"},{\"type\":\"string\",\"const\":\"number\"},{\"type\":\"string\",\"const\":\"select\"}]},\"lockedField\":{\"type\":\"string\"},\"options\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"label\":{\"type\":\"string\"},\"value\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"number\"},{\"type\":\"boolean\"}]}},\"required\":[\"label\",\"value\"],\"additionalProperties\":false}},\"dictionary\":{\"type\":\"string\"},\"valueMap\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"type\":\"string\"}},\"toneMap\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"danger\"},{\"type\":\"string\",\"const\":\"neutral\"},{\"type\":\"string\",\"const\":\"primary\"},{\"type\":\"string\",\"const\":\"success\"},{\"type\":\"string\",\"const\":\"warning\"},{\"type\":\"string\",\"const\":\"info\"},{\"type\":\"string\",\"const\":\"brand\"}]}},\"descriptionField\":{\"type\":\"string\"},\"imageField\":{\"type\":\"string\"},\"imageFit\":{\"type\":\"string\",\"enum\":[\"cover\",\"contain\"]},\"imageRatio\":{\"type\":\"string\",\"enum\":[\"square\",\"landscape\",\"portrait\"]},\"iconField\":{\"type\":\"string\"},\"colorField\":{\"type\":\"string\"},\"labelField\":{\"type\":\"string\"},\"avatar\":{\"type\":\"boolean\"},\"initials\":{\"type\":\"boolean\"},\"truncate\":{\"type\":\"boolean\"},\"wrap\":{\"type\":\"boolean\"},\"copyable\":{\"type\":\"boolean\"},\"copyField\":{\"type\":\"string\"},\"fixed\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"left\"},{\"type\":\"string\",\"const\":\"right\"}]},\"currency\":{\"type\":\"string\"},\"actions\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"icon\":{\"type\":\"string\"},\"tone\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"danger\"},{\"type\":\"string\",\"const\":\"neutral\"},{\"type\":\"string\",\"const\":\"primary\"},{\"type\":\"string\",\"const\":\"success\"},{\"type\":\"string\",\"const\":\"warning\"},{\"type\":\"string\",\"const\":\"info\"}]},\"disabled\":{\"type\":\"boolean\"}},\"required\":[\"value\",\"label\"],\"additionalProperties\":false}}},\"required\":[\"field\"],\"additionalProperties\":false}}",
+          "type": "{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"width\":{\"type\":\"string\"},\"sortable\":{\"type\":\"boolean\"},\"align\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"left\"},{\"type\":\"string\",\"const\":\"right\"},{\"type\":\"string\",\"const\":\"center\"}]},\"kind\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"text\"},{\"type\":\"string\",\"const\":\"date\"},{\"type\":\"string\",\"const\":\"datetime\"},{\"type\":\"string\",\"const\":\"code\"},{\"type\":\"string\",\"const\":\"badge\"},{\"type\":\"string\",\"const\":\"tags\"},{\"type\":\"string\",\"const\":\"entity\"},{\"type\":\"string\",\"const\":\"metrics\"},{\"type\":\"string\",\"const\":\"currency\"},{\"type\":\"string\",\"const\":\"switch\"},{\"type\":\"string\",\"const\":\"actions\"}]},\"hidden\":{\"type\":\"boolean\"},\"editable\":{\"type\":\"boolean\"},\"editor\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"text\"},{\"type\":\"string\",\"const\":\"number\"},{\"type\":\"string\",\"const\":\"select\"}]},\"lockedField\":{\"type\":\"string\"},\"options\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"label\":{\"type\":\"string\"},\"value\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"number\"},{\"type\":\"boolean\"}]}},\"required\":[\"label\",\"value\"],\"additionalProperties\":false}},\"dictionary\":{\"type\":\"string\"},\"valueMap\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"type\":\"string\"}},\"toneMap\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"danger\"},{\"type\":\"string\",\"const\":\"neutral\"},{\"type\":\"string\",\"const\":\"primary\"},{\"type\":\"string\",\"const\":\"success\"},{\"type\":\"string\",\"const\":\"warning\"},{\"type\":\"string\",\"const\":\"info\"},{\"type\":\"string\",\"const\":\"brand\"}]}},\"descriptionField\":{\"type\":\"string\"},\"imageField\":{\"type\":\"string\"},\"imageFit\":{\"type\":\"string\",\"enum\":[\"cover\",\"contain\"]},\"imageRatio\":{\"type\":\"string\",\"enum\":[\"square\",\"landscape\",\"portrait\"]},\"iconField\":{\"type\":\"string\"},\"colorField\":{\"type\":\"string\"},\"labelField\":{\"type\":\"string\"},\"avatar\":{\"type\":\"boolean\"},\"initials\":{\"type\":\"boolean\"},\"truncate\":{\"type\":\"boolean\"},\"wrap\":{\"type\":\"boolean\"},\"copyable\":{\"type\":\"boolean\"},\"copyField\":{\"type\":\"string\"},\"fixed\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"left\"},{\"type\":\"string\",\"const\":\"right\"}]},\"currency\":{\"type\":\"string\"},\"metrics\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"icon\":{\"type\":\"string\"},\"tone\":{\"anyOf\":[{\"anyOf\":[{\"type\":\"string\",\"const\":\"danger\"},{\"type\":\"string\",\"const\":\"neutral\"},{\"type\":\"string\",\"const\":\"primary\"},{\"type\":\"string\",\"const\":\"success\"},{\"type\":\"string\",\"const\":\"warning\"},{\"type\":\"string\",\"const\":\"info\"},{\"type\":\"string\",\"const\":\"brand\"}]},{\"type\":\"string\",\"const\":\"purple\"}]},\"colorValue\":{\"type\":\"boolean\"},\"row\":{\"anyOf\":[{\"type\":\"number\",\"const\":1},{\"type\":\"number\",\"const\":2}]},\"hideEmpty\":{\"type\":\"boolean\"}},\"required\":[\"field\"],\"additionalProperties\":false}},\"metricLayout\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"inline\"},{\"type\":\"string\",\"const\":\"kv\"}]},\"metricAccent\":{\"type\":\"boolean\"},\"metricPopover\":{\"type\":\"object\",\"properties\":{\"title\":{\"type\":\"string\"},\"items\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"tone\":{\"anyOf\":[{\"anyOf\":[{\"type\":\"string\",\"const\":\"danger\"},{\"type\":\"string\",\"const\":\"neutral\"},{\"type\":\"string\",\"const\":\"primary\"},{\"type\":\"string\",\"const\":\"success\"},{\"type\":\"string\",\"const\":\"warning\"},{\"type\":\"string\",\"const\":\"info\"},{\"type\":\"string\",\"const\":\"brand\"}]},{\"type\":\"string\",\"const\":\"purple\"}]},\"emphasis\":{\"type\":\"boolean\"},\"divider\":{\"type\":\"boolean\"},\"hideEmpty\":{\"type\":\"boolean\"}},\"required\":[\"field\",\"label\"],\"additionalProperties\":false}},\"description\":{\"type\":\"string\"}},\"required\":[\"items\"],\"additionalProperties\":false},\"actions\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"icon\":{\"type\":\"string\"},\"tone\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"danger\"},{\"type\":\"string\",\"const\":\"neutral\"},{\"type\":\"string\",\"const\":\"primary\"},{\"type\":\"string\",\"const\":\"success\"},{\"type\":\"string\",\"const\":\"warning\"},{\"type\":\"string\",\"const\":\"info\"}]},\"disabled\":{\"type\":\"boolean\"}},\"required\":[\"value\",\"label\"],\"additionalProperties\":false}}},\"required\":[\"field\"],\"additionalProperties\":false}}",
           "typeLabel": "object[]",
           "fields": [
             {
@@ -19722,7 +19903,7 @@
             },
             {
               "name": "kind",
-              "type": "\"text\" | \"date\" | \"datetime\" | \"code\" | \"badge\" | \"tags\" | \"entity\" | \"currency\" | \"switch\" | \"actions\"",
+              "type": "\"text\" | \"date\" | \"datetime\" | \"code\" | \"badge\" | \"tags\" | \"entity\" | \"metrics\" | \"currency\" | \"switch\" | \"actions\"",
               "required": false
             },
             {
@@ -19838,6 +20019,26 @@
             {
               "name": "currency",
               "type": "string",
+              "required": false
+            },
+            {
+              "name": "metrics",
+              "type": "object[]",
+              "required": false
+            },
+            {
+              "name": "metricLayout",
+              "type": "\"inline\" | \"kv\"",
+              "required": false
+            },
+            {
+              "name": "metricAccent",
+              "type": "boolean",
+              "required": false
+            },
+            {
+              "name": "metricPopover",
+              "type": "object",
               "required": false
             },
             {
@@ -33680,6 +33881,10 @@
                     },
                     {
                       "type": "string",
+                      "const": "metrics"
+                    },
+                    {
+                      "type": "string",
                       "const": "currency"
                     },
                     {
@@ -33858,6 +34063,183 @@
                 },
                 "currency": {
                   "type": "string"
+                },
+                "metrics": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "field": {
+                        "type": "string"
+                      },
+                      "label": {
+                        "type": "string"
+                      },
+                      "icon": {
+                        "type": "string"
+                      },
+                      "tone": {
+                        "anyOf": [
+                          {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "const": "danger"
+                              },
+                              {
+                                "type": "string",
+                                "const": "neutral"
+                              },
+                              {
+                                "type": "string",
+                                "const": "primary"
+                              },
+                              {
+                                "type": "string",
+                                "const": "success"
+                              },
+                              {
+                                "type": "string",
+                                "const": "warning"
+                              },
+                              {
+                                "type": "string",
+                                "const": "info"
+                              },
+                              {
+                                "type": "string",
+                                "const": "brand"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "string",
+                            "const": "purple"
+                          }
+                        ]
+                      },
+                      "colorValue": {
+                        "type": "boolean"
+                      },
+                      "row": {
+                        "anyOf": [
+                          {
+                            "type": "number",
+                            "const": 1
+                          },
+                          {
+                            "type": "number",
+                            "const": 2
+                          }
+                        ]
+                      },
+                      "hideEmpty": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "field"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "metricLayout": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "const": "inline"
+                    },
+                    {
+                      "type": "string",
+                      "const": "kv"
+                    }
+                  ]
+                },
+                "metricAccent": {
+                  "type": "boolean"
+                },
+                "metricPopover": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "tone": {
+                            "anyOf": [
+                              {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "const": "danger"
+                                  },
+                                  {
+                                    "type": "string",
+                                    "const": "neutral"
+                                  },
+                                  {
+                                    "type": "string",
+                                    "const": "primary"
+                                  },
+                                  {
+                                    "type": "string",
+                                    "const": "success"
+                                  },
+                                  {
+                                    "type": "string",
+                                    "const": "warning"
+                                  },
+                                  {
+                                    "type": "string",
+                                    "const": "info"
+                                  },
+                                  {
+                                    "type": "string",
+                                    "const": "brand"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "const": "purple"
+                              }
+                            ]
+                          },
+                          "emphasis": {
+                            "type": "boolean"
+                          },
+                          "divider": {
+                            "type": "boolean"
+                          },
+                          "hideEmpty": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "field",
+                          "label"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "description": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false
                 },
                 "actions": {
                   "type": "array",
@@ -34214,7 +34596,7 @@
         },
         {
           "name": "columns",
-          "type": "{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"width\":{\"type\":\"string\"},\"sortable\":{\"type\":\"boolean\"},\"align\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"left\"},{\"type\":\"string\",\"const\":\"right\"},{\"type\":\"string\",\"const\":\"center\"}]},\"kind\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"text\"},{\"type\":\"string\",\"const\":\"date\"},{\"type\":\"string\",\"const\":\"datetime\"},{\"type\":\"string\",\"const\":\"code\"},{\"type\":\"string\",\"const\":\"badge\"},{\"type\":\"string\",\"const\":\"tags\"},{\"type\":\"string\",\"const\":\"entity\"},{\"type\":\"string\",\"const\":\"currency\"},{\"type\":\"string\",\"const\":\"switch\"},{\"type\":\"string\",\"const\":\"actions\"}]},\"hidden\":{\"type\":\"boolean\"},\"editable\":{\"type\":\"boolean\"},\"editor\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"text\"},{\"type\":\"string\",\"const\":\"number\"},{\"type\":\"string\",\"const\":\"select\"}]},\"lockedField\":{\"type\":\"string\"},\"options\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"label\":{\"type\":\"string\"},\"value\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"number\"},{\"type\":\"boolean\"}]}},\"required\":[\"label\",\"value\"],\"additionalProperties\":false}},\"dictionary\":{\"type\":\"string\"},\"valueMap\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"type\":\"string\"}},\"toneMap\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"danger\"},{\"type\":\"string\",\"const\":\"neutral\"},{\"type\":\"string\",\"const\":\"primary\"},{\"type\":\"string\",\"const\":\"success\"},{\"type\":\"string\",\"const\":\"warning\"},{\"type\":\"string\",\"const\":\"info\"},{\"type\":\"string\",\"const\":\"brand\"}]}},\"descriptionField\":{\"type\":\"string\"},\"imageField\":{\"type\":\"string\"},\"imageFit\":{\"type\":\"string\",\"enum\":[\"cover\",\"contain\"]},\"imageRatio\":{\"type\":\"string\",\"enum\":[\"square\",\"landscape\",\"portrait\"]},\"iconField\":{\"type\":\"string\"},\"colorField\":{\"type\":\"string\"},\"labelField\":{\"type\":\"string\"},\"avatar\":{\"type\":\"boolean\"},\"initials\":{\"type\":\"boolean\"},\"truncate\":{\"type\":\"boolean\"},\"wrap\":{\"type\":\"boolean\"},\"copyable\":{\"type\":\"boolean\"},\"copyField\":{\"type\":\"string\"},\"fixed\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"left\"},{\"type\":\"string\",\"const\":\"right\"}]},\"currency\":{\"type\":\"string\"},\"actions\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"icon\":{\"type\":\"string\"},\"tone\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"danger\"},{\"type\":\"string\",\"const\":\"neutral\"},{\"type\":\"string\",\"const\":\"primary\"},{\"type\":\"string\",\"const\":\"success\"},{\"type\":\"string\",\"const\":\"warning\"},{\"type\":\"string\",\"const\":\"info\"}]},\"disabled\":{\"type\":\"boolean\"}},\"required\":[\"value\",\"label\"],\"additionalProperties\":false}}},\"required\":[\"field\"],\"additionalProperties\":false}}",
+          "type": "{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"width\":{\"type\":\"string\"},\"sortable\":{\"type\":\"boolean\"},\"align\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"left\"},{\"type\":\"string\",\"const\":\"right\"},{\"type\":\"string\",\"const\":\"center\"}]},\"kind\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"text\"},{\"type\":\"string\",\"const\":\"date\"},{\"type\":\"string\",\"const\":\"datetime\"},{\"type\":\"string\",\"const\":\"code\"},{\"type\":\"string\",\"const\":\"badge\"},{\"type\":\"string\",\"const\":\"tags\"},{\"type\":\"string\",\"const\":\"entity\"},{\"type\":\"string\",\"const\":\"metrics\"},{\"type\":\"string\",\"const\":\"currency\"},{\"type\":\"string\",\"const\":\"switch\"},{\"type\":\"string\",\"const\":\"actions\"}]},\"hidden\":{\"type\":\"boolean\"},\"editable\":{\"type\":\"boolean\"},\"editor\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"text\"},{\"type\":\"string\",\"const\":\"number\"},{\"type\":\"string\",\"const\":\"select\"}]},\"lockedField\":{\"type\":\"string\"},\"options\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"label\":{\"type\":\"string\"},\"value\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"number\"},{\"type\":\"boolean\"}]}},\"required\":[\"label\",\"value\"],\"additionalProperties\":false}},\"dictionary\":{\"type\":\"string\"},\"valueMap\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"type\":\"string\"}},\"toneMap\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"danger\"},{\"type\":\"string\",\"const\":\"neutral\"},{\"type\":\"string\",\"const\":\"primary\"},{\"type\":\"string\",\"const\":\"success\"},{\"type\":\"string\",\"const\":\"warning\"},{\"type\":\"string\",\"const\":\"info\"},{\"type\":\"string\",\"const\":\"brand\"}]}},\"descriptionField\":{\"type\":\"string\"},\"imageField\":{\"type\":\"string\"},\"imageFit\":{\"type\":\"string\",\"enum\":[\"cover\",\"contain\"]},\"imageRatio\":{\"type\":\"string\",\"enum\":[\"square\",\"landscape\",\"portrait\"]},\"iconField\":{\"type\":\"string\"},\"colorField\":{\"type\":\"string\"},\"labelField\":{\"type\":\"string\"},\"avatar\":{\"type\":\"boolean\"},\"initials\":{\"type\":\"boolean\"},\"truncate\":{\"type\":\"boolean\"},\"wrap\":{\"type\":\"boolean\"},\"copyable\":{\"type\":\"boolean\"},\"copyField\":{\"type\":\"string\"},\"fixed\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"left\"},{\"type\":\"string\",\"const\":\"right\"}]},\"currency\":{\"type\":\"string\"},\"metrics\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"icon\":{\"type\":\"string\"},\"tone\":{\"anyOf\":[{\"anyOf\":[{\"type\":\"string\",\"const\":\"danger\"},{\"type\":\"string\",\"const\":\"neutral\"},{\"type\":\"string\",\"const\":\"primary\"},{\"type\":\"string\",\"const\":\"success\"},{\"type\":\"string\",\"const\":\"warning\"},{\"type\":\"string\",\"const\":\"info\"},{\"type\":\"string\",\"const\":\"brand\"}]},{\"type\":\"string\",\"const\":\"purple\"}]},\"colorValue\":{\"type\":\"boolean\"},\"row\":{\"anyOf\":[{\"type\":\"number\",\"const\":1},{\"type\":\"number\",\"const\":2}]},\"hideEmpty\":{\"type\":\"boolean\"}},\"required\":[\"field\"],\"additionalProperties\":false}},\"metricLayout\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"inline\"},{\"type\":\"string\",\"const\":\"kv\"}]},\"metricAccent\":{\"type\":\"boolean\"},\"metricPopover\":{\"type\":\"object\",\"properties\":{\"title\":{\"type\":\"string\"},\"items\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"tone\":{\"anyOf\":[{\"anyOf\":[{\"type\":\"string\",\"const\":\"danger\"},{\"type\":\"string\",\"const\":\"neutral\"},{\"type\":\"string\",\"const\":\"primary\"},{\"type\":\"string\",\"const\":\"success\"},{\"type\":\"string\",\"const\":\"warning\"},{\"type\":\"string\",\"const\":\"info\"},{\"type\":\"string\",\"const\":\"brand\"}]},{\"type\":\"string\",\"const\":\"purple\"}]},\"emphasis\":{\"type\":\"boolean\"},\"divider\":{\"type\":\"boolean\"},\"hideEmpty\":{\"type\":\"boolean\"}},\"required\":[\"field\",\"label\"],\"additionalProperties\":false}},\"description\":{\"type\":\"string\"}},\"required\":[\"items\"],\"additionalProperties\":false},\"actions\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"icon\":{\"type\":\"string\"},\"tone\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"danger\"},{\"type\":\"string\",\"const\":\"neutral\"},{\"type\":\"string\",\"const\":\"primary\"},{\"type\":\"string\",\"const\":\"success\"},{\"type\":\"string\",\"const\":\"warning\"},{\"type\":\"string\",\"const\":\"info\"}]},\"disabled\":{\"type\":\"boolean\"}},\"required\":[\"value\",\"label\"],\"additionalProperties\":false}}},\"required\":[\"field\"],\"additionalProperties\":false}}",
           "typeLabel": "object[]",
           "fields": [
             {
@@ -34244,7 +34626,7 @@
             },
             {
               "name": "kind",
-              "type": "\"text\" | \"date\" | \"datetime\" | \"code\" | \"badge\" | \"tags\" | \"entity\" | \"currency\" | \"switch\" | \"actions\"",
+              "type": "\"text\" | \"date\" | \"datetime\" | \"code\" | \"badge\" | \"tags\" | \"entity\" | \"metrics\" | \"currency\" | \"switch\" | \"actions\"",
               "required": false
             },
             {
@@ -34360,6 +34742,26 @@
             {
               "name": "currency",
               "type": "string",
+              "required": false
+            },
+            {
+              "name": "metrics",
+              "type": "object[]",
+              "required": false
+            },
+            {
+              "name": "metricLayout",
+              "type": "\"inline\" | \"kv\"",
+              "required": false
+            },
+            {
+              "name": "metricAccent",
+              "type": "boolean",
+              "required": false
+            },
+            {
+              "name": "metricPopover",
+              "type": "object",
               "required": false
             },
             {
@@ -36270,6 +36672,10 @@
                     },
                     {
                       "type": "string",
+                      "const": "metrics"
+                    },
+                    {
+                      "type": "string",
                       "const": "currency"
                     },
                     {
@@ -36448,6 +36854,183 @@
                 },
                 "currency": {
                   "type": "string"
+                },
+                "metrics": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "field": {
+                        "type": "string"
+                      },
+                      "label": {
+                        "type": "string"
+                      },
+                      "icon": {
+                        "type": "string"
+                      },
+                      "tone": {
+                        "anyOf": [
+                          {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "const": "danger"
+                              },
+                              {
+                                "type": "string",
+                                "const": "neutral"
+                              },
+                              {
+                                "type": "string",
+                                "const": "primary"
+                              },
+                              {
+                                "type": "string",
+                                "const": "success"
+                              },
+                              {
+                                "type": "string",
+                                "const": "warning"
+                              },
+                              {
+                                "type": "string",
+                                "const": "info"
+                              },
+                              {
+                                "type": "string",
+                                "const": "brand"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "string",
+                            "const": "purple"
+                          }
+                        ]
+                      },
+                      "colorValue": {
+                        "type": "boolean"
+                      },
+                      "row": {
+                        "anyOf": [
+                          {
+                            "type": "number",
+                            "const": 1
+                          },
+                          {
+                            "type": "number",
+                            "const": 2
+                          }
+                        ]
+                      },
+                      "hideEmpty": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "field"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "metricLayout": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "const": "inline"
+                    },
+                    {
+                      "type": "string",
+                      "const": "kv"
+                    }
+                  ]
+                },
+                "metricAccent": {
+                  "type": "boolean"
+                },
+                "metricPopover": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "tone": {
+                            "anyOf": [
+                              {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "const": "danger"
+                                  },
+                                  {
+                                    "type": "string",
+                                    "const": "neutral"
+                                  },
+                                  {
+                                    "type": "string",
+                                    "const": "primary"
+                                  },
+                                  {
+                                    "type": "string",
+                                    "const": "success"
+                                  },
+                                  {
+                                    "type": "string",
+                                    "const": "warning"
+                                  },
+                                  {
+                                    "type": "string",
+                                    "const": "info"
+                                  },
+                                  {
+                                    "type": "string",
+                                    "const": "brand"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "const": "purple"
+                              }
+                            ]
+                          },
+                          "emphasis": {
+                            "type": "boolean"
+                          },
+                          "divider": {
+                            "type": "boolean"
+                          },
+                          "hideEmpty": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "field",
+                          "label"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "description": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false
                 },
                 "actions": {
                   "type": "array",
@@ -37019,7 +37602,7 @@
         },
         {
           "name": "columns",
-          "type": "{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"width\":{\"type\":\"string\"},\"sortable\":{\"type\":\"boolean\"},\"align\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"left\"},{\"type\":\"string\",\"const\":\"right\"},{\"type\":\"string\",\"const\":\"center\"}]},\"kind\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"text\"},{\"type\":\"string\",\"const\":\"date\"},{\"type\":\"string\",\"const\":\"datetime\"},{\"type\":\"string\",\"const\":\"code\"},{\"type\":\"string\",\"const\":\"badge\"},{\"type\":\"string\",\"const\":\"tags\"},{\"type\":\"string\",\"const\":\"entity\"},{\"type\":\"string\",\"const\":\"currency\"},{\"type\":\"string\",\"const\":\"switch\"},{\"type\":\"string\",\"const\":\"actions\"}]},\"hidden\":{\"type\":\"boolean\"},\"editable\":{\"type\":\"boolean\"},\"editor\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"text\"},{\"type\":\"string\",\"const\":\"number\"},{\"type\":\"string\",\"const\":\"select\"}]},\"lockedField\":{\"type\":\"string\"},\"options\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"label\":{\"type\":\"string\"},\"value\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"number\"},{\"type\":\"boolean\"}]}},\"required\":[\"label\",\"value\"],\"additionalProperties\":false}},\"dictionary\":{\"type\":\"string\"},\"valueMap\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"type\":\"string\"}},\"toneMap\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"danger\"},{\"type\":\"string\",\"const\":\"neutral\"},{\"type\":\"string\",\"const\":\"primary\"},{\"type\":\"string\",\"const\":\"success\"},{\"type\":\"string\",\"const\":\"warning\"},{\"type\":\"string\",\"const\":\"info\"},{\"type\":\"string\",\"const\":\"brand\"}]}},\"descriptionField\":{\"type\":\"string\"},\"imageField\":{\"type\":\"string\"},\"imageFit\":{\"type\":\"string\",\"enum\":[\"cover\",\"contain\"]},\"imageRatio\":{\"type\":\"string\",\"enum\":[\"square\",\"landscape\",\"portrait\"]},\"iconField\":{\"type\":\"string\"},\"colorField\":{\"type\":\"string\"},\"labelField\":{\"type\":\"string\"},\"avatar\":{\"type\":\"boolean\"},\"initials\":{\"type\":\"boolean\"},\"truncate\":{\"type\":\"boolean\"},\"wrap\":{\"type\":\"boolean\"},\"copyable\":{\"type\":\"boolean\"},\"copyField\":{\"type\":\"string\"},\"fixed\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"left\"},{\"type\":\"string\",\"const\":\"right\"}]},\"currency\":{\"type\":\"string\"},\"actions\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"icon\":{\"type\":\"string\"},\"tone\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"danger\"},{\"type\":\"string\",\"const\":\"neutral\"},{\"type\":\"string\",\"const\":\"primary\"},{\"type\":\"string\",\"const\":\"success\"},{\"type\":\"string\",\"const\":\"warning\"},{\"type\":\"string\",\"const\":\"info\"}]},\"disabled\":{\"type\":\"boolean\"}},\"required\":[\"value\",\"label\"],\"additionalProperties\":false}}},\"required\":[\"field\"],\"additionalProperties\":false}}",
+          "type": "{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"width\":{\"type\":\"string\"},\"sortable\":{\"type\":\"boolean\"},\"align\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"left\"},{\"type\":\"string\",\"const\":\"right\"},{\"type\":\"string\",\"const\":\"center\"}]},\"kind\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"text\"},{\"type\":\"string\",\"const\":\"date\"},{\"type\":\"string\",\"const\":\"datetime\"},{\"type\":\"string\",\"const\":\"code\"},{\"type\":\"string\",\"const\":\"badge\"},{\"type\":\"string\",\"const\":\"tags\"},{\"type\":\"string\",\"const\":\"entity\"},{\"type\":\"string\",\"const\":\"metrics\"},{\"type\":\"string\",\"const\":\"currency\"},{\"type\":\"string\",\"const\":\"switch\"},{\"type\":\"string\",\"const\":\"actions\"}]},\"hidden\":{\"type\":\"boolean\"},\"editable\":{\"type\":\"boolean\"},\"editor\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"text\"},{\"type\":\"string\",\"const\":\"number\"},{\"type\":\"string\",\"const\":\"select\"}]},\"lockedField\":{\"type\":\"string\"},\"options\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"label\":{\"type\":\"string\"},\"value\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"number\"},{\"type\":\"boolean\"}]}},\"required\":[\"label\",\"value\"],\"additionalProperties\":false}},\"dictionary\":{\"type\":\"string\"},\"valueMap\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"type\":\"string\"}},\"toneMap\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"danger\"},{\"type\":\"string\",\"const\":\"neutral\"},{\"type\":\"string\",\"const\":\"primary\"},{\"type\":\"string\",\"const\":\"success\"},{\"type\":\"string\",\"const\":\"warning\"},{\"type\":\"string\",\"const\":\"info\"},{\"type\":\"string\",\"const\":\"brand\"}]}},\"descriptionField\":{\"type\":\"string\"},\"imageField\":{\"type\":\"string\"},\"imageFit\":{\"type\":\"string\",\"enum\":[\"cover\",\"contain\"]},\"imageRatio\":{\"type\":\"string\",\"enum\":[\"square\",\"landscape\",\"portrait\"]},\"iconField\":{\"type\":\"string\"},\"colorField\":{\"type\":\"string\"},\"labelField\":{\"type\":\"string\"},\"avatar\":{\"type\":\"boolean\"},\"initials\":{\"type\":\"boolean\"},\"truncate\":{\"type\":\"boolean\"},\"wrap\":{\"type\":\"boolean\"},\"copyable\":{\"type\":\"boolean\"},\"copyField\":{\"type\":\"string\"},\"fixed\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"left\"},{\"type\":\"string\",\"const\":\"right\"}]},\"currency\":{\"type\":\"string\"},\"metrics\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"icon\":{\"type\":\"string\"},\"tone\":{\"anyOf\":[{\"anyOf\":[{\"type\":\"string\",\"const\":\"danger\"},{\"type\":\"string\",\"const\":\"neutral\"},{\"type\":\"string\",\"const\":\"primary\"},{\"type\":\"string\",\"const\":\"success\"},{\"type\":\"string\",\"const\":\"warning\"},{\"type\":\"string\",\"const\":\"info\"},{\"type\":\"string\",\"const\":\"brand\"}]},{\"type\":\"string\",\"const\":\"purple\"}]},\"colorValue\":{\"type\":\"boolean\"},\"row\":{\"anyOf\":[{\"type\":\"number\",\"const\":1},{\"type\":\"number\",\"const\":2}]},\"hideEmpty\":{\"type\":\"boolean\"}},\"required\":[\"field\"],\"additionalProperties\":false}},\"metricLayout\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"inline\"},{\"type\":\"string\",\"const\":\"kv\"}]},\"metricAccent\":{\"type\":\"boolean\"},\"metricPopover\":{\"type\":\"object\",\"properties\":{\"title\":{\"type\":\"string\"},\"items\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"tone\":{\"anyOf\":[{\"anyOf\":[{\"type\":\"string\",\"const\":\"danger\"},{\"type\":\"string\",\"const\":\"neutral\"},{\"type\":\"string\",\"const\":\"primary\"},{\"type\":\"string\",\"const\":\"success\"},{\"type\":\"string\",\"const\":\"warning\"},{\"type\":\"string\",\"const\":\"info\"},{\"type\":\"string\",\"const\":\"brand\"}]},{\"type\":\"string\",\"const\":\"purple\"}]},\"emphasis\":{\"type\":\"boolean\"},\"divider\":{\"type\":\"boolean\"},\"hideEmpty\":{\"type\":\"boolean\"}},\"required\":[\"field\",\"label\"],\"additionalProperties\":false}},\"description\":{\"type\":\"string\"}},\"required\":[\"items\"],\"additionalProperties\":false},\"actions\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"icon\":{\"type\":\"string\"},\"tone\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"danger\"},{\"type\":\"string\",\"const\":\"neutral\"},{\"type\":\"string\",\"const\":\"primary\"},{\"type\":\"string\",\"const\":\"success\"},{\"type\":\"string\",\"const\":\"warning\"},{\"type\":\"string\",\"const\":\"info\"}]},\"disabled\":{\"type\":\"boolean\"}},\"required\":[\"value\",\"label\"],\"additionalProperties\":false}}},\"required\":[\"field\"],\"additionalProperties\":false}}",
           "typeLabel": "object[]",
           "fields": [
             {
@@ -37049,7 +37632,7 @@
             },
             {
               "name": "kind",
-              "type": "\"text\" | \"date\" | \"datetime\" | \"code\" | \"badge\" | \"tags\" | \"entity\" | \"currency\" | \"switch\" | \"actions\"",
+              "type": "\"text\" | \"date\" | \"datetime\" | \"code\" | \"badge\" | \"tags\" | \"entity\" | \"metrics\" | \"currency\" | \"switch\" | \"actions\"",
               "required": false
             },
             {
@@ -37165,6 +37748,26 @@
             {
               "name": "currency",
               "type": "string",
+              "required": false
+            },
+            {
+              "name": "metrics",
+              "type": "object[]",
+              "required": false
+            },
+            {
+              "name": "metricLayout",
+              "type": "\"inline\" | \"kv\"",
+              "required": false
+            },
+            {
+              "name": "metricAccent",
+              "type": "boolean",
+              "required": false
+            },
+            {
+              "name": "metricPopover",
+              "type": "object",
               "required": false
             },
             {
@@ -41521,6 +42124,10 @@
                     },
                     {
                       "type": "string",
+                      "const": "metrics"
+                    },
+                    {
+                      "type": "string",
                       "const": "currency"
                     },
                     {
@@ -41699,6 +42306,183 @@
                 },
                 "currency": {
                   "type": "string"
+                },
+                "metrics": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "field": {
+                        "type": "string"
+                      },
+                      "label": {
+                        "type": "string"
+                      },
+                      "icon": {
+                        "type": "string"
+                      },
+                      "tone": {
+                        "anyOf": [
+                          {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "const": "danger"
+                              },
+                              {
+                                "type": "string",
+                                "const": "neutral"
+                              },
+                              {
+                                "type": "string",
+                                "const": "primary"
+                              },
+                              {
+                                "type": "string",
+                                "const": "success"
+                              },
+                              {
+                                "type": "string",
+                                "const": "warning"
+                              },
+                              {
+                                "type": "string",
+                                "const": "info"
+                              },
+                              {
+                                "type": "string",
+                                "const": "brand"
+                              }
+                            ]
+                          },
+                          {
+                            "type": "string",
+                            "const": "purple"
+                          }
+                        ]
+                      },
+                      "colorValue": {
+                        "type": "boolean"
+                      },
+                      "row": {
+                        "anyOf": [
+                          {
+                            "type": "number",
+                            "const": 1
+                          },
+                          {
+                            "type": "number",
+                            "const": 2
+                          }
+                        ]
+                      },
+                      "hideEmpty": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "field"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "metricLayout": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "const": "inline"
+                    },
+                    {
+                      "type": "string",
+                      "const": "kv"
+                    }
+                  ]
+                },
+                "metricAccent": {
+                  "type": "boolean"
+                },
+                "metricPopover": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "field": {
+                            "type": "string"
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "tone": {
+                            "anyOf": [
+                              {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "const": "danger"
+                                  },
+                                  {
+                                    "type": "string",
+                                    "const": "neutral"
+                                  },
+                                  {
+                                    "type": "string",
+                                    "const": "primary"
+                                  },
+                                  {
+                                    "type": "string",
+                                    "const": "success"
+                                  },
+                                  {
+                                    "type": "string",
+                                    "const": "warning"
+                                  },
+                                  {
+                                    "type": "string",
+                                    "const": "info"
+                                  },
+                                  {
+                                    "type": "string",
+                                    "const": "brand"
+                                  }
+                                ]
+                              },
+                              {
+                                "type": "string",
+                                "const": "purple"
+                              }
+                            ]
+                          },
+                          "emphasis": {
+                            "type": "boolean"
+                          },
+                          "divider": {
+                            "type": "boolean"
+                          },
+                          "hideEmpty": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "field",
+                          "label"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "description": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false
                 },
                 "actions": {
                   "type": "array",
@@ -41935,7 +42719,7 @@
         },
         {
           "name": "columns",
-          "type": "{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"width\":{\"type\":\"string\"},\"sortable\":{\"type\":\"boolean\"},\"align\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"left\"},{\"type\":\"string\",\"const\":\"right\"},{\"type\":\"string\",\"const\":\"center\"}]},\"kind\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"text\"},{\"type\":\"string\",\"const\":\"date\"},{\"type\":\"string\",\"const\":\"datetime\"},{\"type\":\"string\",\"const\":\"code\"},{\"type\":\"string\",\"const\":\"badge\"},{\"type\":\"string\",\"const\":\"tags\"},{\"type\":\"string\",\"const\":\"entity\"},{\"type\":\"string\",\"const\":\"currency\"},{\"type\":\"string\",\"const\":\"switch\"},{\"type\":\"string\",\"const\":\"actions\"}]},\"hidden\":{\"type\":\"boolean\"},\"editable\":{\"type\":\"boolean\"},\"editor\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"text\"},{\"type\":\"string\",\"const\":\"number\"},{\"type\":\"string\",\"const\":\"select\"}]},\"lockedField\":{\"type\":\"string\"},\"options\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"label\":{\"type\":\"string\"},\"value\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"number\"},{\"type\":\"boolean\"}]}},\"required\":[\"label\",\"value\"],\"additionalProperties\":false}},\"dictionary\":{\"type\":\"string\"},\"valueMap\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"type\":\"string\"}},\"toneMap\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"danger\"},{\"type\":\"string\",\"const\":\"neutral\"},{\"type\":\"string\",\"const\":\"primary\"},{\"type\":\"string\",\"const\":\"success\"},{\"type\":\"string\",\"const\":\"warning\"},{\"type\":\"string\",\"const\":\"info\"},{\"type\":\"string\",\"const\":\"brand\"}]}},\"descriptionField\":{\"type\":\"string\"},\"imageField\":{\"type\":\"string\"},\"imageFit\":{\"type\":\"string\",\"enum\":[\"cover\",\"contain\"]},\"imageRatio\":{\"type\":\"string\",\"enum\":[\"square\",\"landscape\",\"portrait\"]},\"iconField\":{\"type\":\"string\"},\"colorField\":{\"type\":\"string\"},\"labelField\":{\"type\":\"string\"},\"avatar\":{\"type\":\"boolean\"},\"initials\":{\"type\":\"boolean\"},\"truncate\":{\"type\":\"boolean\"},\"wrap\":{\"type\":\"boolean\"},\"copyable\":{\"type\":\"boolean\"},\"copyField\":{\"type\":\"string\"},\"fixed\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"left\"},{\"type\":\"string\",\"const\":\"right\"}]},\"currency\":{\"type\":\"string\"},\"actions\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"icon\":{\"type\":\"string\"},\"tone\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"danger\"},{\"type\":\"string\",\"const\":\"neutral\"},{\"type\":\"string\",\"const\":\"primary\"},{\"type\":\"string\",\"const\":\"success\"},{\"type\":\"string\",\"const\":\"warning\"},{\"type\":\"string\",\"const\":\"info\"}]},\"disabled\":{\"type\":\"boolean\"}},\"required\":[\"value\",\"label\"],\"additionalProperties\":false}}},\"required\":[\"field\"],\"additionalProperties\":false}}",
+          "type": "{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"width\":{\"type\":\"string\"},\"sortable\":{\"type\":\"boolean\"},\"align\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"left\"},{\"type\":\"string\",\"const\":\"right\"},{\"type\":\"string\",\"const\":\"center\"}]},\"kind\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"text\"},{\"type\":\"string\",\"const\":\"date\"},{\"type\":\"string\",\"const\":\"datetime\"},{\"type\":\"string\",\"const\":\"code\"},{\"type\":\"string\",\"const\":\"badge\"},{\"type\":\"string\",\"const\":\"tags\"},{\"type\":\"string\",\"const\":\"entity\"},{\"type\":\"string\",\"const\":\"metrics\"},{\"type\":\"string\",\"const\":\"currency\"},{\"type\":\"string\",\"const\":\"switch\"},{\"type\":\"string\",\"const\":\"actions\"}]},\"hidden\":{\"type\":\"boolean\"},\"editable\":{\"type\":\"boolean\"},\"editor\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"text\"},{\"type\":\"string\",\"const\":\"number\"},{\"type\":\"string\",\"const\":\"select\"}]},\"lockedField\":{\"type\":\"string\"},\"options\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"label\":{\"type\":\"string\"},\"value\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"number\"},{\"type\":\"boolean\"}]}},\"required\":[\"label\",\"value\"],\"additionalProperties\":false}},\"dictionary\":{\"type\":\"string\"},\"valueMap\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"type\":\"string\"}},\"toneMap\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"danger\"},{\"type\":\"string\",\"const\":\"neutral\"},{\"type\":\"string\",\"const\":\"primary\"},{\"type\":\"string\",\"const\":\"success\"},{\"type\":\"string\",\"const\":\"warning\"},{\"type\":\"string\",\"const\":\"info\"},{\"type\":\"string\",\"const\":\"brand\"}]}},\"descriptionField\":{\"type\":\"string\"},\"imageField\":{\"type\":\"string\"},\"imageFit\":{\"type\":\"string\",\"enum\":[\"cover\",\"contain\"]},\"imageRatio\":{\"type\":\"string\",\"enum\":[\"square\",\"landscape\",\"portrait\"]},\"iconField\":{\"type\":\"string\"},\"colorField\":{\"type\":\"string\"},\"labelField\":{\"type\":\"string\"},\"avatar\":{\"type\":\"boolean\"},\"initials\":{\"type\":\"boolean\"},\"truncate\":{\"type\":\"boolean\"},\"wrap\":{\"type\":\"boolean\"},\"copyable\":{\"type\":\"boolean\"},\"copyField\":{\"type\":\"string\"},\"fixed\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"left\"},{\"type\":\"string\",\"const\":\"right\"}]},\"currency\":{\"type\":\"string\"},\"metrics\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"icon\":{\"type\":\"string\"},\"tone\":{\"anyOf\":[{\"anyOf\":[{\"type\":\"string\",\"const\":\"danger\"},{\"type\":\"string\",\"const\":\"neutral\"},{\"type\":\"string\",\"const\":\"primary\"},{\"type\":\"string\",\"const\":\"success\"},{\"type\":\"string\",\"const\":\"warning\"},{\"type\":\"string\",\"const\":\"info\"},{\"type\":\"string\",\"const\":\"brand\"}]},{\"type\":\"string\",\"const\":\"purple\"}]},\"colorValue\":{\"type\":\"boolean\"},\"row\":{\"anyOf\":[{\"type\":\"number\",\"const\":1},{\"type\":\"number\",\"const\":2}]},\"hideEmpty\":{\"type\":\"boolean\"}},\"required\":[\"field\"],\"additionalProperties\":false}},\"metricLayout\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"inline\"},{\"type\":\"string\",\"const\":\"kv\"}]},\"metricAccent\":{\"type\":\"boolean\"},\"metricPopover\":{\"type\":\"object\",\"properties\":{\"title\":{\"type\":\"string\"},\"items\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"field\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"tone\":{\"anyOf\":[{\"anyOf\":[{\"type\":\"string\",\"const\":\"danger\"},{\"type\":\"string\",\"const\":\"neutral\"},{\"type\":\"string\",\"const\":\"primary\"},{\"type\":\"string\",\"const\":\"success\"},{\"type\":\"string\",\"const\":\"warning\"},{\"type\":\"string\",\"const\":\"info\"},{\"type\":\"string\",\"const\":\"brand\"}]},{\"type\":\"string\",\"const\":\"purple\"}]},\"emphasis\":{\"type\":\"boolean\"},\"divider\":{\"type\":\"boolean\"},\"hideEmpty\":{\"type\":\"boolean\"}},\"required\":[\"field\",\"label\"],\"additionalProperties\":false}},\"description\":{\"type\":\"string\"}},\"required\":[\"items\"],\"additionalProperties\":false},\"actions\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"value\":{\"type\":\"string\"},\"label\":{\"type\":\"string\"},\"icon\":{\"type\":\"string\"},\"tone\":{\"anyOf\":[{\"type\":\"string\",\"const\":\"danger\"},{\"type\":\"string\",\"const\":\"neutral\"},{\"type\":\"string\",\"const\":\"primary\"},{\"type\":\"string\",\"const\":\"success\"},{\"type\":\"string\",\"const\":\"warning\"},{\"type\":\"string\",\"const\":\"info\"}]},\"disabled\":{\"type\":\"boolean\"}},\"required\":[\"value\",\"label\"],\"additionalProperties\":false}}},\"required\":[\"field\"],\"additionalProperties\":false}}",
           "typeLabel": "object[]",
           "fields": [
             {
@@ -41965,7 +42749,7 @@
             },
             {
               "name": "kind",
-              "type": "\"text\" | \"date\" | \"datetime\" | \"code\" | \"badge\" | \"tags\" | \"entity\" | \"currency\" | \"switch\" | \"actions\"",
+              "type": "\"text\" | \"date\" | \"datetime\" | \"code\" | \"badge\" | \"tags\" | \"entity\" | \"metrics\" | \"currency\" | \"switch\" | \"actions\"",
               "required": false
             },
             {
@@ -42081,6 +42865,26 @@
             {
               "name": "currency",
               "type": "string",
+              "required": false
+            },
+            {
+              "name": "metrics",
+              "type": "object[]",
+              "required": false
+            },
+            {
+              "name": "metricLayout",
+              "type": "\"inline\" | \"kv\"",
+              "required": false
+            },
+            {
+              "name": "metricAccent",
+              "type": "boolean",
+              "required": false
+            },
+            {
+              "name": "metricPopover",
+              "type": "object",
               "required": false
             },
             {

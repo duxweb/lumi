@@ -188,7 +188,9 @@ const ICON_PREFIX_RE = /^(?:i-)?hugeicons[-:]/
 /** The finite set of names a Button or table action can ask for by string. */
 const ICONS: Record<string, OutlineIconComponent> = {
   'add': AddIcon,
+  'arrow-down': ArrowDownStemIcon,
   'arrow-down-to-line': ArrowDownToLineIcon,
+  'arrow-up': ArrowUpStemIcon,
   'bubble-chat': BubbleChatIcon,
   'cancel-01': Cancel01Icon,
   'check': CheckIcon,
@@ -209,6 +211,7 @@ const ICONS: Record<string, OutlineIconComponent> = {
   'folder-open': FolderOpenIcon,
   'globe-02': Globe02Icon,
   'inbox': InboxIcon,
+  'info': InfoIcon,
   'more-horizontal': MoreHorizontalIcon,
   'more-vertical': MoreVerticalIcon,
   'pencil': PencilIcon,

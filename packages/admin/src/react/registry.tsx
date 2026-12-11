@@ -503,6 +503,7 @@ const { registry: pages } = defineRegistry(pageCatalog, {
             pageSize: table.pageSize,
             total: table.total,
             loading: table.query.isPending,
+            disabled: table.query.isFetching && !table.query.isPending,
             sorters: table.sorters,
             selectedKeys,
             selectable: props.selectable,
@@ -529,6 +530,10 @@ const { registry: pages } = defineRegistry(pageCatalog, {
                   title: t('lumi.list.loadFailed', 'Could not load records'),
                   reason: table.query.error.message,
                   nextStep: t('lumi.page.tryRefresh', 'Try refreshing the page'),
+                  actionLabel: t('lumi.common.retry', 'Retry'),
+                  onAction: () => {
+                    void table.query.refetch()
+                  },
                 }
               : undefined,
           }}

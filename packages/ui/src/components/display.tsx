@@ -250,6 +250,8 @@ function columnCellStyle(column: TableColumn): CSSProperties {
     return { textAlign }
   if (column.truncate)
     return { width: column.width, minWidth: column.width, maxWidth: column.width, textAlign }
+  if (column.kind === 'metrics')
+    return { width: column.width, minWidth: column.width, textAlign }
   return { width: column.width, textAlign }
 }
 
@@ -320,6 +322,249 @@ function EntityCell({ column, row }: { column: TableColumn, row: Record<string, 
         <OverflowText slot="table-entity-name" className="block truncate font-medium" enabled={column.truncate} text={typeof name === 'string' ? name : undefined}>{name}</OverflowText>
         {description && <OverflowText slot="table-entity-description" className="block truncate text-xs text-muted-foreground" enabled={column.truncate} text={description}>{description}</OverflowText>}
       </span>
+    </span>
+  )
+}
+
+function isMetricEmpty(value: unknown): boolean {
+  if (value === null || value === undefined || value === 0)
+    return true
+  if (typeof value === 'string') {
+    const trimmed = value.trim()
+    return trimmed === '' || trimmed === '-' || trimmed === '—' || trimmed === '0'
+  }
+  return false
+}
+
+const EMPTY_CELL = <span className="text-muted-foreground" data-slot="table-cell-empty" aria-hidden>{EMPTY_TEXT}</span>
+
+function MetricsCell({ column, row }: { column: TableColumn, row: Record<string, unknown> }): ReactNode {
+  const [open, setOpen] = useState(false)
+  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+
+  useEffect(() => () => {
+    if (closeTimerRef.current !== undefined)
+      clearTimeout(closeTimerRef.current)
+  }, [])
+
+  const items = column.metrics ?? []
+  if (items.length === 0)
+    return EMPTY_CELL
+
+  const layout = column.metricLayout ?? 'inline'
+  const row1 = items.filter(item => (item.row ?? 1) === 1)
+  const row2 = items.filter(item => item.row === 2)
+  const hasRow2 = row2.length > 0
+  const hasAnyData = items.some(item => !isMetricEmpty(row[item.field]))
+
+  // Single-row inline cells collapse cleanly to `-` when empty; multi-row and `kv`
+  // cells always preserve every declared row so vertical rhythm and right-edge alignment stay rock-solid.
+  if (!hasRow2 && layout === 'inline' && !hasAnyData)
+    return EMPTY_CELL
+
+  const lines = [
+    ...(row1.length > 0 ? [{ level: 1 as const, items: row1 }] : []),
+    ...(row2.length > 0 ? [{ level: 2 as const, items: row2 }] : []),
+  ]
+
+  const popover = column.metricPopover
+  const popoverItems = popover
+    ? popover.items.filter(item => !(item.hideEmpty && isMetricEmpty(row[item.field])))
+    : []
+
+  const cancelClose = (): void => {
+    if (closeTimerRef.current !== undefined) {
+      clearTimeout(closeTimerRef.current)
+      closeTimerRef.current = undefined
+    }
+  }
+  const openNow = (): void => {
+    cancelClose()
+    setOpen(true)
+  }
+  const scheduleClose = (): void => {
+    cancelClose()
+    closeTimerRef.current = setTimeout(() => {
+      closeTimerRef.current = undefined
+      setOpen(false)
+    }, 120)
+  }
+
+  const infoControl = popover
+    ? (hasAnyData && popoverItems.length > 0
+        ? (
+            <Popover open={open} onOpenChange={setOpen}>
+              <PopoverTrigger asChild>
+                <button
+                  type="button"
+                  data-slot="table-metrics-info"
+                  aria-label={popover.title ?? column.label ?? column.field}
+                  className="inline-flex size-5 shrink-0 items-center justify-center rounded-full text-muted-foreground/75 transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                  onMouseEnter={openNow}
+                  onMouseLeave={scheduleClose}
+                  onClick={(event) => {
+                    event.stopPropagation()
+                    cancelClose()
+                    setOpen(prev => !prev)
+                  }}
+                  onKeyDown={event => event.stopPropagation()}
+                >
+                  <InfoIcon size={14} />
+                </button>
+              </PopoverTrigger>
+              <PopoverContent
+                align="end"
+                collisionPadding={8}
+                className="w-72 p-3.5 text-xs"
+                data-slot="table-metrics-popover"
+                onClick={event => event.stopPropagation()}
+                onMouseEnter={cancelClose}
+                onMouseLeave={scheduleClose}
+              >
+                {popover.title && (
+                  <div data-slot="table-metrics-popover-title" className="mb-2.5 text-sm font-semibold text-foreground">
+                    {popover.title}
+                  </div>
+                )}
+                <div className="flex flex-col gap-1.5" data-slot="table-metrics-popover-list">
+                  {popoverItems.map((detail, idx) => {
+                    const rawVal = row[detail.field]
+                    const isDetailBlank = rawVal === null || rawVal === undefined || (typeof rawVal === 'string' && (rawVal.trim() === '' || rawVal.trim() === '-' || rawVal.trim() === '—'))
+                    const shownVal = isDetailBlank ? '—' : String(rawVal)
+                    const emptyMetric = isMetricEmpty(rawVal)
+                    return (
+                      <div
+                        key={`${detail.field}_${idx}`}
+                        className={cn(
+                          'flex items-baseline justify-between gap-4',
+                          (detail.divider || detail.emphasis) && 'mt-1 border-t border-border pt-2',
+                        )}
+                      >
+                        <span className={cn('text-muted-foreground', detail.emphasis && 'font-medium text-foreground')}>
+                          {detail.label}
+                        </span>
+                        <span
+                          data-slot={detail.tone && !emptyMetric ? 'table-metrics-tone' : undefined}
+                          data-tone={detail.tone && !emptyMetric ? detail.tone : undefined}
+                          className={cn(
+                            'text-right tabular-nums',
+                            detail.emphasis ? 'font-semibold' : 'font-medium',
+                            (!detail.tone || emptyMetric) && 'text-foreground',
+                          )}
+                        >
+                          {shownVal}
+                        </span>
+                      </div>
+                    )
+                  })}
+                </div>
+                {popover.description && (
+                  <p className="mt-2.5 border-t border-border/60 pt-2 text-[11px] leading-relaxed whitespace-normal text-muted-foreground">
+                    {popover.description}
+                  </p>
+                )}
+              </PopoverContent>
+            </Popover>
+          )
+        : <span className="size-5 shrink-0" aria-hidden />)
+    : null
+
+  if (layout === 'kv') {
+    const activeTones = items.filter(item => !isMetricEmpty(row[item.field]) && item.tone).map(item => item.tone!)
+    const railTone = activeTones.length >= 2 ? 'dual' : activeTones[0]
+    const showRail = column.metricAccent !== false
+    return (
+      <span className="flex w-full min-w-0 items-center justify-between gap-2.5" data-slot="table-metrics" data-layout="kv">
+        <span className="flex min-w-0 flex-1 items-stretch gap-2.5">
+          {showRail && (
+            <span
+              data-slot="table-metrics-rail"
+              data-rail-tone={railTone}
+              className="my-0.5 shrink-0"
+              aria-hidden
+            />
+          )}
+          <span
+            data-slot="table-metrics-kv"
+            className="grid min-w-0 flex-1 grid-cols-[auto_1fr] items-baseline gap-x-3 gap-y-1"
+          >
+            {items.map((item, idx) => {
+              const raw = row[item.field]
+              const empty = isMetricEmpty(raw)
+              return (
+                <span key={`${item.field}_${idx}`} className="contents" data-slot="table-metric-item" data-row={item.row ?? (idx + 1)}>
+                  <span className="whitespace-nowrap text-xs leading-4 text-muted-foreground">
+                    {item.label ?? item.field}
+                  </span>
+                  <span
+                    data-slot={!empty && item.colorValue && item.tone ? 'table-metrics-tone' : undefined}
+                    data-tone={!empty && item.colorValue ? item.tone : undefined}
+                    className={cn(
+                      'text-right text-xs leading-4 whitespace-nowrap tabular-nums',
+                      empty ? 'font-normal text-muted-foreground/50' : cn('font-medium', !item.colorValue && 'text-foreground'),
+                    )}
+                  >
+                    {empty ? '-' : String(raw)}
+                  </span>
+                </span>
+              )
+            })}
+          </span>
+        </span>
+        {infoControl}
+      </span>
+    )
+  }
+
+  return (
+    <span className="flex w-full min-w-0 items-center justify-between gap-2.5" data-slot="table-metrics" data-layout="inline">
+      <span className="flex min-w-fit flex-1 flex-col gap-1" data-slot="table-metrics-lines">
+        {lines.map(line => (
+          <span
+            key={line.level}
+            data-row={line.level}
+            className={cn(
+              line.items.length === 2
+                ? 'grid grid-cols-[minmax(4.25rem,max-content)_minmax(4.25rem,max-content)] items-center gap-x-2.5 whitespace-nowrap'
+                : 'inline-flex min-h-4 items-center gap-2.5 whitespace-nowrap',
+              line.level === 1 ? 'text-[13px] leading-4' : 'text-xs leading-4',
+            )}
+          >
+            {line.items.map((item, idx) => {
+              const raw = row[item.field]
+              const empty = isMetricEmpty(raw)
+              if (empty && item.hideEmpty)
+                return <span key={`${item.field}_${idx}`} className="invisible select-none" aria-hidden>-</span>
+              return (
+                <span key={`${item.field}_${idx}`} className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap tabular-nums" data-slot="table-metric-item">
+                  {item.icon && (
+                    <span
+                      data-slot={!empty && item.tone ? 'table-metrics-tone' : undefined}
+                      data-tone={!empty ? item.tone : undefined}
+                      className={cn('inline-flex shrink-0 items-center', empty && 'text-muted-foreground/45')}
+                      aria-hidden
+                    >
+                      <LumiIcon name={item.icon} size={13} />
+                    </span>
+                  )}
+                  {item.label && <span className="text-muted-foreground">{item.label}</span>}
+                  <span
+                    data-slot={!empty && item.colorValue && item.tone ? 'table-metrics-tone' : undefined}
+                    data-tone={!empty && item.colorValue ? item.tone : undefined}
+                    className={cn(
+                      'tabular-nums',
+                      empty ? 'font-normal text-muted-foreground/50' : cn('font-medium', !item.colorValue && 'text-foreground'),
+                    )}
+                  >
+                    {empty ? '-' : String(raw)}
+                  </span>
+                </span>
+              )
+            })}
+          </span>
+        ))}
+      </span>
+      {infoControl}
     </span>
   )
 }
@@ -583,7 +828,6 @@ function useCellSave(row: Record<string, unknown>, field: string, onEdit: EditHa
 const rowLocked = (row: Record<string, unknown>, column: TableColumn): boolean => Boolean(column.lockedField && row[column.lockedField])
 
 export { EMPTY_TEXT }
-const EMPTY_CELL = <span className="text-muted-foreground" data-slot="table-cell-empty" aria-hidden>{EMPTY_TEXT}</span>
 
 function CellCopyButton({ value }: { value: string }): ReactElement {
   const { t } = useUiText()
@@ -730,7 +974,7 @@ const LumiTableRow = memo(({
       )}
       {shown.map((column, cellIndex) => {
         const pin = fixedCellProps(pins[firstColumn + cellIndex], columnCellStyle(column))
-        const content = column.truncate && column.kind !== 'entity' && !column.copyable
+        const content = column.truncate && column.kind !== 'entity' && column.kind !== 'metrics' && !column.copyable
           ? <OverflowText slot="table-truncate" className="block truncate" enabled text={stringValue(row, column.labelField) ?? stringValue(row, column.field)}>{renderCell(row, column, rowKey, rowIndex)}</OverflowText>
           : renderCell(row, column, rowKey, rowIndex)
         const branch = treeColumn && cellIndex === 0
@@ -949,7 +1193,7 @@ export function LumiTable(props: TableProps & TableSlots & HostProps): ReactElem
   const someSelected = table.getIsSomePageRowsSelected() && !allSelected
   const renderValue = useCallback((row: Record<string, unknown>, column: TableColumn, key: string | number, index: number): ReactNode => {
     // An empty value reads the same in every kind of column.
-    if (column.kind !== 'actions' && column.kind !== 'switch' && blank(row[column.field]) && blank(column.labelField ? row[column.labelField] : undefined))
+    if (column.kind !== 'actions' && column.kind !== 'switch' && column.kind !== 'metrics' && blank(row[column.field]) && blank(column.labelField ? row[column.labelField] : undefined))
       return EMPTY_CELL
     if (column.kind === 'badge')
       return <LumiBadge dot label={stringValue(row, column.labelField) ?? column.valueMap?.[String(row[column.field])] ?? String(row[column.field] ?? '')} tone={column.toneMap?.[String(row[column.field])]} />
@@ -979,6 +1223,8 @@ export function LumiTable(props: TableProps & TableSlots & HostProps): ReactElem
     }
     if (column.kind === 'entity')
       return <EntityCell column={column} row={row} />
+    if (column.kind === 'metrics')
+      return <MetricsCell column={column} row={row} />
     if (column.kind === 'date') {
       const value = stringValue(row, column.field)
       return value ? <time className="text-muted-foreground tabular-nums" dateTime={value}>{value}</time> : null

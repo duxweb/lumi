@@ -1,7 +1,7 @@
 import type { PaginationProps, SelectionExtra, TableProps, TableSelection, TableSlots } from '@duxweb/lumi-ui'
 import type { ReactElement, ReactNode } from 'react'
 import type { LumiRecoverablePageState } from './state.js'
-import { LumiButton, LumiScrollArea, LumiSelectionExtras, LumiTableScrollOwner, LumiPagination as Pagination, LumiSelectionBar as SelectionBar, LumiTable as Table, useSelectionExtras, useUiText } from '@duxweb/lumi-ui'
+import { LumiButton, LumiScrollArea, LumiSelectionExtras, LumiSpinner, LumiTableScrollOwner, LumiPagination as Pagination, LumiSelectionBar as SelectionBar, LumiTable as Table, useSelectionExtras, useUiText } from '@duxweb/lumi-ui'
 import { useCallback, useMemo } from 'react'
 import { LumiEmptyState } from './state.js'
 
@@ -187,6 +187,10 @@ export function LumiDataGrid(props: LumiDataGridProps): ReactElement {
     () => ({ 'tabIndex': loading ? undefined : 0, 'role': 'region' as const, 'aria-label': scrollRegionLabel, 'aria-hidden': loading || undefined }),
     [loading, scrollRegionLabel],
   )
+  const hasRows = tableProps.rows.length > 0
+  const showStateOverlay = Boolean(!loading && visibleState && hasRows)
+  const showInlineState = Boolean(!loading && visibleState && !hasRows)
+  const showLoadingOverlay = Boolean(loading || (disabled && !visibleState))
   return (
     <div className="lumi-data-grid" data-loading={loading || undefined} data-busy={(!loading && disabled) || undefined} aria-busy={unavailable || undefined}>
       {/* Above the scroller: a wide table must not carry the bar off-screen. */}
@@ -204,34 +208,54 @@ export function LumiDataGrid(props: LumiDataGridProps): ReactElement {
             </div>
           )
         : null}
-      <LumiScrollArea
-        orientation="both"
-        className="lumi-data-grid__scroll"
-        viewportProps={viewportProps}
-      >
-        <LumiTableScrollOwner>
-          {/* The bar above is the grid's; the table must not draw a second one. */}
-          <LumiSelectionExtras extras={NO_EXTRAS}>
-            <Table
-              {...tableProps}
-              columns={columns}
-              rows={loading ? EMPTY_ROWS : tableProps.rows}
-              rowKey={tableProps.rowKey}
-              loading={Boolean(loading)}
-              empty=""
-              selectable={loading ? false : tableProps.selectable}
-              selectedKeys={loading ? EMPTY_KEYS : tableProps.selectedKeys}
-              onSort={guardedOnSort}
-              onRowClick={guardedOnRowClick}
-              onRowAction={guardedOnRowAction}
-              renderRowActions={loading ? undefined : tableProps.renderRowActions}
-              renderRowLeadingActions={loading ? undefined : resolvedRowLeadingActions}
-              onSelectionChange={guardedOnSelectionChange}
-            />
-          </LumiSelectionExtras>
-        </LumiTableScrollOwner>
-      </LumiScrollArea>
-      {visibleState && <LumiEmptyState compact {...visibleState} />}
+      <div className="lumi-data-grid__body" data-slot="data-grid-body">
+        <LumiScrollArea
+          orientation="both"
+          className="lumi-data-grid__scroll"
+          viewportProps={viewportProps}
+        >
+          <LumiTableScrollOwner>
+            {/* The bar above is the grid's; the table must not draw a second one. */}
+            <LumiSelectionExtras extras={NO_EXTRAS}>
+              <Table
+                {...tableProps}
+                columns={columns}
+                rows={loading ? EMPTY_ROWS : tableProps.rows}
+                rowKey={tableProps.rowKey}
+                loading={Boolean(loading)}
+                empty=""
+                selectable={loading ? false : tableProps.selectable}
+                selectedKeys={loading ? EMPTY_KEYS : tableProps.selectedKeys}
+                onSort={guardedOnSort}
+                onRowClick={guardedOnRowClick}
+                onRowAction={guardedOnRowAction}
+                renderRowActions={loading ? undefined : tableProps.renderRowActions}
+                renderRowLeadingActions={loading ? undefined : resolvedRowLeadingActions}
+                onSelectionChange={guardedOnSelectionChange}
+              />
+            </LumiSelectionExtras>
+          </LumiTableScrollOwner>
+        </LumiScrollArea>
+        {showInlineState && visibleState && (
+          <div className="lumi-data-grid__state" data-slot="data-grid-state" data-kind={visibleState.kind}>
+            <LumiEmptyState compact {...visibleState} />
+          </div>
+        )}
+        {showStateOverlay && visibleState && (
+          <div className="lumi-data-grid__overlay" data-slot="data-grid-overlay" data-kind={visibleState.kind}>
+            <div className="lumi-data-grid__overlay-card">
+              <LumiEmptyState compact {...visibleState} />
+            </div>
+          </div>
+        )}
+        {showLoadingOverlay && (
+          <div className="lumi-data-grid__overlay lumi-data-grid__overlay--loading" data-slot="data-grid-loading-overlay" role="status" aria-live="polite">
+            <div className="lumi-data-grid__loading-pill">
+              <LumiSpinner size="sm" label={t('lumi.spinner.loading', 'Loading')} showLabel />
+            </div>
+          </div>
+        )}
+      </div>
       <div className="lumi-data-grid__pagination">
         {footerStart ? <div className="lumi-data-grid__footer-start">{footerStart}</div> : null}
         <Pagination

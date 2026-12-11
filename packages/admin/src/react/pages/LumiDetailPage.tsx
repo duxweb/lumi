@@ -3,6 +3,7 @@ import type { ReactElement, ReactNode } from 'react'
 import type { LumiPageHeaderProps } from './LumiPage.js'
 import type { LumiPageState } from './state.js'
 import { LumiTable as Table, LumiTimeline as Timeline, useUiText } from '@duxweb/lumi-ui'
+import { useAdminDrawerChromeOptional, useInAdminDrawerLayer } from '../routedDrawer.js'
 import { LumiPage, LumiPageHeader } from './LumiPage.js'
 
 export interface LumiDetailField {
@@ -11,6 +12,8 @@ export interface LumiDetailField {
   value: ReactNode
   /** One quiet line under the value, e.g. `$60 discount applied`. */
   hint?: ReactNode
+  /** Span the full width of the field grid for long text or JSON values. */
+  span?: 'full'
 }
 
 export interface LumiDetailItems {
@@ -62,40 +65,45 @@ function DetailBand({ title, action }: { title: string, action?: ReactNode }): R
 export function LumiDetailPage(props: LumiDetailPageProps): ReactElement {
   const { t } = useUiText()
   const { fields, items, sections, timeline, status, aside, children, state, timelineTitle = t('lumi.detail.activity', 'Activity'), meta, ...header } = props
+  const inLayer = useInAdminDrawerLayer()
+  useAdminDrawerChromeOptional(inLayer
+    ? {
+        revision: [header.title, header.description ?? ''].join('\u0000'),
+        title: header.title,
+        description: header.description,
+        footerEnd: header.actions,
+      }
+    : null)
   const blocks: LumiDetailBlock[] = [
     ...(aside ?? []),
     // The 320px column is read top-down: what happened, then when.
     ...(timeline ? [{ key: '__timeline', title: timelineTitle, children: <Timeline marker="dot" datePlacement="below" {...timeline} /> }] : []),
   ]
-  return (
-    <LumiPage state={state} ariaLabel={header.title} className="lumi-detail-page">
-      <LumiPageHeader
-        {...header}
-        meta={(
-          <>
-            {status}
-            {meta}
-          </>
-        )}
-      />
+  const content = (
+    <>
+      {inLayer && (status || meta) && (
+        <div className="lumi-detail-page__layer-meta">
+          {status}
+          {meta}
+        </div>
+      )}
       <div className="lumi-detail-page__layout" data-aside={blocks.length > 0 || undefined}>
         <div className="lumi-detail-page__main">
-          {(fields.length > 0 || children) && (
+          {fields.length > 0 && (
             <section className="lumi-detail-page__panel">
-              {fields.length > 0 && (
-                <dl className="lumi-detail-page__fields">
-                  {fields.map(field => (
-                    <div key={field.key}>
-                      <dt>{field.label}</dt>
-                      <dd>{field.value}</dd>
-                      {field.hint && <dd className="lumi-detail-page__hint">{field.hint}</dd>}
-                    </div>
-                  ))}
-                </dl>
-              )}
-              {children}
+              <dl className="lumi-detail-page__fields">
+                {fields.map(field => (
+                  <div key={field.key} data-span={field.span || undefined}>
+                    <dt>{field.label}</dt>
+                    <dd>{field.value}</dd>
+                    {field.hint && <dd className="lumi-detail-page__hint">{field.hint}</dd>}
+                  </div>
+                ))}
+              </dl>
+              {!inLayer && children}
             </section>
           )}
+          {children && (inLayer || fields.length === 0) && children}
           {items && (
             <section className="lumi-detail-page__panel lumi-detail-page__items">
               <header className="lumi-detail-page__band">
@@ -133,6 +141,27 @@ export function LumiDetailPage(props: LumiDetailPageProps): ReactElement {
           </div>
         )}
       </div>
+    </>
+  )
+  if (inLayer) {
+    return (
+      <div className="lumi-detail-page" data-layer="true" aria-label={header.title}>
+        {content}
+      </div>
+    )
+  }
+  return (
+    <LumiPage state={state} ariaLabel={header.title} className="lumi-detail-page">
+      <LumiPageHeader
+        {...header}
+        meta={(
+          <>
+            {status}
+            {meta}
+          </>
+        )}
+      />
+      {content}
     </LumiPage>
   )
 }

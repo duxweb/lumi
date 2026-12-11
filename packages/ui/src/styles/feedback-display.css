@@ -80,3 +80,24 @@
 [data-slot="description-list"][data-bordered] dd { margin: 0; color: var(--foreground); text-align: end; font-variant-numeric: tabular-nums; }
 [data-slot="description-list"][data-bordered][data-layout="grid"] > div { grid-template-columns: minmax(0, 1fr); }
 [data-slot="description-list"][data-bordered][data-layout="grid"] dd { text-align: start; }
+
+/* Multi-metric table cells (`kind: "metrics"`): icon + tabular value pairs with optional breakdown popover. */
+[data-slot="table-metrics-tone"][data-tone="success"] { color: var(--lumi-text-success); }
+[data-slot="table-metrics-tone"][data-tone="warning"] { color: var(--lumi-text-warning); }
+[data-slot="table-metrics-tone"][data-tone="danger"] { color: var(--lumi-text-danger); }
+[data-slot="table-metrics-tone"][data-tone="info"] { color: var(--lumi-text-info); }
+[data-slot="table-metrics-tone"][data-tone="brand"] { color: var(--brand); }
+[data-slot="table-metrics-tone"][data-tone="primary"] { color: var(--primary); }
+[data-slot="table-metrics-tone"][data-tone="neutral"] { color: var(--muted-foreground); }
+[data-slot="table-metrics-tone"][data-tone="purple"] { color: #7c3aed; }
+[data-theme="dark"] [data-slot="table-metrics-tone"][data-tone="purple"] { color: #a78bfa; }
+[data-slot="table-metrics-rail"] { width: 2px; border-radius: 9999px; background: var(--border); }
+[data-slot="table-metrics-rail"][data-rail-tone="success"] { background: var(--lumi-success); }
+[data-slot="table-metrics-rail"][data-rail-tone="warning"] { background: var(--lumi-warning); }
+[data-slot="table-metrics-rail"][data-rail-tone="danger"] { background: var(--lumi-danger); }
+[data-slot="table-metrics-rail"][data-rail-tone="info"] { background: var(--lumi-info); }
+[data-slot="table-metrics-rail"][data-rail-tone="brand"] { background: var(--brand); }
+[data-slot="table-metrics-rail"][data-rail-tone="primary"] { background: var(--primary); }
+[data-slot="table-metrics-rail"][data-rail-tone="purple"] { background: #7c3aed; }
+[data-theme="dark"] [data-slot="table-metrics-rail"][data-rail-tone="purple"] { background: #a78bfa; }
+[data-slot="table-metrics-rail"][data-rail-tone="dual"] { background: linear-gradient(180deg, var(--lumi-success) 0%, var(--lumi-warning) 100%); }

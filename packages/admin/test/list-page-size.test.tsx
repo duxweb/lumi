@@ -120,12 +120,12 @@ describe('a list page\'s page size', () => {
       container.remove()
       admin.dispose()
     })
-    await settled(() => expect(document.body.textContent).toContain('row 1/10'))
+    await settled(() => expect(document.body.textContent).toContain('row 1/20'))
     expect(sizeSelect()).not.toBeNull()
 
     const third = document.querySelector<HTMLElement>('[aria-label="Page 3"]')!
     await act(async () => third.click())
-    await settled(() => expect(document.body.textContent).toContain('row 3/10'))
+    await settled(() => expect(document.body.textContent).toContain('row 3/20'))
 
     const before = calls.length
     await choose(50)
@@ -155,7 +155,7 @@ describe('a list page\'s page size', () => {
       container.remove()
       admin.dispose()
     })
-    await settled(() => expect(document.body.textContent).toContain('row 1/10'))
+    await settled(() => expect(document.body.textContent).toContain('row 1/20'))
     expect(sizeSelect()).toBeNull()
     expect(document.querySelector('[aria-label="Page 3"]')).not.toBeNull()
   })

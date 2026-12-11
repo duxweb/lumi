@@ -188,7 +188,7 @@ export function useTable<T = any>(input: UseTableOptions): UseTableReturn<T> {
   const store = useStateStore()
   const instance = useId()
   const path = options.statePath ?? `/__lumi/tables/${encodeURIComponent(instance + options.resource + (options.dataProviderName ?? ''))}`
-  const defaultPageSize = options.pagination?.pageSize ?? 10
+  const defaultPageSize = options.pagination?.pageSize ?? 20
   const router = options.syncWithLocation ? lumi.routerProvider : undefined
   const prefix = typeof options.syncWithLocation === 'string' ? options.syncWithLocation : ''
   const names = useMemo(() => ({ page: `${prefix}page`, pageSize: `${prefix}pageSize`, sort: `${prefix}sort` }), [prefix])

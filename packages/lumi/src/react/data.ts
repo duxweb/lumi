@@ -246,7 +246,7 @@ export function useInfiniteList<T = any>(
   const lumi = useLumi()
   const live = useResourceLive(options.resource, options.dataProviderName, { ...liveOptions(options), enabled: options.enabled })
   const queryClient = useQueryClient()
-  const pageSize = options.pagination?.pageSize ?? 10
+  const pageSize = options.pagination?.pageSize ?? 20
 
   return useInfiniteQuery({
     meta: live,

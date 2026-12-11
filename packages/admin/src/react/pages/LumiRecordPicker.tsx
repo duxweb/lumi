@@ -52,7 +52,7 @@ function toIds(value: ID | ID[] | null | undefined): ID[] {
  */
 export function LumiRecordPicker(props: LumiRecordPickerProps): ReactElement {
   const { t } = useUiText()
-  const { resource, dataProviderName, meta, filters, columns, rowKey = 'id', labelField, searchField, multiple = false, value, onChange, placeholder, title, description, pageSize = 10, disabled, readonly, invalid, ariaLabel, className, id } = props
+  const { resource, dataProviderName, meta, filters, columns, rowKey = 'id', labelField, searchField, multiple = false, value, onChange, placeholder, title, description, pageSize = 20, disabled, readonly, invalid, ariaLabel, className, id } = props
   const chosen = toIds(value)
   const [open, setOpen] = useState(false)
   const [draft, setDraft] = useState<ID[]>([])

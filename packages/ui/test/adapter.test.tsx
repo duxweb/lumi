@@ -738,11 +738,12 @@ describe('shadcn renderer adapter', () => {
   it('renders WYSIWYG RichText editor with formatting toolbar and source toggle', async () => {
     const changes: string[] = []
     const { container, root } = await mount(<LumiRichText defaultValue="<p>release notes</p>" ariaLabel="Body" onChange={next => changes.push(next)} />)
-    // Wait for lazy Tiptap editor chunk to resolve
-    for (let i = 0; i < 20 && !container.querySelector('.lumi-rt-prosemirror'); i++)
-      await act(async () => new Promise(resolve => setTimeout(resolve, 10)))
-    const editorEl = container.querySelector('.lumi-rt-prosemirror')
-    expect(editorEl?.textContent).toContain('release notes')
+    await act(async () => {
+      await vi.dynamicImportSettled()
+    })
+    await vi.waitFor(() => {
+      expect(container.querySelector('.lumi-rt-prosemirror')?.textContent).toContain('release notes')
+    }, { timeout: 3000 })
     expect(container.querySelector('[role="toolbar"]')).toBeTruthy()
     await act(async () => container.querySelector<HTMLButtonElement>('button[aria-label="Bullet list"]')!.click())
     expect(changes.at(-1)).toContain('<ul>')

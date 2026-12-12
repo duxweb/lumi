@@ -1,5 +1,11 @@
 # @duxweb/lumi-admin
 
+## 0.1.8
+
+### Patch Changes
+
+- Improve stream cancellation, request lifecycles and on-demand icon loading. Include third-party notices and verify the published package contents.
+
 ## 0.1.7
 
 ### Patch Changes

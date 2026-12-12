@@ -1,7 +1,7 @@
 {
   "name": "@duxweb/lumi-ui",
   "type": "module",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "description": "Native json-render integration and shadcn-style React components.",
   "author": "DuxWeb",
   "license": "MIT",
@@ -59,8 +59,8 @@
     "THIRD_PARTY_NOTICES.md",
     "UPSTREAM_SOURCES.md",
     "dist",
-    "src",
     "license-sources.json",
+    "src",
     "upstream-manifest.json"
   ],
   "scripts": {

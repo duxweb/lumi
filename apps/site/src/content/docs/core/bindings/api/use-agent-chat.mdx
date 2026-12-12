@@ -45,7 +45,7 @@ useAgentChat(options?: UseAgentChatOptions): AgentChat
 | `messages` | `AgentChatMessage[]` | 是 | The conversation so far. |
 | `reset` | `(next?: { id?: string \| null; messages?: AgentChatMessage[]; }) => void` | 是 | Starts a new, empty conversation. |
 | `retry` | `(messageId?: string) => Promise<boolean>` | 是 | Asks again for an answer to the last user message. |
-| `send` | `(input: AgentSendInput) => Promise<boolean>` | 是 | Sends a message; ignored while a reply is under way or when it is empty. |
+| `send` | `(input: AgentSendInput, onAccepted?: () => void) => Promise<boolean>` | 是 | Sends a message; ignored while loading history, while a reply is under way or when empty. |
 | `session` | `AgentChatSession` | 是 | The session behind the chat, for calls the hook does not surface. |
 | `skip` | `(questionId: string) => Promise<boolean>` | 是 | Skips a question the agent asked. |
 | `status` | `AgentChatStatus` | 是 | `ready`, `submitted` while a reply is requested, `streaming` while it arrives, or `error`. |

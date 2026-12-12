@@ -3,7 +3,7 @@ title: "@duxweb/lumi API"
 description: "@duxweb/lumi 的全部公开方法、类型、参数和返回值。"
 ---
 
-Native json-render integration and data services. 入口：`@duxweb/lumi`、`@duxweb/lumi/catalog`、`@duxweb/lumi/validation-json-schema`。共 572 个公开符号，由 TypeScript 入口自动生成。
+Native json-render integration and data services. 入口：`@duxweb/lumi`、`@duxweb/lumi/catalog`、`@duxweb/lumi/validation-json-schema`。共 573 个公开符号，由 TypeScript 入口自动生成。
 
 ## 函数
 
@@ -430,9 +430,25 @@ connectUpload(Component: ComponentType<any>): ({ props, bindings, emit, }: BaseC
 
 返回 `({ props, bindings, emit, }: BaseComponentProps) => JSX.Element`。
 
+### copyFormFields
+
+Copy submitted paths onto a payload or saved baseline without touching sibling fields.
+
+```typescript
+copyFormFields(source: unknown, fields: readonly string[], target?: Record<string, unknown>): Record<string, unknown>
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `source` | `unknown` | 是 |  |
+| `fields` | `readonly string[]` | 是 |  |
+| `target` | `Record<string, unknown>` | 否 |  |
+
+返回 `Record<string, unknown>`。
+
 ### createAgentBridge
 
-The bridge between pages and the agent: pages register what they show, and it answers the UI snapshot and the client tools the agent acts through.
+Attach browser controls when a DOM is available.
 
 ```typescript
 createAgentBridge(options?: AgentBridgeOptions): AgentBridge
@@ -535,6 +551,7 @@ createAgentSession(options: AgentChatSessionOptions): AgentChatSession
 | `onData` | `((chunk: AgentChunk) => void) \| undefined` | 否 | Every `data-*` chunk as it arrives, transient ones included. |
 | `onError` | `((error: Error) => void) \| undefined` | 否 | 请求失败后的回调。 |
 | `onFinish` | `((event: AgentFinishEvent) => void) \| undefined` | 否 |  |
+| `scheduleFrame` | `((flush: () => void) => () => void) \| undefined` | 否 | Batch text and reasoning updates until the next frame. Return a cancellation function. |
 | `transport` | `AgentTransport` | 是 |  |
 
 返回 `AgentChatSession`。
@@ -549,7 +566,7 @@ createAgentSession(options: AgentChatSessionOptions): AgentChatSession
 | `getSnapshot` | `() => AgentChatSnapshot` | 是 |  |
 | `reset` | `(next?: { id?: string \| null; messages?: AgentChatMessage[]; }) => void` | 是 | Switches to another conversation (or a new one), stopping any reply under way. |
 | `retry` | `(messageId?: string) => Promise<boolean>` | 是 | Asks again for the answer to the last user message, or the turn producing `messageId`. |
-| `send` | `(input: AgentSendInput) => Promise<boolean>` | 是 | Resolves false without sending while a reply is under way or the message is empty. |
+| `send` | `(input: AgentSendInput, onAccepted?: () => void) => Promise<boolean>` | 是 | Calls onAccepted synchronously when sending, or resolves false if busy or empty. |
 | `skip` | `(questionId: string) => Promise<boolean>` | 是 |  |
 | `stop` | `() => void` | 是 |  |
 | `subscribe` | `(listener: () => void) => () => void` | 是 |  |
@@ -888,8 +905,7 @@ createJsonSchemaValidator(): Validator
 
 ### createLumi
 
-Framework-agnostic context factory: holds providers with no reactivity.
-Framework entrypoints layer reactivity and components on top.
+Set up the service providers and the browser agent bridge for one app.
 
 ```typescript
 createLumi(config?: LumiConfig): LumiContext
@@ -2082,7 +2098,7 @@ findAgentSession(owner: object, path: string): AgentChatSession
 | `getSnapshot` | `() => AgentChatSnapshot` | 是 |  |
 | `reset` | `(next?: { id?: string \| null; messages?: AgentChatMessage[]; }) => void` | 是 | Switches to another conversation (or a new one), stopping any reply under way. |
 | `retry` | `(messageId?: string) => Promise<boolean>` | 是 | Asks again for the answer to the last user message, or the turn producing `messageId`. |
-| `send` | `(input: AgentSendInput) => Promise<boolean>` | 是 | Resolves false without sending while a reply is under way or the message is empty. |
+| `send` | `(input: AgentSendInput, onAccepted?: () => void) => Promise<boolean>` | 是 | Calls onAccepted synchronously when sending, or resolves false if busy or empty. |
 | `skip` | `(questionId: string) => Promise<boolean>` | 是 |  |
 | `stop` | `() => void` | 是 |  |
 | `subscribe` | `(listener: () => void) => () => void` | 是 |  |
@@ -3152,10 +3168,7 @@ packDocument(value: unknown, options?: PackOptions): Promise<PackedDocument>
 
 ### parseAgentStream
 
-Reads Server-Sent Events from a byte stream and yields each `data:` payload
-parsed as a chunk. Comments, `event:` and `id:` lines are ignored; a payload
-spread over several `data:` lines is joined with line breaks, as in the SSE
-specification. Stops at `[DONE]` or the end of the stream.
+Read the agent's JSON events through the shared SSE decoder.
 
 ```typescript
 parseAgentStream(body: ReadableStream<Uint8Array>, signal?: AbortSignal): AsyncGenerator<AgentChunk>
@@ -3397,7 +3410,7 @@ registerAgentSession(owner: object, path: string, session: AgentChatSession): ()
 | `getSnapshot` | `() => AgentChatSnapshot` | 是 |  |
 | `reset` | `(next?: { id?: string \| null; messages?: AgentChatMessage[]; }) => void` | 是 | Switches to another conversation (or a new one), stopping any reply under way. |
 | `retry` | `(messageId?: string) => Promise<boolean>` | 是 | Asks again for the answer to the last user message, or the turn producing `messageId`. |
-| `send` | `(input: AgentSendInput) => Promise<boolean>` | 是 | Resolves false without sending while a reply is under way or the message is empty. |
+| `send` | `(input: AgentSendInput, onAccepted?: () => void) => Promise<boolean>` | 是 | Calls onAccepted synchronously when sending, or resolves false if busy or empty. |
 | `skip` | `(questionId: string) => Promise<boolean>` | 是 |  |
 | `stop` | `() => void` | 是 |  |
 | `subscribe` | `(listener: () => void) => () => void` | 是 |  |
@@ -4198,7 +4211,7 @@ useAgentChat(options?: UseAgentChatOptions): AgentChat
 | `messages` | `AgentChatMessage[]` | 是 | The conversation so far. |
 | `reset` | `(next?: { id?: string \| null; messages?: AgentChatMessage[]; }) => void` | 是 | Starts a new, empty conversation. |
 | `retry` | `(messageId?: string) => Promise<boolean>` | 是 | Asks again for an answer to the last user message. |
-| `send` | `(input: AgentSendInput) => Promise<boolean>` | 是 | Sends a message; ignored while a reply is under way or when it is empty. |
+| `send` | `(input: AgentSendInput, onAccepted?: () => void) => Promise<boolean>` | 是 | Sends a message; ignored while loading history, while a reply is under way or when empty. |
 | `session` | `AgentChatSession` | 是 | The session behind the chat, for calls the hook does not surface. |
 | `skip` | `(questionId: string) => Promise<boolean>` | 是 | Skips a question the agent asked. |
 | `status` | `AgentChatStatus` | 是 | `ready`, `submitted` while a reply is requested, `streaming` while it arrives, or `error`. |
@@ -4361,6 +4374,7 @@ useCustom<T = any>(input: UseCustomOptions): UseQueryResult<SingleResult<T>, Err
 | `method` | `"GET" \| "POST" \| "PUT" \| "PATCH" \| "DELETE" \| undefined` | 否 | `GET` by default. |
 | `payload` | `unknown` | 否 | The request body; not allowed with `GET`. |
 | `query` | `Record<string, unknown> \| undefined` | 否 | Query parameters. |
+| `refetchInterval` | `number \| false \| undefined` | 否 | Poll in milliseconds while visible. Resume with a fresh request on focus. |
 | `sorters` | `Sorter[] \| undefined` | 否 | 排序条件数组。 |
 | `url` | `string` | 是 | The endpoint, relative to the API root. |
 
@@ -6300,7 +6314,7 @@ const dictionarySourceSchema: z.ZodObject<{ dictionary: z.ZodString; dataProvide
 ### enUS
 
 ```typescript
-const enUS: { readonly 'lumi.common.all': "All"; readonly 'lumi.common.cancel': "Cancel"; readonly 'lumi.common.save': "Save"; readonly 'lumi.common.delete': "Delete"; readonly 'lumi.common.confirm': "Confirm"; ... 681 more ...; readonly 'lumi.agent.conversation': "Conversation"; }
+const enUS: { readonly 'lumi.common.all': "All"; readonly 'lumi.common.cancel': "Cancel"; readonly 'lumi.common.save': "Save"; readonly 'lumi.common.delete': "Delete"; readonly 'lumi.common.confirm': "Confirm"; ... 685 more ...; readonly 'lumi.agent.conversation': "Conversation"; }
 ```
 
 ### exportListParamsSchema
@@ -6560,7 +6574,7 @@ const writeParamsSchema: z.ZodObject<{ resource: z.ZodString; dataProviderName: 
 ### zhCN
 
 ```typescript
-const zhCN: Record<"lumi.common.all" | "lumi.common.cancel" | "lumi.common.save" | "lumi.common.delete" | "lumi.common.confirm" | "lumi.common.loading" | "lumi.common.noData" | "lumi.common.yes" | ... 678 more ... | "lumi.agent.conversation", string>
+const zhCN: Record<"lumi.common.all" | "lumi.common.cancel" | "lumi.common.save" | "lumi.common.delete" | "lumi.common.confirm" | "lumi.common.loading" | "lumi.common.noData" | "lumi.common.yes" | ... 682 more ... | "lumi.agent.conversation", string>
 ```
 
 ## 接口
@@ -6652,7 +6666,7 @@ interface AgentChat
 | `messages` | `AgentChatMessage[]` | 是 | The conversation so far. |
 | `reset` | `(next?: { id?: string \| null; messages?: AgentChatMessage[]; }) => void` | 是 | Starts a new, empty conversation. |
 | `retry` | `(messageId?: string) => Promise<boolean>` | 是 | Asks again for an answer to the last user message. |
-| `send` | `(input: AgentSendInput) => Promise<boolean>` | 是 | Sends a message; ignored while a reply is under way or when it is empty. |
+| `send` | `(input: AgentSendInput, onAccepted?: () => void) => Promise<boolean>` | 是 | Sends a message; ignored while loading history, while a reply is under way or when empty. |
 | `session` | `AgentChatSession` | 是 | The session behind the chat, for calls the hook does not surface. |
 | `skip` | `(questionId: string) => Promise<boolean>` | 是 | Skips a question the agent asked. |
 | `status` | `AgentChatStatus` | 是 | `ready`, `submitted` while a reply is requested, `streaming` while it arrives, or `error`. |
@@ -6719,7 +6733,7 @@ interface AgentChatSession
 | `getSnapshot` | `() => AgentChatSnapshot` | 是 |  |
 | `reset` | `(next?: { id?: string \| null; messages?: AgentChatMessage[]; }) => void` | 是 | Switches to another conversation (or a new one), stopping any reply under way. |
 | `retry` | `(messageId?: string) => Promise<boolean>` | 是 | Asks again for the answer to the last user message, or the turn producing `messageId`. |
-| `send` | `(input: AgentSendInput) => Promise<boolean>` | 是 | Resolves false without sending while a reply is under way or the message is empty. |
+| `send` | `(input: AgentSendInput, onAccepted?: () => void) => Promise<boolean>` | 是 | Calls onAccepted synchronously when sending, or resolves false if busy or empty. |
 | `skip` | `(questionId: string) => Promise<boolean>` | 是 |  |
 | `stop` | `() => void` | 是 |  |
 | `subscribe` | `(listener: () => void) => () => void` | 是 |  |
@@ -6741,6 +6755,7 @@ interface AgentChatSessionOptions
 | `onData` | `((chunk: AgentChunk) => void) \| undefined` | 否 | Every `data-*` chunk as it arrives, transient ones included. |
 | `onError` | `((error: Error) => void) \| undefined` | 否 | 请求失败后的回调。 |
 | `onFinish` | `((event: AgentFinishEvent) => void) \| undefined` | 否 |  |
+| `scheduleFrame` | `((flush: () => void) => () => void) \| undefined` | 否 | Batch text and reasoning updates until the next frame. Return a cancellation function. |
 | `transport` | `AgentTransport` | 是 |  |
 
 ### AgentChatSnapshot
@@ -6777,7 +6792,7 @@ interface AgentClientTool
 | --- | --- | --- | --- |
 | `approval` | `((input: unknown) => AgentToolApproval \| undefined) \| undefined` | 否 | The card shown first in `ask` mode, or undefined when the call is harmless. |
 | `description` | `string` | 是 |  |
-| `execute` | `(input: unknown) => unknown \| Promise<unknown>` | 是 | Throws to report a failure back to the model. |
+| `execute` | `(input: unknown, signal?: AbortSignal) => unknown \| Promise<unknown>` | 是 | Throws to report a failure. Stop and reset abort the optional signal. |
 | `inputSchema` | `Record<string, unknown>` | 是 | JSON Schema of the input, sent to the server with the tool. |
 
 ### AgentConfig
@@ -9278,6 +9293,7 @@ interface UseCustomOptions
 | `method` | `"GET" \| "POST" \| "PUT" \| "PATCH" \| "DELETE" \| undefined` | 否 | `GET` by default. |
 | `payload` | `unknown` | 否 | The request body; not allowed with `GET`. |
 | `query` | `Record<string, unknown> \| undefined` | 否 | Query parameters. |
+| `refetchInterval` | `number \| false \| undefined` | 否 | Poll in milliseconds while visible. Resume with a fresh request on focus. |
 | `sorters` | `Sorter[] \| undefined` | 否 | 排序条件数组。 |
 | `url` | `string` | 是 | The endpoint, relative to the API root. |
 
@@ -9691,6 +9707,8 @@ type ActionState = ActionState
 | `update` | `(updates: Record<string, unknown>) => void` | 是 | Write multiple values at once and notify subscribers (single notification). Each value is compared by reference (`===`); only paths whose value actually changed are applied. |
 
 ### AgentApprovalMode
+
+Ask before making changes or act automatically.
 
 ```typescript
 type AgentApprovalMode = AgentApprovalMode

@@ -1,4 +1,5 @@
 import type { AgentBridge } from './agent/bridge.js'
+import type { AgentControlHost } from './agent/host.js'
 import type { AgentHeaders } from './agent/http.js'
 import type { HttpClient } from './http.js'
 import type { AccessProvider } from './providers/access'
@@ -146,7 +147,7 @@ function isDataProvider(v: DataProvider | Record<string, DataProvider>): v is Da
  * Framework-agnostic context factory: holds providers with no reactivity.
  * Framework entrypoints layer reactivity and components on top.
  */
-export function createLumi(config: LumiConfig = {}): LumiContext {
+export function createLumi(config: LumiConfig = {}, agentControls?: AgentControlHost): LumiContext {
   const getDataProvider = (name = 'default'): DataProvider => {
     const dp = config.dataProvider
     if (!dp)
@@ -194,7 +195,7 @@ export function createLumi(config: LumiConfig = {}): LumiContext {
       storageKey: 'lumi:agent:approval-mode',
       ...(config.agent?.safeActions ? { safeActions: config.agent.safeActions } : {}),
       ...(config.agent?.approvalMode ? { approvalMode: config.agent.approvalMode } : {}),
-    }),
+    }, agentControls),
   }
 }
 

@@ -20,6 +20,7 @@ import {
   useRef,
   useState,
 } from 'react'
+import { copyFormFields } from '../core/form.js'
 import {
   createLumiHandlers,
   errorsForFields,
@@ -165,7 +166,8 @@ export function useForm<T extends Record<string, any> = Record<string, any>>(
     target: '',
     path: '',
     value: '{}',
-    initialized: false,
+    initialKey: undefined as string | undefined,
+    saved: {} as Record<string, unknown>,
     epoch: 0,
   })
   const validationRevision = useRef(0)
@@ -219,9 +221,12 @@ export function useForm<T extends Record<string, any> = Record<string, any>>(
     const refreshed
       = options.initialValues !== undefined
         && pristine
-        && (!previous.initialized || initialKey !== previous.value)
-    if (!changed && !refreshed)
+        && initialKey !== previous.initialKey
+    if (!changed && !refreshed) {
+      if (options.initialValues !== undefined)
+        previous.initialKey = initialKey
       return
+    }
     // Existing native state wins on first mount. A later target has its own baseline.
     const replacement
       = changed && !previous.target && current !== undefined
@@ -235,7 +240,8 @@ export function useForm<T extends Record<string, any> = Record<string, any>>(
       // beforehand (a Spec's `state` defaults) does not: a record that loads
       // after the first render still fills the form, unless the reader has
       // edited it meanwhile.
-      initialized: options.initialValues !== undefined,
+      initialKey: options.initialValues === undefined ? undefined : initialKey,
+      saved: replacement as T,
       epoch: previous.epoch + 1,
     }
     state.update({
@@ -276,7 +282,8 @@ export function useForm<T extends Record<string, any> = Record<string, any>>(
       target,
       path: valuesPath,
       value: stable(replacement),
-      initialized: true,
+      initialKey,
+      saved: replacement,
       epoch: baseline.current.epoch + 1,
     }
     validationRevision.current += 1
@@ -284,7 +291,7 @@ export function useForm<T extends Record<string, any> = Record<string, any>>(
       [valuesPath]: replacement,
       [statusPath]: { pending: false, errors: [], fieldErrors: {} },
     })
-  }, [initial, state, statusPath, target, valuesPath])
+  }, [initial, initialKey, state, statusPath, target, valuesPath])
   const validate = async (
     selection?: FormValidateOptions,
   ): Promise<FormValidationIssue[]> => {
@@ -328,7 +335,8 @@ export function useForm<T extends Record<string, any> = Record<string, any>>(
     initialize()
     const version = sessionVersion(lumi)
     const epoch = baseline.current.epoch
-    const snapshot = state.get(valuesPath)
+    const snapshot = state.get(valuesPath) as T
+    const fields = selection?.fields?.length ? [...selection.fields] : undefined
     let result: SingleResult<T>
     try {
       result = (await handlers.submitForm!({
@@ -337,7 +345,7 @@ export function useForm<T extends Record<string, any> = Record<string, any>>(
         dataProviderName: options.dataProviderName,
         meta: options.meta,
         valuesPath,
-        fields: selection?.fields?.length ? [...selection.fields] : undefined,
+        fields,
         rules: options.rules,
       })) as SingleResult<T>
     }
@@ -351,7 +359,9 @@ export function useForm<T extends Record<string, any> = Record<string, any>>(
       && baseline.current.epoch === epoch
       && baseline.current.target === target
     ) {
-      baseline.current.value = stable(snapshot)
+      const saved = fields ? copyFormFields(snapshot, fields, baseline.current.saved) : snapshot
+      baseline.current.saved = saved
+      baseline.current.value = stable(saved)
       setRevision(current => current + 1)
     }
     return result

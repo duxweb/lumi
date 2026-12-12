@@ -42,7 +42,11 @@
       "maximum": {
         "raw": 389587,
         "gzip": 95640
-      }
+      },
+      "include": [
+        "packages/ui/dist/names-*.js",
+        "packages/ui/dist/pack-??-*.js"
+      ]
     },
     {
       "name": "ui-definitions-js",
@@ -670,7 +674,7 @@
     },
     {
       "name": "admin-icons-js",
-      "path": "apps/admin/dist/assets/icons-*.js",
+      "path": "apps/admin/dist/assets/pack-??-*.js",
       "baseline": {
         "raw": 6311788,
         "gzip": 1395403
@@ -678,7 +682,12 @@
       "maximum": {
         "raw": 6627378,
         "gzip": 1465174
-      }
+      },
+      "count": 64,
+      "include": [
+        "apps/admin/dist/assets/names-*.js",
+        "apps/admin/dist/assets/*Icon-????????.js"
+      ]
     },
     {
       "name": "ui-agent-js",
@@ -971,7 +980,7 @@
     },
     {
       "name": "ui-icons-extended-js",
-      "path": "packages/ui/dist/icons-extended-*.js",
+      "path": "packages/ui/dist/pack-??-*.js",
       "baseline": {
         "raw": 8930,
         "gzip": 1548
@@ -979,7 +988,9 @@
       "maximum": {
         "raw": 9377,
         "gzip": 1748
-      }
+      },
+      "count": 64,
+      "perFile": true
     },
     {
       "name": "ui-markdown-js",
@@ -1129,7 +1140,8 @@
     },
     {
       "name": "ui-languages-js",
-      "path": "packages/ui/dist/languages-*.js",
+      "path": "packages/ui/src/code/languages.ts",
+      "reason": "The emitted helpers are included in ui-code-block-js. Keep their original independent cap on the TypeScript source as well.",
       "baseline": {
         "raw": 1368,
         "gzip": 699
@@ -1141,7 +1153,7 @@
     },
     {
       "name": "ui-tooltip-hint-js",
-      "path": "packages/ui/dist/tooltip-hint-*.js",
+      "path": "packages/ui/dist/tabs-*.js",
       "baseline": {
         "raw": 21259,
         "gzip": 6790
@@ -1161,6 +1173,18 @@
       "maximum": {
         "raw": 274400,
         "gzip": 81100
+      }
+    },
+    {
+      "name": "admin-overview-js",
+      "path": "apps/admin/dist/assets/overview-*.js",
+      "baseline": {
+        "raw": 83701,
+        "gzip": 19802
+      },
+      "maximum": {
+        "raw": 86000,
+        "gzip": 20500
       }
     }
   ]

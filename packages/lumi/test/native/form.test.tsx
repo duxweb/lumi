@@ -722,3 +722,33 @@ describe('useForm callbacks kept from another record', () => {
     expect(mounted.form.isDirty).toBe(false)
   })
 })
+
+it('keeps a successful save when editing another field before a new record arrives', async () => {
+  const mounted = await mountForm({ id: 1, initialValues: { name: 'Old', nested: { enabled: true } } })
+  await act(async () => mounted.form.setValue('name', 'New'))
+  await act(async () => {
+    await mounted.form.submit()
+  })
+  await act(async () => mounted.form.setValue('nested.enabled', false))
+  expect(mounted.form.values.name).toBe('New')
+  expect(mounted.form.isDirty).toBe(true)
+  await act(async () => mounted.root.unmount())
+})
+
+it('submits nested paths and keeps unsaved siblings dirty', async () => {
+  const mounted = await mountForm({ id: 1, initialValues: { name: 'Old', nested: { enabled: true, labels: ['draft'] } } })
+  await act(async () => {
+    mounted.form.setValue('name', 'New')
+    mounted.form.setValue('nested.enabled', false)
+  })
+  await act(async () => {
+    await mounted.form.submit({ fields: ['nested.enabled'] })
+  })
+  expect(mounted.create).toHaveBeenCalledWith(expect.objectContaining({ variables: { nested: { enabled: false } } }))
+  expect(mounted.form.isDirty).toBe(true)
+  await act(async () => {
+    await mounted.form.submit({ fields: ['name'] })
+  })
+  expect(mounted.form.isDirty).toBe(false)
+  await act(async () => mounted.root.unmount())
+})

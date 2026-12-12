@@ -1,7 +1,5 @@
 import type { Filter, ID, Meta } from '../core/index.js'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { sessionVersion } from '../core/services.js'
-import { useLumi } from './context.js'
 import { useScopedTarget } from './data-scope.js'
 import { useInfiniteList, useMany } from './data.js'
 
@@ -141,16 +139,9 @@ export function useSelect(input: UseSelectOptions): UseSelectResult {
   const [pending, setPending] = useState(false)
   const [internalDeps, setInternalDeps] = useState<Record<string, unknown>>({})
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  const known = useRef({ target: '', options: new Map<string, Option>() })
   const enabled = options.enabled ?? true
   const deps = options.deps ?? internalDeps
   const { labelField, valueField, descriptionField, avatarField, imageField, childrenField } = source
-  const lumi = useLumi()
-  // Labels learnt for one tenant or session are not another's.
-  const target = `${lumi.tenantProvider?.get() ?? ''}:${sessionVersion(lumi)}:${source.dataProviderName ?? ''}:${source.resource}:${valueField ?? 'id'}`
-  if (known.current.target !== target)
-    known.current = { target, options: new Map() }
-
   useEffect(() => {
     setKeyword(options.search ?? '')
   }, [options.search])
@@ -189,14 +180,12 @@ export function useSelect(input: UseSelectOptions): UseSelectResult {
     }
     for (const page of list.data?.pages ?? [])
       visit(page.data)
-    for (const [key, option] of byValue)
-      known.current.options.set(key, option)
-    return [...byValue.values()]
+    return { byValue, items: [...byValue.values()] }
   }, [list.data, labelField, valueField, descriptionField, avatarField, imageField, childrenField])
 
-  // Only ids with no known label are fetched, so picking a loaded row costs no request.
+  // Keep off-page selections subscribed so resource invalidation refreshes their labels.
   const ids = selectedIds(options.selected)
-  const missing = ids.filter(id => !known.current.options.has(String(id)))
+  const missing = ids.filter(id => !listOptions.byValue.has(String(id)))
   const many = useMany<Record<string, unknown>>({
     resource: source.resource,
     ids: missing,
@@ -204,21 +193,23 @@ export function useSelect(input: UseSelectOptions): UseSelectResult {
     meta: source.meta as Meta | undefined,
     enabled: missing.length > 0 && enabled,
   })
-  useMemo(() => {
+  const selectedByValue = useMemo(() => {
+    const byValue = new Map<string, Option>()
     const fields = { labelField, valueField, descriptionField, avatarField, imageField }
     for (const row of many.data?.data ?? []) {
       const option = rowToOption(row, fields)
-      known.current.options.set(String(option.value), option)
+      byValue.set(String(option.value), option)
     }
+    return byValue
   }, [many.data, labelField, valueField, descriptionField, avatarField, imageField])
   const selectedOptions = ids.flatMap((id) => {
-    const option = known.current.options.get(String(id))
+    const option = listOptions.byValue.get(String(id)) ?? selectedByValue.get(String(id))
     return option ? [option] : []
   })
 
   const hasMore = Boolean(list.hasNextPage)
   return {
-    options: listOptions,
+    options: listOptions.items,
     selectedOptions,
     loading: enabled && (pending || (list.isFetching && !list.isFetchingNextPage) || many.isFetching),
     loadingMore: list.isFetchingNextPage,

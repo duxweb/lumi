@@ -109,6 +109,28 @@ afterEach(async () => {
 })
 
 describe('schemaFields catalog component', () => {
+  it('hides stored values, supports explicit clearing and compares conditions against defaults', async () => {
+    const onChange = vi.fn()
+    const host = await render(
+      <LumiSchemaFields
+        fields={[
+          { key: 'enabled', type: 'boolean', default: false },
+          { key: 'private', type: 'textarea', sensitive: true, visibleWhen: { enabled: false } },
+          { key: 'hidden', type: 'password', visibleWhen: { enabled: true } },
+        ]}
+        value={{ private: '[REDACTED]' }}
+        onChange={onChange}
+      />,
+    )
+    const input = host.querySelector('textarea')!
+    expect(input.value).toBe('')
+    expect(input.placeholder).toContain('Configured')
+    expect(host.querySelector('input[type="password"]')).toBeNull()
+    const clear = [...host.querySelectorAll('button')].find(button => button.textContent?.includes('Clear saved value'))
+    await act(async () => clear!.click())
+    expect(onChange).toHaveBeenCalledWith({ enabled: false, private: null })
+  })
+
   it('renders static fields and emits JSON string when valueFormat is json', async () => {
     const onChange = vi.fn()
     const host = await render(

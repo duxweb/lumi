@@ -3,6 +3,7 @@ import type { AccessProvider } from '../providers/access'
 import type { AuthProvider } from '../providers/auth'
 import { createHttpClient } from '../http.js'
 import { normalizeResource } from '../path.js'
+import { localStorageIfAvailable } from '../storage.js'
 
 /** Where the bearer token lives between page loads. */
 export interface TokenStorage {
@@ -158,46 +159,43 @@ function memoryStorage(): TokenStorage {
   return { getItem: key => map.get(key) ?? null, setItem: (key, value) => void map.set(key, value), removeItem: key => void map.delete(key) }
 }
 
-function safeStorage(target: TokenStorage): TokenStorage {
-  const fallback = memoryStorage()
+function defaultStorage(): TokenStorage {
+  const target = localStorageIfAvailable()
+  if (!target)
+    return memoryStorage()
+  // A read may succeed even after writes are blocked. Never restore a stale
+  // token over a new login or a logout that only succeeded in memory.
+  const overrides = new Map<string, string | null>()
   return {
     getItem(key) {
+      if (overrides.has(key))
+        return overrides.get(key) ?? null
       try {
         return target.getItem(key)
       }
       catch {
-        return fallback.getItem(key)
+        return null
       }
     },
     setItem(key, value) {
       try {
         target.setItem(key, value)
+        overrides.delete(key)
       }
       catch {
-        fallback.setItem(key, value)
+        overrides.set(key, value)
       }
     },
     removeItem(key) {
       try {
         target.removeItem(key)
+        overrides.delete(key)
       }
       catch {
-        fallback.removeItem(key)
+        overrides.set(key, null)
       }
     },
   }
-}
-
-function defaultStorage(): TokenStorage {
-  try {
-    const local = (globalThis as { localStorage?: TokenStorage }).localStorage
-    if (local)
-      return safeStorage(local)
-  }
-  catch {
-    // Fall back to memory storage when accessing localStorage throws.
-  }
-  return memoryStorage()
 }
 
 function documentCookie(name: string): string | undefined {

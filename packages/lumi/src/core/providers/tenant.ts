@@ -1,3 +1,5 @@
+import { localStorageIfAvailable } from '../storage.js'
+
 /**
  * The tenant (workspace, team, store) the reader works in. Data requests
  * carry it, and every cached query is dropped and fetched again when it
@@ -38,20 +40,6 @@ export interface CreateTenantProviderOptions {
   storageKey?: string
 }
 
-interface TenantStorage {
-  getItem: (key: string) => string | null
-  setItem: (key: string, value: string) => void
-}
-
-function storage(): TenantStorage | undefined {
-  try {
-    return (globalThis as { localStorage?: TenantStorage }).localStorage
-  }
-  catch {
-    return undefined
-  }
-}
-
 /**
  * A tenant provider kept in memory, or in local storage with `storageKey`. A
  * stored tenant that is no longer among `options` is ignored.
@@ -63,7 +51,7 @@ export function createTenantProvider(options: CreateTenantProviderOptions = {}):
   let stored: string | null | undefined
   if (options.storageKey) {
     try {
-      stored = storage()?.getItem(options.storageKey)
+      stored = localStorageIfAvailable()?.getItem(options.storageKey)
     }
     catch {}
   }
@@ -76,7 +64,7 @@ export function createTenantProvider(options: CreateTenantProviderOptions = {}):
       current = value
       if (options.storageKey) {
         try {
-          storage()?.setItem(options.storageKey, value)
+          localStorageIfAvailable()?.setItem(options.storageKey, value)
         }
         catch {}
       }

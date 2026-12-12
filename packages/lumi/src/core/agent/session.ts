@@ -58,6 +58,8 @@ export interface AgentChatSessionOptions {
   transport: AgentTransport
   generateId?: () => string
   now?: () => number
+  /** Batch text and reasoning updates until the next frame. Return a cancellation function. */
+  scheduleFrame?: (flush: () => void) => () => void
   /** Every `data-*` chunk as it arrives, transient ones included. */
   onData?: (chunk: AgentChunk) => void
   onFinish?: (event: AgentFinishEvent) => void
@@ -74,8 +76,8 @@ export interface AgentChatSessionOptions {
 export interface AgentChatSession {
   getSnapshot: () => AgentChatSnapshot
   subscribe: (listener: () => void) => () => void
-  /** Resolves false without sending while a reply is under way or the message is empty. */
-  send: (input: AgentSendInput) => Promise<boolean>
+  /** Calls onAccepted synchronously when sending, or resolves false if busy or empty. */
+  send: (input: AgentSendInput, onAccepted?: () => void) => Promise<boolean>
   stop: () => void
   /** Asks again for the answer to the last user message, or the turn producing `messageId`. */
   retry: (messageId?: string) => Promise<boolean>
@@ -93,10 +95,6 @@ export interface AgentChatSession {
 export function generateAgentId(): string {
   const crypto = (globalThis as { crypto?: { randomUUID?: () => string } }).crypto
   return crypto?.randomUUID?.() ?? `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`
-}
-
-function isAbort(error: unknown): boolean {
-  return typeof error === 'object' && error !== null && (error as { name?: unknown }).name === 'AbortError'
 }
 
 function waiting(message: AgentChatMessage | undefined): boolean {
@@ -128,21 +126,17 @@ export function createAgentSession(options: AgentChatSessionOptions): AgentChatS
   }
   const busy = (): boolean => snapshot.status === 'submitted' || snapshot.status === 'streaming'
   const streamBusy = (): boolean => controller !== null
-  let rafId: number | null = null
-  let pendingTextCommit = false
-  const cancelPendingRaf = (): void => {
-    if (rafId !== null) {
-      cancelAnimationFrame(rafId)
-      rafId = null
-    }
-    pendingTextCommit = false
+  let cancelFrame: (() => void) | undefined
+  const cancelPendingFrame = (): void => {
+    cancelFrame?.()
+    cancelFrame = undefined
   }
   // Where the reply being streamed sits in `messages`.
   let slot = -1
   // A decision taken while its reply still streams; sent once that reply ends.
   let deferred: { trigger: AgentRequestTrigger } | null = null
   // The pass running client tool calls, if any; replaced or cleared to abandon it.
-  let toolRun: object | null = null
+  let toolRun: AbortController | null = null
   const clientTools = (): Record<string, AgentClientTool> => options.clientTools?.() ?? {}
   const isClientTool = (name: string): boolean => Object.hasOwn(clientTools(), name)
   const withMessage = (message: AgentChatMessage): AgentChatMessage[] => {
@@ -164,29 +158,12 @@ export function createAgentSession(options: AgentChatSessionOptions): AgentChatS
     slot = history.length
     commit({ messages: continued ? [...history, target] : history, status: 'submitted', error: null })
     const current = (): boolean => controller === own && !own.signal.aborted
-    // Batch rapid streaming text deltas to animation frames in real browsers;
-    // keep tests and non-browser environments synchronous and deterministic.
-    const runtimeProcess = Reflect.get(globalThis, 'process') as { env?: Record<string, string | undefined> } | undefined
-    const batchTextRaf = typeof requestAnimationFrame === 'function'
-      && typeof cancelAnimationFrame === 'function'
-      && typeof window !== 'undefined'
-      && !runtimeProcess?.env?.VITEST
-    const flushPendingText = (): void => {
-      if (rafId !== null) {
-        cancelAnimationFrame(rafId)
-        rafId = null
-      }
-      if (pendingTextCommit && merge && current()) {
-        pendingTextCommit = false
-        commit({ messages: withMessage(merge.message), status: 'streaming' })
-      }
-      else {
-        pendingTextCommit = false
-      }
-    }
+    const sessionId = snapshot.id
     try {
+      if (!current())
+        return true
       const stream = await options.transport.send({
-        sessionId: snapshot.id,
+        sessionId,
         messages: continued ? [...history, { ...target, status: 'done' }] : history,
         trigger,
         ...(messageId ? { messageId } : {}),
@@ -195,25 +172,24 @@ export function createAgentSession(options: AgentChatSessionOptions): AgentChatS
       for await (const chunk of stream) {
         if (!current())
           break
-        if (chunk.type.startsWith('data-'))
+        if (chunk.type.startsWith('data-')) {
           options.onData?.(chunk)
+          if (!current())
+            return true
+        }
         merge = applyAgentChunk(merge, chunk, now())
-        if (batchTextRaf && chunk.type === 'text-delta' && snapshot.status === 'streaming') {
-          if (merge.message !== snapshot.messages[slot]) {
-            pendingTextCommit = true
-            if (rafId === null) {
-              rafId = requestAnimationFrame(() => {
-                rafId = null
-                if (pendingTextCommit && merge && current()) {
-                  pendingTextCommit = false
-                  commit({ messages: withMessage(merge.message), status: 'streaming' })
-                }
-              })
-            }
-          }
+        if (chunk.type === 'abort' || chunk.type === 'error')
+          break
+        if (options.scheduleFrame && (chunk.type === 'text-delta' || chunk.type === 'reasoning-delta') && snapshot.status === 'streaming') {
+          cancelFrame ??= options.scheduleFrame(() => {
+            if (!current() || !merge)
+              return
+            cancelFrame = undefined
+            commit({ messages: withMessage(merge.message) })
+          })
           continue
         }
-        cancelPendingRaf()
+        cancelPendingFrame()
         if (merge.message !== snapshot.messages[slot]) {
           commit({ messages: withMessage(merge.message), status: 'streaming' })
         }
@@ -221,52 +197,46 @@ export function createAgentSession(options: AgentChatSessionOptions): AgentChatS
           commit({ status: 'streaming' })
         }
       }
-      if (!current()) {
-        cancelPendingRaf()
+      if (!current())
         return true
-      }
-      flushPendingText()
-      // A stream that ends without `finish` still settles its message.
-      if (merge.message.status === 'streaming') {
+      cancelPendingFrame()
+      // Settle the latest merge, including deltas not yet delivered to the view.
+      if (merge.message.status === 'streaming')
         merge = applyAgentChunk(merge, { type: 'finish' }, now())
-        commit({ messages: withMessage(merge.message) })
-      }
-      const failed = merge.message.status === 'error'
-      const finishedMessage = merge.message
-      const finishReason = merge.finishReason
-      if (controller === own) {
-        controller = null
-        merge = null
-      }
-      commit({ status: failed ? 'error' : 'ready', error: failed ? finishedMessage.errorText ?? null : null })
-      options.onFinish?.({ sessionId: snapshot.id, message: finishedMessage, ...(finishReason ? { finishReason } : {}) })
+      const { message: finishedMessage, finishReason } = merge
+      const failed = finishedMessage.status === 'error'
       const next = deferred
       deferred = null
-      const last = snapshot.messages.at(-1)
-      if (next && !failed && last && last.role === 'assistant' && !waiting(last))
-        void run(next.trigger, snapshot.messages.slice(0, -1), { ...last, status: 'streaming' }, true, last.id)
-      else if (!failed)
+      controller = null
+      merge = null
+      const messages = finishedMessage === snapshot.messages[slot] ? snapshot.messages : withMessage(finishedMessage)
+      commit({ messages, status: failed ? 'error' : 'ready', error: failed ? finishedMessage.errorText ?? null : null })
+      options.onFinish?.({ sessionId, message: finishedMessage, ...(finishReason ? { finishReason } : {}) })
+      // A listener may already have switched conversations or started another reply.
+      if (failed || finishReason === 'interrupted' || snapshot.messages !== messages)
+        return true
+      const last = messages.at(-1)
+      if (next && last && last.role === 'assistant' && !waiting(last))
+        void run(next.trigger, messages.slice(0, -1), { ...last, status: 'streaming' }, true, last.id)
+      else
         void runClientTools()
       return true
     }
     catch (cause) {
-      cancelPendingRaf()
-      if (!current() || isAbort(cause))
+      // Only our own stop/reset is silent. A transport timeout can also be an AbortError.
+      if (!current())
         return true
+      cancelPendingFrame()
       deferred = null
       const error = cause instanceof Error ? cause : new Error(String(cause))
       const base = merge ?? createAgentMergeState(target)
       merge = applyAgentChunk({ ...base, clientTool: undefined }, { type: 'error', errorText: error.message }, now())
-      commit({ messages: withMessage(merge.message), status: 'error', error: error.message })
+      const messages = withMessage(merge.message)
+      controller = null
+      merge = null
+      commit({ messages, status: 'error', error: error.message })
       options.onError?.(error)
       return true
-    }
-    finally {
-      cancelPendingRaf()
-      if (controller === own) {
-        controller = null
-        merge = null
-      }
     }
   }
 
@@ -297,7 +267,7 @@ export function createAgentSession(options: AgentChatSessionOptions): AgentChatS
       messages[index] = { ...current, parts: current.parts.map(part => part.type === 'tool-call' && part.toolCallId === toolCallId ? change(part) : part) }
       commit({ messages })
     }
-    const token = {}
+    const token = new AbortController()
     toolRun = token
     // Sending, stopping or switching the conversation ends this pass: what a
     // call answers afterwards belongs to nothing.
@@ -306,6 +276,8 @@ export function createAgentSession(options: AgentChatSessionOptions): AgentChatS
       for (let ran = true; ran;) {
         ran = false
         for (const call of runnable()) {
+          if (!live())
+            return true
           const tool = tools[call.toolName]!
           const approvalId = clientApprovalId(call.toolCallId)
           const card = snapshot.messages[index]?.parts.find(part => part.type === 'approval' && part.id === approvalId)
@@ -316,7 +288,14 @@ export function createAgentSession(options: AgentChatSessionOptions): AgentChatS
             continue
           }
           const ask = (options.approvalMode?.() ?? 'ask') === 'ask'
-          const approval = !card && ask ? tool.approval?.(call.input) : undefined
+          let approval
+          try {
+            approval = !card && ask ? tool.approval?.(call.input) : undefined
+          }
+          catch (cause) {
+            update(call.toolCallId, part => ({ ...part, status: 'error', errorText: cause instanceof Error ? cause.message : String(cause) }) as AgentChatPart)
+            continue
+          }
           if (approval) {
             const current = snapshot.messages[index]!
             const messages = snapshot.messages.slice()
@@ -327,11 +306,13 @@ export function createAgentSession(options: AgentChatSessionOptions): AgentChatS
           // The reply is still being worked on: nothing else may be sent meanwhile.
           if (snapshot.status !== 'streaming')
             commit({ status: 'streaming' })
+          if (!live())
+            return true
           ran = true
           const started = now()
           let change: (part: AgentChatPart) => AgentChatPart
           try {
-            const output = await tool.execute(call.input)
+            const output = await tool.execute(call.input, token.signal)
             change = part => ({ ...part, status: 'success', output, duration: now() - started }) as AgentChatPart
           }
           catch (cause) {
@@ -370,11 +351,11 @@ export function createAgentSession(options: AgentChatSessionOptions): AgentChatS
     const decided: AgentChatMessage = { ...message, parts: message.parts.map(entry => entry === part ? change(entry) : entry) }
     if (streamBusy()) {
       // The card can arrive before its reply ends: keep the decision in the
-      // streaming message (preserving any rAF-buffered text deltas) and send it
+      // streaming message (preserving any frame-buffered text deltas) and send it
       // when the reply is done.
       if (index !== slot || !merge)
         return false
-      cancelPendingRaf()
+      cancelPendingFrame()
       const liveMessage = merge.message
       const livePart = liveMessage.parts.find(entry => entry.type === type && entry.id === id)
       if (!livePart || (livePart.type !== 'approval' && livePart.type !== 'question') || livePart.status !== 'pending')
@@ -410,7 +391,7 @@ export function createAgentSession(options: AgentChatSessionOptions): AgentChatS
       listeners.add(listener)
       return () => listeners.delete(listener)
     },
-    async send(input) {
+    async send(input, onAccepted) {
       const text = input.text?.trim() ?? ''
       if (busy() || (!text && !input.attachments?.length))
         return false
@@ -429,7 +410,9 @@ export function createAgentSession(options: AgentChatSessionOptions): AgentChatS
       if (text)
         parts.push({ type: 'text', text })
       const user: AgentChatMessage = { id: generateId(), role: 'user', parts, createdAt: new Date(now()).toISOString() }
-      return run('submit-message', [...snapshot.messages, user], reply(), false)
+      const sending = run('submit-message', [...snapshot.messages, user], reply(), false)
+      onAccepted?.()
+      return sending
     },
     stop() {
       const own = controller
@@ -437,6 +420,7 @@ export function createAgentSession(options: AgentChatSessionOptions): AgentChatS
       if (!own) {
         // Stopped while the front end runs the reply's tool calls: they end with it.
         if (toolRun) {
+          toolRun.abort()
           toolRun = null
           const tools = clientTools()
           const messages = snapshot.messages.slice()
@@ -447,6 +431,7 @@ export function createAgentSession(options: AgentChatSessionOptions): AgentChatS
         }
         return
       }
+      cancelPendingFrame()
       controller = null
       own.abort()
       if (!merge)
@@ -466,20 +451,10 @@ export function createAgentSession(options: AgentChatSessionOptions): AgentChatS
     async retry(messageId?: string) {
       if (busy())
         return false
-      let last = -1
-      if (messageId) {
-        const target = snapshot.messages.findIndex(message => message.id === messageId)
-        if (target > 0) {
-          for (let i = target - 1; i >= 0; i -= 1) {
-            if (snapshot.messages[i]?.role === 'user') {
-              last = i
-              break
-            }
-          }
-        }
-      }
-      if (last === -1)
-        last = snapshot.messages.findLastIndex(message => message.role === 'user')
+      const target = messageId === undefined ? snapshot.messages.length - 1 : snapshot.messages.findIndex(message => message.id === messageId)
+      let last = target
+      while (last >= 0 && snapshot.messages[last]?.role !== 'user')
+        last--
       if (last === -1)
         return false
       const replaced = snapshot.messages[last + 1]
@@ -503,8 +478,10 @@ export function createAgentSession(options: AgentChatSessionOptions): AgentChatS
     skip: questionId => decide('question-answer', questionId, 'question', part => ({ ...part, status: 'skipped', answer: null }) as AgentChatPart),
     reset(next = {}) {
       deferred = null
+      toolRun?.abort()
       toolRun = null
       const own = controller
+      cancelPendingFrame()
       controller = null
       own?.abort()
       merge = null

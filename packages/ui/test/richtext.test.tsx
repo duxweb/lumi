@@ -513,6 +513,21 @@ describe('lumiRichText (Tiptap Headless)', () => {
     zero.container.remove()
   })
 
+  it('closes the rich text stream on abort even while a custom fetcher is waiting', async () => {
+    const cancel = vi.fn()
+    const handlers = createOpenAiRichTextHandlers({ url: '/ai' }, {
+      fetcher: async () => new Response(new ReadableStream({ cancel }), { headers: { 'Content-Type': 'text/event-stream' } }),
+    })
+    const controller = new AbortController()
+    const stream = await handlers.onAiComplete!({ action: 'polish', selection: 'Draft', contextBefore: '', contextAfter: '', format: 'html' }, controller.signal)
+    if (typeof stream === 'string')
+      throw new Error('Expected a stream')
+    const pending = stream[Symbol.asyncIterator]().next()
+    controller.abort()
+    await expect(pending).resolves.toMatchObject({ done: true })
+    expect(cancel).toHaveBeenCalledOnce()
+  })
+
   it('builds OpenAI-compatible text SSE and image generation handlers with source attribution', async () => {
     const requests: Array<{ url: string, headers: Record<string, string>, body: any }> = []
     const fetcher = vi.fn(async (url: string, init?: RequestInit) => {

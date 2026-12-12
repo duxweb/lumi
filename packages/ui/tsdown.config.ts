@@ -3,6 +3,8 @@ import { defineLumiPackage } from '../../config/tsdown.base.ts'
 export default defineLumiPackage({
   entry: { 'index': 'src/react/index.ts', 'base-ui': 'src/base-ui.ts', 'designer': 'src/designer.ts', 'catalog': 'src/catalog.ts', 'charts': 'src/charts.tsx', 'agent': 'src/agent.tsx' },
   sourcemap: true,
+  // Compact the published modules without renaming components or rewriting expressions.
+  minify: { mangle: false, compress: false, removeWhitespace: true },
   outputOptions: {
     // The editor chunk imports the highlighter statically, and each editor
     // language chunk imports its grammar chunk statically, so their dynamic

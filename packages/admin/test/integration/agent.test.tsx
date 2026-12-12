@@ -140,6 +140,50 @@ describe('agentSession', () => {
   })
 })
 
+it('isolates history and the request client when the reader changes', async () => {
+  let finish!: (result: unknown) => void
+  const getOne = vi.fn(() => new Promise((resolve) => {
+    finish = resolve
+  }))
+  const context = createLumi({ dataProvider: { getList: vi.fn(), getOne } as never })
+  const client = new QueryClient()
+  const invalidate = vi.spyOn(client, 'invalidateQueries')
+  const accepted = vi.fn()
+  const fetch = vi.fn(async () => new Response(formatAgentStream([
+    { type: 'tool-input-available', toolCallId: 'c', toolName: 'orders.save', input: {} },
+    { type: 'tool-output-available', toolCallId: 'c', output: {} },
+    { type: 'finish' },
+  ])))
+  vi.stubGlobal('fetch', fetch)
+  let chat!: ReturnType<typeof useAgentChat>
+  function Probe() {
+    chat = useAgentChat({ sessionId: 'same', resource: 'sessions', ui: false })
+    return null
+  }
+  const root = createRoot(document.createElement('div'))
+  roots.push(root)
+  await act(async () => root.render(<LumiProvider context={context} queryClient={client} registry={{}}><Probe /></LumiProvider>))
+  expect(chat.loading).toBe(true)
+  expect(await chat.send({ text: 'Too early' }, accepted)).toBe(false)
+  expect(accepted).not.toHaveBeenCalled()
+  expect(fetch).not.toHaveBeenCalled()
+  await act(async () => finish({ data: { messages: [{ id: 'old', role: 'user', parts: [] }] } }))
+  expect(chat.messages[0]?.id).toBe('old')
+  await act(async () => {
+    const sending = chat.send({ text: 'Save' }, accepted)
+    expect(await chat.send({ text: 'Duplicate' }, accepted)).toBe(false)
+    await sending
+  })
+  expect(accepted).toHaveBeenCalledOnce()
+  expect(invalidate).toHaveBeenCalledOnce()
+  await act(async () => context.session.advance())
+  expect(chat.messages).toEqual([])
+  expect(getOne).toHaveBeenCalledTimes(2)
+  await act(async () => finish({ data: { messages: [{ id: 'new', role: 'user', parts: [] }] } }))
+  expect(chat.messages.map(message => message.id)).toEqual(['new'])
+  client.clear()
+})
+
 it('agent endpoint should join a relative API root exactly once', async () => {
   const urls: string[] = []
   const http = createHttpClient({ fetcher: (async (url: string) => {

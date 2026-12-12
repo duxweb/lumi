@@ -166,8 +166,8 @@ description: "Lumi 5 个包的公开入口和符号，由 TypeScript 源码自�
 | 包 | 入口 | 公开符号 |
 | --- | --- | --- |
 | [`@duxweb/create-lumi`](/api/packages/create/) | `@duxweb/create-lumi` | 4 |
-| [`@duxweb/lumi`](/api/packages/lumi/) | `@duxweb/lumi`、`@duxweb/lumi/catalog`、`@duxweb/lumi/validation-json-schema` | 572 |
-| [`@duxweb/lumi-admin`](/api/packages/admin/) | `@duxweb/lumi-admin`、`@duxweb/lumi-admin/catalog` | 365 |
+| [`@duxweb/lumi`](/api/packages/lumi/) | `@duxweb/lumi`、`@duxweb/lumi/catalog`、`@duxweb/lumi/validation-json-schema` | 573 |
+| [`@duxweb/lumi-admin`](/api/packages/admin/) | `@duxweb/lumi-admin`、`@duxweb/lumi-admin/catalog` | 366 |
 | [`@duxweb/lumi-check`](/api/packages/check/) | `@duxweb/lumi-check` | 11 |
 | [`@duxweb/lumi-ui`](/api/packages/ui/) | `@duxweb/lumi-ui`、`@duxweb/lumi-ui/base-ui`、`@duxweb/lumi-ui/designer`、`@duxweb/lumi-ui/catalog`、`@duxweb/lumi-ui/charts`、`@duxweb/lumi-ui/agent` | 1225 |
 
@@ -177,7 +177,7 @@ title: "@duxweb/lumi-admin API"
 description: "@duxweb/lumi-admin 的全部公开方法、类型、参数和返回值。"
 ---
 
-Native json-render Admin configuration and React application shell. 入口：`@duxweb/lumi-admin`、`@duxweb/lumi-admin/catalog`。共 365 个公开符号，由 TypeScript 入口自动生成。
+Native json-render Admin configuration and React application shell. 入口：`@duxweb/lumi-admin`、`@duxweb/lumi-admin/catalog`。共 366 个公开符号，由 TypeScript 入口自动生成。
 
 ## 函数
 
@@ -1160,6 +1160,21 @@ joinAdminRoutePath(parent: string, path: string): string
 | `path` | `string` | 是 |  |
 
 返回 `string`。
+
+### lazyAdminPanel
+
+Load a named React panel on first render and let the user retry a failed import.
+
+```typescript
+lazyAdminPanel<M, K extends keyof M>(load: () => Promise<M>, exportName: K): ComponentType<M[K] extends ComponentType<infer P> ? P : never>
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `load` | `() => Promise<M>` | 是 |  |
+| `exportName` | `K` | 是 |  |
+
+返回 `ComponentType<M[K] extends ComponentType<infer P> ? P : never>`。
 
 ### LumiAdminDualShell
 
@@ -4259,7 +4274,7 @@ useAgentConversation(options?: UseAgentConversationOptions): AgentConversation
 | `open` | `(id: string \| null) => void` | 是 |  |
 | `prompt` | `{ value: string; streaming: boolean; onChange: (value: string) => void; onSubmit: (value: string) => void; onStop: () => void; onSuggestion: (suggestion: AgentSuggestion) => void; ... 7 more ...; onApprovalModeChange: (mode: "ask" \| "auto") => void; }` | 是 | The composer, as PromptInput takes it. |
 | `reset` | `() => void` | 是 | Starts a new conversation. |
-| `send` | `(text?: string) => void` | 是 | Sends `text`, or the draft, with the context; the draft clears once the message is accepted. |
+| `send` | `(text?: string, onAccepted?: () => void) => void` | 是 | Sends `text`, or the draft, with the context; the draft clears once the message is accepted. |
 | `sessionId` | `string \| null` | 是 | The open conversation's id, `null` for a new one not yet sent. |
 | `sessions` | `{ sessions: AgentSession[]; value: string \| null; query: string; loading: boolean; remote: true; onQueryChange: (query: string) => void; onChange: (id: string) => void; onCreate: () => void; }` | 是 | The conversations, as AgentSessionList takes them. |
 | `setDraft` | `(draft: string) => void` | 是 |  |
@@ -5200,7 +5215,7 @@ interface AgentConversation
 | `open` | `(id: string \| null) => void` | 是 |  |
 | `prompt` | `{ value: string; streaming: boolean; onChange: (value: string) => void; onSubmit: (value: string) => void; onStop: () => void; onSuggestion: (suggestion: AgentSuggestion) => void; ... 7 more ...; onApprovalModeChange: (mode: "ask" \| "auto") => void; }` | 是 | The composer, as PromptInput takes it. |
 | `reset` | `() => void` | 是 | Starts a new conversation. |
-| `send` | `(text?: string) => void` | 是 | Sends `text`, or the draft, with the context; the draft clears once the message is accepted. |
+| `send` | `(text?: string, onAccepted?: () => void) => void` | 是 | Sends `text`, or the draft, with the context; the draft clears once the message is accepted. |
 | `sessionId` | `string \| null` | 是 | The open conversation's id, `null` for a new one not yet sent. |
 | `sessions` | `{ sessions: AgentSession[]; value: string \| null; query: string; loading: boolean; remote: true; onQueryChange: (query: string) => void; onChange: (id: string) => void; onCreate: () => void; }` | 是 | The conversations, as AgentSessionList takes them. |
 | `setDraft` | `(draft: string) => void` | 是 |  |
@@ -7830,8 +7845,10 @@ interface SchemaFieldSpec
 | `readonly` | `boolean \| undefined` | 否 |  |
 | `required` | `boolean \| undefined` | 否 |  |
 | `rows` | `number \| undefined` | 否 |  |
+| `sensitive` | `boolean \| undefined` | 否 | Write-only field. A configured value is represented by the redaction marker. |
 | `step` | `number \| undefined` | 否 |  |
 | `type` | `string \| undefined` | 否 |  |
+| `visibleWhen` | `Record<string, string \| number \| boolean> \| undefined` | 否 | Show only when every referenced field matches the supplied scalar. |
 
 ### ShellBreadcrumb
 
@@ -8975,7 +8992,7 @@ title: "@duxweb/lumi API"
 description: "@duxweb/lumi 的全部公开方法、类型、参数和返回值。"
 ---
 
-Native json-render integration and data services. 入口：`@duxweb/lumi`、`@duxweb/lumi/catalog`、`@duxweb/lumi/validation-json-schema`。共 572 个公开符号，由 TypeScript 入口自动生成。
+Native json-render integration and data services. 入口：`@duxweb/lumi`、`@duxweb/lumi/catalog`、`@duxweb/lumi/validation-json-schema`。共 573 个公开符号，由 TypeScript 入口自动生成。
 
 ## 函数
 
@@ -9402,9 +9419,25 @@ connectUpload(Component: ComponentType<any>): ({ props, bindings, emit, }: BaseC
 
 返回 `({ props, bindings, emit, }: BaseComponentProps) => JSX.Element`。
 
+### copyFormFields
+
+Copy submitted paths onto a payload or saved baseline without touching sibling fields.
+
+```typescript
+copyFormFields(source: unknown, fields: readonly string[], target?: Record<string, unknown>): Record<string, unknown>
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `source` | `unknown` | 是 |  |
+| `fields` | `readonly string[]` | 是 |  |
+| `target` | `Record<string, unknown>` | 否 |  |
+
+返回 `Record<string, unknown>`。
+
 ### createAgentBridge
 
-The bridge between pages and the agent: pages register what they show, and it answers the UI snapshot and the client tools the agent acts through.
+Attach browser controls when a DOM is available.
 
 ```typescript
 createAgentBridge(options?: AgentBridgeOptions): AgentBridge
@@ -9507,6 +9540,7 @@ createAgentSession(options: AgentChatSessionOptions): AgentChatSession
 | `onData` | `((chunk: AgentChunk) => void) \| undefined` | 否 | Every `data-*` chunk as it arrives, transient ones included. |
 | `onError` | `((error: Error) => void) \| undefined` | 否 | 请求失败后的回调。 |
 | `onFinish` | `((event: AgentFinishEvent) => void) \| undefined` | 否 |  |
+| `scheduleFrame` | `((flush: () => void) => () => void) \| undefined` | 否 | Batch text and reasoning updates until the next frame. Return a cancellation function. |
 | `transport` | `AgentTransport` | 是 |  |
 
 返回 `AgentChatSession`。
@@ -9521,7 +9555,7 @@ createAgentSession(options: AgentChatSessionOptions): AgentChatSession
 | `getSnapshot` | `() => AgentChatSnapshot` | 是 |  |
 | `reset` | `(next?: { id?: string \| null; messages?: AgentChatMessage[]; }) => void` | 是 | Switches to another conversation (or a new one), stopping any reply under way. |
 | `retry` | `(messageId?: string) => Promise<boolean>` | 是 | Asks again for the answer to the last user message, or the turn producing `messageId`. |
-| `send` | `(input: AgentSendInput) => Promise<boolean>` | 是 | Resolves false without sending while a reply is under way or the message is empty. |
+| `send` | `(input: AgentSendInput, onAccepted?: () => void) => Promise<boolean>` | 是 | Calls onAccepted synchronously when sending, or resolves false if busy or empty. |
 | `skip` | `(questionId: string) => Promise<boolean>` | 是 |  |
 | `stop` | `() => void` | 是 |  |
 | `subscribe` | `(listener: () => void) => () => void` | 是 |  |
@@ -9860,8 +9894,7 @@ createJsonSchemaValidator(): Validator
 
 ### createLumi
 
-Framework-agnostic context factory: holds providers with no reactivity.
-Framework entrypoints layer reactivity and components on top.
+Set up the service providers and the browser agent bridge for one app.
 
 ```typescript
 createLumi(config?: LumiConfig): LumiContext
@@ -11054,7 +11087,7 @@ findAgentSession(owner: object, path: string): AgentChatSession
 | `getSnapshot` | `() => AgentChatSnapshot` | 是 |  |
 | `reset` | `(next?: { id?: string \| null; messages?: AgentChatMessage[]; }) => void` | 是 | Switches to another conversation (or a new one), stopping any reply under way. |
 | `retry` | `(messageId?: string) => Promise<boolean>` | 是 | Asks again for the answer to the last user message, or the turn producing `messageId`. |
-| `send` | `(input: AgentSendInput) => Promise<boolean>` | 是 | Resolves false without sending while a reply is under way or the message is empty. |
+| `send` | `(input: AgentSendInput, onAccepted?: () => void) => Promise<boolean>` | 是 | Calls onAccepted synchronously when sending, or resolves false if busy or empty. |
 | `skip` | `(questionId: string) => Promise<boolean>` | 是 |  |
 | `stop` | `() => void` | 是 |  |
 | `subscribe` | `(listener: () => void) => () => void` | 是 |  |
@@ -12124,10 +12157,7 @@ packDocument(value: unknown, options?: PackOptions): Promise<PackedDocument>
 
 ### parseAgentStream
 
-Reads Server-Sent Events from a byte stream and yields each `data:` payload
-parsed as a chunk. Comments, `event:` and `id:` lines are ignored; a payload
-spread over several `data:` lines is joined with line breaks, as in the SSE
-specification. Stops at `[DONE]` or the end of the stream.
+Read the agent's JSON events through the shared SSE decoder.
 
 ```typescript
 parseAgentStream(body: ReadableStream<Uint8Array>, signal?: AbortSignal): AsyncGenerator<AgentChunk>
@@ -12369,7 +12399,7 @@ registerAgentSession(owner: object, path: string, session: AgentChatSession): ()
 | `getSnapshot` | `() => AgentChatSnapshot` | 是 |  |
 | `reset` | `(next?: { id?: string \| null; messages?: AgentChatMessage[]; }) => void` | 是 | Switches to another conversation (or a new one), stopping any reply under way. |
 | `retry` | `(messageId?: string) => Promise<boolean>` | 是 | Asks again for the answer to the last user message, or the turn producing `messageId`. |
-| `send` | `(input: AgentSendInput) => Promise<boolean>` | 是 | Resolves false without sending while a reply is under way or the message is empty. |
+| `send` | `(input: AgentSendInput, onAccepted?: () => void) => Promise<boolean>` | 是 | Calls onAccepted synchronously when sending, or resolves false if busy or empty. |
 | `skip` | `(questionId: string) => Promise<boolean>` | 是 |  |
 | `stop` | `() => void` | 是 |  |
 | `subscribe` | `(listener: () => void) => () => void` | 是 |  |
@@ -13170,7 +13200,7 @@ useAgentChat(options?: UseAgentChatOptions): AgentChat
 | `messages` | `AgentChatMessage[]` | 是 | The conversation so far. |
 | `reset` | `(next?: { id?: string \| null; messages?: AgentChatMessage[]; }) => void` | 是 | Starts a new, empty conversation. |
 | `retry` | `(messageId?: string) => Promise<boolean>` | 是 | Asks again for an answer to the last user message. |
-| `send` | `(input: AgentSendInput) => Promise<boolean>` | 是 | Sends a message; ignored while a reply is under way or when it is empty. |
+| `send` | `(input: AgentSendInput, onAccepted?: () => void) => Promise<boolean>` | 是 | Sends a message; ignored while loading history, while a reply is under way or when empty. |
 | `session` | `AgentChatSession` | 是 | The session behind the chat, for calls the hook does not surface. |
 | `skip` | `(questionId: string) => Promise<boolean>` | 是 | Skips a question the agent asked. |
 | `status` | `AgentChatStatus` | 是 | `ready`, `submitted` while a reply is requested, `streaming` while it arrives, or `error`. |
@@ -13333,6 +13363,7 @@ useCustom<T = any>(input: UseCustomOptions): UseQueryResult<SingleResult<T>, Err
 | `method` | `"GET" \| "POST" \| "PUT" \| "PATCH" \| "DELETE" \| undefined` | 否 | `GET` by default. |
 | `payload` | `unknown` | 否 | The request body; not allowed with `GET`. |
 | `query` | `Record<string, unknown> \| undefined` | 否 | Query parameters. |
+| `refetchInterval` | `number \| false \| undefined` | 否 | Poll in milliseconds while visible. Resume with a fresh request on focus. |
 | `sorters` | `Sorter[] \| undefined` | 否 | 排序条件数组。 |
 | `url` | `string` | 是 | The endpoint, relative to the API root. |
 
@@ -15272,7 +15303,7 @@ const dictionarySourceSchema: z.ZodObject<{ dictionary: z.ZodString; dataProvide
 ### enUS
 
 ```typescript
-const enUS: { readonly 'lumi.common.all': "All"; readonly 'lumi.common.cancel': "Cancel"; readonly 'lumi.common.save': "Save"; readonly 'lumi.common.delete': "Delete"; readonly 'lumi.common.confirm': "Confirm"; ... 681 more ...; readonly 'lumi.agent.conversation': "Conversation"; }
+const enUS: { readonly 'lumi.common.all': "All"; readonly 'lumi.common.cancel': "Cancel"; readonly 'lumi.common.save': "Save"; readonly 'lumi.common.delete': "Delete"; readonly 'lumi.common.confirm': "Confirm"; ... 685 more ...; readonly 'lumi.agent.conversation': "Conversation"; }
 ```
 
 ### exportListParamsSchema
@@ -15532,7 +15563,7 @@ const writeParamsSchema: z.ZodObject<{ resource: z.ZodString; dataProviderName: 
 ### zhCN
 
 ```typescript
-const zhCN: Record<"lumi.common.all" | "lumi.common.cancel" | "lumi.common.save" | "lumi.common.delete" | "lumi.common.confirm" | "lumi.common.loading" | "lumi.common.noData" | "lumi.common.yes" | ... 678 more ... | "lumi.agent.conversation", string>
+const zhCN: Record<"lumi.common.all" | "lumi.common.cancel" | "lumi.common.save" | "lumi.common.delete" | "lumi.common.confirm" | "lumi.common.loading" | "lumi.common.noData" | "lumi.common.yes" | ... 682 more ... | "lumi.agent.conversation", string>
 ```
 
 ## 接口
@@ -15624,7 +15655,7 @@ interface AgentChat
 | `messages` | `AgentChatMessage[]` | 是 | The conversation so far. |
 | `reset` | `(next?: { id?: string \| null; messages?: AgentChatMessage[]; }) => void` | 是 | Starts a new, empty conversation. |
 | `retry` | `(messageId?: string) => Promise<boolean>` | 是 | Asks again for an answer to the last user message. |
-| `send` | `(input: AgentSendInput) => Promise<boolean>` | 是 | Sends a message; ignored while a reply is under way or when it is empty. |
+| `send` | `(input: AgentSendInput, onAccepted?: () => void) => Promise<boolean>` | 是 | Sends a message; ignored while loading history, while a reply is under way or when empty. |
 | `session` | `AgentChatSession` | 是 | The session behind the chat, for calls the hook does not surface. |
 | `skip` | `(questionId: string) => Promise<boolean>` | 是 | Skips a question the agent asked. |
 | `status` | `AgentChatStatus` | 是 | `ready`, `submitted` while a reply is requested, `streaming` while it arrives, or `error`. |
@@ -15691,7 +15722,7 @@ interface AgentChatSession
 | `getSnapshot` | `() => AgentChatSnapshot` | 是 |  |
 | `reset` | `(next?: { id?: string \| null; messages?: AgentChatMessage[]; }) => void` | 是 | Switches to another conversation (or a new one), stopping any reply under way. |
 | `retry` | `(messageId?: string) => Promise<boolean>` | 是 | Asks again for the answer to the last user message, or the turn producing `messageId`. |
-| `send` | `(input: AgentSendInput) => Promise<boolean>` | 是 | Resolves false without sending while a reply is under way or the message is empty. |
+| `send` | `(input: AgentSendInput, onAccepted?: () => void) => Promise<boolean>` | 是 | Calls onAccepted synchronously when sending, or resolves false if busy or empty. |
 | `skip` | `(questionId: string) => Promise<boolean>` | 是 |  |
 | `stop` | `() => void` | 是 |  |
 | `subscribe` | `(listener: () => void) => () => void` | 是 |  |
@@ -15713,6 +15744,7 @@ interface AgentChatSessionOptions
 | `onData` | `((chunk: AgentChunk) => void) \| undefined` | 否 | Every `data-*` chunk as it arrives, transient ones included. |
 | `onError` | `((error: Error) => void) \| undefined` | 否 | 请求失败后的回调。 |
 | `onFinish` | `((event: AgentFinishEvent) => void) \| undefined` | 否 |  |
+| `scheduleFrame` | `((flush: () => void) => () => void) \| undefined` | 否 | Batch text and reasoning updates until the next frame. Return a cancellation function. |
 | `transport` | `AgentTransport` | 是 |  |
 
 ### AgentChatSnapshot
@@ -15749,7 +15781,7 @@ interface AgentClientTool
 | --- | --- | --- | --- |
 | `approval` | `((input: unknown) => AgentToolApproval \| undefined) \| undefined` | 否 | The card shown first in `ask` mode, or undefined when the call is harmless. |
 | `description` | `string` | 是 |  |
-| `execute` | `(input: unknown) => unknown \| Promise<unknown>` | 是 | Throws to report a failure back to the model. |
+| `execute` | `(input: unknown, signal?: AbortSignal) => unknown \| Promise<unknown>` | 是 | Throws to report a failure. Stop and reset abort the optional signal. |
 | `inputSchema` | `Record<string, unknown>` | 是 | JSON Schema of the input, sent to the server with the tool. |
 
 ### AgentConfig
@@ -18250,6 +18282,7 @@ interface UseCustomOptions
 | `method` | `"GET" \| "POST" \| "PUT" \| "PATCH" \| "DELETE" \| undefined` | 否 | `GET` by default. |
 | `payload` | `unknown` | 否 | The request body; not allowed with `GET`. |
 | `query` | `Record<string, unknown> \| undefined` | 否 | Query parameters. |
+| `refetchInterval` | `number \| false \| undefined` | 否 | Poll in milliseconds while visible. Resume with a fresh request on focus. |
 | `sorters` | `Sorter[] \| undefined` | 否 | 排序条件数组。 |
 | `url` | `string` | 是 | The endpoint, relative to the API root. |
 
@@ -18663,6 +18696,8 @@ type ActionState = ActionState
 | `update` | `(updates: Record<string, unknown>) => void` | 是 | Write multiple values at once and notify subscribers (single notification). Each value is compared by reference (`===`); only paths whose value actually changed are applied. |
 
 ### AgentApprovalMode
+
+Ask before making changes or act automatically.
 
 ```typescript
 type AgentApprovalMode = AgentApprovalMode
@@ -21060,9 +21095,10 @@ ListIcon(props: OutlineIconProps & RefAttributes<SVGSVGElement>): import("react"
 
 ### loadOutlineIcon
 
-Resolves any HugeIcons free icon by name. The common set is bundled; any
-other name loads the full icon package once, in its own chunk, so pages and
-Specs can use icons the library never registered without bloating the entry.
+Resolves any HugeIcons free icon by name across all 6,704 icons.
+Common icons are bundled inline; any other name resolves against the lightweight
+name index (with automatic `-01` suffix fallback) and lazily loads only its single
+1/64 bucket chunk (~21 KB gzipped).
 
 ```typescript
 loadOutlineIcon(name?: string): Promise<OutlineIconComponent | undefined>
@@ -21086,9 +21122,10 @@ loadOutlineIcon(name?: string): Promise<OutlineIconComponent | undefined>
 
 导入路径：`@duxweb/lumi-ui/base-ui`
 
-Resolves any HugeIcons free icon by name. The common set is bundled; any
-other name loads the full icon package once, in its own chunk, so pages and
-Specs can use icons the library never registered without bloating the entry.
+Resolves any HugeIcons free icon by name across all 6,704 icons.
+Common icons are bundled inline; any other name resolves against the lightweight
+name index (with automatic `-01` suffix fallback) and lazily loads only its single
+1/64 bucket chunk (~21 KB gzipped).
 
 ```typescript
 loadOutlineIcon(name?: string): Promise<OutlineIconComponent | undefined>
@@ -21110,7 +21147,7 @@ loadOutlineIcon(name?: string): Promise<OutlineIconComponent | undefined>
 
 ### loadOutlineIconNames
 
-Every HugeIcons free icon name, as `loadOutlineIcon` accepts it. Loads the full set once.
+Every HugeIcons free icon name (all 6,704), derived from the lightweight index without fetching icon SVG chunks.
 
 ```typescript
 loadOutlineIconNames(): Promise<string[]>
@@ -21122,7 +21159,7 @@ loadOutlineIconNames(): Promise<string[]>
 
 导入路径：`@duxweb/lumi-ui/base-ui`
 
-Every HugeIcons free icon name, as `loadOutlineIcon` accepts it. Loads the full set once.
+Every HugeIcons free icon name (all 6,704), derived from the lightweight index without fetching icon SVG chunks.
 
 ```typescript
 loadOutlineIconNames(): Promise<string[]>
@@ -47860,7 +47897,7 @@ description: "受控的 Admin 结果网格，带分页。"
 | `pageSize`（必填） | 每页条数。 | `integer` |  |
 | `state` | 页面状态：加载中、空、出错、无权限等，`{ kind, title?, reason?, nextStep? }`。不填时正常显示内容。 字段：`kind`、`title`、`reason`、`nextStep`、`actionLabel?`、`disabled?` | `object` |  |
 | `pageSizeOptions` | 可选的每页条数，如 `[10, 20, 50]`。不填则不显示切换。 | `number[]` |  |
-| `aiReference` |  | `boolean` |  |
+| `aiReference` | 开启 AI 助手时，在每行操作列最前显示“引用到对话”快捷按钮。 | `boolean` | `true` |
 
 通用参数：
 
@@ -48145,7 +48182,7 @@ description: "有数据来源的 Admin 列表，分页和排序保存在原生�
 | `activeAction` | 最近一次点击的行操作名。通常绑定到状态。 | `string` |  |
 | `selectable` | 显示勾选列，可以多选行。 | `boolean` | `false` |
 | `bulkActions` | 勾选行后出现的批量操作按钮，每项 `{ action, label, tone? }`。 字段：`value`、`label`、`icon?`、`tone?`、`disabled?` | `object[]` |  |
-| `aiReference` |  | `boolean` |  |
+| `aiReference` | 开启 AI 助手时，在每行操作列最前显示“引用到对话”快捷按钮。 | `boolean` | `true` |
 
 ## 事件与插槽
 
@@ -48461,7 +48498,7 @@ description: "按后端字段 Schema 动态渲染表单字段（静态 fields �
 
 | 参数 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
-| `fields` | 静态字段定义列表；与远程 `source` 二选一。每项支持 `key`/`name`、`label`、`type`、`required`、`default`、`placeholder`、`help`/`description`、`options` 等。 字段：`key?`、`name?`、`label?`、`type?`、`required?`、`default?`、`placeholder?`、`help?`、`description?`、`options?`、`language?`、`rows?`、`min?`、`max?`、`step?`、`disabled?`、`readonly?` | `object[]` |  |
+| `fields` | 静态字段定义列表；与远程 `source` 二选一。每项支持 `key`/`name`、`label`、`type`、`required`、`default`、`placeholder`、`help`/`description`、`options` 等。 字段：`key?`、`name?`、`label?`、`type?`、`required?`、`sensitive?`、`visibleWhen?`、`default?`、`placeholder?`、`help?`、`description?`、`options?`、`language?`、`rows?`、`min?`、`max?`、`step?`、`disabled?`、`readonly?` | `object[]` |  |
 | `source` | 远程字段 Schema 数据源（`resource`、`keyField`、`fieldsField`、`descriptionField`、`dependsOn`），按 `match` 匹配对应条目的字段定义。 字段：`resource`、`dataProviderName?`、`meta?`、`filters?`、`dependsOn?`、`keyField?`、`fieldsField?`、`labelField?`、`descriptionField?`、`pageSize?` | `object` |  |
 | `match` | 用于匹配 `source` 中目标条目的键值，通常绑定到所选驱动或品类状态（如 `{ "$state": "/values/driver" }`）。 | `string \| number \| null` |  |
 | `value` | 当前表单值，支持普通对象或 JSON 字符串；用 `$bindState` 双向绑定。 | `object \| string \| null` |  |
@@ -55453,7 +55490,7 @@ useAgentChat(options?: UseAgentChatOptions): AgentChat
 | `messages` | `AgentChatMessage[]` | 是 | The conversation so far. |
 | `reset` | `(next?: { id?: string \| null; messages?: AgentChatMessage[]; }) => void` | 是 | Starts a new, empty conversation. |
 | `retry` | `(messageId?: string) => Promise<boolean>` | 是 | Asks again for an answer to the last user message. |
-| `send` | `(input: AgentSendInput) => Promise<boolean>` | 是 | Sends a message; ignored while a reply is under way or when it is empty. |
+| `send` | `(input: AgentSendInput, onAccepted?: () => void) => Promise<boolean>` | 是 | Sends a message; ignored while loading history, while a reply is under way or when empty. |
 | `session` | `AgentChatSession` | 是 | The session behind the chat, for calls the hook does not surface. |
 | `skip` | `(questionId: string) => Promise<boolean>` | 是 | Skips a question the agent asked. |
 | `status` | `AgentChatStatus` | 是 | `ready`, `submitted` while a reply is requested, `streaming` while it arrives, or `error`. |
@@ -55679,6 +55716,7 @@ useCustom<T = any>(input: UseCustomOptions): UseQueryResult<SingleResult<T>, Err
 | `method` | `"GET" \| "POST" \| "PUT" \| "PATCH" \| "DELETE" \| undefined` | 否 | `GET` by default. |
 | `payload` | `unknown` | 否 | The request body; not allowed with `GET`. |
 | `query` | `Record<string, unknown> \| undefined` | 否 | Query parameters. |
+| `refetchInterval` | `number \| false \| undefined` | 否 | Poll in milliseconds while visible. Resume with a fresh request on focus. |
 | `sorters` | `Sorter[] \| undefined` | 否 | 排序条件数组。 |
 | `url` | `string` | 是 | The endpoint, relative to the API root. |
 

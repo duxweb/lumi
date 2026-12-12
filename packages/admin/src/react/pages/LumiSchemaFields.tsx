@@ -2,6 +2,7 @@ import type { Filter, Meta } from '@duxweb/lumi'
 import type { OptionValue, SelectProps } from '@duxweb/lumi-ui'
 import type { ReactElement } from 'react'
 import {
+  LumiButton,
   LumiCodeEditor,
   LumiDatePicker,
   LumiDateTimePicker,
@@ -14,6 +15,7 @@ import {
   LumiSwitch,
   LumiTagsInput,
   LumiTextarea,
+  useUiText,
 } from '@duxweb/lumi-ui'
 import { useEffect, useMemo, useRef } from 'react'
 
@@ -30,6 +32,10 @@ export interface SchemaFieldSpec {
   label?: string
   type?: string
   required?: boolean
+  /** Write-only field. A configured value is represented by the redaction marker. */
+  sensitive?: boolean
+  /** Show only when every referenced field matches the supplied scalar. */
+  visibleWhen?: Record<string, string | number | boolean>
   default?: unknown
   placeholder?: string
   help?: string
@@ -170,7 +176,7 @@ function buildDefaults(fields: SchemaFieldSpec[]): Record<string, unknown> {
   const result: Record<string, unknown> = {}
   for (const field of fields) {
     const key = fieldKeyOf(field)
-    if (!key)
+    if (!key || field.sensitive)
       continue
     const type = normalizeType(field.type)
     const coerced = coerceDefault(type, field.default)
@@ -210,6 +216,7 @@ export function LumiSchemaFields(props: LumiSchemaFieldsProps): ReactElement | n
     className,
   } = props
 
+  const { t } = useUiText()
   const format: 'object' | 'json' = valueFormat ?? (typeof value === 'string' ? 'json' : 'object')
   const parsed = useMemo(() => parseObjectValue(value), [value])
   const defaults = useMemo(() => buildDefaults(fields), [fields])
@@ -265,7 +272,9 @@ export function LumiSchemaFields(props: LumiSchemaFieldsProps): ReactElement | n
     )
   }
 
-  const validFields = fields.filter(field => fieldKeyOf(field) !== '')
+  const values = { ...defaults, ...parsed }
+  const validFields = fields.filter(field => fieldKeyOf(field) !== ''
+    && Object.entries(field.visibleWhen ?? {}).every(([key, expected]) => values[key] === expected))
   const visibleDescription = showDescription ? description : undefined
 
   if (validFields.length === 0) {
@@ -304,7 +313,9 @@ export function LumiSchemaFields(props: LumiSchemaFieldsProps): ReactElement | n
           const help = field.help ?? field.description
           const fieldDisabled = Boolean(disabled || field.disabled)
           const fieldReadonly = Boolean(readonly || field.readonly)
-          const rawValue = parsed[key] !== undefined ? parsed[key] : defaults[key]
+          const configured = field.sensitive && values[key] === '[REDACTED]'
+          const rawValue = configured ? '' : values[key]
+          const placeholder = configured ? t('lumi.schemaFields.configured', 'Configured. Enter a new value to replace it.') : field.placeholder
           const spanClass = columns === 2 && isWideField(type) ? 'sm:col-span-2' : undefined
 
           let control: ReactElement
@@ -315,7 +326,7 @@ export function LumiSchemaFields(props: LumiSchemaFieldsProps): ReactElement | n
                 <LumiInput
                   type="password"
                   value={rawValue === undefined || rawValue === null ? '' : String(rawValue)}
-                  placeholder={field.placeholder}
+                  placeholder={placeholder}
                   disabled={fieldDisabled}
                   readonly={fieldReadonly}
                   invalid={invalid}
@@ -328,7 +339,7 @@ export function LumiSchemaFields(props: LumiSchemaFieldsProps): ReactElement | n
               control = (
                 <LumiTextarea
                   value={rawValue === undefined || rawValue === null ? '' : String(rawValue)}
-                  placeholder={field.placeholder}
+                  placeholder={placeholder}
                   rows={field.rows ?? 3}
                   disabled={fieldDisabled}
                   readonly={fieldReadonly}
@@ -347,7 +358,7 @@ export function LumiSchemaFields(props: LumiSchemaFieldsProps): ReactElement | n
               control = (
                 <LumiNumberInput
                   value={numeric}
-                  placeholder={field.placeholder}
+                  placeholder={placeholder}
                   min={field.min}
                   max={field.max}
                   step={field.step ?? (type === 'integer' || type === 'int' ? 1 : undefined)}
@@ -378,7 +389,7 @@ export function LumiSchemaFields(props: LumiSchemaFieldsProps): ReactElement | n
                 <LumiSelect
                   options={normalizeOptions(field.options)}
                   value={(rawValue === undefined || rawValue === '' ? null : rawValue) as OptionValue | null}
-                  placeholder={field.placeholder}
+                  placeholder={placeholder}
                   disabled={fieldDisabled}
                   readonly={fieldReadonly}
                   invalid={invalid}
@@ -392,7 +403,7 @@ export function LumiSchemaFields(props: LumiSchemaFieldsProps): ReactElement | n
                 <LumiMultiSelect
                   options={normalizeOptions(field.options)}
                   value={Array.isArray(rawValue) ? rawValue as OptionValue[] : []}
-                  placeholder={field.placeholder}
+                  placeholder={placeholder}
                   disabled={fieldDisabled}
                   readonly={fieldReadonly}
                   invalid={invalid}
@@ -406,7 +417,7 @@ export function LumiSchemaFields(props: LumiSchemaFieldsProps): ReactElement | n
               control = (
                 <LumiTagsInput
                   value={Array.isArray(rawValue) ? rawValue.map(item => String(item)) : []}
-                  placeholder={field.placeholder}
+                  placeholder={placeholder}
                   disabled={fieldDisabled}
                   readonly={fieldReadonly}
                   invalid={invalid}
@@ -418,7 +429,7 @@ export function LumiSchemaFields(props: LumiSchemaFieldsProps): ReactElement | n
               control = (
                 <LumiDatePicker
                   value={typeof rawValue === 'string' ? rawValue : null}
-                  placeholder={field.placeholder}
+                  placeholder={placeholder}
                   disabled={fieldDisabled}
                   readonly={fieldReadonly}
                   invalid={invalid}
@@ -430,7 +441,7 @@ export function LumiSchemaFields(props: LumiSchemaFieldsProps): ReactElement | n
               control = (
                 <LumiDateTimePicker
                   value={typeof rawValue === 'string' ? rawValue : null}
-                  placeholder={field.placeholder}
+                  placeholder={placeholder}
                   disabled={fieldDisabled}
                   readonly={fieldReadonly}
                   invalid={invalid}
@@ -455,7 +466,7 @@ export function LumiSchemaFields(props: LumiSchemaFieldsProps): ReactElement | n
               control = (
                 <LumiInput
                   value={rawValue === undefined || rawValue === null ? '' : String(rawValue)}
-                  placeholder={field.placeholder}
+                  placeholder={placeholder}
                   disabled={fieldDisabled}
                   readonly={fieldReadonly}
                   invalid={invalid}
@@ -477,6 +488,15 @@ export function LumiSchemaFields(props: LumiSchemaFieldsProps): ReactElement | n
               className={spanClass}
             >
               {control}
+              {configured && !fieldReadonly && (
+                <LumiButton
+                  size="sm"
+                  appearance="outline"
+                  label={t('lumi.schemaFields.clear', 'Clear saved value')}
+                  disabled={fieldDisabled}
+                  onClick={() => updateField(key, null)}
+                />
+              )}
             </LumiFormField>
           )
         })}

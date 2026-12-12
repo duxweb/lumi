@@ -1,3 +1,5 @@
+import { parseSseJson } from '../sse.js'
+
 /**
  * The chunks of the AI SDK UI message stream protocol (v1) that a Lumi agent
  * session understands. Servers stream them as Server-Sent Events, one JSON
@@ -30,79 +32,13 @@ export type AgentChunk
 export const AGENT_STREAM_HEADER = 'x-vercel-ai-ui-message-stream'
 export const AGENT_STREAM_VERSION = 'v1'
 
-const LINE_BREAK_RE = /\r\n|\r|\n/
-
 function isChunk(value: unknown): value is AgentChunk {
   return typeof value === 'object' && value !== null && typeof (value as { type?: unknown }).type === 'string'
 }
 
-/**
- * Reads Server-Sent Events from a byte stream and yields each `data:` payload
- * parsed as a chunk. Comments, `event:` and `id:` lines are ignored; a payload
- * spread over several `data:` lines is joined with line breaks, as in the SSE
- * specification. Stops at `[DONE]` or the end of the stream.
- */
-export async function* parseAgentStream(body: ReadableStream<Uint8Array>, signal?: AbortSignal): AsyncGenerator<AgentChunk> {
-  const reader = body.getReader()
-  const decoder = new TextDecoder()
-  let buffer = ''
-  let data: string[] = []
-  const release = (): void => {
-    void reader.cancel().catch(() => undefined)
-  }
-  signal?.addEventListener('abort', release, { once: true })
-  try {
-    if (signal?.aborted) {
-      release()
-      return
-    }
-    while (true) {
-      const { done, value } = await reader.read()
-      buffer += done ? decoder.decode() : decoder.decode(value, { stream: true })
-      // A trailing `\r` may be the first half of `\r\n`; hold it for the next read.
-      const carry = !done && buffer.endsWith('\r') ? '\r' : ''
-      const lines = (carry ? buffer.slice(0, -1) : buffer).split(LINE_BREAK_RE)
-      buffer = done ? '' : (lines.pop() ?? '') + carry
-      // The end of the stream dispatches an event that lacks its blank line.
-      if (done)
-        lines.push('')
-      for (const line of lines) {
-        if (line === '') {
-          if (!data.length)
-            continue
-          const payload = data.join('\n')
-          data = []
-          if (payload === '[DONE]')
-            return
-          // A payload that is not JSON (a keep-alive word such as `ping`) is not a chunk.
-          let chunk: unknown
-          try {
-            chunk = JSON.parse(payload)
-          }
-          catch {
-            continue
-          }
-          if (isChunk(chunk))
-            yield chunk
-          continue
-        }
-        if (line.startsWith(':'))
-          continue
-        const colon = line.indexOf(':')
-        const field = colon === -1 ? line : line.slice(0, colon)
-        if (field !== 'data')
-          continue
-        const raw = colon === -1 ? '' : line.slice(colon + 1)
-        data.push(raw.startsWith(' ') ? raw.slice(1) : raw)
-      }
-      if (done)
-        return
-    }
-  }
-  finally {
-    signal?.removeEventListener('abort', release)
-    reader.releaseLock()
-  }
+/** Read the agent's JSON events through the shared SSE decoder. */
+export function parseAgentStream(body: ReadableStream<Uint8Array>, signal?: AbortSignal): AsyncGenerator<AgentChunk> {
+  return parseSseJson(body, isChunk, signal)
 }
 
 /** Frames chunks as the SSE body a server sends; used by mocks and tests. */

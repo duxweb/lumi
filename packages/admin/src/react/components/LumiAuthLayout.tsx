@@ -1,9 +1,9 @@
 import type { MouseEvent, ReactElement, ReactNode } from 'react'
 import { useChangeLocale, useLocale, useTranslate } from '@duxweb/lumi'
-import { useEffect, useId, useRef } from 'react'
+import { useId } from 'react'
 import { useAdminColorMode, writeStoredLocale } from '../colorMode.js'
 import { ShellChrome, ShellIcon } from './ShellIcon.js'
-import { BrandMark, LocaleOptions, moveMenuFocus, ThemeModeSwitch } from './ShellParts.js'
+import { BrandMark, LocaleOptions, moveMenuFocus, ThemeModeSwitch, useDetailsMenu } from './ShellParts.js'
 
 export interface LumiAdminLoginFeature {
   /** A Shell icon name (`shield`, `layout-dashboard`…) or any HugeIcons free icon. */
@@ -196,34 +196,14 @@ function AuthLocaleMenu({ locales, storageBase }: { locales: readonly { value: s
   const translate = useTranslate()
   const locale = useLocale()
   const changeLocale = useChangeLocale()
-  const menu = useRef<HTMLDetailsElement>(null)
-  const trigger = useRef<HTMLElement>(null)
+  const { menu, trigger, close, onKeyDown } = useDetailsMenu()
   const current = locales.find(option => option.value === locale)
-  const close = (restoreFocus: boolean): void => {
-    menu.current?.removeAttribute('open')
-    if (restoreFocus)
-      trigger.current?.focus()
-  }
-
-  useEffect(() => {
-    const onPointerDown = (event: PointerEvent): void => {
-      if (menu.current?.open && !menu.current.contains(event.target as Node))
-        menu.current.removeAttribute('open')
-    }
-    document.addEventListener('pointerdown', onPointerDown)
-    return () => document.removeEventListener('pointerdown', onPointerDown)
-  }, [])
 
   return (
     <details
       ref={menu}
       className="lumi-auth__menu"
-      onKeyDown={(event) => {
-        if (event.key !== 'Escape')
-          return
-        event.preventDefault()
-        close(true)
-      }}
+      onKeyDown={onKeyDown}
     >
       <summary
         ref={trigger}

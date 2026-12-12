@@ -183,3 +183,5 @@ Opens locally at `http://127.0.0.1:5179`. See [CONTRIBUTING.md](./CONTRIBUTING.m
 ## License
 
 [MIT](./LICENSE) · DuxWeb
+
+See the [third-party inventory](./docs/license-inventory.md) and [release review](./docs/release-license-review.md) for bundled assets, dependency notices and unresolved version checks.

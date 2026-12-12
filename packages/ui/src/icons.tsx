@@ -71,7 +71,7 @@ import {
 } from '@hugeicons/core-free-icons'
 import { HugeiconsIcon } from '@hugeicons/react'
 import { forwardRef, useEffect, useState } from 'react'
-import { iconBucketOf, loadIconBucket, loadIconIndex } from './icon-packs/index.js'
+import { loadIconBucket, loadIconIndex } from './icon-packs/index.js'
 
 export type OutlineIconProps = Omit<HugeiconsIconProps, 'altIcon' | 'icon' | 'strokeWidth'>
 export type OutlineIconComponent = ForwardRefExoticComponent<OutlineIconProps & RefAttributes<SVGSVGElement>>
@@ -248,7 +248,7 @@ export function resolveOutlineIcon(name?: string): OutlineIconComponent | undefi
 /* -------------------------------------------------------------------------- */
 
 type IconModule = Record<string, unknown>
-type IconIndexModule = { ICON_EXPORT_NAMES: readonly string[], ICON_EXPORT_SET: ReadonlySet<string> }
+type IconIndexModule = Awaited<ReturnType<typeof loadIconIndex>>
 const ICON_NAME_PART_RE = /[-_\s]+/
 const EXPORT_NAME_RE = /^[A-Z][A-Za-z0-9]*Icon$/
 let pendingIndex: Promise<IconIndexModule> | undefined
@@ -288,17 +288,17 @@ function ensureIconBucket(bucket: number): Promise<IconModule> {
   return pending
 }
 
-function resolveFromIndex(exportName: string, exportSet: ReadonlySet<string>): string | undefined {
-  if (exportSet.has(exportName))
+function resolveFromIndex(exportName: string, buckets: ReadonlyMap<string, number>): string | undefined {
+  if (buckets.has(exportName))
     return exportName
   if (exportName.endsWith('01Icon')) {
     const stripped = `${exportName.slice(0, -'01Icon'.length)}Icon`
-    if (exportSet.has(stripped))
+    if (buckets.has(stripped))
       return stripped
   }
   else if (exportName.endsWith('Icon')) {
     const with01 = `${exportName.slice(0, -'Icon'.length)}01Icon`
-    if (exportSet.has(with01))
+    if (buckets.has(with01))
       return with01
   }
   return undefined
@@ -334,7 +334,7 @@ export async function loadOutlineIcon(name?: string): Promise<OutlineIconCompone
   catch {
     return undefined
   }
-  const resolved = resolveFromIndex(exportName, index.ICON_EXPORT_SET)
+  const resolved = resolveFromIndex(exportName, index.ICON_BUCKETS)
   if (!resolved) {
     lazyIcons.set(exportName, null)
     return undefined
@@ -346,7 +346,7 @@ export async function loadOutlineIcon(name?: string): Promise<OutlineIconCompone
   }
   let bucketMod: IconModule
   try {
-    bucketMod = await ensureIconBucket(iconBucketOf(resolved))
+    bucketMod = await ensureIconBucket(index.ICON_BUCKETS.get(resolved)!)
   }
   catch {
     return undefined
@@ -395,7 +395,7 @@ export function peekOutlineIcon(name?: string): OutlineIconComponent | undefined
     return lazyIcons.get(exportName) ?? undefined
   if (!loadedIndex)
     return undefined
-  const resolved = resolveFromIndex(exportName, loadedIndex.ICON_EXPORT_SET)
+  const resolved = resolveFromIndex(exportName, loadedIndex.ICON_BUCKETS)
   if (!resolved)
     return undefined
   if (lazyIcons.has(resolved)) {
@@ -403,7 +403,7 @@ export function peekOutlineIcon(name?: string): OutlineIconComponent | undefined
     lazyIcons.set(exportName, cached)
     return cached ?? undefined
   }
-  const bucketMod = loadedBuckets.get(iconBucketOf(resolved))
+  const bucketMod = loadedBuckets.get(loadedIndex.ICON_BUCKETS.get(resolved)!)
   if (!bucketMod)
     return undefined
   const data = Object.hasOwn(bucketMod, resolved) ? bucketMod[resolved] : undefined

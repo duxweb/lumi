@@ -258,6 +258,25 @@ describe('sse live provider resilience', () => {
     expect(gaps.slice(0, 4)).toEqual([100, 200, 400, 800])
   })
 
+  it('releases refused streams, backs off on invalid delays and resets after closing', async () => {
+    vi.useFakeTimers()
+    const cancel = vi.fn()
+    const live = createSseLiveProvider({
+      url: '/events',
+      retryDelay: -1,
+      fetcher: async () => new Response(new ReadableStream({ cancel }), { status: 503 }),
+    })
+    const subscribe = () => live.subscribe({ channel: 'orders', onLiveEvent: vi.fn() })
+    const off = subscribe()
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(cancel).toHaveBeenCalledTimes(2)
+    off()
+    const close = subscribe()
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(cancel).toHaveBeenCalledTimes(4)
+    close()
+  })
+
   it('fails a publish the server refuses', async () => {
     const live = createSseLiveProvider({
       url: 'https://api.test/live',

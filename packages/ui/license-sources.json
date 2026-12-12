@@ -1,0 +1,65 @@
+[
+  {
+    "file": "LICENSES/visactor-MIT.txt",
+    "source": "https://github.com/VisActor/VChart/blob/ebf4b2086f6babbc3f16a71b4935124c61de098b/LICENSE",
+    "basis": "registry-gitHead",
+    "packages": [
+      "@visactor/vchart@2.1.2",
+      "@visactor/vutils-extension@2.1.2"
+    ]
+  },
+  {
+    "file": "LICENSES/visactor-MIT.txt",
+    "source": "https://github.com/VisActor/VRender/blob/9c608f794d4467e49f8c655798197da0a799ff43/LICENSE",
+    "basis": "registry-gitHead",
+    "packages": [
+      "@visactor/vrender@1.1.3",
+      "@visactor/vrender-core@1.1.3",
+      "@visactor/vrender-animate@1.1.3",
+      "@visactor/vrender-components@1.1.3",
+      "@visactor/vrender-kits@1.1.3"
+    ]
+  },
+  {
+    "file": "LICENSES/visactor-MIT.txt",
+    "source": "https://github.com/VisActor/VUtil/blob/5fdf12596ca80f5e992f0654d82d131644f67db0/LICENSE",
+    "basis": "registry-gitHead",
+    "packages": [
+      "@visactor/vdataset@1.0.23",
+      "@visactor/vscale@1.0.23",
+      "@visactor/vutils@1.0.23"
+    ]
+  },
+  {
+    "file": "LICENSES/overlayscrollbars-MIT.txt",
+    "source": "https://github.com/KingSora/OverlayScrollbars/blob/9da619770fab63478ffd5e6a19cf5e4862e98b40/LICENSE",
+    "basis": "registry-gitHead",
+    "packages": [
+      "overlayscrollbars-react@0.5.8"
+    ]
+  },
+  {
+    "file": "LICENSES/overlayscrollbars-MIT.txt",
+    "source": "https://github.com/KingSora/OverlayScrollbars/blob/2f8ee15609dc91b312d9105a44814074e30167a0/LICENSE",
+    "basis": "registry-gitHead",
+    "packages": [
+      "overlayscrollbars@2.17.1"
+    ]
+  },
+  {
+    "file": "LICENSES/react-remove-scroll-bar-MIT.txt",
+    "source": "https://github.com/theKashey/react-remove-scroll-bar/blob/7301c160fda44cb8cf2b9fdfde61efad35736196/LICENSE",
+    "basis": "project-only",
+    "packages": [
+      "react-remove-scroll-bar@2.3.8"
+    ]
+  },
+  {
+    "file": "LICENSES/hugeicons-MIT.txt",
+    "source": "https://github.com/hugeicons/hugeicons/blob/880ed49546d87c06fd1ef854a73776c1df7397df/packages/core-free-icons/LICENSE.md",
+    "basis": "project-only",
+    "packages": [
+      "@hugeicons/core-free-icons@4.3.0"
+    ]
+  }
+]

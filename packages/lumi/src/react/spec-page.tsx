@@ -13,6 +13,7 @@ import { withPageTranslations } from '../core/providers/i18n.js'
 import { createTranslateDirective } from '../core/translate-directive.js'
 import { createSpecLoader, LumiLoadError } from '../loader.js'
 import { useAccessCheck } from './access.js'
+import { flashAgentElement } from './agent-controls.js'
 import { LumiProvider, useLumi } from './context.js'
 
 const LumiSpecContext = createContext<Spec | undefined>(undefined)
@@ -45,7 +46,6 @@ function AccessRenderer({ spec, registry }: Pick<Parameters<typeof Renderer>[0],
   return <Renderer spec={useSpecAccess(spec)} registry={registry} />
 }
 
-const FLASH_MS = 2400
 const CONTROLS = 'button, a[href], [role="button"], [role="tab"], [role="menuitem"], [role="link"]'
 // The agent's own conversation is never what it points at.
 const AGENT_SURFACES = '[data-agent-surface], [data-slot="chat-thread"], [data-slot="prompt-input"]'
@@ -58,12 +58,7 @@ function flashControl(label: string): boolean {
   const target = matches.find(node => node.getClientRects().length > 0) ?? matches[0]
   if (!target)
     return false
-  target.scrollIntoView?.({ block: 'nearest' })
-  // Restart the animation when it is already flashing.
-  target.removeAttribute('data-agent-flash')
-  void target.offsetWidth
-  target.setAttribute('data-agent-flash', '')
-  setTimeout(() => target.removeAttribute('data-agent-flash'), FLASH_MS)
+  flashAgentElement(target)
   return true
 }
 

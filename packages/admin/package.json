@@ -40,7 +40,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run --root ../.. packages/admin/test",
     "clean": "rimraf dist",
-    "build:base": "vite build -c vite.base.config.ts"
+    "build:base": "vite build -c vite.base.config.ts && node ../../scripts/license-inventory.mjs --base"
   },
   "peerDependencies": {
     "@duxweb/lumi": "workspace:^0",

@@ -23,6 +23,25 @@ function recorder(answer: (url: string, init: RequestInit) => Response) {
 }
 
 describe('createSimpleAuthProvider', () => {
+  it('does not restore an old token from read-only storage after login or logout', async () => {
+    const blocked = () => {
+      throw new Error('Read-only')
+    }
+    vi.stubGlobal('localStorage', { getItem: () => 'old', setItem: blocked, removeItem: blocked })
+    try {
+      const { http } = recorder(() => json(200, { data: { token: 'new' } }))
+      const { authProvider } = createSimpleAuthProvider({ apiUrl: '/api', http })
+      const headers = () => authProvider.authorizeRequest!({ url: '/orders', method: 'GET' })
+      await authProvider.login({})
+      expect(await headers()).toEqual({ headers: { Authorization: 'Bearer new' } })
+      await authProvider.logout({})
+      expect(await headers()).toBeUndefined()
+    }
+    finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
   it('stores the token on login, signs later requests with it and grants resource permissions', async () => {
     const store = storage()
     const { sent, http } = recorder(() => json(200, { data: { token: 't1', user: { id: 1 }, permissions: ['orders:*', 'products:list'] } }))

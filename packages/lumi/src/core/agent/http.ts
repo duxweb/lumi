@@ -76,6 +76,7 @@ export function createHttpAgentTransport(options: HttpAgentTransportOptions): Ag
       }
       const body = options.prepareBody ? options.prepareBody(request, base) : base
       const headers = typeof options.headers === 'function' ? await options.headers() : options.headers
+      request.signal.throwIfAborted()
       const init: RequestInit = {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'text/event-stream', ...headers },

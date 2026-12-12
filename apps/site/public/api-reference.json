@@ -341,7 +341,7 @@
         "name": "AgentApprovalMode",
         "importPath": "@duxweb/lumi",
         "kind": "type",
-        "description": "",
+        "description": "Ask before making changes or act automatically.",
         "type": "AgentApprovalMode",
         "signatures": [],
         "parameters": [],
@@ -538,9 +538,9 @@
           },
           {
             "name": "send",
-            "type": "(input: AgentSendInput) => Promise<boolean>",
+            "type": "(input: AgentSendInput, onAccepted?: () => void) => Promise<boolean>",
             "required": true,
-            "description": "Sends a message; ignored while a reply is under way or when it is empty."
+            "description": "Sends a message; ignored while loading history, while a reply is under way or when empty."
           },
           {
             "name": "session",
@@ -812,9 +812,9 @@
           },
           {
             "name": "send",
-            "type": "(input: AgentSendInput) => Promise<boolean>",
+            "type": "(input: AgentSendInput, onAccepted?: () => void) => Promise<boolean>",
             "required": true,
-            "description": "Resolves false without sending while a reply is under way or the message is empty."
+            "description": "Calls onAccepted synchronously when sending, or resolves false if busy or empty."
           },
           {
             "name": "skip",
@@ -900,6 +900,12 @@
             "type": "((event: AgentFinishEvent) => void) | undefined",
             "required": false,
             "description": ""
+          },
+          {
+            "name": "scheduleFrame",
+            "type": "((flush: () => void) => () => void) | undefined",
+            "required": false,
+            "description": "Batch text and reasoning updates until the next frame. Return a cancellation function."
           },
           {
             "name": "transport",
@@ -1032,9 +1038,9 @@
           },
           {
             "name": "execute",
-            "type": "(input: unknown) => unknown | Promise<unknown>",
+            "type": "(input: unknown, signal?: AbortSignal) => unknown | Promise<unknown>",
             "required": true,
-            "description": "Throws to report a failure back to the model."
+            "description": "Throws to report a failure. Stop and reset abort the optional signal."
           },
           {
             "name": "inputSchema",
@@ -3903,10 +3909,48 @@
         "members": []
       },
       {
+        "name": "copyFormFields",
+        "importPath": "@duxweb/lumi",
+        "kind": "function",
+        "description": "Copy submitted paths onto a payload or saved baseline without touching sibling fields.",
+        "type": "(source: unknown, fields: readonly string[], target?: Record<string, unknown>) => Record<string, unknown>",
+        "signatures": [
+          "copyFormFields(source: unknown, fields: readonly string[], target?: Record<string, unknown>): Record<string, unknown>"
+        ],
+        "parameters": [
+          {
+            "name": "source",
+            "type": "unknown",
+            "required": true,
+            "description": "",
+            "fields": []
+          },
+          {
+            "name": "fields",
+            "type": "readonly string[]",
+            "required": true,
+            "description": "",
+            "fields": []
+          },
+          {
+            "name": "target",
+            "type": "Record<string, unknown>",
+            "required": false,
+            "description": "",
+            "fields": []
+          }
+        ],
+        "returns": [
+          "Record<string, unknown>"
+        ],
+        "returnFields": [],
+        "members": []
+      },
+      {
         "name": "createAgentBridge",
         "importPath": "@duxweb/lumi",
         "kind": "function",
-        "description": "The bridge between pages and the agent: pages register what they show, and it answers the UI snapshot and the client tools the agent acts through.",
+        "description": "Attach browser controls when a DOM is available.",
         "type": "(options?: AgentBridgeOptions) => AgentBridge",
         "signatures": [
           "createAgentBridge(options?: AgentBridgeOptions): AgentBridge"
@@ -4206,6 +4250,12 @@
                 "description": ""
               },
               {
+                "name": "scheduleFrame",
+                "type": "((flush: () => void) => () => void) | undefined",
+                "required": false,
+                "description": "Batch text and reasoning updates until the next frame. Return a cancellation function."
+              },
+              {
                 "name": "transport",
                 "type": "AgentTransport",
                 "required": true,
@@ -4256,9 +4306,9 @@
           },
           {
             "name": "send",
-            "type": "(input: AgentSendInput) => Promise<boolean>",
+            "type": "(input: AgentSendInput, onAccepted?: () => void) => Promise<boolean>",
             "required": true,
-            "description": "Resolves false without sending while a reply is under way or the message is empty."
+            "description": "Calls onAccepted synchronously when sending, or resolves false if busy or empty."
           },
           {
             "name": "skip",
@@ -5202,7 +5252,7 @@
         "name": "createLumi",
         "importPath": "@duxweb/lumi",
         "kind": "function",
-        "description": "Framework-agnostic context factory: holds providers with no reactivity.\nFramework entrypoints layer reactivity and components on top.",
+        "description": "Set up the service providers and the browser agent bridge for one app.",
         "type": "(config?: LumiConfig) => LumiContext",
         "signatures": [
           "createLumi(config?: LumiConfig): LumiContext"
@@ -8495,7 +8545,7 @@
         "importPath": "@duxweb/lumi",
         "kind": "variable",
         "description": "",
-        "type": "{ readonly 'lumi.common.all': \"All\"; readonly 'lumi.common.cancel': \"Cancel\"; readonly 'lumi.common.save': \"Save\"; readonly 'lumi.common.delete': \"Delete\"; readonly 'lumi.common.confirm': \"Confirm\"; ... 681 more ...; readonly 'lumi.agent.conversation': \"Conversation\"; }",
+        "type": "{ readonly 'lumi.common.all': \"All\"; readonly 'lumi.common.cancel': \"Cancel\"; readonly 'lumi.common.save': \"Save\"; readonly 'lumi.common.delete': \"Delete\"; readonly 'lumi.common.confirm': \"Confirm\"; ... 685 more ...; readonly 'lumi.agent.conversation': \"Conversation\"; }",
         "signatures": [],
         "parameters": [],
         "returns": [],
@@ -10436,9 +10486,9 @@
           },
           {
             "name": "send",
-            "type": "(input: AgentSendInput) => Promise<boolean>",
+            "type": "(input: AgentSendInput, onAccepted?: () => void) => Promise<boolean>",
             "required": true,
-            "description": "Resolves false without sending while a reply is under way or the message is empty."
+            "description": "Calls onAccepted synchronously when sending, or resolves false if busy or empty."
           },
           {
             "name": "skip",
@@ -16952,7 +17002,7 @@
         "name": "parseAgentStream",
         "importPath": "@duxweb/lumi",
         "kind": "function",
-        "description": "Reads Server-Sent Events from a byte stream and yields each `data:` payload\nparsed as a chunk. Comments, `event:` and `id:` lines are ignored; a payload\nspread over several `data:` lines is joined with line breaks, as in the SSE\nspecification. Stops at `[DONE]` or the end of the stream.",
+        "description": "Read the agent's JSON events through the shared SSE decoder.",
         "type": "(body: ReadableStream<Uint8Array>, signal?: AbortSignal) => AsyncGenerator<AgentChunk>",
         "signatures": [
           "parseAgentStream(body: ReadableStream<Uint8Array>, signal?: AbortSignal): AsyncGenerator<AgentChunk>"
@@ -17717,9 +17767,9 @@
               },
               {
                 "name": "send",
-                "type": "(input: AgentSendInput) => Promise<boolean>",
+                "type": "(input: AgentSendInput, onAccepted?: () => void) => Promise<boolean>",
                 "required": true,
-                "description": "Resolves false without sending while a reply is under way or the message is empty."
+                "description": "Calls onAccepted synchronously when sending, or resolves false if busy or empty."
               },
               {
                 "name": "skip",
@@ -22164,9 +22214,9 @@
           },
           {
             "name": "send",
-            "type": "(input: AgentSendInput) => Promise<boolean>",
+            "type": "(input: AgentSendInput, onAccepted?: () => void) => Promise<boolean>",
             "required": true,
-            "description": "Sends a message; ignored while a reply is under way or when it is empty."
+            "description": "Sends a message; ignored while loading history, while a reply is under way or when empty."
           },
           {
             "name": "session",
@@ -22693,6 +22743,12 @@
                 "description": "Query parameters."
               },
               {
+                "name": "refetchInterval",
+                "type": "number | false | undefined",
+                "required": false,
+                "description": "Poll in milliseconds while visible. Resume with a fresh request on focus."
+              },
+              {
                 "name": "sorters",
                 "type": "Sorter[] | undefined",
                 "required": false,
@@ -22844,6 +22900,12 @@
             "type": "Record<string, unknown> | undefined",
             "required": false,
             "description": "Query parameters."
+          },
+          {
+            "name": "refetchInterval",
+            "type": "number | false | undefined",
+            "required": false,
+            "description": "Poll in milliseconds while visible. Resume with a fresh request on focus."
           },
           {
             "name": "sorters",
@@ -27741,7 +27803,7 @@
         "importPath": "@duxweb/lumi",
         "kind": "variable",
         "description": "",
-        "type": "Record<\"lumi.common.all\" | \"lumi.common.cancel\" | \"lumi.common.save\" | \"lumi.common.delete\" | \"lumi.common.confirm\" | \"lumi.common.loading\" | \"lumi.common.noData\" | \"lumi.common.yes\" | ... 678 more ... | \"lumi.agent.conversation\", string>",
+        "type": "Record<\"lumi.common.all\" | \"lumi.common.cancel\" | \"lumi.common.save\" | \"lumi.common.delete\" | \"lumi.common.confirm\" | \"lumi.common.loading\" | \"lumi.common.noData\" | \"lumi.common.yes\" | ... 682 more ... | \"lumi.agent.conversation\", string>",
         "signatures": [],
         "parameters": [],
         "returns": [],
@@ -30884,7 +30946,7 @@
           },
           {
             "name": "send",
-            "type": "(text?: string) => void",
+            "type": "(text?: string, onAccepted?: () => void) => void",
             "required": true,
             "description": "Sends `text`, or the draft, with the context; the draft clears once the message is accepted."
           },
@@ -33217,6 +33279,37 @@
         ],
         "returns": [
           "string"
+        ],
+        "returnFields": [],
+        "members": []
+      },
+      {
+        "name": "lazyAdminPanel",
+        "importPath": "@duxweb/lumi-admin",
+        "kind": "function",
+        "description": "Load a named React panel on first render and let the user retry a failed import.",
+        "type": "<M, K extends keyof M>(load: () => Promise<M>, exportName: K) => ComponentType<M[K] extends ComponentType<infer P> ? P : never>",
+        "signatures": [
+          "lazyAdminPanel<M, K extends keyof M>(load: () => Promise<M>, exportName: K): ComponentType<M[K] extends ComponentType<infer P> ? P : never>"
+        ],
+        "parameters": [
+          {
+            "name": "load",
+            "type": "() => Promise<M>",
+            "required": true,
+            "description": "",
+            "fields": []
+          },
+          {
+            "name": "exportName",
+            "type": "K",
+            "required": true,
+            "description": "",
+            "fields": []
+          }
+        ],
+        "returns": [
+          "ComponentType<M[K] extends ComponentType<infer P> ? P : never>"
         ],
         "returnFields": [],
         "members": []
@@ -54174,6 +54267,12 @@
             "description": ""
           },
           {
+            "name": "sensitive",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": "Write-only field. A configured value is represented by the redaction marker."
+          },
+          {
             "name": "step",
             "type": "number | undefined",
             "required": false,
@@ -54184,6 +54283,12 @@
             "type": "string | undefined",
             "required": false,
             "description": ""
+          },
+          {
+            "name": "visibleWhen",
+            "type": "Record<string, string | number | boolean> | undefined",
+            "required": false,
+            "description": "Show only when every referenced field matches the supplied scalar."
           }
         ]
       },
@@ -55470,7 +55575,7 @@
           },
           {
             "name": "send",
-            "type": "(text?: string) => void",
+            "type": "(text?: string, onAccepted?: () => void) => void",
             "required": true,
             "description": "Sends `text`, or the draft, with the context; the draft clears once the message is accepted."
           },
@@ -84158,7 +84263,7 @@
         "name": "loadOutlineIcon",
         "importPath": "@duxweb/lumi-ui",
         "kind": "function",
-        "description": "Resolves any HugeIcons free icon by name. The common set is bundled; any\nother name loads the full icon package once, in its own chunk, so pages and\nSpecs can use icons the library never registered without bloating the entry.",
+        "description": "Resolves any HugeIcons free icon by name across all 6,704 icons.\nCommon icons are bundled inline; any other name resolves against the lightweight\nname index (with automatic `-01` suffix fallback) and lazily loads only its single\n1/64 bucket chunk (~21 KB gzipped).",
         "type": "(name?: string) => Promise<OutlineIconComponent | undefined>",
         "signatures": [
           "loadOutlineIcon(name?: string): Promise<OutlineIconComponent | undefined>"
@@ -84201,7 +84306,7 @@
         "name": "loadOutlineIcon",
         "importPath": "@duxweb/lumi-ui/base-ui",
         "kind": "function",
-        "description": "Resolves any HugeIcons free icon by name. The common set is bundled; any\nother name loads the full icon package once, in its own chunk, so pages and\nSpecs can use icons the library never registered without bloating the entry.",
+        "description": "Resolves any HugeIcons free icon by name across all 6,704 icons.\nCommon icons are bundled inline; any other name resolves against the lightweight\nname index (with automatic `-01` suffix fallback) and lazily loads only its single\n1/64 bucket chunk (~21 KB gzipped).",
         "type": "(name?: string) => Promise<OutlineIconComponent | undefined>",
         "signatures": [
           "loadOutlineIcon(name?: string): Promise<OutlineIconComponent | undefined>"
@@ -84244,7 +84349,7 @@
         "name": "loadOutlineIconNames",
         "importPath": "@duxweb/lumi-ui",
         "kind": "function",
-        "description": "Every HugeIcons free icon name, as `loadOutlineIcon` accepts it. Loads the full set once.",
+        "description": "Every HugeIcons free icon name (all 6,704), derived from the lightweight index without fetching icon SVG chunks.",
         "type": "() => Promise<string[]>",
         "signatures": [
           "loadOutlineIconNames(): Promise<string[]>"
@@ -84260,7 +84365,7 @@
         "name": "loadOutlineIconNames",
         "importPath": "@duxweb/lumi-ui/base-ui",
         "kind": "function",
-        "description": "Every HugeIcons free icon name, as `loadOutlineIcon` accepts it. Loads the full set once.",
+        "description": "Every HugeIcons free icon name (all 6,704), derived from the lightweight index without fetching icon SVG chunks.",
         "type": "() => Promise<string[]>",
         "signatures": [
           "loadOutlineIconNames(): Promise<string[]>"

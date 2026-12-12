@@ -13,6 +13,7 @@ export {
   moveMenuFocus,
   ShellAccountMenu,
   ThemeModeSwitch,
+  useDetailsMenu,
 } from './shell/ShellAccountMenu.js'
 export {
   ShellAssistantDivider,

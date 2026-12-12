@@ -2,7 +2,7 @@
 import type { DataProvider, I18nProvider } from '@duxweb/lumi'
 import type { ReactNode } from 'react'
 import { createI18nProvider, createLumi } from '@duxweb/lumi'
-import { QueryClient } from '@tanstack/react-query'
+import { focusManager, QueryClient } from '@tanstack/react-query'
 import { act, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -178,7 +178,7 @@ describe('react data services', () => {
     const context = createLumi({ dataProvider: provider })
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
     function Probe(): null {
-      useCustom({ url: '/stats', query: { range: 'week' }, enabled: true })
+      useCustom({ url: '/stats', query: { range: 'week' }, enabled: true, refetchInterval: 1000 })
       return null
     }
     const root = createRoot(document.createElement('div'))
@@ -195,6 +195,53 @@ describe('react data services', () => {
       { url: '/stats', query: { range: 'week' } },
     ])
     await act(async () => root.unmount())
+  })
+
+  it('polls only visible custom queries and drops stale requests on query change or unmount', async () => {
+    vi.useFakeTimers()
+    let resolveOld!: (result: { data: string }) => void
+    const old = new Promise<{ data: string }>((resolve) => {
+      resolveOld = resolve
+    })
+    const custom = vi.fn(({ query }: { query: { range: string } }) => query.range === 'old' ? old : Promise.resolve({ data: query.range }))
+    const context = createLumi({ dataProvider: { getList: async () => ({ data: [], total: 0 }), custom } as unknown as DataProvider })
+    const root = createRoot(document.createElement('div'))
+    let current: string | undefined
+    function Probe({ range }: { range: string }): null {
+      const result = useCustom<string>({ url: '/stats', query: { range }, refetchInterval: 100 })
+      current = result.data?.data
+      return null
+    }
+    const render = (range: string) => act(async () => {
+      root.render(<LumiProvider context={context} registry={{}}><Probe range={range} /></LumiProvider>)
+    })
+    const tick = (ms: number) => act(async () => {
+      await vi.advanceTimersByTimeAsync(ms)
+    })
+    try {
+      await render('old')
+      const first = custom.mock.calls[0]![0]
+      expect(first).not.toHaveProperty('refetchInterval')
+      await render('new')
+      expect(first).toMatchObject({ signal: { aborted: true } })
+      resolveOld({ data: 'old' })
+      await tick(101)
+      expect(current).toBe('new')
+      expect(custom).toHaveBeenCalledTimes(3)
+      focusManager.setFocused(false)
+      await tick(401)
+      expect(custom).toHaveBeenCalledTimes(3)
+      focusManager.setFocused(true)
+      await tick(1)
+      expect(custom).toHaveBeenCalledTimes(4)
+      await act(async () => root.unmount())
+      await tick(301)
+      expect(custom).toHaveBeenCalledTimes(4)
+    }
+    finally {
+      focusManager.setFocused(undefined)
+      vi.useRealTimers()
+    }
   })
 
   it('forwards the selected data provider and metadata through useTable', async () => {
@@ -621,4 +668,30 @@ it('does not start an import when the tenant changes while choosing the file', a
   finally {
     await act(async () => root.unmount())
   }
+})
+
+it('does not show another resource or provider as a list placeholder', async () => {
+  const provider = {
+    getList: async () => ({ data: [{ id: 1 }], total: 1 }),
+  } as unknown as DataProvider
+  const pending = { getList: () => new Promise(() => {}) } as unknown as DataProvider
+  const context = createLumi({ dataProvider: { default: provider, pending } })
+  let result!: ReturnType<typeof useList>
+  function Probe(props: { resource: string, enabled?: boolean, dataProviderName?: string }): null {
+    result = useList(props)
+    return null
+  }
+  const root = createRoot(document.createElement('div'))
+  const render = async (props: Parameters<typeof Probe>[0]) => act(async () => {
+    root.render(<LumiProvider context={context} registry={{}}><Probe {...props} /></LumiProvider>)
+  })
+  await render({ resource: 'books' })
+  await act(async () => {
+    await expect.poll(() => result.data?.data.length).toBe(1)
+  })
+  await render({ resource: 'notes', enabled: false })
+  expect(result.data).toBeUndefined()
+  await render({ resource: 'books', dataProviderName: 'pending' })
+  expect(result.data).toBeUndefined()
+  await act(async () => root.unmount())
 })

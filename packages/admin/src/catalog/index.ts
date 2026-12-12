@@ -769,6 +769,8 @@ export const adminComponentDefinitions = {
           label: z.string().optional(),
           type: z.string().optional(),
           required: z.boolean().optional(),
+          sensitive: z.boolean().optional(),
+          visibleWhen: z.record(z.string(), z.union([z.string(), z.number(), z.boolean()])).optional(),
           default: z.unknown().optional(),
           placeholder: z.string().optional(),
           help: z.string().optional(),

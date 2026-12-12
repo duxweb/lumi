@@ -60,6 +60,7 @@
     "UPSTREAM_SOURCES.md",
     "dist",
     "src",
+    "license-sources.json",
     "upstream-manifest.json"
   ],
   "scripts": {

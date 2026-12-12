@@ -25,6 +25,7 @@ useCustom<T = any>(input: UseCustomOptions): UseQueryResult<SingleResult<T>, Err
 | `method` | `"GET" \| "POST" \| "PUT" \| "PATCH" \| "DELETE" \| undefined` | 否 | `GET` by default. |
 | `payload` | `unknown` | 否 | The request body; not allowed with `GET`. |
 | `query` | `Record<string, unknown> \| undefined` | 否 | Query parameters. |
+| `refetchInterval` | `number \| false \| undefined` | 否 | Poll in milliseconds while visible. Resume with a fresh request on focus. |
 | `sorters` | `Sorter[] \| undefined` | 否 | 排序条件数组。 |
 | `url` | `string` | 是 | The endpoint, relative to the API root. |
 

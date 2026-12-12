@@ -16,7 +16,7 @@ import type {
 } from '../core/index.js'
 import { useStateStore } from '@json-render/react'
 import { useQueryClient } from '@tanstack/react-query'
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { agentSessionPropsSchema } from '../catalog/agent.js'
 import {
   createAgentSession,
@@ -68,7 +68,7 @@ export interface AgentChat extends AgentChatSnapshot {
   loading: boolean
   /** The session behind the chat, for calls the hook does not surface. */
   session: AgentChatSession
-  /** Sends a message; ignored while a reply is under way or when it is empty. */
+  /** Sends a message; ignored while loading history, while a reply is under way or when empty. */
   send: AgentChatSession['send']
   /** Stops the reply under way, keeping what arrived. */
   stop: AgentChatSession['stop']
@@ -111,13 +111,21 @@ function hasServerMutation(parts: readonly AgentChatPart[], clientTools: Record<
   )
 }
 
-/** Connects a React chat view to Lumi's streaming agent session, client tools, and page context bridge. */
-export function useAgentChat(options: UseAgentChatOptions = {}): AgentChat {
+function scheduleFrame(flush: () => void): () => void {
+  const id = requestAnimationFrame(flush)
+  return () => cancelAnimationFrame(id)
+}
+
+function useAgentSession(options: UseAgentChatOptions): Pick<AgentChat, 'session' | 'loading'> {
   const lumi = useLumi()
   const queryClient = useQueryClient()
   const latest = useRef(options)
   latest.current = options
-  const [session] = useState(() => {
+  const { sessionId, resource, dataProviderName } = options
+  const history = useRef<AbortController | null>(null)
+  const version = useSyncExternalStore(lumi.session.subscribe, lumi.session.getSnapshot, lumi.session.getSnapshot)
+  // History, transport and tool results belong to one provider and signed-in identity.
+  const session = useMemo<AgentChatSession>(() => {
     const http = (): AgentTransport => {
       const current = latest.current
       const config = lumi.config.agent ?? {}
@@ -145,8 +153,9 @@ export function useAgentChat(options: UseAgentChatOptions = {}): AgentChat {
       })
     }
     const bridge = (): typeof lumi.agentBridge => (latest.current.ui === false ? undefined : lumi.agentBridge)
-    return createAgentSession({
-      id: options.sessionId ?? null,
+    const instance = createAgentSession({
+      id: latest.current.sessionId ?? null,
+      ...(typeof requestAnimationFrame === 'function' && typeof cancelAnimationFrame === 'function' ? { scheduleFrame } : {}),
       transport: {
         send: (request: AgentRequest) => {
           const transport = latest.current.transport ?? http()
@@ -158,21 +167,24 @@ export function useAgentChat(options: UseAgentChatOptions = {}): AgentChat {
       onData: chunk => latest.current.onData?.(chunk),
       onError: error => latest.current.onError?.(error),
       onFinish: (event) => {
-        const { resource, dataProviderName } = latest.current
-        if (resource)
-          void invalidateResourceQueries(queryClient, lumi, resource, dataProviderName).catch(() => {})
         if (hasServerMutation(event.message.parts, bridge()?.tools() ?? {})) {
           void queryClient.invalidateQueries({ queryKey: ['lumi'], refetchType: 'active' }).catch(() => {})
           if (typeof window !== 'undefined')
             window.dispatchEvent(new CustomEvent('lumi:data-mutated', { detail: { sessionId: event.sessionId } }))
         }
+        else if (resource) {
+          void invalidateResourceQueries(queryClient, lumi, resource, dataProviderName).catch(() => {})
+        }
         latest.current.onFinish?.(event)
       },
     })
-  })
-  const snapshot = useSyncExternalStore(session.subscribe, session.getSnapshot, session.getSnapshot)
+    return {
+      ...instance,
+      // A partial history would replace the earlier messages when posted.
+      send: (input, onAccepted) => history.current ? Promise.resolve(false) : instance.send(input, onAccepted),
+    }
+  }, [lumi, queryClient, version, resource, dataProviderName])
   const [loading, setLoading] = useState(false)
-  const { sessionId, resource, dataProviderName } = options
 
   // A new conversation id switches the session and loads its messages; the id
   // of the conversation already shown (say one this session started and the
@@ -193,25 +205,39 @@ export function useAgentChat(options: UseAgentChatOptions = {}): AgentChat {
     if (!sessionId || !resource)
       return
     const controller = new AbortController()
+    history.current = controller
     setLoading(true)
     executeRequest(lumi, () => lumi.getDataProvider(dataProviderName).getOne({ resource, id: sessionId, signal: controller.signal }), queryClient)
       .then((result) => {
         if (!controller.signal.aborted && session.getSnapshot().id === sessionId && !session.getSnapshot().messages.length)
           session.reset({ id: sessionId, messages: messagesOf(result.data) })
       })
-      .catch(() => {})
-      .finally(() => {
+      .catch((cause) => {
         if (!controller.signal.aborted)
+          latest.current.onError?.(cause instanceof Error ? cause : new Error(String(cause)))
+      })
+      .finally(() => {
+        if (history.current === controller) {
+          history.current = null
           setLoading(false)
+        }
       })
     return () => {
       controller.abort()
+      history.current = null
       setLoading(false)
     }
   }, [session, sessionId, resource, dataProviderName, lumi, queryClient])
 
-  // A reply under way stops when its conversation unmounts.
-  useEffect(() => () => session.stop(), [session])
+  // Discard the old session silently. Its callbacks now refer to another identity or view.
+  useEffect(() => () => session.reset(), [session])
+  return { session, loading }
+}
+
+/** Connects a React chat view to Lumi's streaming agent session, client tools, and page context bridge. */
+export function useAgentChat(options: UseAgentChatOptions = {}): AgentChat {
+  const { session, loading } = useAgentSession(options)
+  const snapshot = useSyncExternalStore(session.subscribe, session.getSnapshot, session.getSnapshot)
 
   return {
     ...snapshot,
@@ -249,14 +275,13 @@ const STREAM_WRITE_MS = 50
 export function AgentSession({ props, children }: BaseComponentProps<AgentSessionComponentProps>): ReactNode {
   const options = agentSessionPropsSchema.parse(props)
   const { set, getSnapshot } = useStateStore()
-  const chat = useAgentChat({
+  const { session, loading } = useAgentSession({
     ...(options.endpoint ? { endpoint: options.endpoint } : {}),
     sessionId: options.sessionId ?? null,
     ...(options.resource ? { resource: options.resource } : {}),
     ...(options.dataProviderName ? { dataProviderName: options.dataProviderName } : {}),
     ...(options.body ? { body: options.body } : {}),
   })
-  const { session, loading } = chat
   const { statePath } = options
 
   useEffect(() => registerAgentSession(getSnapshot, statePath, session), [getSnapshot, statePath, session])

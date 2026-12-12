@@ -1,4 +1,4 @@
-import type { ReactElement, KeyboardEvent as ReactKeyboardEvent, ReactNode } from 'react'
+import type { ReactElement, KeyboardEvent as ReactKeyboardEvent, ReactNode, RefObject } from 'react'
 import type { ShellColorModePreference } from '../../types.js'
 import { useTranslate } from '@duxweb/lumi'
 import { useEffect, useId, useRef } from 'react'
@@ -28,6 +28,39 @@ export function moveMenuFocus(event: ReactKeyboardEvent<HTMLElement>): void {
           ? (current + 1 + items.length) % items.length
           : (current - 1 + items.length) % items.length
   items[next]?.focus()
+}
+
+/** Shared keyboard and outside-click handling for the account and sign-in menus. */
+export function useDetailsMenu(): {
+  menu: RefObject<HTMLDetailsElement | null>
+  trigger: RefObject<HTMLElement | null>
+  close: (restoreFocus: boolean) => void
+  onKeyDown: (event: ReactKeyboardEvent<HTMLElement>) => void
+} {
+  const menu = useRef<HTMLDetailsElement>(null)
+  const trigger = useRef<HTMLElement>(null)
+  const close = (restoreFocus: boolean): void => {
+    menu.current?.removeAttribute('open')
+    if (restoreFocus)
+      trigger.current?.focus()
+  }
+
+  useEffect(() => {
+    const onPointerDown = (event: PointerEvent): void => {
+      if (menu.current?.open && !menu.current.contains(event.target as Node))
+        menu.current.removeAttribute('open')
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    return () => document.removeEventListener('pointerdown', onPointerDown)
+  }, [])
+
+  const onKeyDown = (event: ReactKeyboardEvent<HTMLElement>): void => {
+    if (event.key === 'Escape') {
+      event.preventDefault()
+      close(true)
+    }
+  }
+  return { menu, trigger, close, onKeyDown }
 }
 
 const THEME_MODES = [
@@ -232,22 +265,7 @@ export function ShellAccountMenu({
 } = {}): ReactElement {
   const shell = useShellChrome()
   const translate = useTranslate()
-  const menu = useRef<HTMLDetailsElement>(null)
-  const trigger = useRef<HTMLElement>(null)
-  const close = (restoreFocus: boolean): void => {
-    menu.current?.removeAttribute('open')
-    if (restoreFocus)
-      trigger.current?.focus()
-  }
-
-  useEffect(() => {
-    const onPointerDown = (event: PointerEvent): void => {
-      if (menu.current?.open && !menu.current.contains(event.target as Node))
-        menu.current.removeAttribute('open')
-    }
-    document.addEventListener('pointerdown', onPointerDown)
-    return () => document.removeEventListener('pointerdown', onPointerDown)
-  }, [])
+  const { menu, trigger, close, onKeyDown } = useDetailsMenu()
 
   const name
     = shell.identity.value?.name
@@ -257,12 +275,7 @@ export function ShellAccountMenu({
     <details
       ref={menu}
       className="relative shrink-0"
-      onKeyDown={(event) => {
-        if (event.key !== 'Escape')
-          return
-        event.preventDefault()
-        close(true)
-      }}
+      onKeyDown={onKeyDown}
     >
       <summary
         ref={trigger}

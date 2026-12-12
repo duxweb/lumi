@@ -1,6 +1,6 @@
+import { createAgentBridge } from '@duxweb/lumi'
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { createAgentBridge } from '../../src/core/agent/bridge.js'
 
 afterEach(() => {
   document.body.innerHTML = ''

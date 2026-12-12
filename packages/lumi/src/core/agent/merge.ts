@@ -158,6 +158,8 @@ export function applyAgentChunk(state: AgentMergeState, chunk: AgentChunk, now =
       return chunk.messageId && chunk.messageId !== message.id ? with_({ id: chunk.messageId, status: 'streaming' }) : with_({ status: 'streaming' })
     case 'text-start':
     case 'reasoning-start': {
+      if (!chunk.id || typeof chunk.id !== 'string')
+        return state
       const type = chunk.type === 'text-start' ? 'text' : 'reasoning'
       // A start for a block still streaming repeats it; one already ended opens another.
       const open = parts[partIndex(parts, type, state.ids[`${type}:${chunk.id}`] ?? '')]
@@ -171,6 +173,8 @@ export function applyAgentChunk(state: AgentMergeState, chunk: AgentChunk, now =
     }
     case 'text-delta':
     case 'reasoning-delta': {
+      if (!chunk.id || typeof chunk.id !== 'string' || typeof chunk.delta !== 'string' || !chunk.delta)
+        return state
       const type = chunk.type === 'text-delta' ? 'text' : 'reasoning'
       const id = state.ids[`${type}:${chunk.id}`]
       const index = id ? partIndex(parts, type, id) : -1
@@ -278,7 +282,7 @@ export function applyAgentChunk(state: AgentMergeState, chunk: AgentChunk, now =
     case 'error':
       return { ...state, message: { ...message, parts: settle(parts, now, { ...state, clientTool: undefined }), status: 'error', errorText: chunk.errorText } }
     case 'abort':
-      return { ...state, finishReason: 'interrupted', message: { ...message, parts: settle(parts, now, state), status: 'done' } }
+      return { ...state, finishReason: 'interrupted', message: { ...message, parts: settle(parts, now, { ...state, clientTool: undefined }), status: 'done' } }
     case 'finish':
       return {
         ...state,

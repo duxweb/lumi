@@ -3,7 +3,7 @@ title: "@duxweb/lumi-admin API"
 description: "@duxweb/lumi-admin 的全部公开方法、类型、参数和返回值。"
 ---
 
-Native json-render Admin configuration and React application shell. 入口：`@duxweb/lumi-admin`、`@duxweb/lumi-admin/catalog`。共 365 个公开符号，由 TypeScript 入口自动生成。
+Native json-render Admin configuration and React application shell. 入口：`@duxweb/lumi-admin`、`@duxweb/lumi-admin/catalog`。共 366 个公开符号，由 TypeScript 入口自动生成。
 
 ## 函数
 
@@ -986,6 +986,21 @@ joinAdminRoutePath(parent: string, path: string): string
 | `path` | `string` | 是 |  |
 
 返回 `string`。
+
+### lazyAdminPanel
+
+Load a named React panel on first render and let the user retry a failed import.
+
+```typescript
+lazyAdminPanel<M, K extends keyof M>(load: () => Promise<M>, exportName: K): ComponentType<M[K] extends ComponentType<infer P> ? P : never>
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `load` | `() => Promise<M>` | 是 |  |
+| `exportName` | `K` | 是 |  |
+
+返回 `ComponentType<M[K] extends ComponentType<infer P> ? P : never>`。
 
 ### LumiAdminDualShell
 
@@ -4085,7 +4100,7 @@ useAgentConversation(options?: UseAgentConversationOptions): AgentConversation
 | `open` | `(id: string \| null) => void` | 是 |  |
 | `prompt` | `{ value: string; streaming: boolean; onChange: (value: string) => void; onSubmit: (value: string) => void; onStop: () => void; onSuggestion: (suggestion: AgentSuggestion) => void; ... 7 more ...; onApprovalModeChange: (mode: "ask" \| "auto") => void; }` | 是 | The composer, as PromptInput takes it. |
 | `reset` | `() => void` | 是 | Starts a new conversation. |
-| `send` | `(text?: string) => void` | 是 | Sends `text`, or the draft, with the context; the draft clears once the message is accepted. |
+| `send` | `(text?: string, onAccepted?: () => void) => void` | 是 | Sends `text`, or the draft, with the context; the draft clears once the message is accepted. |
 | `sessionId` | `string \| null` | 是 | The open conversation's id, `null` for a new one not yet sent. |
 | `sessions` | `{ sessions: AgentSession[]; value: string \| null; query: string; loading: boolean; remote: true; onQueryChange: (query: string) => void; onChange: (id: string) => void; onCreate: () => void; }` | 是 | The conversations, as AgentSessionList takes them. |
 | `setDraft` | `(draft: string) => void` | 是 |  |
@@ -5026,7 +5041,7 @@ interface AgentConversation
 | `open` | `(id: string \| null) => void` | 是 |  |
 | `prompt` | `{ value: string; streaming: boolean; onChange: (value: string) => void; onSubmit: (value: string) => void; onStop: () => void; onSuggestion: (suggestion: AgentSuggestion) => void; ... 7 more ...; onApprovalModeChange: (mode: "ask" \| "auto") => void; }` | 是 | The composer, as PromptInput takes it. |
 | `reset` | `() => void` | 是 | Starts a new conversation. |
-| `send` | `(text?: string) => void` | 是 | Sends `text`, or the draft, with the context; the draft clears once the message is accepted. |
+| `send` | `(text?: string, onAccepted?: () => void) => void` | 是 | Sends `text`, or the draft, with the context; the draft clears once the message is accepted. |
 | `sessionId` | `string \| null` | 是 | The open conversation's id, `null` for a new one not yet sent. |
 | `sessions` | `{ sessions: AgentSession[]; value: string \| null; query: string; loading: boolean; remote: true; onQueryChange: (query: string) => void; onChange: (id: string) => void; onCreate: () => void; }` | 是 | The conversations, as AgentSessionList takes them. |
 | `setDraft` | `(draft: string) => void` | 是 |  |
@@ -7656,8 +7671,10 @@ interface SchemaFieldSpec
 | `readonly` | `boolean \| undefined` | 否 |  |
 | `required` | `boolean \| undefined` | 否 |  |
 | `rows` | `number \| undefined` | 否 |  |
+| `sensitive` | `boolean \| undefined` | 否 | Write-only field. A configured value is represented by the redaction marker. |
 | `step` | `number \| undefined` | 否 |  |
 | `type` | `string \| undefined` | 否 |  |
+| `visibleWhen` | `Record<string, string \| number \| boolean> \| undefined` | 否 | Show only when every referenced field matches the supplied scalar. |
 
 ### ShellBreadcrumb
 

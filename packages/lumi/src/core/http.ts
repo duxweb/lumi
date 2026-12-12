@@ -330,7 +330,9 @@ export function createHttpClient(options: HttpClientOptions = {}): HttpClient {
       : Array.isArray(init.headers) ? Object.fromEntries(init.headers) : init.headers
     let sent!: HttpOutgoingRequest
     const send = async (): Promise<Response> => {
+      init.signal?.throwIfAborted()
       const { credentials, ...ready } = await prepare({ url: target, method, headers: given ?? {}, ...(init.body !== undefined ? { body: init.body } : {}) })
+      init.signal?.throwIfAborted()
       sent = ready
       const fetcher = options.fetcher ?? globalThis.fetch
       // Fetch strips Authorization on cross-origin redirects, but not custom
@@ -341,8 +343,11 @@ export function createHttpClient(options: HttpClientOptions = {}): HttpClient {
     }
     let response = await send()
     const provider = response.status === 401 && trusts(target) ? getAuthProvider() : undefined
-    if (provider?.refresh && await refreshOnce(provider))
+    if (provider?.refresh && await refreshOnce(provider)) {
+      // The caller only sees the retry. Release the first response even if the request was cancelled during refresh.
+      void response.body?.cancel().catch(() => undefined)
       response = await send()
+    }
     // Only the answer the caller gets is inspected, so a 401 that a refresh
     // recovers never reaches `onResponse`.
     return receive(response, sent)

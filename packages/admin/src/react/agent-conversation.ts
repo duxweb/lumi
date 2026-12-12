@@ -4,12 +4,13 @@ import type { AgentMessageCallbacks, PromptMentionPickerProps } from '@duxweb/lu
 import type { ReactElement } from 'react'
 import type { AdminPromptMentions } from './agent-mention.js'
 import { useAgentApprovalMode, useAgentChat, useList, useLumi } from '@duxweb/lumi'
-import { createElement, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { createElement, useCallback, useEffect, useRef, useState } from 'react'
+import { lazyPanel, loadAgentBundle } from './lazy-panel.js'
 
-const LazyPromptMentionPicker = lazy(async () => ({ default: (await import('./agent-mention.js')).AdminPromptMentionPicker }))
+const LazyPromptMentionPicker = lazyPanel(loadAgentBundle, 'AdminPromptMentionPicker')
 
 function AdminPromptMentionPickerLazy(props: PromptMentionPickerProps): ReactElement {
-  return createElement(Suspense, { fallback: null }, createElement(LazyPromptMentionPicker, props))
+  return createElement(LazyPromptMentionPicker, props)
 }
 
 export interface UseAgentConversationOptions {
@@ -45,7 +46,7 @@ export interface AgentConversation {
   draft: string
   setDraft: (draft: string) => void
   /** Sends `text`, or the draft, with the context; the draft clears once the message is accepted. */
-  send: (text?: string) => void
+  send: (text?: string, onAccepted?: () => void) => void
   open: (id: string | null) => void
   /** Starts a new conversation. */
   reset: () => void
@@ -142,20 +143,20 @@ export function useAgentConversation(options: UseAgentConversationOptions = {}):
   // under way that id becomes the open one. Only a reply under way counts:
   // right after a reset the previous messages still show for a moment and
   // must not bring their id back.
-  const started = !sessionId && (chat.streaming || chat.status === 'submitted' || (chat.status === 'error' && chat.messages.length > 0))
+  const started = !sessionId && (chat.streaming || (chat.status === 'error' && chat.messages.length > 0))
   useEffect(() => {
-    if (started)
+    if (started && chat.session.getSnapshot().id === chat.id)
       open(chat.id)
-  }, [started, chat.id, open])
+  }, [started, chat.id, chat.session, open])
 
-  const send = (text = draft): void => {
+  const send = (text = draft, onAccepted?: () => void): void => {
     // The page context first, then what the reader referenced, each once.
     const all = [...(context ?? []), ...picked.filter(item => !context?.some(entry => entry.id === item.id))]
-    void chat.send({ text, ...(all.length ? { context: all as AgentChatContextItem[] } : {}) })
-    if (chat.session.getSnapshot().status === 'submitted') {
+    void chat.send({ text, ...(all.length ? { context: all as AgentChatContextItem[] } : {}) }, () => {
       setDraft('')
       setPicked([])
-    }
+      onAccepted?.()
+    })
   }
   const reset = (): void => {
     open(null)

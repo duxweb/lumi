@@ -1602,9 +1602,10 @@ ListIcon(props: OutlineIconProps & RefAttributes<SVGSVGElement>): import("react"
 
 ### loadOutlineIcon
 
-Resolves any HugeIcons free icon by name. The common set is bundled; any
-other name loads the full icon package once, in its own chunk, so pages and
-Specs can use icons the library never registered without bloating the entry.
+Resolves any HugeIcons free icon by name across all 6,704 icons.
+Common icons are bundled inline; any other name resolves against the lightweight
+name index (with automatic `-01` suffix fallback) and lazily loads only its single
+1/64 bucket chunk (~21 KB gzipped).
 
 ```typescript
 loadOutlineIcon(name?: string): Promise<OutlineIconComponent | undefined>
@@ -1628,9 +1629,10 @@ loadOutlineIcon(name?: string): Promise<OutlineIconComponent | undefined>
 
 导入路径：`@duxweb/lumi-ui/base-ui`
 
-Resolves any HugeIcons free icon by name. The common set is bundled; any
-other name loads the full icon package once, in its own chunk, so pages and
-Specs can use icons the library never registered without bloating the entry.
+Resolves any HugeIcons free icon by name across all 6,704 icons.
+Common icons are bundled inline; any other name resolves against the lightweight
+name index (with automatic `-01` suffix fallback) and lazily loads only its single
+1/64 bucket chunk (~21 KB gzipped).
 
 ```typescript
 loadOutlineIcon(name?: string): Promise<OutlineIconComponent | undefined>
@@ -1652,7 +1654,7 @@ loadOutlineIcon(name?: string): Promise<OutlineIconComponent | undefined>
 
 ### loadOutlineIconNames
 
-Every HugeIcons free icon name, as `loadOutlineIcon` accepts it. Loads the full set once.
+Every HugeIcons free icon name (all 6,704), derived from the lightweight index without fetching icon SVG chunks.
 
 ```typescript
 loadOutlineIconNames(): Promise<string[]>
@@ -1664,7 +1666,7 @@ loadOutlineIconNames(): Promise<string[]>
 
 导入路径：`@duxweb/lumi-ui/base-ui`
 
-Every HugeIcons free icon name, as `loadOutlineIcon` accepts it. Loads the full set once.
+Every HugeIcons free icon name (all 6,704), derived from the lightweight index without fetching icon SVG chunks.
 
 ```typescript
 loadOutlineIconNames(): Promise<string[]>

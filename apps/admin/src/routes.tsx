@@ -4,6 +4,7 @@ import type { FilterModel, ListFilterSchema, TableColumn, TimelineProps, Tone } 
 import type { ReactElement } from 'react'
 import { useDialog, useExport, useForm, useImport, useInvalidate, useOne, useTable, useTranslate, useUpdate } from '@duxweb/lumi'
 import {
+  lazyAdminPanel,
   LumiAuditLog,
   LumiDetailPage,
   LumiFormPage,
@@ -35,7 +36,6 @@ import { AdminJsonActionsRoute, AdminJsonQueryRoute, AdminJsonStartRoute, AdminJ
 import { AdminJsonCatalogRoute, AdminJsonPlaygroundRoute } from './pages/json-tools.js'
 import { AdminArticleSearchRoute, AdminProjectCardsRoute } from './pages/lists.js'
 import { AdminOrderDetailRoute } from './pages/orders.js'
-import { AdminComponentOverviewRoute } from './pages/overview.js'
 import { AdminPermissionsRoute, AdminStatsRoute, AdminUploadRoute } from './pages/platform.js'
 import { AdminProductEditRoute, MAX_PRODUCT_IMAGES, ProductImages } from './pages/product-edit.js'
 import { AdminShellLayoutRoute, AdminShellThemeRoute } from './pages/shell.js'
@@ -649,6 +649,9 @@ export function AdminSettingsRoute(): ReactElement {
     />
   )
 }
+
+// Only the gallery needs the full collection of live thumbnail Specs.
+const AdminComponentOverviewRoute = lazyAdminPanel(() => import('./pages/overview.js'), 'AdminComponentOverviewRoute')
 
 export const adminRouteComponents = {
   AdminPlannedRoute,

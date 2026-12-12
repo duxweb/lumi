@@ -13,105 +13,25 @@ import type { AdminModulePageProps } from './react/modulePage.js'
 import type { AdminExtensionContext, MountedAdmin } from './react/mountAdmin.js'
 import * as lumi from '@duxweb/lumi'
 import * as baseUi from '@duxweb/lumi-ui/base-ui'
+import { LumiChart } from '@duxweb/lumi-ui/charts'
 import * as jsonRender from '@json-render/react'
 import * as React from 'react'
 import * as jsxRuntime from 'react/jsx-runtime'
 import { z } from 'zod'
 import * as baseAdmin from './react/base-admin.js'
 import { composeAdminExtensions } from './react/extensions.js'
+import { cacheModule, createLazyComponent } from './react/lazy-panel.js'
 import { mountAdmin, resolveAdminBaseConfig } from './react/mountAdmin.js'
 // eslint-disable-next-line antfu/no-import-dist -- prebuilt base entry bundles compiled CSS from dist
 import '../dist/base-style.css'
 
 export type { AdminExtensionContext } from './react/mountAdmin.js'
 
-let agentUiModule: Promise<typeof import('@duxweb/lumi-ui/agent')> | undefined
-function loadAgentUi(): Promise<typeof import('@duxweb/lumi-ui/agent')> {
-  agentUiModule ??= import('@duxweb/lumi-ui/agent').catch((error: unknown) => {
-    agentUiModule = undefined
-    throw error
-  })
-  return agentUiModule
-}
-
-let chartsUiModule: Promise<typeof import('@duxweb/lumi-ui/charts')> | undefined
-function loadChartsUi(): Promise<typeof import('@duxweb/lumi-ui/charts')> {
-  chartsUiModule ??= import('@duxweb/lumi-ui/charts').catch((error: unknown) => {
-    chartsUiModule = undefined
-    throw error
-  })
-  return chartsUiModule
-}
-
-let designerUiModule: Promise<typeof import('@duxweb/lumi-ui/designer')> | undefined
-function loadDesignerUi(): Promise<typeof import('@duxweb/lumi-ui/designer')> {
-  designerUiModule ??= import('@duxweb/lumi-ui/designer').catch((error: unknown) => {
-    designerUiModule = undefined
-    throw error
-  })
-  return designerUiModule
-}
-
-class LazyChunkRetryBoundary extends React.Component<{ onRetry: () => void, children: React.ReactNode }, { failed: boolean }> {
-  override state = { failed: false }
-
-  static getDerivedStateFromError(): { failed: boolean } {
-    return { failed: true }
-  }
-
-  handleRetry = (): void => {
-    this.props.onRetry()
-    this.setState({ failed: false })
-  }
-
-  override render(): React.ReactNode {
-    if (this.state.failed) {
-      return React.createElement(
-        'div',
-        { 'role': 'alert', 'data-slot': 'lazy-chunk-error', 'className': 'flex items-center justify-center gap-2 p-4 text-sm text-muted-foreground' },
-        React.createElement('span', null, 'Failed to load module.'),
-        React.createElement('button', {
-          type: 'button',
-          onClick: this.handleRetry,
-          className: 'rounded-md border border-border px-2.5 py-1 text-xs font-medium text-foreground hover:bg-accent',
-        }, 'Retry'),
-      )
-    }
-    return this.props.children
-  }
-}
-
-function createLazyComponent<P extends object = any>(load: () => Promise<ComponentType<P>>): (props: P) => React.ReactElement {
-  let Resolved: ComponentType<P> | undefined
-  const createLazy = (): React.LazyExoticComponent<ComponentType<P>> => React.lazy(async () => {
-    const component = await load()
-    Resolved = component
-    return { default: component }
-  })
-  let CurrentLazy = createLazy()
-  return function LazyComponent(props: P): React.ReactElement {
-    const [attempt, setAttempt] = React.useState(0)
-    const direct = React.useRef(Resolved !== undefined)
-    const handleRetry = React.useCallback(() => {
-      CurrentLazy = createLazy()
-      setAttempt(n => n + 1)
-    }, [])
-    if (direct.current && Resolved)
-      return React.createElement(Resolved, props)
-    const Lazy = CurrentLazy
-    return React.createElement(
-      LazyChunkRetryBoundary,
-      { onRetry: handleRetry, children: React.createElement(React.Suspense, { key: attempt, fallback: null }, React.createElement(Lazy, props)) },
-    )
-  }
-}
+const loadAgentUi = cacheModule(() => import('@duxweb/lumi-ui/agent'))
+const loadDesignerUi = cacheModule(() => import('@duxweb/lumi-ui/designer'))
 
 function lazyDesignerComponent<K extends keyof typeof import('@duxweb/lumi-ui/designer')>(name: K): ComponentType<any> {
   return createLazyComponent(async () => (await loadDesignerUi())[name] as ComponentType<any>)
-}
-
-function lazyChartComponent(): ComponentType<any> {
-  return createLazyComponent(async () => (await loadChartsUi()).LumiChart as ComponentType<any>)
 }
 
 function lazyAgentComponent<K extends keyof typeof import('@duxweb/lumi-ui/agent')>(name: K): ComponentType<any> {
@@ -175,7 +95,8 @@ const runtimeUi: typeof FullUi & LumiAdminLazyAgentUi & { LumiChart: ComponentTy
   ...baseUi,
   ...lazyDesignerUi,
   ...lazyAgentUi,
-  LumiChart: lazyChartComponent(),
+  // The registry already imports this component. The canvas engine stays lazy.
+  LumiChart,
 }
 
 /**

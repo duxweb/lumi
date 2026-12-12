@@ -1,6 +1,6 @@
 import type { HttpClient } from '../http.js'
 import type { LiveEvent, LiveProvider, LiveSubscribeParams } from '../providers/live'
-import { parseAgentStream } from '../agent/stream.js'
+import { parseSseJson } from '../sse.js'
 
 export interface SseLiveProviderOptions {
   /** The event stream endpoint; it sends `data: { channel, type, payload }` frames. */
@@ -45,7 +45,8 @@ export function createSseLiveProvider(options: SseLiveProviderOptions): SseLiveP
   const subscriptions = new Set<LiveSubscribeParams>()
   let controller: AbortController | null = null
   let timer: ReturnType<typeof setTimeout> | undefined
-  let delay = options.retryDelay ?? 1000
+  const initialDelay = options.retryDelay && Number.isFinite(options.retryDelay) && options.retryDelay > 0 ? Math.min(options.retryDelay, MAX_RETRY) : 1000
+  let delay = initialDelay
 
   const dispatch = (event: LiveEvent): void => {
     for (const subscription of [...subscriptions]) {
@@ -71,21 +72,24 @@ export function createSseLiveProvider(options: SseLiveProviderOptions): SseLiveP
     void (async () => {
       try {
         const response = await f(options.url, { headers: { Accept: 'text/event-stream', ...options.headers?.() }, ...(options.credentials ? { credentials: options.credentials } : {}), signal: own.signal })
-        if (!response.ok || !response.body)
+        if (!response.ok || !response.body) {
+          void response.body?.cancel().catch(() => undefined)
           throw new Error(`live stream answered ${response.status}`)
+        }
         // The backoff starts over only once the connection proved itself: it
         // delivered an event or stayed open. One that opens and drops at once
         // keeps backing off instead of reconnecting forever at the first delay.
         const opened = Date.now()
         const proven = (): void => {
-          delay = options.retryDelay ?? 1000
+          if (controller === own)
+            delay = initialDelay
         }
         try {
-          for await (const frame of parseAgentStream(response.body, own.signal)) {
-            if (isLiveEvent(frame)) {
-              proven()
-              dispatch(frame)
-            }
+          for await (const frame of parseSseJson(response.body, isLiveEvent, own.signal)) {
+            if (controller !== own)
+              break
+            proven()
+            dispatch(frame)
           }
         }
         finally {
@@ -106,6 +110,7 @@ export function createSseLiveProvider(options: SseLiveProviderOptions): SseLiveP
     clearTimeout(timer)
     controller?.abort()
     controller = null
+    delay = initialDelay
   }
 
   return {
@@ -123,10 +128,12 @@ export function createSseLiveProvider(options: SseLiveProviderOptions): SseLiveP
       if (!options.publishUrl)
         return
       const response = await f(options.publishUrl, { method: 'POST', headers: { 'Content-Type': 'application/json', ...options.headers?.() }, ...(options.credentials ? { credentials: options.credentials } : {}), body: JSON.stringify(event) })
+      void response.body?.cancel().catch(() => undefined)
       if (!response.ok)
         throw new Error(`[lumi] The live event was refused: ${response.status}`)
     },
     reconnect: () => {
+      delay = initialDelay
       if (subscriptions.size)
         open()
     },

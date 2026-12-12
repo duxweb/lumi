@@ -52,7 +52,7 @@ function runtimeImports(source, path) {
   function visit(node) {
     if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier && ts.isStringLiteral(node.moduleSpecifier))
       imports.push(node.moduleSpecifier.text)
-    if (ts.isCallExpression(node) && node.arguments.length === 1 && ts.isStringLiteral(node.arguments[0])) {
+    if (ts.isCallExpression(node) && node.arguments.length === 1 && ts.isStringLiteralLike(node.arguments[0])) {
       if (node.expression.kind === ts.SyntaxKind.ImportKeyword || (ts.isIdentifier(node.expression) && node.expression.text === 'require'))
         imports.push(node.arguments[0].text)
     }
@@ -91,7 +91,7 @@ async function packageInventory() {
 const packages = await packageInventory()
 // Audits the tarballs produced once by scripts/pack-packages.mjs.
 const tarballs = readPackedTarballs()
-for (const { manifest } of packages) {
+for (const { manifest, directory } of packages) {
   const archive = tarballs.get(manifest.name)
   const entries = archiveEntries(archive)
   const entrySet = new Set(entries)
@@ -100,6 +100,17 @@ for (const { manifest } of packages) {
   const packedManifest = JSON.parse(archiveText(archive, 'package/package.json'))
   if (packedManifest.name !== manifest.name || packedManifest.private === true)
     throw new Error(`${manifest.name} packed manifest has an invalid name or private flag`)
+
+  const noticePaths = {
+    '@duxweb/lumi-admin': ['dist/base/THIRD_PARTY_NOTICES.json'],
+    '@duxweb/lumi-check': ['LICENSES/json-render-Apache-2.0.txt', 'THIRD_PARTY_NOTICES.md'],
+    '@duxweb/lumi-ui': ['THIRD_PARTY_NOTICES.md', 'UPSTREAM_SOURCES.md', 'upstream-manifest.json', 'license-sources.json'],
+  }
+  for (const path of ['LICENSE', ...(noticePaths[manifest.name] ?? [])]) {
+    const entry = `package/${path}`
+    if (!entrySet.has(entry) || archiveText(archive, entry) !== await readFile(join(directory, path), 'utf8'))
+      throw new Error(`${manifest.name} missing or altered license evidence: ${entry}`)
+  }
 
   const automaticFiles = new Set(['package.json', 'README.md', 'LICENSE'])
   const declaredFiles = packedManifest.files ?? []
@@ -111,7 +122,8 @@ for (const { manifest } of packages) {
       throw new Error(`${manifest.name} contains an undeclared packed path: ${path}`)
     if (forbiddenPath.test(path) || forbiddenImage.test(path))
       throw new Error(`${manifest.name} contains a forbidden site/Pro/preview/baseline/image path: ${path}`)
-    if (textPath.test(path) && provenanceMarker.test(archiveText(archive, entry)) && !(manifest.name === '@duxweb/lumi-ui' && provenancePaths.has(entry)))
+    const notice = manifest.name === '@duxweb/lumi-admin' && path === 'dist/base/THIRD_PARTY_NOTICES.json'
+    if (textPath.test(path) && !notice && provenanceMarker.test(archiveText(archive, entry)) && !(manifest.name === '@duxweb/lumi-ui' && provenancePaths.has(entry)))
       throw new Error(`${manifest.name} contains a third-party/Pro provenance marker outside the controlled ledger: ${path}`)
   }
 

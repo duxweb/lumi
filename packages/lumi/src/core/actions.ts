@@ -22,6 +22,7 @@ import {
 } from '../catalog/index.js'
 import { findAgentSession } from './agent/registry.js'
 import { FormBusyError } from './feedback.js'
+import { copyFormFields, errorsForFields } from './form.js'
 import { invalidateResourceQueries } from './invalidation.js'
 import { normalizeResource } from './path.js'
 import {
@@ -279,9 +280,7 @@ export function createLumiHandlers(
           context.i18nProvider,
         )
         const selected = params.fields?.length ? params.fields : undefined
-        const errors = selected
-          ? allErrors.filter(issue => selected.some(field => issue.path === field || issue.path.startsWith(`${field}.`)))
-          : allErrors
+        const errors = errorsForFields(allErrors, selected)
         if (!current()) {
           throw new Error(
             '[lumi] Form changed during validation. Submit the current values again.',
@@ -290,7 +289,7 @@ export function createLumiHandlers(
         if (errors.length)
           throw new FormValidationError(errors)
         const outgoing = selected
-          ? Object.fromEntries(selected.filter(field => field in payload).map(field => [field, payload[field]]))
+          ? copyFormFields(payload, selected)
           : payload
         const result = (await handlers[
           params.id === undefined ? 'create' : 'update'
@@ -341,18 +340,14 @@ export function createLumiHandlers(
     agentSend: async (input) => {
       const { session, clear, ...message } = agentSendParamsSchema.parse(input)
       const target = findAgentSession(store.getSnapshot, session)
-      const before = target.getSnapshot()
-      // A send that is accepted commits `submitted` before its first await, so
-      // the box empties at once rather than when the reply ends.
-      const sending = target.send(message)
-      const accepted = target.getSnapshot() !== before && target.getSnapshot().status === 'submitted'
-      if (accepted && clear?.length) {
-        store.update(Object.fromEntries(clear.map((path) => {
-          const current = store.get(path)
-          return [path, Array.isArray(current) ? [] : typeof current === 'string' ? '' : null]
-        })))
-      }
-      return sending
+      return target.send(message, () => {
+        if (clear?.length) {
+          store.update(Object.fromEntries(clear.map((path) => {
+            const current = store.get(path)
+            return [path, Array.isArray(current) ? [] : typeof current === 'string' ? '' : null]
+          })))
+        }
+      })
     },
     agentStop: async (input) => {
       findAgentSession(store.getSnapshot, agentSessionParamsSchema.parse(input).session).stop()
@@ -371,7 +366,7 @@ export function createLumiHandlers(
         case 'skip':
           return event.partId ? session.skip(event.partId) : false
         case 'regenerate':
-          return session.retry()
+          return session.retry(event.messageId)
         case 'edit':
           return event.messageId && typeof value === 'string' ? session.edit(event.messageId, value) : false
         case 'suggestion': {

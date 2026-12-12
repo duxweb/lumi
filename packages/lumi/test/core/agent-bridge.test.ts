@@ -650,3 +650,18 @@ it('ui_trigger(rowId) reads uncompacted rows beyond compaction cap and ui_set_st
   expect(() => bridge.tools().ui_set_state!.execute({ path: '/listB/page', value: 3 })).not.toThrow()
   // Route drift is still detected on ui_click/ui_fill when DOM is present (tested in DOM suite).
 })
+
+it('cancels a pending snapshot before it reads another page', async () => {
+  vi.useFakeTimers()
+  try {
+    const bridge = createAgentBridge()
+    const controller = new AbortController()
+    const pending = bridge.tools().ui_snapshot!.execute({ waitMs: 1000 }, controller.signal)
+    controller.abort()
+    await expect(pending).rejects.toMatchObject({ name: 'AbortError' })
+    expect(vi.getTimerCount()).toBe(0)
+  }
+  finally {
+    vi.useRealTimers()
+  }
+})

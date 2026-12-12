@@ -115,49 +115,51 @@ async function* readSseDeltas(body: ReadableStream<Uint8Array>, signal?: AbortSi
   const reader = body.getReader()
   const decoder = new TextDecoder()
   let buffer = ''
+  let closed = false
+  const cancel = (): void => {
+    if (!closed) {
+      closed = true
+      void reader.cancel().catch(() => undefined)
+    }
+  }
+  signal?.addEventListener('abort', cancel, { once: true })
   try {
     while (!signal?.aborted) {
       const { value, done } = await reader.read()
-      if (done)
-        break
-      buffer += decoder.decode(value, { stream: true })
+      if (signal?.aborted)
+        return
+      closed = done
+      buffer += done ? decoder.decode() : decoder.decode(value, { stream: true })
       const lines = buffer.split(LINE_SPLIT_RE)
-      buffer = lines.pop() ?? ''
+      buffer = done ? '' : lines.pop() ?? ''
       for (const rawLine of lines) {
+        if (signal?.aborted)
+          return
         const line = rawLine.trim()
-        if (!line || line.startsWith(':'))
-          continue
         if (!line.startsWith('data:'))
           continue
         const data = line.slice(5).trim()
-        if (!data || data === '[DONE]')
+        if (data === '[DONE]')
           return
+        if (!data)
+          continue
+        let chunk: string
         try {
-          const chunk = extractDeltaFromJson(JSON.parse(data))
-          if (chunk)
-            yield chunk
+          chunk = extractDeltaFromJson(JSON.parse(data))
         }
         catch {
-          yield data
+          chunk = data
         }
+        if (chunk)
+          yield chunk
       }
-    }
-    const tail = buffer.trim()
-    if (tail.startsWith('data:')) {
-      const data = tail.slice(5).trim()
-      if (data && data !== '[DONE]') {
-        try {
-          const chunk = extractDeltaFromJson(JSON.parse(data))
-          if (chunk)
-            yield chunk
-        }
-        catch {
-          yield data
-        }
-      }
+      if (done)
+        return
     }
   }
   finally {
+    signal?.removeEventListener('abort', cancel)
+    cancel()
     reader.releaseLock()
   }
 }

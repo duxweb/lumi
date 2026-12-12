@@ -1,9 +1,9 @@
 import type { ReactElement, ReactNode } from 'react'
-import type { AgentFilePart, AgentMessage, AgentMessageAction, AgentMessagePart, AgentSourcePart, ChatMessageProps, ChatThreadProps, MessageActionsProps } from '../../catalog/types-public.js'
+import type { AgentFilePart, AgentMessage, AgentMessageAction, AgentMessageCallbacks, AgentMessagePart, AgentSourcePart, ChatMessageProps, ChatThreadProps, MessageActionsProps } from '../../catalog/types-public.js'
 import type { ActivityPart } from './activity.js'
 import type { LumiAgentAvatarDefinition } from './avatar.js'
 import { Tooltip as TooltipPrimitive } from 'radix-ui'
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import { memo, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ArrowDownStemIcon, CheckIcon, ChevronRightIcon, CopyIcon, CornerDownRightIcon, PencilIcon, RefreshIcon } from '../../icons.js'
 import { formatFileSize } from '../../internal/file-size.js'
 import { TOOLTIP_LAYER } from '../../internal/layers.js'
@@ -413,6 +413,40 @@ export interface LumiChatThreadProps extends ChatThreadProps, HostProps {
   avatar?: LumiAgentAvatarDefinition | false | undefined
 }
 
+// Inline host handlers often close over the latest list. Keep the event targets
+// current without rendering settled messages on every delta or composer edit.
+function useThreadCallbacks(callbacks: AgentMessageCallbacks): AgentMessageCallbacks {
+  const latest = useRef(callbacks)
+  useLayoutEffect(() => {
+    latest.current = callbacks
+  })
+  const stable = useMemo<Required<AgentMessageCallbacks>>(() => ({
+    onCopy: (...args) => latest.current.onCopy?.(...args),
+    onRegenerate: (...args) => latest.current.onRegenerate?.(...args),
+    onFeedback: (...args) => latest.current.onFeedback?.(...args),
+    onSuggestion: (...args) => latest.current.onSuggestion?.(...args),
+    onOpenSource: (...args) => latest.current.onOpenSource?.(...args),
+    onApprovalSelect: (...args) => latest.current.onApprovalSelect?.(...args),
+    onApprove: (...args) => latest.current.onApprove?.(...args),
+    onReject: (...args) => latest.current.onReject?.(...args),
+    onApprovalEdit: (...args) => latest.current.onApprovalEdit?.(...args),
+    onAnswer: (...args) => latest.current.onAnswer?.(...args),
+    onSkip: (...args) => latest.current.onSkip?.(...args),
+    onEditMessage: (...args) => latest.current.onEditMessage?.(...args),
+  }), [])
+  const keys = Object.keys(stable) as (keyof AgentMessageCallbacks)[]
+  return Object.fromEntries(keys.filter(key => callbacks[key]).map(key => [key, stable[key]]))
+}
+
+type ThreadMessageProps = Pick<LumiChatThreadProps, 'avatar' | 'actions' | 'renderContent'> & AgentMessageCallbacks & { message: AgentMessage }
+
+const ThreadMessage = memo(({ message, avatar, actions, renderContent, ...callbacks }: ThreadMessageProps) => {
+  const messageAvatar = avatar !== false && message.role === 'assistant'
+    ? <LumiAgentAvatar className="lumi-agent-message-avatar" definition={avatar} size={22} mood={message.status === 'streaming' ? 'thinking' : 'idle'} />
+    : undefined
+  return <LumiChatMessage {...message} avatarNode={messageAvatar} actions={actions} {...callbacks}>{renderContent?.(message)}</LumiChatMessage>
+})
+
 function keyed(messages: readonly AgentMessage[]): Array<[string, AgentMessage]> {
   const seen = new Set<string>()
   return messages.map((message, index) => {
@@ -433,7 +467,7 @@ export function LumiChatThread(props: LumiChatThreadProps): ReactElement {
   const { t } = useUiText()
   const { messages, streaming, actions, emptyTitle, emptyDescription, maxHeight, ariaLabel, renderContent, avatar, className, children, 'aria-label': hostLabel, ...rest } = props
   const { onCopy, onRegenerate, onFeedback, onSuggestion, onOpenSource, onApprovalSelect, onApprove, onReject, onApprovalEdit, onAnswer, onSkip, onEditMessage, ...host } = rest
-  const callbacks = { onCopy, onRegenerate, onFeedback, onSuggestion, onOpenSource, onApprovalSelect, onApprove, onReject, onApprovalEdit, onAnswer, onSkip, onEditMessage }
+  const callbacks = useThreadCallbacks({ onCopy, onRegenerate, onFeedback, onSuggestion, onOpenSource, onApprovalSelect, onApprove, onReject, onApprovalEdit, onAnswer, onSkip, onEditMessage })
   const scroller = useRef<HTMLDivElement>(null)
   const list = useRef<HTMLOListElement>(null)
   const pinned = useRef(true)
@@ -491,17 +525,11 @@ export function LumiChatThread(props: LumiChatThreadProps): ReactElement {
       }}
     >
       <ol ref={list} className="lumi-agent-thread-list" aria-label={ariaLabel ?? hostLabel ?? t('lumi.agent.conversation', 'Conversation')} aria-busy={streaming || undefined}>
-        {keyed(messages).map(([key, message], index) => {
-          const messageAvatar = avatar !== false && message.role === 'assistant'
-            ? <LumiAgentAvatar className="lumi-agent-message-avatar" definition={avatar} size={22} mood={message.status === 'streaming' ? 'thinking' : 'idle'} />
-            : undefined
-          return (
-            <li key={key} data-role={message.role} data-latest={(!waiting && index === messages.length - 1) || undefined}>
-              {/* Only the answer being written moves; the rest are still drawings. */}
-              <LumiChatMessage {...message} avatarNode={messageAvatar} actions={actions} {...callbacks}>{renderContent?.(message)}</LumiChatMessage>
-            </li>
-          )
-        })}
+        {keyed(messages).map(([key, message], index) => (
+          <li key={key} data-role={message.role} data-latest={(!waiting && index === messages.length - 1) || undefined}>
+            <ThreadMessage message={message} avatar={avatar} actions={actions} renderContent={renderContent} {...callbacks} />
+          </li>
+        ))}
         {waiting && (
           <li data-role="assistant" data-waiting="">
             <LumiChatMessage

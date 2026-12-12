@@ -17,6 +17,8 @@ export default defineConfig({
     outDir: 'dist/base',
     emptyOutDir: true,
     sourcemap: false,
+    // Keep Vite's actual bundled modules separate from the dependency graph.
+    license: { fileName: 'THIRD_PARTY_NOTICES.json' },
     cssCodeSplit: false,
     rollupOptions: {
       input: 'src/base.tsx',

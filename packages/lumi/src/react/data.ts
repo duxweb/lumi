@@ -95,6 +95,8 @@ export interface UseInfiniteListOptions extends Omit<
 export interface UseCustomOptions
   extends BaseDataOptions, Omit<CustomParams, 'meta' | 'signal'> {
   enabled?: boolean
+  /** Poll in milliseconds while visible. Resume with a fresh request on focus. */
+  refetchInterval?: number | false
 }
 
 export interface MutationOptions<
@@ -203,19 +205,21 @@ export function useList<T = any>(
   const reset = useSyncExternalStore(subscribe, () => queryResets(queryClient), () => queryResets(queryClient))
   const loadedAt = useRef(reset)
 
+  const queryKey = listQueryKey(options.resource, keyParams, options.dataProviderName)
   const result = useQuery<GetListResult<T>, Error>({
     meta: live,
-    queryKey: listQueryKey(
-      options.resource,
-      keyParams,
-      options.dataProviderName,
-    ),
+    queryKey,
     enabled: options.enabled ?? true,
     retry: false,
     // A new page, filter or sort keeps the current rows on screen until the
     // next ones arrive, instead of blanking the list to its empty state.
     // Never across a tenant switch: those rows belong to the other tenant.
-    placeholderData: (previous: GetListResult<T> | undefined) => (loadedAt.current === reset ? previous : undefined),
+    placeholderData: (previous, query) => options.enabled !== false
+      && loadedAt.current === reset
+      && query?.queryKey[1] === queryKey[1]
+      && query?.queryKey[2] === queryKey[2]
+      ? previous
+      : undefined,
     queryFn: ({ signal }) => {
       const { dp, path } = resolveResource(
         lumi,
@@ -365,12 +369,15 @@ export function useCustom<T = any>(
   const {
     enabled: _enabled,
     dataProviderName: _dataProviderName,
+    refetchInterval,
     ...requestOptions
   } = options
   const params = normalizeCustomParams(requestOptions)
+  const polling = refetchInterval && Number.isFinite(refetchInterval) && refetchInterval > 0
 
   return useQuery({
     queryKey: customQueryKey(params, options.dataProviderName),
+    ...(polling ? { refetchInterval, refetchIntervalInBackground: false, refetchOnWindowFocus: 'always' as const } : {}),
     enabled: options.enabled ?? true,
     retry: false,
     queryFn: ({ signal }) => {

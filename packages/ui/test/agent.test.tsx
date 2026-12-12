@@ -95,6 +95,22 @@ const answer: AgentMessage = {
 }
 
 describe('agent message contract', () => {
+  it('keeps earlier messages rendered and uses the newest callbacks as the reply grows', async () => {
+    const previous: AgentMessage = { id: 'old', role: 'assistant', parts: [{ type: 'text', text: 'Previous' }] }
+    const reply: AgentMessage = { id: 'new', role: 'assistant', parts: [], status: 'streaming' }
+    const renderContent = vi.fn(() => null)
+    const before = vi.fn()
+    const after = vi.fn()
+    const host = await mount(<LumiChatThread messages={[previous, reply]} onRegenerate={before} renderContent={renderContent} />)
+    renderContent.mockClear()
+    await rerender(host, <LumiChatThread messages={[previous, { ...reply, parts: [{ type: 'text', text: 'Next' }] }]} onRegenerate={after} renderContent={renderContent} />)
+    expect(renderContent).toHaveBeenCalledOnce()
+    expect(renderContent).toHaveBeenCalledWith(expect.objectContaining({ id: 'new' }))
+    await press(button(host, 'Regenerate'))
+    expect(after).toHaveBeenCalledWith('old')
+    expect(before).not.toHaveBeenCalled()
+  })
+
   it('parses every part type and rejects unknown ones', () => {
     expect(agentMessageSchema.parse(answer)).toEqual(answer)
     expect(agentMessagePartSchema.safeParse({ type: 'context', items: [{ id: 'p', label: 'Orders', kind: 'page' }] }).success).toBe(true)

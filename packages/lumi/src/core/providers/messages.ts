@@ -124,6 +124,8 @@ export const enUS = {
   'lumi.recordPicker.confirm': 'Confirm',
   'lumi.recordPicker.selected': '{count} selected',
   'lumi.recordPicker.select': 'Select {name}',
+  'lumi.schemaFields.configured': 'Configured. Enter a new value to replace it.',
+  'lumi.schemaFields.clear': 'Clear saved value',
   'lumi.recordPicker.change': 'Change',
   'lumi.code.source': 'Source',
   'lumi.code.languageSource': '{language} source',
@@ -816,6 +818,8 @@ export const zhCN: Record<keyof typeof enUS, string> = {
   'lumi.recordPicker.confirm': '确定',
   'lumi.recordPicker.selected': '已选 {count} 项',
   'lumi.recordPicker.select': '选择 {name}',
+  'lumi.schemaFields.configured': '已配置，输入新值可替换。',
+  'lumi.schemaFields.clear': '清空已存值',
   'lumi.recordPicker.change': '更换',
   'lumi.code.source': '源码',
   'lumi.code.languageSource': '{language} 源码',
@@ -1388,3 +1392,8 @@ export const translations: I18nTranslations = {
   'en-US': enUS,
   'zh-CN': zhCN,
 }
+
+// Built-in control labels for approval decisions in both supported languages.
+export const DANGER_CLICK_RE = /删除|清空|移除|彻底|销毁|撤销会话|踢下线|delete|remove|purge|revoke/i
+export const WRITE_CLICK_RE = /保存|提交|确定|确认|启用|停用|禁用|发布|下线|立即执行|重新索引|同步|导入|submit|save|confirm|enable|disable|publish|execute|reindex/i
+export const FILTER_RESET_RE = /^(?:重置|清空筛选|清除筛选|reset|clear)$/i

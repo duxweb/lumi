@@ -35,7 +35,7 @@ description: "受控的 Admin 结果网格，带分页。"
 | `pageSize`（必填） | 每页条数。 | `integer` |  |
 | `state` | 页面状态：加载中、空、出错、无权限等，`{ kind, title?, reason?, nextStep? }`。不填时正常显示内容。 字段：`kind`、`title`、`reason`、`nextStep`、`actionLabel?`、`disabled?` | `object` |  |
 | `pageSizeOptions` | 可选的每页条数，如 `[10, 20, 50]`。不填则不显示切换。 | `number[]` |  |
-| `aiReference` |  | `boolean` |  |
+| `aiReference` | 开启 AI 助手时，在每行操作列最前显示“引用到对话”快捷按钮。 | `boolean` | `true` |
 
 通用参数：
 

@@ -1,5 +1,5 @@
 import type { FormValidationIssue } from './validation'
-import { pathMatchesFields } from './path'
+import { getPathValue, pathMatchesFields, setPathValue } from './path'
 
 export interface FormGroupDefinition {
   fields: readonly string[]
@@ -53,4 +53,14 @@ export function groupFormErrors(errors: readonly FormValidationIssue[], groups: 
     const matched = errorsForFields(errors, group.fields)
     return [name, { errors: matched, count: matched.length, firstError: matched[0]?.path }]
   }))
+}
+
+/** Copy submitted paths onto a payload or saved baseline without touching sibling fields. */
+export function copyFormFields(source: unknown, fields: readonly string[], target: Record<string, unknown> = {}): Record<string, unknown> {
+  for (const field of fields) {
+    const value = getPathValue(source, field)
+    if (value !== undefined)
+      target = setPathValue(target, field, value)
+  }
+  return target
 }

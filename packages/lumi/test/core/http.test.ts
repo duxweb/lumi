@@ -29,6 +29,22 @@ function auth(overrides: Partial<AuthProvider> = {}): AuthProvider {
 }
 
 describe('createHttpClient', () => {
+  it('releases the 401 body and skips a retry cancelled during refresh', async () => {
+    const controller = new AbortController()
+    const cancel = vi.fn()
+    const { sent, fetcher } = recorder(() => new Response(new ReadableStream({ cancel }), { status: 401 }))
+    const http = createHttpClient({
+      fetcher,
+      authProvider: auth({ refresh: async () => {
+        controller.abort()
+        return true
+      } }),
+    })
+    await expect(http.fetch('/orders', { signal: controller.signal })).rejects.toMatchObject({ name: 'AbortError' })
+    expect(sent).toHaveLength(1)
+    expect(cancel).toHaveBeenCalledOnce()
+  })
+
   it('reads the active locale again after the user switches language', async () => {
     const { sent, fetcher } = recorder()
     let locale = 'en-US'

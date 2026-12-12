@@ -1,6 +1,5 @@
-import type { AgentSuggestion } from '@duxweb/lumi-ui'
 import type { ReactElement } from 'react'
-import type { UseAgentConversationOptions } from '../agent-conversation.js'
+import type { LumiAgentWorkspaceProps } from './LumiAgentWorkspace.js'
 import { useUiText } from '@duxweb/lumi-ui'
 import {
   LumiAgentSessionList as AgentSessionList,
@@ -13,28 +12,6 @@ import { useSearchParams } from 'react-router'
 import { useAgentConversation } from '../agent-conversation.js'
 import { useHideShellAssistant } from '../components/ShellContext.js'
 import { useShellContextPanel } from '../components/ShellContextPanel.js'
-
-export interface LumiAgentWorkspaceProps {
-  /** The chat endpoint; defaults to the configured `agent.endpoint`, then `/agent/chat`. */
-  endpoint?: string
-  /** The DataProvider resource of the conversations: its list fills the session list, `getOne` loads one. */
-  resource?: string
-  dataProviderName?: string
-  /** Extra fields sent with every request, e.g. the model. */
-  body?: Record<string, unknown>
-  /** The query parameter that holds the open conversation, so it survives a reload and can be linked. */
-  param?: string
-  placeholder?: string
-  emptyTitle?: string
-  emptyDescription?: string
-  /** Prompts offered while the conversation is empty. */
-  suggestions?: AgentSuggestion[]
-  /** @ references in the composer; `sources` searches one DataProvider resource per tab. */
-  mentions?: UseAgentConversationOptions['mentions']
-  /** Slash commands; one with a `prompt` fills the composer, others are sent as their label. */
-  commands?: UseAgentConversationOptions['commands']
-  ariaLabel?: string
-}
 
 const NARROW = '(width < 768px)'
 

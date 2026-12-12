@@ -4,7 +4,7 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { describe, expect, it, vi } from 'vitest'
 import { safeRedirectTarget } from '../src/react/createAdmin.js'
-import { lazyPanel } from '../src/react/lazy-panel.js'
+import { cacheModule, lazyPanel } from '../src/react/lazy-panel.js'
 import { LumiImportDialog } from '../src/react/pages/LumiImportDialog.js'
 import { buildSkuVariants, variantKey } from '../src/react/pages/skuMatrix.js'
 import { adminRegistry } from '../src/react/registry.js'
@@ -119,6 +119,17 @@ describe('admin security, state, and algorithm regressions', () => {
     })
     host.remove()
     expect(abortedSignals.length).toBeGreaterThan(0)
+  })
+
+  it('shares one module load across exports and evicts a rejected attempt', async () => {
+    const loader = vi.fn().mockRejectedValueOnce(new Error('Offline')).mockResolvedValueOnce({ value: 42 })
+    const load = cacheModule(loader)
+    const first = load()
+    expect(load()).toBe(first)
+    await expect(first).rejects.toThrow('Offline')
+    await expect(load()).resolves.toEqual({ value: 42 })
+    await expect(load()).resolves.toEqual({ value: 42 })
+    expect(loader).toHaveBeenCalledTimes(2)
   })
 
   it('lazyPanel catches transient chunk failure and re-attempts import on Retry', async () => {

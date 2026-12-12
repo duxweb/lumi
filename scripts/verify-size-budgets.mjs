@@ -1,5 +1,5 @@
 import { readdir, readFile } from 'node:fs/promises'
-import { basename, dirname, join, relative, resolve } from 'node:path'
+import { basename, dirname, join, matchesGlob, relative, resolve } from 'node:path'
 import process from 'node:process'
 import { gzipSync } from 'node:zlib'
 
@@ -13,24 +13,32 @@ async function resolveAsset(pattern) {
   if (!pattern.includes('*'))
     return [join(root, pattern)]
   const directory = join(root, dirname(pattern))
-  const [prefix, suffix] = basename(pattern).split('*')
+  const filePattern = basename(pattern)
   return (await readdir(directory))
-    .filter(name => name.startsWith(prefix) && name.endsWith(suffix))
+    .filter(name => matchesGlob(name, filePattern))
     .map(name => join(directory, name))
 }
 
 const measured = new Set()
 for (const asset of budget.assets) {
   const paths = await resolveAsset(asset.path)
-  if (asset.multi ? paths.length === 0 : paths.length !== 1)
-    throw new Error(`${asset.name} must resolve to ${asset.multi ? 'at least one' : 'exactly one'} built asset; received ${paths.length}`)
+  const count = asset.count ?? (asset.multi ? undefined : 1)
+  if (count === undefined ? !paths.length : paths.length !== count)
+    throw new Error(`${asset.name} must resolve to ${count ?? 'at least one'} built asset(s); received ${paths.length}`)
+  for (const pattern of asset.include ?? []) {
+    const matches = await resolveAsset(pattern)
+    if (!matches.length)
+      throw new Error(`${asset.name} is missing ${pattern}`)
+    paths.push(...matches)
+  }
   const sizes = { raw: 0, gzip: 0 }
   for (const path of paths) {
     measured.add(resolve(path))
     const contents = await readFile(path)
-    sizes.raw += contents.byteLength
-    sizes.gzip += gzipSync(contents, { level: 9 }).byteLength
-    if (path.endsWith('.js') && /\bimport\(\s*['"]/u.test(contents.toString('utf8')) && !budget.dynamicCapabilities.includes(asset.name))
+    const gzip = gzipSync(contents, { level: 9 }).byteLength
+    sizes.raw = asset.perFile ? Math.max(sizes.raw, contents.byteLength) : sizes.raw + contents.byteLength
+    sizes.gzip = asset.perFile ? Math.max(sizes.gzip, gzip) : sizes.gzip + gzip
+    if (path.endsWith('.js') && /\bimport\(\s*['"`]/u.test(contents.toString('utf8')) && !budget.dynamicCapabilities.includes(asset.name))
       throw new Error(`${asset.name} contains an unbudgeted static dynamic import`)
   }
   for (const encoding of ['raw', 'gzip']) {
@@ -39,7 +47,7 @@ for (const asset of budget.assets) {
     if (sizes[encoding] > asset.maximum[encoding])
       throw new Error(`${asset.name} ${encoding} size ${sizes[encoding]} exceeds ${asset.maximum[encoding]}`)
   }
-  process.stdout.write(`${asset.name}: ${sizes.raw} raw / ${sizes.gzip} gzip bytes (baseline ${asset.baseline.raw}/${asset.baseline.gzip})\n`)
+  process.stdout.write(`${asset.name}: ${sizes.raw} raw / ${sizes.gzip} gzip bytes${asset.perFile ? ' per file (max)' : ''} (baseline ${asset.baseline.raw}/${asset.baseline.gzip})\n`)
 }
 
 const jsRoots = [

@@ -1,7 +1,7 @@
 import type { AgentContextItem } from '@duxweb/lumi-ui'
 import type { ReactElement } from 'react'
-import type { UseAgentConversationOptions } from '../agent-conversation.js'
 import type { AdminPromptMentions } from '../agent-mention.js'
+import type { LumiAgentPanelProps } from './LumiAgentPanel.js'
 import { useUiText } from '@duxweb/lumi-ui'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation } from 'react-router'
@@ -13,15 +13,6 @@ import { takeAssistantSession, useAssistantSessionRequests } from '../assistant-
 import { useShellChrome } from '../components/ShellContext.js'
 import { useShellText } from '../components/ShellParts.js'
 import { LumiAssistantPanelInner } from './LumiAssistantPanelInner.js'
-
-export interface LumiAgentPanelProps extends Pick<UseAgentConversationOptions, 'endpoint' | 'resource' | 'dataProviderName' | 'body' | 'mentions' | 'commands' | 'onCommand'> {
-  title?: string
-  placeholder?: string
-  /** Prompts offered while the conversation is empty; `prompt` is the text sent, the label by default. */
-  suggestions?: readonly { key: string, label: string, prompt?: string, icon?: string }[]
-  /** Whether the page being viewed is shared with the agent before the reader changes it; defaults to true. */
-  shareContext?: boolean
-}
 
 /**
  * The Shell's assistant panel connected to an agent endpoint: the open
@@ -165,10 +156,7 @@ export function LumiAgentPanelInner(props: LumiAgentPanelProps): ReactElement {
       onDraftChange={conversation.setDraft}
       onSend={(text) => {
         initialized.current = true
-        conversation.send(text)
-        // A message that was not accepted keeps its references.
-        if (chat.session.getSnapshot().status === 'submitted')
-          offerAgain()
+        conversation.send(text, offerAgain)
       }}
       references={prompt.context}
       onReferencesChange={(next) => {
@@ -187,9 +175,7 @@ export function LumiAgentPanelInner(props: LumiAgentPanelProps): ReactElement {
         ? { suggestions, onSuggestion: (key: string) => {
             initialized.current = true
             const item = suggestions.find(entry => entry.key === key)
-            conversation.send(item?.prompt ?? item?.label ?? key)
-            if (chat.session.getSnapshot().status === 'submitted')
-              offerAgain()
+            conversation.send(item?.prompt ?? item?.label ?? key, offerAgain)
           } }
         : {})}
       onNew={() => {

@@ -269,3 +269,34 @@ describe('useSelect', () => {
     queryClient.clear()
   })
 })
+
+it('refreshes selected labels outside the list after invalidation', async () => {
+  let label = 'Before'
+  const queryClient = new QueryClient()
+  const provider = createDataProvider([], [])
+  provider.getMany = (async () => ({ data: [{ id: 99, name: label }] })) as DataProvider['getMany']
+  const context = createLumi({ dataProvider: provider })
+  let select!: ReturnType<typeof useSelect>
+  function Probe(): null {
+    select = useSelect({ resource: 'categories', selected: 99, filters: [{ field: 'countryId', operator: 'eq', value: 1 }] })
+    return null
+  }
+  const root = createRoot(document.createElement('div'))
+  const render = async () => act(async () => root.render(
+    <LumiProvider context={context} registry={{}} queryClient={queryClient}><Probe /></LumiProvider>,
+  ))
+  await render()
+  await act(async () => {
+    await expect.poll(() => select.selectedOptions[0]?.label).toBe('Before')
+  })
+  await render()
+  label = 'After'
+  await act(async () => {
+    await queryClient.invalidateQueries({ queryKey: ['lumi'] })
+  })
+  await act(async () => {
+    await expect.poll(() => select.selectedOptions[0]?.label).toBe('After')
+  })
+  await act(async () => root.unmount())
+  queryClient.clear()
+})

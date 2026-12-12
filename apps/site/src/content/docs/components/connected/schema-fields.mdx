@@ -9,7 +9,7 @@ description: "按后端字段 Schema 动态渲染表单字段（静态 fields �
 
 | 参数 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
-| `fields` | 静态字段定义列表；与远程 `source` 二选一。每项支持 `key`/`name`、`label`、`type`、`required`、`default`、`placeholder`、`help`/`description`、`options` 等。 字段：`key?`、`name?`、`label?`、`type?`、`required?`、`default?`、`placeholder?`、`help?`、`description?`、`options?`、`language?`、`rows?`、`min?`、`max?`、`step?`、`disabled?`、`readonly?` | `object[]` |  |
+| `fields` | 静态字段定义列表；与远程 `source` 二选一。每项支持 `key`/`name`、`label`、`type`、`required`、`default`、`placeholder`、`help`/`description`、`options` 等。 字段：`key?`、`name?`、`label?`、`type?`、`required?`、`sensitive?`、`visibleWhen?`、`default?`、`placeholder?`、`help?`、`description?`、`options?`、`language?`、`rows?`、`min?`、`max?`、`step?`、`disabled?`、`readonly?` | `object[]` |  |
 | `source` | 远程字段 Schema 数据源（`resource`、`keyField`、`fieldsField`、`descriptionField`、`dependsOn`），按 `match` 匹配对应条目的字段定义。 字段：`resource`、`dataProviderName?`、`meta?`、`filters?`、`dependsOn?`、`keyField?`、`fieldsField?`、`labelField?`、`descriptionField?`、`pageSize?` | `object` |  |
 | `match` | 用于匹配 `source` 中目标条目的键值，通常绑定到所选驱动或品类状态（如 `{ "$state": "/values/driver" }`）。 | `string \| number \| null` |  |
 | `value` | 当前表单值，支持普通对象或 JSON 字符串；用 `$bindState` 双向绑定。 | `object \| string \| null` |  |

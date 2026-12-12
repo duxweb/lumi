@@ -33,6 +33,12 @@ pnpm e2e                    # one key browser path per app
 - Describe user-visible changes with `pnpm changeset`.
 - Source comments are in English.
 
-`pnpm verify:ci` runs everything CI runs except the browser tests.
+`pnpm verify:ci` runs the checks in `ci.yml`. Run `pnpm e2e:full --retries=0` separately for the entire browser suite without retries.
 
-GitHub reports Lint/source checks, TypeScript, unit tests, build/package checks and E2E separately. The same reusable workflow runs for pull requests and `main`, and gates stable-tag publishing. Prepare versions with `pnpm run version`; after reviewing and pushing those changes to `main`, push the matching `v<major>.<minor>.<patch>` tag. `Publish` runs full CI, validates all five versions, consumed changesets and main ancestry, then publishes through Changesets and creates a GitHub Release. Ordinary branch pushes never publish. E2E uses the pinned Playwright image in `ci.yml` and `visual-baselines.yml`. To add or update Linux screenshots, run the manual Visual baselines workflow, inspect its artifact and commit the complete `*-linux.png` set; ordinary CI compares committed baselines.
+GitHub reports lint and source checks, TypeScript, unit tests and build checks separately. The same reusable workflow runs for pull requests and `main`, and gates stable-tag publishing. A `main` push whose head commit starts with `chore(release):` skips the four branch checks. The tag still runs them.
+
+Prepare versions with `pnpm run version`. Review the changes, push them to `main`, then push the matching `v<major>.<minor>.<patch>` tag. `Publish` runs the shared CI checks, validates all five versions, consumed changesets and main ancestry, then rebuilds the packages, publishes through Changesets and creates a GitHub Release. Ordinary branch pushes never publish npm packages.
+
+The separate manual E2E workflow in `e2e.yml` uses the same pinned Playwright image as `visual-baselines.yml`. The tag workflow does not run browser tests. To update Linux screenshots, run the manual Visual baselines workflow, inspect its artifact and commit the complete `*-linux.png` set. The full E2E workflow compares committed baselines.
+
+Pages deploys independently for matching pushes to `main`. See the [distribution review](docs/release-license-review.md#pages-site-and-browser-demo) for the website and browser demo checks.

@@ -33,6 +33,7 @@ const other = LOCALES[locale === 'zh' ? 'en' : 'zh']
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
+    {import.meta.env.PROD && <link rel="license" href={sitePath('/THIRD_PARTY_NOTICES.txt')} />}
     <title>{title}</title>
     <script is:inline>
       // Lumi UI reads its tokens from data-theme; follow the system before first paint.

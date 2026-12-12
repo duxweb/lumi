@@ -38,8 +38,12 @@ const demoIndex = {
 // resolve workspace exports from source on a fresh checkout without dist.
 const workspaceSource = {
   name: 'lumi-site-workspace-source',
-  configEnvironment(_name, config) {
-    return { resolve: { conditions: ['lumi:source', ...config.resolve.conditions] } }
+  configEnvironment(name, config) {
+    return {
+      resolve: { conditions: ['lumi:source', ...config.resolve.conditions] },
+      // The server and prerender bundles stay on the build machine.
+      ...(name === 'client' && { build: { license: { fileName: 'THIRD_PARTY_NOTICES.json' } } }),
+    }
   },
 }
 

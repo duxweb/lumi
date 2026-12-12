@@ -102,7 +102,7 @@ for (const { manifest, directory } of packages) {
     throw new Error(`${manifest.name} packed manifest has an invalid name or private flag`)
 
   const noticePaths = {
-    '@duxweb/lumi-admin': ['dist/base/THIRD_PARTY_NOTICES.json'],
+    '@duxweb/lumi-admin': ['dist/base/THIRD_PARTY_NOTICES.json', 'dist/base/LICENSE_REVIEW.json'],
     '@duxweb/lumi-check': ['LICENSES/json-render-Apache-2.0.txt', 'THIRD_PARTY_NOTICES.md'],
     '@duxweb/lumi-ui': ['THIRD_PARTY_NOTICES.md', 'UPSTREAM_SOURCES.md', 'upstream-manifest.json', 'license-sources.json'],
   }

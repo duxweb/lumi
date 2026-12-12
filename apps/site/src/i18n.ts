@@ -70,6 +70,7 @@ export const COPY = {
       backend: { role: '你的后端', text: '走 JSON / HTTP，Go、PHP、Node 都能接，换后端只换一个 DataProvider' },
     },
     closing: { line: '从一段 JSON 开始。', docs: '阅读文档', demo: '看完整后台演示' },
+    licenses: { site: '站点许可', demo: '演示许可' },
     footer: 'Lumi，MIT 许可',
     demo: {
       locale: 'zh-CN',
@@ -140,6 +141,7 @@ export const COPY = {
       backend: { role: 'Your backend', text: 'JSON over HTTP from Go, PHP or Node. Switching backends means switching one DataProvider' },
     },
     closing: { line: 'Start with one JSON file.', docs: 'Read the docs', demo: 'See the full demo' },
+    licenses: { site: 'Site licenses', demo: 'Demo licenses' },
     footer: 'Lumi, MIT licensed',
     demo: {
       locale: 'en-US',

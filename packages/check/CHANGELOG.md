@@ -1,5 +1,15 @@
 # @duxweb/lumi-check
 
+## 0.1.9
+
+### Patch Changes
+
+- Update the fixed Lumi release group. Pin the free icon peer and React starter to 4.3.3 and rebuild Admin with react-remove-scroll-bar 2.3.9. Both archives include their MIT notices. Keep the bundled license review with the Admin assets and verify the selected license options and source evidence during packaging.
+- Updated dependencies
+  - @duxweb/lumi@0.1.9
+  - @duxweb/lumi-ui@0.1.9
+  - @duxweb/lumi-admin@0.1.9
+
 ## 0.1.8
 
 ### Patch Changes

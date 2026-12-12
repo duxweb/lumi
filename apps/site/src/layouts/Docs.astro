@@ -2,6 +2,7 @@
 import type { MarkdownHeading } from 'astro'
 import type { DocsSection } from '../docs/nav'
 import { neighbours } from '../docs/nav'
+import LicenseLinks from '../components/LicenseLinks.astro'
 import { sitePath } from '../paths'
 import Base from './Base.astro'
 import '../styles/docs.css'
@@ -81,6 +82,7 @@ const href = (target: string): string => sitePath(`/${target}/`)
   </script>
   <footer class="footer docs__footer">
     <span>Lumi，MIT 许可</span>
+    <LicenseLinks locale="zh" />
     <a href="https://github.com/duxweb">GitHub</a>
   </footer>
 </Base>

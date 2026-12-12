@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "pnpm generate && astro dev --host 127.0.0.1 --port 5179",
-    "build": "pnpm build:demo && astro build && node ../../scripts/check-site-links.mjs dist",
+    "build": "pnpm build:demo && astro build && node scripts/notices.mjs site && pnpm verify:notices && node ../../scripts/check-site-links.mjs dist",
     "preview": "astro preview --host 127.0.0.1 --port 4179",
     "check": "pnpm check:code && pnpm check:examples && pnpm check:types",
     "check:code": "node ../../scripts/check-doc-code-style.mjs",
@@ -20,7 +20,8 @@
     "generate:api": "tsx --conditions=lumi:source ../../scripts/generate-docs.ts --api-only",
     "test": "vitest run --root ../.. apps/site/test",
     "typecheck": "astro sync && astro check",
-    "build:demo": "node scripts/build-demo.mjs"
+    "build:demo": "node scripts/build-demo.mjs && node scripts/notices.mjs demo",
+    "verify:notices": "node scripts/notices.mjs --check"
   },
   "dependencies": {
     "@astrojs/check": "catalog:",

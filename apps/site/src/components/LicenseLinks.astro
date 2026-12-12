@@ -1,0 +1,17 @@
+---
+import type { Locale } from '../i18n'
+import { COPY } from '../i18n'
+import { sitePath } from '../paths'
+
+interface Props { locale: Locale }
+const { locale } = Astro.props
+const labels = COPY[locale].licenses
+---
+
+{import.meta.env.PROD && (
+  <span>
+    <a rel="license" href={sitePath('/THIRD_PARTY_NOTICES.txt')}>{labels.site}</a>
+    ·
+    <a rel="license" href={sitePath('/demo/THIRD_PARTY_NOTICES.txt')}>{labels.demo}</a>
+  </span>
+)}

@@ -2,6 +2,7 @@
 import type { Locale } from '../i18n'
 import { COPY } from '../i18n'
 import Base from '../layouts/Base.astro'
+import LicenseLinks from './LicenseLinks.astro'
 import { sitePath } from '../paths'
 import { Stage } from './Stage'
 
@@ -151,6 +152,7 @@ const layers = t.arch.layers.map((layer, index) => ({ ...layer, name: names[inde
 
   <footer class="footer">
     <span>{t.footer}</span>
+    <LicenseLinks locale={locale} />
     <a href="https://github.com/duxweb">GitHub</a>
   </footer>
 

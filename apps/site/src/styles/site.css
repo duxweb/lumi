@@ -332,6 +332,8 @@ main, .nav, .footer {
 
 .footer {
   display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
   justify-content: space-between;
   padding-block: 32px 48px;
   border-top: 1px solid var(--site-line);

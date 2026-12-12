@@ -1,7 +1,7 @@
 // Enforces the release shape: publishing happens only through the Changesets
 // action calling `pnpm run release` (= `changeset publish`), in a job that
-// `needs:` the shared CI workflow. Its parallel jobs cover verify:ci and every
-// full E2E project; publishing builds packages but never repeats verification.
+// `needs:` the shared CI workflow. Its parallel jobs cover verify:ci. The separate
+// manual E2E workflow must cover all five browser projects.
 import { readdir, readFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import process from 'node:process'

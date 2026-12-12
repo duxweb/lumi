@@ -40,11 +40,17 @@ describe('create-lumi', () => {
     expect(packageSource).not.toContain('lumi-ui-nuxt')
   })
 
-  it.each(['pnpm', 'yarn'] as const)('declares every renderer peer for %s consumers', async (pm) => {
+  it.each(['pnpm', 'yarn', 'npm'] as const)('declares every renderer peer for %s consumers', async (pm) => {
     const cwd = await mkdtemp(join(tmpdir(), `lumi-create-${pm}-`))
     roots.push(cwd)
     const root = await createApp({ cwd, name: `${pm}-app`, pm, install: false, git: false })
     const packageJson = JSON.parse(await readFile(join(root, 'package.json'), 'utf8')) as { dependencies: Record<string, string>, devDependencies: Record<string, string> }
+
+    const workspace = readFile(join(root, 'pnpm-workspace.yaml'), 'utf8')
+    if (pm === 'pnpm')
+      await expect(workspace).resolves.toContain('esbuild: false')
+    else
+      await expect(workspace).rejects.toMatchObject({ code: 'ENOENT' })
 
     for (const dependency of requiredPeerDependencies)
       expect(packageJson.dependencies).toHaveProperty(dependency)

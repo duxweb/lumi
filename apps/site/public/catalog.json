@@ -44420,7 +44420,7 @@
     {
       "type": "Chart",
       "category": "connected",
-      "description": "Accessible chart with an optional, lazily loaded rendering engine and data table fallback.",
+      "description": "Use bar for horizontal amounts and column for vertical groups by label and series.",
       "slots": [],
       "events": [],
       "jsonSchema": {
@@ -44433,6 +44433,7 @@
               "area",
               "line",
               "bar",
+              "column",
               "donut"
             ]
           },
@@ -44474,9 +44475,25 @@
           "currency": {
             "type": "string"
           },
+          "precision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 20
+          },
           "height": {
-            "type": "number",
-            "exclusiveMinimum": 0
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              {
+                "type": "string",
+                "const": "auto"
+              }
+            ]
+          },
+          "showLegend": {
+            "type": "boolean"
           },
           "color": {
             "anyOf": [
@@ -44522,8 +44539,8 @@
       "props": [
         {
           "name": "type",
-          "type": "{\"type\":\"string\",\"enum\":[\"area\",\"line\",\"bar\",\"donut\"]}",
-          "typeLabel": "\"area\" | \"line\" | \"bar\" | \"donut\"",
+          "type": "{\"type\":\"string\",\"enum\":[\"area\",\"line\",\"bar\",\"column\",\"donut\"]}",
+          "typeLabel": "\"area\" | \"line\" | \"bar\" | \"column\" | \"donut\"",
           "fields": [],
           "description": "",
           "required": true
@@ -44585,9 +44602,25 @@
           "required": false
         },
         {
+          "name": "precision",
+          "type": "{\"type\":\"integer\",\"minimum\":0,\"maximum\":20}",
+          "typeLabel": "integer",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
           "name": "height",
-          "type": "{\"type\":\"number\",\"exclusiveMinimum\":0}",
-          "typeLabel": "number",
+          "type": "{\"anyOf\":[{\"type\":\"number\",\"exclusiveMinimum\":0},{\"type\":\"string\",\"const\":\"auto\"}]}",
+          "typeLabel": "number | \"auto\"",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "showLegend",
+          "type": "{\"type\":\"boolean\"}",
+          "typeLabel": "boolean",
           "fields": [],
           "description": "",
           "required": false

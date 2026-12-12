@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mountChart } from '../src/charts/engine.js'
 
 const renderer = vi.hoisted(() => ({
+  specs: [] as unknown[],
   instances: [] as { autoFit: boolean, renderSync: ReturnType<typeof vi.fn>, resize: ReturnType<typeof vi.fn>, release: ReturnType<typeof vi.fn> }[],
 }))
 
@@ -14,7 +15,8 @@ vi.mock('@visactor/vchart/esm/core', () => ({
     release = vi.fn()
     autoFit: boolean
 
-    constructor(_spec: unknown, options: { autoFit: boolean, dom: HTMLElement }) {
+    constructor(spec: unknown, options: { autoFit: boolean, dom: HTMLElement }) {
+      renderer.specs.push(spec)
       this.autoFit = options.autoFit
       options.dom.style.position = 'relative'
       this.renderSync.mockImplementation(() => options.dom.style.position = 'relative')
@@ -35,11 +37,12 @@ afterEach(() => {
   document.body.replaceChildren()
   delete document.documentElement.dataset.theme
   renderer.instances.length = 0
+  renderer.specs.length = 0
   vi.unstubAllGlobals()
 })
 
 describe('chart canvas lifecycle', () => {
-  it('preserves host dimensions after a theme redraw without another resize notification', async () => {
+  it.each(['area', 'column'] as const)('preserves %s dimensions and grouping on theme redraw', async (type) => {
     let notifyResize: () => void = () => {}
     const disconnect = vi.fn()
     vi.stubGlobal('ResizeObserver', class {
@@ -63,7 +66,11 @@ describe('chart canvas lifecycle', () => {
       clientHeight: { get: () => host.style.position === 'relative' ? 500 : height },
     })
     document.body.append(host)
-    const release = mountChart(host, { type: 'area', ariaLabel: 'Revenue', points: [{ label: 'Monday', value: 12 }] })
+    const release = mountChart(host, { type, ariaLabel: 'Revenue', points: [{ label: 'Monday', series: 'In', value: 12 }, { label: 'Monday', series: 'Out', value: 3 }] })
+    if (type === 'column')
+      expect(renderer.specs[0]).toMatchObject({ type: 'bar', xField: ['label', 'series'], seriesField: 'series', stack: false })
+    else
+      expect(renderer.specs[0]).toMatchObject({ type: 'area', xField: 'label' })
     const initial = renderer.instances[0]!
     expect(host.style.position).toBe('')
     expect(initial.autoFit).toBe(false)

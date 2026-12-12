@@ -67387,7 +67387,7 @@
         "importPath": "@duxweb/lumi-ui",
         "kind": "variable",
         "description": "",
-        "type": "{ props: z.ZodObject<{ type: z.ZodEnum<{ line: \"line\"; bar: \"bar\"; area: \"area\"; donut: \"donut\"; }>; points: z.ZodArray<z.ZodObject<{ label: z.ZodString; value: z.ZodNumber; series: z.ZodOptional<z.ZodString>; }, z.core.$strict>>; ... 8 more ...; errorLabel: z.ZodOptional<...>; }, z.core.$strict>; slots: never[]; ev...",
+        "type": "{ props: z.ZodObject<{ type: z.ZodEnum<{ column: \"column\"; line: \"line\"; bar: \"bar\"; area: \"area\"; donut: \"donut\"; }>; points: z.ZodArray<z.ZodObject<{ label: z.ZodString; value: z.ZodNumber; series: z.ZodOptional<z.ZodString>; }, z.core.$strict>>; ... 10 more ...; errorLabel: z.ZodOptional<...>; }, z.core.$strict>;...",
         "signatures": [],
         "parameters": [],
         "returns": [],
@@ -67399,7 +67399,7 @@
         "importPath": "@duxweb/lumi-ui/base-ui",
         "kind": "variable",
         "description": "",
-        "type": "{ props: z.ZodObject<{ type: z.ZodEnum<{ line: \"line\"; bar: \"bar\"; area: \"area\"; donut: \"donut\"; }>; points: z.ZodArray<z.ZodObject<{ label: z.ZodString; value: z.ZodNumber; series: z.ZodOptional<z.ZodString>; }, z.core.$strict>>; ... 8 more ...; errorLabel: z.ZodOptional<...>; }, z.core.$strict>; slots: never[]; ev...",
+        "type": "{ props: z.ZodObject<{ type: z.ZodEnum<{ column: \"column\"; line: \"line\"; bar: \"bar\"; area: \"area\"; donut: \"donut\"; }>; points: z.ZodArray<z.ZodObject<{ label: z.ZodString; value: z.ZodNumber; series: z.ZodOptional<z.ZodString>; }, z.core.$strict>>; ... 10 more ...; errorLabel: z.ZodOptional<...>; }, z.core.$strict>;...",
         "signatures": [],
         "parameters": [],
         "returns": [],
@@ -67411,7 +67411,7 @@
         "importPath": "@duxweb/lumi-ui/catalog",
         "kind": "variable",
         "description": "",
-        "type": "{ props: z.ZodObject<{ type: z.ZodEnum<{ line: \"line\"; bar: \"bar\"; area: \"area\"; donut: \"donut\"; }>; points: z.ZodArray<z.ZodObject<{ label: z.ZodString; value: z.ZodNumber; series: z.ZodOptional<z.ZodString>; }, z.core.$strict>>; ... 8 more ...; errorLabel: z.ZodOptional<...>; }, z.core.$strict>; slots: never[]; ev...",
+        "type": "{ props: z.ZodObject<{ type: z.ZodEnum<{ column: \"column\"; line: \"line\"; bar: \"bar\"; area: \"area\"; donut: \"donut\"; }>; points: z.ZodArray<z.ZodObject<{ label: z.ZodString; value: z.ZodNumber; series: z.ZodOptional<z.ZodString>; }, z.core.$strict>>; ... 10 more ...; errorLabel: z.ZodOptional<...>; }, z.core.$strict>;...",
         "signatures": [],
         "parameters": [],
         "returns": [],
@@ -67423,7 +67423,7 @@
         "importPath": "@duxweb/lumi-ui/charts",
         "kind": "variable",
         "description": "",
-        "type": "{ props: z.ZodObject<{ type: z.ZodEnum<{ line: \"line\"; bar: \"bar\"; area: \"area\"; donut: \"donut\"; }>; points: z.ZodArray<z.ZodObject<{ label: z.ZodString; value: z.ZodNumber; series: z.ZodOptional<z.ZodString>; }, z.core.$strict>>; ... 8 more ...; errorLabel: z.ZodOptional<...>; }, z.core.$strict>; slots: never[]; ev...",
+        "type": "{ props: z.ZodObject<{ type: z.ZodEnum<{ column: \"column\"; line: \"line\"; bar: \"bar\"; area: \"area\"; donut: \"donut\"; }>; points: z.ZodArray<z.ZodObject<{ label: z.ZodString; value: z.ZodNumber; series: z.ZodOptional<z.ZodString>; }, z.core.$strict>>; ... 10 more ...; errorLabel: z.ZodOptional<...>; }, z.core.$strict>;...",
         "signatures": [],
         "parameters": [],
         "returns": [],
@@ -88538,15 +88538,15 @@
         "name": "LumiChart",
         "importPath": "@duxweb/lumi-ui/charts",
         "kind": "function",
-        "description": "Area, line and donut draw on the lazily loaded canvas engine; bars are\nlayout, solid rounded bars on a track measured against the largest reading,\nso they need no engine. A bar is an amount, not progress: it never uses the\nsegmented progress meter. The readings\nare always in the DOM: as text beside each bar, as the donut legend, and as\na screen-reader table for the canvas charts.",
-        "type": "({ type, points, ariaLabel, height, color, valueFormat, locale, currency, emptyLabel, errorLabel }: LumiChartProps) => ReactElement",
+        "description": "Area, line, column and donut draw on the lazily loaded canvas engine; bars are\nlayout, solid rounded bars on a track measured against the largest reading,\nso they need no engine. A bar is an amount, not progress: it never uses the\nsegmented progress meter. The readings\nare always in the DOM: as text beside each bar, as the donut legend, and as\na screen-reader table for the canvas charts.",
+        "type": "({ type, points, ariaLabel, height, color, valueFormat, locale, currency, precision, showLegend, dataLabel, emptyLabel, errorLabel }: LumiChartProps) => ReactElement",
         "signatures": [
-          "LumiChart({ type, points, ariaLabel, height, color, valueFormat, locale, currency, emptyLabel, errorLabel }: LumiChartProps): ReactElement"
+          "LumiChart({ type, points, ariaLabel, height, color, valueFormat, locale, currency, precision, showLegend, dataLabel, emptyLabel, errorLabel }: LumiChartProps): ReactElement"
         ],
         "parameters": [
           {
             "name": "__0",
-            "type": "{ type: \"line\" | \"bar\" | \"area\" | \"donut\"; points: { label: string; value: number; series?: string | undefined; }[]; ariaLabel: string; valueFormat?: \"number\" | \"currency\" | undefined; locale?: string | undefined; ... 5 more ...; errorLabel?: string | undefined; }",
+            "type": "{ type: \"column\" | \"line\" | \"bar\" | \"area\" | \"donut\"; points: { label: string; value: number; series?: string | undefined; }[]; ariaLabel: string; valueFormat?: \"number\" | \"currency\" | undefined; ... 8 more ...; errorLabel?: string | undefined; }",
             "required": true,
             "description": "",
             "fields": [
@@ -88588,7 +88588,7 @@
               },
               {
                 "name": "height",
-                "type": "number | undefined",
+                "type": "number | \"auto\" | undefined",
                 "required": false,
                 "description": ""
               },
@@ -88605,8 +88605,20 @@
                 "description": ""
               },
               {
+                "name": "precision",
+                "type": "number | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "showLegend",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
                 "name": "type",
-                "type": "\"line\" | \"bar\" | \"area\" | \"donut\"",
+                "type": "\"column\" | \"line\" | \"bar\" | \"area\" | \"donut\"",
                 "required": true,
                 "description": ""
               },
@@ -88754,7 +88766,7 @@
         "importPath": "@duxweb/lumi-ui",
         "kind": "type",
         "description": "",
-        "type": "{ type: \"line\" | \"bar\" | \"area\" | \"donut\"; points: { label: string; value: number; series?: string | undefined; }[]; ariaLabel: string; valueFormat?: \"number\" | \"currency\" | undefined; locale?: string | undefined; ... 5 more ...; errorLabel?: string | undefined; }",
+        "type": "{ type: \"column\" | \"line\" | \"bar\" | \"area\" | \"donut\"; points: { label: string; value: number; series?: string | undefined; }[]; ariaLabel: string; valueFormat?: \"number\" | \"currency\" | undefined; ... 8 more ...; errorLabel?: string | undefined; }",
         "signatures": [],
         "parameters": [],
         "returns": [],
@@ -88798,7 +88810,7 @@
           },
           {
             "name": "height",
-            "type": "number | undefined",
+            "type": "number | \"auto\" | undefined",
             "required": false,
             "description": ""
           },
@@ -88815,8 +88827,20 @@
             "description": ""
           },
           {
+            "name": "precision",
+            "type": "number | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "showLegend",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
             "name": "type",
-            "type": "\"line\" | \"bar\" | \"area\" | \"donut\"",
+            "type": "\"column\" | \"line\" | \"bar\" | \"area\" | \"donut\"",
             "required": true,
             "description": ""
           },
@@ -88833,7 +88857,7 @@
         "importPath": "@duxweb/lumi-ui/base-ui",
         "kind": "type",
         "description": "",
-        "type": "{ type: \"line\" | \"bar\" | \"area\" | \"donut\"; points: { label: string; value: number; series?: string | undefined; }[]; ariaLabel: string; valueFormat?: \"number\" | \"currency\" | undefined; locale?: string | undefined; ... 5 more ...; errorLabel?: string | undefined; }",
+        "type": "{ type: \"column\" | \"line\" | \"bar\" | \"area\" | \"donut\"; points: { label: string; value: number; series?: string | undefined; }[]; ariaLabel: string; valueFormat?: \"number\" | \"currency\" | undefined; ... 8 more ...; errorLabel?: string | undefined; }",
         "signatures": [],
         "parameters": [],
         "returns": [],
@@ -88877,7 +88901,7 @@
           },
           {
             "name": "height",
-            "type": "number | undefined",
+            "type": "number | \"auto\" | undefined",
             "required": false,
             "description": ""
           },
@@ -88894,8 +88918,20 @@
             "description": ""
           },
           {
+            "name": "precision",
+            "type": "number | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "showLegend",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
             "name": "type",
-            "type": "\"line\" | \"bar\" | \"area\" | \"donut\"",
+            "type": "\"column\" | \"line\" | \"bar\" | \"area\" | \"donut\"",
             "required": true,
             "description": ""
           },
@@ -88912,7 +88948,7 @@
         "importPath": "@duxweb/lumi-ui/catalog",
         "kind": "type",
         "description": "",
-        "type": "{ type: \"line\" | \"bar\" | \"area\" | \"donut\"; points: { label: string; value: number; series?: string | undefined; }[]; ariaLabel: string; valueFormat?: \"number\" | \"currency\" | undefined; locale?: string | undefined; ... 5 more ...; errorLabel?: string | undefined; }",
+        "type": "{ type: \"column\" | \"line\" | \"bar\" | \"area\" | \"donut\"; points: { label: string; value: number; series?: string | undefined; }[]; ariaLabel: string; valueFormat?: \"number\" | \"currency\" | undefined; ... 8 more ...; errorLabel?: string | undefined; }",
         "signatures": [],
         "parameters": [],
         "returns": [],
@@ -88956,7 +88992,7 @@
           },
           {
             "name": "height",
-            "type": "number | undefined",
+            "type": "number | \"auto\" | undefined",
             "required": false,
             "description": ""
           },
@@ -88973,8 +89009,20 @@
             "description": ""
           },
           {
+            "name": "precision",
+            "type": "number | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "showLegend",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
             "name": "type",
-            "type": "\"line\" | \"bar\" | \"area\" | \"donut\"",
+            "type": "\"column\" | \"line\" | \"bar\" | \"area\" | \"donut\"",
             "required": true,
             "description": ""
           },
@@ -88991,7 +89039,7 @@
         "importPath": "@duxweb/lumi-ui/charts",
         "kind": "type",
         "description": "",
-        "type": "{ type: \"line\" | \"bar\" | \"area\" | \"donut\"; points: { label: string; value: number; series?: string | undefined; }[]; ariaLabel: string; valueFormat?: \"number\" | \"currency\" | undefined; locale?: string | undefined; ... 5 more ...; errorLabel?: string | undefined; }",
+        "type": "{ type: \"column\" | \"line\" | \"bar\" | \"area\" | \"donut\"; points: { label: string; value: number; series?: string | undefined; }[]; ariaLabel: string; valueFormat?: \"number\" | \"currency\" | undefined; ... 8 more ...; errorLabel?: string | undefined; }",
         "signatures": [],
         "parameters": [],
         "returns": [],
@@ -89035,7 +89083,7 @@
           },
           {
             "name": "height",
-            "type": "number | undefined",
+            "type": "number | \"auto\" | undefined",
             "required": false,
             "description": ""
           },
@@ -89052,8 +89100,20 @@
             "description": ""
           },
           {
+            "name": "precision",
+            "type": "number | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "showLegend",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
             "name": "type",
-            "type": "\"line\" | \"bar\" | \"area\" | \"donut\"",
+            "type": "\"column\" | \"line\" | \"bar\" | \"area\" | \"donut\"",
             "required": true,
             "description": ""
           },

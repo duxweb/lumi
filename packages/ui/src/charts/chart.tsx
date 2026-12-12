@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactElement } from 'react'
 import type { LumiChartProps } from '../catalog/types-public.js'
 import { useEffect, useRef, useState } from 'react'
+import { validColumnGroups } from '../catalog/chart-columns.js'
 import { LumiEmpty } from '../components/empty.js'
 import { useUiText } from '../components/text.js'
 import { AnalyticsIcon } from '../icons.js'
@@ -9,22 +10,25 @@ import { chartPoints, formatChartValue } from './model.js'
 export { chartComponentDefinition } from '../catalog/chart.js'
 
 /**
- * Area, line and donut draw on the lazily loaded canvas engine; bars are
+ * Area, line, column and donut draw on the lazily loaded canvas engine; bars are
  * layout, solid rounded bars on a track measured against the largest reading,
  * so they need no engine. A bar is an amount, not progress: it never uses the
  * segmented progress meter. The readings
  * are always in the DOM: as text beside each bar, as the donut legend, and as
  * a screen-reader table for the canvas charts.
  */
-export function LumiChart({ type, points, ariaLabel, height = 260, color = 1, valueFormat, locale, currency, emptyLabel, errorLabel }: LumiChartProps): ReactElement {
+export function LumiChart({ type, points, ariaLabel, height = 260, color = 1, valueFormat, locale, currency, precision, showLegend = true, dataLabel, emptyLabel, errorLabel }: LumiChartProps): ReactElement {
   const { t } = useUiText()
   const host = useRef<HTMLDivElement>(null)
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const data = chartPoints(type, points)
   const donut = type === 'donut'
   const empty = !data.length || (donut && data.every(point => point.value === 0))
-  const canvas = type !== 'bar'
-  const formatValue = (value: number): string => formatChartValue(value, { valueFormat, locale, currency })
+  const invalid = type === 'column' && !validColumnGroups(data)
+  const canvas = type !== 'bar' && !invalid
+  const showSeries = data.some(point => point.series)
+  const chartStatus = invalid ? 'error' : status
+  const formatValue = (value: number): string => formatChartValue(value, { valueFormat, locale, currency, precision })
   // No data draws no axes or ring: the empty state takes the chart's own height.
   const emptyState = (
     <div className="lumi-chart__status">
@@ -42,7 +46,7 @@ export function LumiChart({ type, points, ariaLabel, height = 260, color = 1, va
     void import('./engine.js').then(({ mountChart }) => {
       if (disposed)
         return
-      destroy = mountChart(element, { type, points, ariaLabel, color, valueFormat, locale, currency })
+      destroy = mountChart(element, { type, points, ariaLabel, color, valueFormat, locale, currency, precision })
       setStatus('ready')
     }).catch(() => {
       if (!disposed)
@@ -52,12 +56,12 @@ export function LumiChart({ type, points, ariaLabel, height = 260, color = 1, va
       disposed = true
       destroy?.()
     }
-  }, [type, points, ariaLabel, color, valueFormat, locale, currency, empty, canvas])
+  }, [type, points, ariaLabel, color, valueFormat, locale, currency, precision, empty, canvas])
 
   if (type === 'bar') {
     const peak = data.reduce((max, point) => Math.max(max, point.value), 0)
     return (
-      <figure className="lumi-chart" aria-label={ariaLabel} data-chart-type={type} data-chart-status={empty ? 'empty' : 'ready'}>
+      <figure className="lumi-chart" aria-label={ariaLabel} data-chart-type={type} data-auto-height={height === 'auto' || undefined} data-chart-status={empty ? 'empty' : 'ready'}>
         {empty
           ? <div className="lumi-chart__visual" style={{ height }}>{emptyState}</div>
           : (
@@ -79,22 +83,23 @@ export function LumiChart({ type, points, ariaLabel, height = 260, color = 1, va
 
   const total = data.reduce((sum, point) => sum + point.value, 0)
   const legend = donut ? data : Array.from(new Set(data.map(p => p.series).filter(Boolean)), label => ({ label: label!, value: 0 }))
+  const hasLegend = showLegend && !empty && !invalid && (donut || legend.length > 1)
   return (
-    <figure className="lumi-chart" aria-label={ariaLabel} data-chart-type={type} data-chart-status={empty ? 'empty' : status}>
+    <figure className="lumi-chart" data-legend={hasLegend || undefined} aria-label={ariaLabel} data-chart-type={type} data-auto-height={height === 'auto' || undefined} data-chart-status={empty ? 'empty' : chartStatus}>
       <div className="lumi-chart__body">
         <div className="lumi-chart__visual" style={{ height }}>
           <div ref={host} className="lumi-chart__canvas" aria-hidden="true" />
           {empty
             ? emptyState
-            : status !== 'ready' && <p className="lumi-chart__status" role="status">{status === 'error' ? errorLabel ?? t('lumi.chart.error', 'Chart unavailable') : t('lumi.chart.loading', 'Loading chart…')}</p>}
+            : chartStatus !== 'ready' && <p className="lumi-chart__status" role="status">{chartStatus === 'error' ? errorLabel ?? t('lumi.chart.error', 'Chart unavailable') : t('lumi.chart.loading', 'Loading chart…')}</p>}
           {donut && !empty && status === 'ready' && (
             <div className="lumi-chart__center" aria-hidden="true">
-              <strong>{formatValue(total)}</strong>
+              <strong style={{ fontSize: `min(var(--lumi-fs-metric), ${(typeof height === 'number' ? height : 240) / formatValue(total).length}px)` }}>{formatValue(total)}</strong>
               <span>{t('lumi.chart.total', 'Total')}</span>
             </div>
           )}
         </div>
-        {!empty && (donut || legend.length > 1) && (
+        {hasLegend && (
           <ul className="lumi-chart__legend">
             {legend.map((point, index) => (
               <li key={`${point.label}-${index}`}>
@@ -113,13 +118,14 @@ export function LumiChart({ type, points, ariaLabel, height = 260, color = 1, va
           </ul>
         )}
       </div>
-      {(!donut || empty) && (
+      {(!donut || empty || !showLegend) && (
         <table className="sr-only">
-          <caption>{ariaLabel}</caption>
+          <caption>{dataLabel ?? ariaLabel}</caption>
           <tbody>
             {data.map((point, index) => (
               <tr key={`${point.label}-${index}`}>
                 <th scope="row">{point.label}</th>
+                {showSeries && <td>{point.series}</td>}
                 <td>{formatValue(point.value)}</td>
               </tr>
             ))}

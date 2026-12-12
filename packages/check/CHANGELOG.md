@@ -1,5 +1,14 @@
 # @duxweb/lumi-check
 
+## 0.1.10
+
+### Patch Changes
+
+- Updated dependencies
+  - @duxweb/lumi-ui@0.1.10
+  - @duxweb/lumi-admin@0.1.10
+  - @duxweb/lumi@0.1.10
+
 ## 0.1.9
 
 ### Patch Changes

@@ -147,6 +147,8 @@ export async function createApp(options: CreateAppOptions = {}): Promise<string>
   await assertEmptyTarget(root)
   await ensureDir(root)
   for (const file of await walkFiles(sourceRoot)) {
+    if (file === 'pnpm-workspace.yaml' && pm !== 'pnpm')
+      continue
     const source = await readFile(join(sourceRoot, file), 'utf8')
     const target = join(root, file)
     await ensureDir(dirname(target))

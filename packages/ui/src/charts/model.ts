@@ -5,8 +5,10 @@ export function chartPoints(type: LumiChartProps['type'], points: readonly LumiC
   return (points ?? []).filter(point => Number.isFinite(point.value) && (type !== 'donut' || point.value >= 0))
 }
 
-export function formatChartValue(value: number, options: Pick<LumiChartProps, 'valueFormat' | 'locale' | 'currency'> = {}, compact = false): string {
-  const shape: Intl.NumberFormatOptions = { notation: compact ? 'compact' : 'standard', minimumFractionDigits: 0, maximumFractionDigits: compact ? 1 : 0 }
+export function formatChartValue(value: number, options: Pick<LumiChartProps, 'valueFormat' | 'locale' | 'currency' | 'precision'> = {}, compact = false): string {
+  const { precision } = options
+  const digits = precision !== undefined && Number.isInteger(precision) && precision >= 0 && precision <= 20 ? precision : undefined
+  const shape: Intl.NumberFormatOptions = { notation: compact ? 'compact' : 'standard', minimumFractionDigits: digits ?? 0, maximumFractionDigits: digits ?? (compact ? 1 : 0) }
   try {
     return new Intl.NumberFormat(options.locale ?? 'en-US', {
       ...(options.valueFormat === 'currency' ? { style: 'currency', currency: options.currency ?? 'USD' } : {}),

@@ -1,6 +1,7 @@
 import type { ISpec } from '@visactor/vchart'
 import type { LumiChartProps } from '../catalog/types-public.js'
 import { registerAreaChart } from '@visactor/vchart/esm/chart/area/area'
+import { registerBarChart } from '@visactor/vchart/esm/chart/bar/bar'
 import { registerLineChart } from '@visactor/vchart/esm/chart/line/line'
 import { registerPieChart } from '@visactor/vchart/esm/chart/pie/pie'
 import { registerCartesianBandAxis } from '@visactor/vchart/esm/component/axis/cartesian/band-axis'
@@ -10,7 +11,7 @@ import { VChart } from '@visactor/vchart/esm/core'
 import { registerDomTooltipHandler } from '@visactor/vchart/esm/plugin/components/tooltip-handler'
 import { chartPoints, formatChartValue } from './model.js'
 
-VChart.useRegisters([registerAreaChart, registerLineChart, registerPieChart, registerCartesianBandAxis, registerCartesianLinearAxis, registerTooltip, registerDomTooltipHandler])
+VChart.useRegisters([registerAreaChart, registerBarChart, registerLineChart, registerPieChart, registerCartesianBandAxis, registerCartesianLinearAxis, registerTooltip, registerDomTooltipHandler])
 
 const ALPHA_RE = /,[\d.]+\)$/
 
@@ -37,7 +38,7 @@ function palette(element: HTMLElement): Record<string, string> {
   return colors
 }
 
-/** Draws area, line and donut charts; bars are layout in `chart.tsx`. */
+/** Draws area, line, column and donut charts; bars are layout in `chart.tsx`. */
 export function mountChart(element: HTMLElement, props: LumiChartProps): () => void {
   let chart: VChart | undefined
   let renderedTheme = ''
@@ -53,6 +54,7 @@ export function mountChart(element: HTMLElement, props: LumiChartProps): () => v
     if (chart && themeKey === renderedTheme)
       return
     chart?.release()
+    const column = props.type === 'column'
     const categorical = props.type === 'donut'
     const points = chartPoints(props.type, props.points)
     const multiSeries = !categorical && points.some(point => point.series)
@@ -64,7 +66,7 @@ export function mountChart(element: HTMLElement, props: LumiChartProps): () => v
       content: [{ key: multiSeries ? (d: { series?: string }) => d.series ?? props.ariaLabel : props.ariaLabel, value: (d: { value: number }) => formatChartValue(d.value, props) }],
     }
     const spec = {
-      type: categorical ? 'pie' : props.type,
+      type: categorical ? 'pie' : column ? 'bar' : props.type,
       animation: false,
       background: 'transparent',
       padding: categorical ? 8 : { top: 12, right: 12, bottom: 0, left: 0 },
@@ -73,7 +75,8 @@ export function mountChart(element: HTMLElement, props: LumiChartProps): () => v
       ...(categorical
         ? { valueField: 'value', categoryField: 'label', innerRadius: 0.76, outerRadius: 0.94, pie: { style: { cornerRadius: 0, stroke: colors.card, lineWidth: 3 } } }
         : {
-            xField: 'label',
+            xField: column && multiSeries ? ['label', 'series'] : 'label',
+            ...(column ? { stack: false, barMaxWidth: 40, bar: { style: { cornerRadius: 3 } } } : {}),
             yField: 'value',
             ...(multiSeries ? { seriesField: 'series' } : {}),
             axes: [

@@ -1,5 +1,11 @@
 # @duxweb/lumi-admin
 
+## 0.1.10
+
+### Patch Changes
+
+- Add grouped vertical columns, automatic chart height, optional legends and fixed decimal precision. Keep horizontal bar charts compatible. Use one point per label and series in grouped columns. Update Lumi UI alongside Admin.
+
 ## 0.1.9
 
 ### Patch Changes

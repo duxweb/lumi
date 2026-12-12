@@ -1,5 +1,11 @@
 # @duxweb/create-lumi
 
+## 0.1.10
+
+### Patch Changes
+
+- Keep generated pnpm apps installable with strict build policies by using the platform esbuild binary without an install script. npm and Yarn templates are unchanged.
+
 ## 0.1.9
 
 ### Patch Changes

@@ -365,6 +365,11 @@ describe('lumi Admin Shell M2', () => {
       'reload',
     ])
     expect(facade.auth.available).toBe(false)
+    // Flush the identity query notification before counting logout renders.
+    await act(async () => {
+      await new Promise(resolve => setTimeout(resolve, 0))
+    })
+    expect(facade.identity.pending).toBe(false)
     const router = mounted.admin.getRouter()
     const page = mounted.container.querySelector(
       '[data-testid="page-content"]',

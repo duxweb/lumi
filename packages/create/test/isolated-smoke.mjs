@@ -238,11 +238,10 @@ async function main() {
       `${JSON.stringify(projectManifest, null, 2)}\n`,
     )
 
-    await run(
-      'pnpm',
-      ['install', '--ignore-workspace', '--strict-peer-dependencies'],
-      projectRoot,
-    )
+    // Exercise the generated project's own pnpm policy outside the source workspace.
+    const policy = await readFile(join(projectRoot, 'pnpm-workspace.yaml'), 'utf8')
+    assert(policy.includes('esbuild: false'))
+    await run('pnpm', ['install', '--strict-peer-dependencies'], projectRoot)
     await assertPackageResolution(projectRoot, templateDependencies)
     await run('pnpm', ['run', 'typecheck'], projectRoot)
     await run('pnpm', ['run', 'build'], projectRoot)

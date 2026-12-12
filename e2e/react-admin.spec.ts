@@ -183,6 +183,24 @@ test('dark row menus have a raised surface over the table', async ({ page }) => 
   expect(opacity).toBeGreaterThanOrEqual(0.9)
 })
 
+test('grouped columns draw on canvas and recover after clearing the dataset', async ({ page }) => {
+  await login(page)
+  await visit(page, '/ui/charts', 'Charts')
+  const chart = page.locator('figure[data-chart-type="column"]')
+  await expect(chart).toHaveAttribute('data-chart-status', 'ready')
+  await expect(chart.locator('canvas').first()).toBeVisible()
+  await expect(chart.locator('tbody tr')).toHaveCount(10)
+  await expect(chart.locator('tbody tr').first()).toContainText('MonVisits18.00')
+  await expect(chart.locator('tbody tr').nth(1)).toContainText('MonOrders9.00')
+  await expect(chart.locator('.lumi-chart__legend li')).toHaveCount(2)
+  await page.getByRole('button', { name: 'Show empty data' }).click()
+  await expect(chart).toHaveAttribute('data-chart-status', 'empty')
+  await expect(chart.locator('canvas')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Restore sample data' }).click()
+  await expect(chart).toHaveAttribute('data-chart-status', 'ready')
+  await expect(chart.locator('canvas').first()).toBeVisible()
+})
+
 test('workbench keeps projects readable and fills the available width', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))

@@ -23,6 +23,9 @@
 .lumi-chart { margin: 0; min-width: 0; width: 100%; container-type: inline-size; }
 .lumi-chart__body { display: grid; min-width: 0; gap: 12px; }
 .lumi-chart__visual { position: relative; min-width: 0; }
+.lumi-chart[data-auto-height], .lumi-chart[data-auto-height] .lumi-chart__body { display: flex; flex: 1; flex-direction: column; }
+.lumi-chart[data-auto-height] .lumi-chart__visual { flex: 1; min-height: 240px; }
+.lumi-chart[data-auto-height] .lumi-chart__bars { flex: 1; }
 .lumi-chart__canvas { position: absolute; inset: 0; }
 .lumi-chart__status, .lumi-chart__center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--muted-foreground); font-size: var(--lumi-fs-caption); pointer-events: none; }
 .lumi-chart__center strong { color: var(--foreground); font-size: var(--lumi-fs-metric); font-weight: var(--lumi-font-weight-semibold); font-variant-numeric: tabular-nums; }
@@ -36,7 +39,7 @@
 .lumi-chart__legend b { font-weight: var(--lumi-font-weight-medium); font-variant-numeric: tabular-nums; }
 .lumi-chart__legend small { color: var(--muted-foreground); font-size: var(--lumi-fs-caption); font-variant-numeric: tabular-nums; text-align: right; }
 @container (min-width: 440px) {
-  .lumi-chart[data-chart-type="donut"] .lumi-chart__body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 24px; }
+  .lumi-chart[data-chart-type="donut"][data-legend]:not([data-auto-height]) .lumi-chart__body { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 24px; }
 }
 /* Bars: label, solid bar on a track, reading — one row each, spread over the
    same height a canvas chart would take, so neighbouring panels line up. */

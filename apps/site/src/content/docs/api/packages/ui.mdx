@@ -2956,7 +2956,7 @@ LumiChangeDiff(props: ChangeDiffProps & HostProps): ReactElement
 
 导入路径：`@duxweb/lumi-ui/charts`
 
-Area, line and donut draw on the lazily loaded canvas engine; bars are
+Area, line, column and donut draw on the lazily loaded canvas engine; bars are
 layout, solid rounded bars on a track measured against the largest reading,
 so they need no engine. A bar is an amount, not progress: it never uses the
 segmented progress meter. The readings
@@ -2964,12 +2964,12 @@ are always in the DOM: as text beside each bar, as the donut legend, and as
 a screen-reader table for the canvas charts.
 
 ```typescript
-LumiChart({ type, points, ariaLabel, height, color, valueFormat, locale, currency, emptyLabel, errorLabel }: LumiChartProps): ReactElement
+LumiChart({ type, points, ariaLabel, height, color, valueFormat, locale, currency, precision, showLegend, dataLabel, emptyLabel, errorLabel }: LumiChartProps): ReactElement
 ```
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `__0` | `{ type: "line" \| "bar" \| "area" \| "donut"; points: { label: string; value: number; series?: string \| undefined; }[]; ariaLabel: string; valueFormat?: "number" \| "currency" \| undefined; locale?: string \| undefined; ... 5 more ...; errorLabel?: string \| undefined; }` | 是 |  |
+| `__0` | `{ type: "column" \| "line" \| "bar" \| "area" \| "donut"; points: { label: string; value: number; series?: string \| undefined; }[]; ariaLabel: string; valueFormat?: "number" \| "currency" \| undefined; ... 8 more ...; errorLabel?: string \| undefined; }` | 是 |  |
 
 `__0` 的字段：
 
@@ -2981,10 +2981,12 @@ LumiChart({ type, points, ariaLabel, height, color, valueFormat, locale, currenc
 | `dataLabel` | `string \| undefined` | 否 |  |
 | `emptyLabel` | `string \| undefined` | 否 |  |
 | `errorLabel` | `string \| undefined` | 否 |  |
-| `height` | `number \| undefined` | 否 |  |
+| `height` | `number \| "auto" \| undefined` | 否 |  |
 | `locale` | `string \| undefined` | 否 |  |
 | `points` | `{ label: string; value: number; series?: string \| undefined; }[]` | 是 |  |
-| `type` | `"line" \| "bar" \| "area" \| "donut"` | 是 |  |
+| `precision` | `number \| undefined` | 否 |  |
+| `showLegend` | `boolean \| undefined` | 否 |  |
+| `type` | `"column" \| "line" \| "bar" \| "area" \| "donut"` | 是 |  |
 | `valueFormat` | `"number" \| "currency" \| undefined` | 否 |  |
 
 返回 `ReactElement<unknown, string | JSXElementConstructor<any>>`。
@@ -12701,7 +12703,7 @@ const chartCatalog: Catalog<{ spec: SchemaType<"object", { root: SchemaType<"str
 ### chartComponentDefinition
 
 ```typescript
-const chartComponentDefinition: { props: z.ZodObject<{ type: z.ZodEnum<{ line: "line"; bar: "bar"; area: "area"; donut: "donut"; }>; points: z.ZodArray<z.ZodObject<{ label: z.ZodString; value: z.ZodNumber; series: z.ZodOptional<z.ZodString>; }, z.core.$strict>>; ... 8 more ...; errorLabel: z.ZodOptional<...>; }, z.core.$strict>; slots: never[]; ev...
+const chartComponentDefinition: { props: z.ZodObject<{ type: z.ZodEnum<{ column: "column"; line: "line"; bar: "bar"; area: "area"; donut: "donut"; }>; points: z.ZodArray<z.ZodObject<{ label: z.ZodString; value: z.ZodNumber; series: z.ZodOptional<z.ZodString>; }, z.core.$strict>>; ... 10 more ...; errorLabel: z.ZodOptional<...>; }, z.core.$strict>;...
 ```
 
 ### chartComponentDefinition
@@ -12709,7 +12711,7 @@ const chartComponentDefinition: { props: z.ZodObject<{ type: z.ZodEnum<{ line: "
 导入路径：`@duxweb/lumi-ui/base-ui`
 
 ```typescript
-const chartComponentDefinition: { props: z.ZodObject<{ type: z.ZodEnum<{ line: "line"; bar: "bar"; area: "area"; donut: "donut"; }>; points: z.ZodArray<z.ZodObject<{ label: z.ZodString; value: z.ZodNumber; series: z.ZodOptional<z.ZodString>; }, z.core.$strict>>; ... 8 more ...; errorLabel: z.ZodOptional<...>; }, z.core.$strict>; slots: never[]; ev...
+const chartComponentDefinition: { props: z.ZodObject<{ type: z.ZodEnum<{ column: "column"; line: "line"; bar: "bar"; area: "area"; donut: "donut"; }>; points: z.ZodArray<z.ZodObject<{ label: z.ZodString; value: z.ZodNumber; series: z.ZodOptional<z.ZodString>; }, z.core.$strict>>; ... 10 more ...; errorLabel: z.ZodOptional<...>; }, z.core.$strict>;...
 ```
 
 ### chartComponentDefinition
@@ -12717,7 +12719,7 @@ const chartComponentDefinition: { props: z.ZodObject<{ type: z.ZodEnum<{ line: "
 导入路径：`@duxweb/lumi-ui/catalog`
 
 ```typescript
-const chartComponentDefinition: { props: z.ZodObject<{ type: z.ZodEnum<{ line: "line"; bar: "bar"; area: "area"; donut: "donut"; }>; points: z.ZodArray<z.ZodObject<{ label: z.ZodString; value: z.ZodNumber; series: z.ZodOptional<z.ZodString>; }, z.core.$strict>>; ... 8 more ...; errorLabel: z.ZodOptional<...>; }, z.core.$strict>; slots: never[]; ev...
+const chartComponentDefinition: { props: z.ZodObject<{ type: z.ZodEnum<{ column: "column"; line: "line"; bar: "bar"; area: "area"; donut: "donut"; }>; points: z.ZodArray<z.ZodObject<{ label: z.ZodString; value: z.ZodNumber; series: z.ZodOptional<z.ZodString>; }, z.core.$strict>>; ... 10 more ...; errorLabel: z.ZodOptional<...>; }, z.core.$strict>;...
 ```
 
 ### chartComponentDefinition
@@ -12725,7 +12727,7 @@ const chartComponentDefinition: { props: z.ZodObject<{ type: z.ZodEnum<{ line: "
 导入路径：`@duxweb/lumi-ui/charts`
 
 ```typescript
-const chartComponentDefinition: { props: z.ZodObject<{ type: z.ZodEnum<{ line: "line"; bar: "bar"; area: "area"; donut: "donut"; }>; points: z.ZodArray<z.ZodObject<{ label: z.ZodString; value: z.ZodNumber; series: z.ZodOptional<z.ZodString>; }, z.core.$strict>>; ... 8 more ...; errorLabel: z.ZodOptional<...>; }, z.core.$strict>; slots: never[]; ev...
+const chartComponentDefinition: { props: z.ZodObject<{ type: z.ZodEnum<{ column: "column"; line: "line"; bar: "bar"; area: "area"; donut: "donut"; }>; points: z.ZodArray<z.ZodObject<{ label: z.ZodString; value: z.ZodNumber; series: z.ZodOptional<z.ZodString>; }, z.core.$strict>>; ... 10 more ...; errorLabel: z.ZodOptional<...>; }, z.core.$strict>;...
 ```
 
 ### chartRegistry
@@ -23617,7 +23619,7 @@ type LumiChartPoint = { label: string; value: number; series?: string | undefine
 ### LumiChartProps
 
 ```typescript
-type LumiChartProps = { type: "line" | "bar" | "area" | "donut"; points: { label: string; value: number; series?: string | undefined; }[]; ariaLabel: string; valueFormat?: "number" | "currency" | undefined; locale?: string | undefined; ... 5 more ...; errorLabel?: string | undefined; }
+type LumiChartProps = { type: "column" | "line" | "bar" | "area" | "donut"; points: { label: string; value: number; series?: string | undefined; }[]; ariaLabel: string; valueFormat?: "number" | "currency" | undefined; ... 8 more ...; errorLabel?: string | undefined; }
 ```
 
 | 名称 | 类型 | 必填 | 说明 |
@@ -23628,10 +23630,12 @@ type LumiChartProps = { type: "line" | "bar" | "area" | "donut"; points: { label
 | `dataLabel` | `string \| undefined` | 否 |  |
 | `emptyLabel` | `string \| undefined` | 否 |  |
 | `errorLabel` | `string \| undefined` | 否 |  |
-| `height` | `number \| undefined` | 否 |  |
+| `height` | `number \| "auto" \| undefined` | 否 |  |
 | `locale` | `string \| undefined` | 否 |  |
 | `points` | `{ label: string; value: number; series?: string \| undefined; }[]` | 是 |  |
-| `type` | `"line" \| "bar" \| "area" \| "donut"` | 是 |  |
+| `precision` | `number \| undefined` | 否 |  |
+| `showLegend` | `boolean \| undefined` | 否 |  |
+| `type` | `"column" \| "line" \| "bar" \| "area" \| "donut"` | 是 |  |
 | `valueFormat` | `"number" \| "currency" \| undefined` | 否 |  |
 
 ### LumiChartProps
@@ -23639,7 +23643,7 @@ type LumiChartProps = { type: "line" | "bar" | "area" | "donut"; points: { label
 导入路径：`@duxweb/lumi-ui/base-ui`
 
 ```typescript
-type LumiChartProps = { type: "line" | "bar" | "area" | "donut"; points: { label: string; value: number; series?: string | undefined; }[]; ariaLabel: string; valueFormat?: "number" | "currency" | undefined; locale?: string | undefined; ... 5 more ...; errorLabel?: string | undefined; }
+type LumiChartProps = { type: "column" | "line" | "bar" | "area" | "donut"; points: { label: string; value: number; series?: string | undefined; }[]; ariaLabel: string; valueFormat?: "number" | "currency" | undefined; ... 8 more ...; errorLabel?: string | undefined; }
 ```
 
 | 名称 | 类型 | 必填 | 说明 |
@@ -23650,10 +23654,12 @@ type LumiChartProps = { type: "line" | "bar" | "area" | "donut"; points: { label
 | `dataLabel` | `string \| undefined` | 否 |  |
 | `emptyLabel` | `string \| undefined` | 否 |  |
 | `errorLabel` | `string \| undefined` | 否 |  |
-| `height` | `number \| undefined` | 否 |  |
+| `height` | `number \| "auto" \| undefined` | 否 |  |
 | `locale` | `string \| undefined` | 否 |  |
 | `points` | `{ label: string; value: number; series?: string \| undefined; }[]` | 是 |  |
-| `type` | `"line" \| "bar" \| "area" \| "donut"` | 是 |  |
+| `precision` | `number \| undefined` | 否 |  |
+| `showLegend` | `boolean \| undefined` | 否 |  |
+| `type` | `"column" \| "line" \| "bar" \| "area" \| "donut"` | 是 |  |
 | `valueFormat` | `"number" \| "currency" \| undefined` | 否 |  |
 
 ### LumiChartProps
@@ -23661,7 +23667,7 @@ type LumiChartProps = { type: "line" | "bar" | "area" | "donut"; points: { label
 导入路径：`@duxweb/lumi-ui/catalog`
 
 ```typescript
-type LumiChartProps = { type: "line" | "bar" | "area" | "donut"; points: { label: string; value: number; series?: string | undefined; }[]; ariaLabel: string; valueFormat?: "number" | "currency" | undefined; locale?: string | undefined; ... 5 more ...; errorLabel?: string | undefined; }
+type LumiChartProps = { type: "column" | "line" | "bar" | "area" | "donut"; points: { label: string; value: number; series?: string | undefined; }[]; ariaLabel: string; valueFormat?: "number" | "currency" | undefined; ... 8 more ...; errorLabel?: string | undefined; }
 ```
 
 | 名称 | 类型 | 必填 | 说明 |
@@ -23672,10 +23678,12 @@ type LumiChartProps = { type: "line" | "bar" | "area" | "donut"; points: { label
 | `dataLabel` | `string \| undefined` | 否 |  |
 | `emptyLabel` | `string \| undefined` | 否 |  |
 | `errorLabel` | `string \| undefined` | 否 |  |
-| `height` | `number \| undefined` | 否 |  |
+| `height` | `number \| "auto" \| undefined` | 否 |  |
 | `locale` | `string \| undefined` | 否 |  |
 | `points` | `{ label: string; value: number; series?: string \| undefined; }[]` | 是 |  |
-| `type` | `"line" \| "bar" \| "area" \| "donut"` | 是 |  |
+| `precision` | `number \| undefined` | 否 |  |
+| `showLegend` | `boolean \| undefined` | 否 |  |
+| `type` | `"column" \| "line" \| "bar" \| "area" \| "donut"` | 是 |  |
 | `valueFormat` | `"number" \| "currency" \| undefined` | 否 |  |
 
 ### LumiChartProps
@@ -23683,7 +23691,7 @@ type LumiChartProps = { type: "line" | "bar" | "area" | "donut"; points: { label
 导入路径：`@duxweb/lumi-ui/charts`
 
 ```typescript
-type LumiChartProps = { type: "line" | "bar" | "area" | "donut"; points: { label: string; value: number; series?: string | undefined; }[]; ariaLabel: string; valueFormat?: "number" | "currency" | undefined; locale?: string | undefined; ... 5 more ...; errorLabel?: string | undefined; }
+type LumiChartProps = { type: "column" | "line" | "bar" | "area" | "donut"; points: { label: string; value: number; series?: string | undefined; }[]; ariaLabel: string; valueFormat?: "number" | "currency" | undefined; ... 8 more ...; errorLabel?: string | undefined; }
 ```
 
 | 名称 | 类型 | 必填 | 说明 |
@@ -23694,10 +23702,12 @@ type LumiChartProps = { type: "line" | "bar" | "area" | "donut"; points: { label
 | `dataLabel` | `string \| undefined` | 否 |  |
 | `emptyLabel` | `string \| undefined` | 否 |  |
 | `errorLabel` | `string \| undefined` | 否 |  |
-| `height` | `number \| undefined` | 否 |  |
+| `height` | `number \| "auto" \| undefined` | 否 |  |
 | `locale` | `string \| undefined` | 否 |  |
 | `points` | `{ label: string; value: number; series?: string \| undefined; }[]` | 是 |  |
-| `type` | `"line" \| "bar" \| "area" \| "donut"` | 是 |  |
+| `precision` | `number \| undefined` | 否 |  |
+| `showLegend` | `boolean \| undefined` | 否 |  |
+| `type` | `"column" \| "line" \| "bar" \| "area" \| "donut"` | 是 |  |
 | `valueFormat` | `"number" \| "currency" \| undefined` | 否 |  |
 
 ### LumiColorMode

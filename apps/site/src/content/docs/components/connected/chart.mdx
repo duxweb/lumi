@@ -9,15 +9,17 @@ description: "图表，读屏软件可读，渲染引擎可选且按需加载，
 
 | 参数 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
-| `type`（必填） | 图表类型：`area` 面积，`line` 折线，`bar` 柱状，`donut` 环形。 | `"area" \| "line" \| "bar" \| "donut"` |  |
-| `points`（必填） | 数据点列表，每项至少有 `key`、`label`、`value`。 字段：`label`、`value`、`series?` | `object[]` |  |
+| `type`（必填） | 图表类型：`area` 面积，`line` 折线，`bar` 横向条形，`column` 竖向柱状，`donut` 环形。 | `"area" \| "line" \| "bar" \| "column" \| "donut"` |  |
+| `points`（必填） | 每项包含 `label` 和 `value`。分组柱状图中，同一时间使用相同的 `label`，用 `series` 区分各组。 字段：`label`、`value`、`series?` | `object[]` |  |
 | `ariaLabel`（必填） | 给读屏软件的名称。没有可见标签时必须填写。 | `string` |  |
 | `valueFormat` | 数值显示为普通数字还是金额。 | `"number" \| "currency"` | `"number"` |
 | `locale` | 数字格式使用的语言区域，如 `zh-CN`。 | `string` |  |
 | `currency` | `valueFormat` 为 `currency` 时的货币代码，如 `CNY`。 | `string` |  |
-| `height` | 图表高度（像素）。 | `number` |  |
+| `precision` | 数值保留的小数位数，范围 0 至 20。 | `integer` |  |
+| `height` | 图表高度，单位为像素。设为 `auto` 可填满卡片的可用高度。 | `number \| "auto"` | `260` |
+| `showLegend` | 是否显示图例。卡片已有分类明细时可关闭。 | `boolean` | `true` |
 | `color` | 使用调色板里的第几种颜色（1–5）。 | `1 \| 2 \| 3 \| 4 \| 5` |  |
-| `dataLabel` | 数据表格的标题，图表下方可展开查看原始数值。 | `string` |  |
+| `dataLabel` | 读屏数据表格的标题。 | `string` |  |
 | `emptyLabel` | 没有数据时显示的文字。 | `string` |  |
 | `errorLabel` | 数据加载失败时显示的文字。 | `string` |  |
 

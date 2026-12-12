@@ -133,6 +133,9 @@ for (const { manifest, directory } of packages) {
       throw new Error(`${manifest.name} packed manifest target is missing: ${target}`)
   }
 
+  if (manifest.name === '@duxweb/lumi-admin' && packedManifest.peerDependencies?.['@duxweb/lumi-ui'] !== `^${packedManifest.version}`)
+    throw new Error('Admin requires the matching UI release or a compatible upgrade for its chart definitions.')
+
   if (manifest.name === '@duxweb/lumi-ui') {
     for (const required of [
       'package/THIRD_PARTY_NOTICES.md',

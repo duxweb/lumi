@@ -1,7 +1,7 @@
 {
   "name": "@duxweb/lumi-admin",
   "type": "module",
-  "version": "0.1.9",
+  "version": "0.1.10",
   "description": "Native json-render Admin configuration and React application shell.",
   "author": "DuxWeb",
   "license": "MIT",
@@ -44,7 +44,7 @@
   },
   "peerDependencies": {
     "@duxweb/lumi": "workspace:^0",
-    "@duxweb/lumi-ui": "workspace:^0",
+    "@duxweb/lumi-ui": "workspace:^",
     "@hugeicons/core-free-icons": "catalog:",
     "@hugeicons/react": "catalog:",
     "@json-render/core": "catalog:",

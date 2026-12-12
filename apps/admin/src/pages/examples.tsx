@@ -248,10 +248,14 @@ export function AdminChartsRoute(): ReactElement {
   const t = useTranslate()
   const [empty, setEmpty] = useState(false)
   const points = empty ? [] : [{ label: t('Mon'), value: 18 }, { label: t('Tue'), value: 32 }, { label: t('Wed'), value: 24 }, { label: t('Thu'), value: 48 }, { label: t('Fri'), value: 39 }]
+  const columns = points.flatMap(({ label, value }) => [
+    { label, value, series: t('Visits') },
+    { label, value: value / 2, series: t('Orders') },
+  ])
   return (
     <LumiPage stack>
-      <LumiPageHeader title={t('Charts')} description={t('The four supported chart types, using a shared sample dataset and theme tokens')} actions={<Button label={empty ? t('Restore sample data') : t('Show empty data')} appearance="outline" onClick={() => setEmpty(value => !value)} />} />
-      <Grid minColumnWidth={460}>{([['area', t('Area chart')], ['line', t('Line chart')], ['bar', t('Bar chart')], ['donut', t('Donut chart')]] as const).map(([type, title]) => <Card key={type} title={title} description={t('Sample activity by weekday')}><Chart type={type} points={points} ariaLabel={title} height={260} /></Card>)}</Grid>
+      <LumiPageHeader title={t('Charts')} description={t('Compare weekday activity with the same data and theme across chart types')} actions={<Button label={empty ? t('Restore sample data') : t('Show empty data')} appearance="outline" onClick={() => setEmpty(value => !value)} />} />
+      <Grid minColumnWidth={460}>{([['area', t('Area chart')], ['line', t('Line chart')], ['bar', t('Bar chart')], ['column', t('Grouped columns')], ['donut', t('Donut chart')]] as const).map(([type, title]) => <Card key={type} title={title} description={t('Sample activity by weekday')}><Chart type={type} points={type === 'column' ? columns : points} precision={type === 'column' ? 2 : undefined} ariaLabel={title} height={260} /></Card>)}</Grid>
     </LumiPage>
   )
 }

@@ -124,6 +124,8 @@ export const adminAppSchema = z.strictObject({
   /** Default landing/pinned home route path (e.g. `/dashboard` or `/system/files`). */
   home: z.string().regex(PLAIN_ROUTE_PATH_RE, 'a route path such as /dashboard, without parameters').optional(),
   layout: z.enum(['single', 'dual']).optional(),
+  /** Single layout only. Desktop navigation collapses to an icon rail by default. */
+  sidebar: z.strictObject({ collapsible: z.boolean().optional() }).optional(),
   tabs: z.boolean().optional(),
   /** Where the menu search sits: atop the sidebar (default), in the header, or nowhere. */
   search: z.enum(['sidebar', 'header', 'none']).optional(),

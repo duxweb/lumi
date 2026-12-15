@@ -59,12 +59,15 @@ description: "manifest.json 描述整个后台：应用信息、菜单分组、�
 | `title`、`subtitle`、`logo` | 侧栏顶部的名称、副标题和图标地址。要翻译时用 `titleKey`、`subtitleKey`。 |
 | `documentTitle` | 浏览器标签页的标题模板，`{page}` 是当前路由的菜单名，`{app}` 是 `title`。默认 `"{page} · {app}"`，`false` 表示不修改。 |
 | `layout` | `single` 一栏菜单；`dual` 左侧模块栏加菜单栏，菜单项多时用。 |
+| `sidebar.collapsible` | 单栏默认可折叠。设置为 `false` 后保持展开，忽略已保存的收起偏好。 |
 | `tabs` | 打开过的页面显示为标签。 |
 | `search` | 菜单搜索放在 `sidebar`（默认）、`header` 或 `none`。 |
 | `locales` | 账号菜单里可切换的语言，两种以上才显示，见 [切换语言](/guide/i18n/#切换语言)。 |
 | `workspaces`、`workspace` | 可切换的工作区（租户、店铺、团队），见下文。 |
 | `header` | 页头右侧的按钮，见下文。 |
 | `assistant` | AI 助手面板，见 [AI 助手](/guide/assistant/)。 |
+
+单栏展开宽 240px，菜单行高 42px。点击面包屑前的按钮可收起到 64px，悬停图标显示名称，点击目录打开子菜单。框架按应用保存偏好。小于 768px 时使用移动抽屉。品牌信息使用 `app.title`、`app.subtitle` 和 `app.logo`，选中态跟随主题色。
 
 ### 工作区
 

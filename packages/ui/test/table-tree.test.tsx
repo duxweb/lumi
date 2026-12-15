@@ -111,3 +111,29 @@ describe('tree table', () => {
     expect(editorRule).toContain('position: absolute;')
   })
 })
+
+describe('flat row details', () => {
+  it('renders details on demand across visible cells including selection', async () => {
+    const renderDetail = vi.fn(row => String(row.name))
+    const change = vi.fn()
+    const host = await mount(<LumiTable columns={columns} rows={rows} selectable renderExpandedRow={renderDetail} onExpandedChange={change} />)
+    const toggle = host.querySelector<HTMLButtonElement>('tbody button[aria-expanded]')!
+    expect(renderDetail).not.toHaveBeenCalled()
+    await act(async () => toggle.click())
+    expect(toggle.getAttribute('aria-expanded')).toBe('true')
+    expect(change).toHaveBeenCalledWith([1])
+    const cell = host.querySelector<HTMLTableCellElement>('tr[data-detail] td')!
+    expect(cell.colSpan).toBe(3)
+    expect(cell.textContent).toBe('Head office')
+    expect(host.querySelectorAll('tbody tr')).toHaveLength(3)
+    await act(async () => toggle.click())
+    expect(host.querySelector('tr[data-detail]')).toBeNull()
+  })
+
+  it('follows the controlled key when rows move or columns are hidden', async () => {
+    const host = await mount(<LumiTable columns={columns} visibleColumns={['name']} rows={[...rows].reverse()} expandedKeys={[5]} renderExpandedRow={row => String(row.name)} />)
+    const cell = host.querySelector<HTMLTableCellElement>('tbody tr:first-child + tr[data-detail] td')!
+    expect(cell.colSpan).toBe(1)
+    expect(cell.textContent).toBe('Finance')
+  })
+})

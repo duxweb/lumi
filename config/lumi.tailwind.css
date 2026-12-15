@@ -18,7 +18,6 @@
   --font-weight-semibold: var(--lumi-font-weight-semibold);
   --font-weight-bold: var(--lumi-font-weight-bold);
   --color-background: var(--background);
-  --color-body: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);

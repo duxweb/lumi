@@ -293,7 +293,6 @@
   --font-weight-semibold: var(--lumi-font-weight-semibold);
   --font-weight-bold: var(--lumi-font-weight-bold);
   --color-background: var(--background);
-  --color-body: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
@@ -1498,6 +1497,10 @@ textarea[data-slot="textarea"]:not([data-auto-resize="true"]) { field-sizing: fi
 .lumi-table-tree__content { min-width: 0; flex: 1; }
 .lumi-table-tree__leaf { flex: none; width: var(--lumi-table-tree-toggle); }
 .lumi-table-tree__toggle { position: relative; flex: none; width: var(--lumi-table-tree-toggle); height: var(--lumi-table-tree-toggle); padding: 0; border: 1px solid color-mix(in oklab, var(--border), var(--muted-foreground) 35%); border-radius: var(--lumi-radius-sm); background: var(--card); color: var(--muted-foreground); cursor: pointer; transition: color .15s, border-color .15s; }
+/* Expand the hit target without stretching the square or moving tree guides. */
+@media (pointer: coarse), (max-width: 768px) {
+  .lumi-table-tree__hit { position: absolute; inset: 50% auto auto 50%; translate: -50% -50%; width: var(--lumi-control-touch); height: var(--lumi-control-touch); }
+}
 .lumi-table-tree__toggle:hover { border-color: var(--muted-foreground); color: var(--foreground); }
 .lumi-table-tree__toggle:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
 .lumi-table-tree__toggle::before, .lumi-table-tree__toggle::after { content: ""; position: absolute; top: 50%; left: 50%; width: 8px; height: 1.5px; border-radius: 1px; background: currentColor; translate: -50% -50%; }

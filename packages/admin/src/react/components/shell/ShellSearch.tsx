@@ -1,9 +1,10 @@
 import type { ReactElement, ReactNode } from 'react'
 import { useTranslate } from '@duxweb/lumi'
+import { LumiPopover } from '@duxweb/lumi-ui'
 import { useEffect, useRef, useState } from 'react'
 import { useShellChrome, useShellSearch } from '../ShellContext.js'
 import { ShellChrome } from '../ShellIcon.js'
-import { BrandMark, cx } from './primitives.js'
+import { BrandMark, cx, useRailPopover } from './primitives.js'
 import { moveMenuFocus } from './ShellAccountMenu.js'
 
 const APPLE_PLATFORM_RE = /Mac|iPhone|iPod|iPad/i
@@ -113,7 +114,8 @@ export function ShellSearch({
  * With two or more `app.workspaces` it opens a menu to switch between them;
  * otherwise it shows the app title and subtitle.
  */
-export function ShellWorkspace(): ReactElement {
+export function ShellWorkspace({ compact = false }: { compact?: boolean }): ReactElement {
+  const [open, setOpen] = useRailPopover()
   const shell = useShellChrome()
   const translate = useTranslate()
   const menu = useRef<HTMLDetailsElement>(null)
@@ -125,7 +127,7 @@ export function ShellWorkspace(): ReactElement {
   const switchable = shell.workspace.options.length > 1
 
   useEffect(() => {
-    if (!switchable)
+    if (!switchable || compact)
       return
     const onPointerDown = (event: PointerEvent): void => {
       if (menu.current?.open && !menu.current.contains(event.target as Node))
@@ -133,7 +135,7 @@ export function ShellWorkspace(): ReactElement {
     }
     document.addEventListener('pointerdown', onPointerDown)
     return () => document.removeEventListener('pointerdown', onPointerDown)
-  }, [switchable])
+  }, [switchable, compact])
 
   const mark = (item: { label: string, logo?: string | undefined }, size: string): ReactNode => item.logo
     ? <img src={item.logo} alt="" className={cx('shrink-0 rounded-lg object-cover', size)} />
@@ -151,9 +153,55 @@ export function ShellWorkspace(): ReactElement {
     return <div data-testid="admin-workspace" className="lumi-shell-workspace-head flex h-9 w-full min-w-0 items-center gap-2.5 rounded-lg px-2">{body}</div>
 
   const close = (restoreFocus: boolean): void => {
+    setOpen(false)
     menu.current?.removeAttribute('open')
     if (restoreFocus)
       trigger.current?.focus()
+  }
+  const options = shell.workspace.options.map((option) => {
+    const selected = option.value === current?.value
+    return (
+      <button
+        key={option.value}
+        type="button"
+        role="menuitemradio"
+        aria-checked={selected}
+        data-testid={`admin-workspace-${option.value}`}
+        className="flex min-h-10 w-full items-center gap-2.5 rounded-sm px-2 text-left text-label hover:bg-accent focus-visible:bg-accent focus-visible:outline-none"
+        onClick={() => {
+          close(true)
+          if (!selected)
+            shell.workspace.select(option.value)
+        }}
+      >
+        {mark(option, 'size-6')}
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-foreground">{option.label}</span>
+          {option.description ? <span className="block truncate text-caption text-muted-foreground">{option.description}</span> : null}
+        </span>
+        {selected ? <ShellChrome name="check" className="size-4 shrink-0 text-[color:var(--lumi-text-info)]" /> : null}
+      </button>
+    )
+  })
+  const switchLabel = translate('lumi.admin.switchWorkspace', { name: label }, 'Switch workspace, current: {name}')
+  if (compact) {
+    return (
+      <LumiPopover
+        side="right"
+        align="start"
+        width="sm"
+        aria-label={switchLabel}
+        open={open}
+        onOpenChange={setOpen}
+        trigger={(
+          <button type="button" className="lumi-shell-workspace-head" data-testid="admin-workspace" aria-label={switchLabel}>
+            {mark({ label, logo }, 'size-7')}
+          </button>
+        )}
+      >
+        <div role="menu" onKeyDown={moveMenuFocus}>{options}</div>
+      </LumiPopover>
+    )
   }
   return (
     <details
@@ -170,38 +218,14 @@ export function ShellWorkspace(): ReactElement {
         ref={trigger}
         data-testid="admin-workspace"
         aria-haspopup="menu"
-        aria-label={translate('lumi.admin.switchWorkspace', { name: label }, 'Switch workspace, current: {name}')}
+        aria-label={switchLabel}
         className="lumi-shell-workspace-head flex h-9 w-full min-w-0 cursor-pointer list-none items-center gap-2.5 rounded-lg px-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden"
       >
         {body}
         <ShellChrome name="chevrons-up-down" className="size-4 shrink-0 text-muted-foreground" />
       </summary>
       <div role="menu" className="lumi-glass-panel absolute inset-x-0 top-full z-(--lumi-z-popover) mt-1 rounded-md p-1 text-popover-foreground" onKeyDown={moveMenuFocus}>
-        {shell.workspace.options.map((option) => {
-          const selected = option.value === current?.value
-          return (
-            <button
-              key={option.value}
-              type="button"
-              role="menuitemradio"
-              aria-checked={selected}
-              data-testid={`admin-workspace-${option.value}`}
-              className="flex min-h-10 w-full items-center gap-2.5 rounded-sm px-2 text-left text-label hover:bg-accent focus-visible:bg-accent focus-visible:outline-none"
-              onClick={() => {
-                close(true)
-                if (!selected)
-                  shell.workspace.select(option.value)
-              }}
-            >
-              {mark(option, 'size-6')}
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-foreground">{option.label}</span>
-                {option.description ? <span className="block truncate text-caption text-muted-foreground">{option.description}</span> : null}
-              </span>
-              {selected ? <ShellChrome name="check" className="size-4 shrink-0 text-[color:var(--lumi-text-info)]" /> : null}
-            </button>
-          )
-        })}
+        {options}
       </div>
     </details>
   )

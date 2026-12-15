@@ -40,7 +40,7 @@ export interface ShellTab {
 }
 
 export interface ShellContextValue {
-  app: Pick<AdminApp, 'id' | 'title' | 'subtitle' | 'logo' | 'layout' | 'tabs' | 'header'> & {
+  app: Pick<AdminApp, 'id' | 'title' | 'subtitle' | 'logo' | 'layout' | 'sidebar' | 'tabs' | 'header'> & {
     title: string
     layout: AdminLayout
     /** Where the menu search sits; the sidebar head shows the workspace otherwise. */

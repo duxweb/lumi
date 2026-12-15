@@ -12,13 +12,13 @@ import {
   ShellBrand,
   ShellFilteredMenuGroups,
   ShellHeaderEnd,
-  ShellIconButton,
   ShellMain,
   ShellMobileButton,
   ShellMobileNavigation,
   ShellModuleEntry,
   ShellSearch,
   ShellSidebarSearch,
+  ShellSidebarToggle,
   ShellTabs,
   ShellThemeToggle,
   ShellWorkspace,
@@ -79,9 +79,7 @@ export function LumiAdminDualShell({ children }: LumiAdminDualShellProps): React
       <div className="lumi-shell-surface lumi-shell-workspace flex min-w-0 flex-1 flex-col overflow-clip">
         <header className="lumi-shell-header flex h-12 shrink-0 items-center gap-2 px-3">
           <ShellMobileButton layout="dual" />
-          <span className="lumi-shell-dual-collapse-control">
-            <ShellIconButton icon={shell.navigation.collapsed ? 'panel-left-open' : 'panel-left-close'} label={shell.navigation.collapsed ? translate('lumi.admin.expandSidebar', undefined, 'Expand sidebar') : translate('lumi.admin.collapseSidebar', undefined, 'Collapse sidebar')} onClick={shell.navigation.toggleCollapsed} testId="admin-sidebar-toggle" />
-          </span>
+          <ShellSidebarToggle />
           <div className="hidden min-w-0 items-center gap-1.5 text-label md:flex">
             {moduleBreadcrumbPath
               ? (

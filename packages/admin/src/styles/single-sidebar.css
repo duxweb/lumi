@@ -1,0 +1,150 @@
+/* Single-column navigation. The icon rail uses the same row targets and colour tokens. */
+.lumi-shell-single-sidebar {
+  width: 240px;
+}
+
+.lumi-shell-single-brand {
+  height: 78px;
+  margin: 0 14px 16px;
+  border-bottom: 1px solid var(--sidebar-border);
+}
+
+.lumi-shell-single-brand .lumi-shell-workspace-head {
+  height: 56px;
+  padding-inline: 2px;
+  gap: 6px;
+}
+
+.lumi-shell-single-brand .lumi-shell-workspace-head > :is(img, .lumi-brand-mark) {
+  width: 42px;
+  height: 42px;
+}
+
+.lumi-shell-single-brand strong {
+  color: var(--sidebar-foreground);
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.35;
+  letter-spacing: -0.035em;
+}
+
+.lumi-shell-single-brand small {
+  font-size: 11px;
+  letter-spacing: 0.09em;
+}
+
+.lumi-shell-single-sidebar .lumi-shell-menu-group {
+  margin-inline: 5px;
+}
+
+.lumi-shell-single-sidebar .lumi-shell-menu-group + .lumi-shell-menu-group {
+  padding-top: 20px;
+}
+
+.lumi-shell-single-sidebar .lumi-shell-menu-group > :first-child {
+  padding-inline: 13px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+}
+
+:is(.lumi-shell-single-sidebar, .lumi-shell-single-menu) :is(.lumi-shell-nav-link, .lumi-shell-nav-folder) {
+  height: 42px;
+  margin-block: 3px;
+  padding-inline: 14px;
+  gap: 13px;
+  font-size: 14px;
+  border-radius: 10px;
+}
+
+:is(.lumi-shell-single-sidebar, .lumi-shell-single-menu) :is(.lumi-shell-nav-link, .lumi-shell-nav-folder) > svg:first-child {
+  width: 18px;
+  height: 18px;
+  color: inherit;
+}
+
+.lumi-shell-single-sidebar .lumi-shell-nav-folder {
+  color: color-mix(in oklab, var(--sidebar-foreground) 82%, transparent);
+}
+
+:is(.lumi-shell-single-sidebar, .lumi-shell-single-menu) .lumi-shell-nav-link:is([aria-current='page'], [data-active]) {
+  background-color: var(--lumi-brand-tint-strong);
+  color: color-mix(in oklab, var(--brand) 85%, var(--foreground));
+  font-weight: 600;
+}
+
+.lumi-shell-single-sidebar[data-collapsed] {
+  width: 64px;
+}
+
+.lumi-shell-single-sidebar[data-collapsed] .lumi-shell-single-brand {
+  margin-inline: 9px;
+  justify-content: center;
+}
+
+.lumi-shell-single-sidebar[data-collapsed] .lumi-shell-workspace-head > span:not(.lumi-brand-mark) {
+  display: none;
+}
+
+/* The separator sits in the same gap as neighbouring rows, never in its own track. */
+.lumi-shell-icon-list {
+  --lumi-rail-gap: 10px;
+}
+
+.lumi-shell-icon-list,
+.lumi-shell-icon-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--lumi-rail-gap);
+}
+
+.lumi-shell-icon-group {
+  position: relative;
+  flex: none;
+}
+
+.lumi-shell-icon-group + .lumi-shell-icon-group::before {
+  content: '';
+  position: absolute;
+  top: calc(var(--lumi-rail-gap) / -2);
+  width: 22px;
+  height: 1px;
+  background: var(--sidebar-border);
+  pointer-events: none;
+}
+
+.lumi-shell-single-sidebar .lumi-shell-icon-group .lumi-shell-nav-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  margin: 0;
+  padding: 0;
+  gap: 0;
+}
+
+.lumi-shell-icon-group .lumi-shell-nav-link:hover:not([aria-current='page'], [data-active]) {
+  background-color: var(--sidebar-accent);
+}
+
+.lumi-shell-icon-group .lumi-shell-nav-link > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (max-height: 720px) {
+  .lumi-shell-single-sidebar .lumi-shell-menu-group + .lumi-shell-menu-group {
+    padding-top: 8px;
+  }
+}
+
+@media (width < 768px) {
+  .lumi-shell-single-collapse-control {
+    display: none;
+  }
+}

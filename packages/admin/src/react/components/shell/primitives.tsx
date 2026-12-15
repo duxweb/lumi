@@ -3,7 +3,7 @@ import type { LumiAdminMenuGroup, LumiAdminMenuItem } from '../../types.js'
 import type { ShellChromeIcon } from '../ShellIcon.js'
 import { useLocale, useTranslate } from '@duxweb/lumi'
 import { avatarConfig, LumiAvatarDrawing, LumiTooltip, readAvatar } from '@duxweb/lumi-ui'
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useAdminDrawerOptional } from '../../routedDrawer.js'
 import {
   useShellChrome,
@@ -19,6 +19,20 @@ export function cx(
   ...values: Array<string | false | null | undefined>
 ): string {
   return values.filter(Boolean).join(' ')
+}
+
+/** A portaled flyout must not outlive its desktop trigger on a narrow screen. */
+export function useRailPopover(): [boolean, (open: boolean) => void] {
+  const [open, setOpen] = useState(false)
+  useEffect(() => {
+    if (!open || typeof window.matchMedia !== 'function')
+      return
+    const screen = window.matchMedia('(min-width: 768px)')
+    const close = (): void => setOpen(false)
+    screen.addEventListener('change', close)
+    return () => screen.removeEventListener('change', close)
+  }, [open])
+  return [open, setOpen]
 }
 
 export function useShellText(): (value: LumiAdminMenuItem['label']) => string {
@@ -94,6 +108,7 @@ export function ShellIconButton(props: {
   disabled?: boolean
   /** A toggle that is on reads in the info colour, as the design's `.ibtn.on`. */
   pressed?: boolean
+  expanded?: boolean
   tooltipSide?: 'top' | 'right' | 'bottom' | 'left'
 }): ReactElement {
   return (
@@ -104,6 +119,7 @@ export function ShellIconButton(props: {
         data-testid={props.testId}
         data-state={props.state}
         aria-pressed={props.pressed}
+        aria-expanded={props.expanded}
         disabled={props.disabled}
         className={cx(
           'lumi-shell-icon-button inline-grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50',

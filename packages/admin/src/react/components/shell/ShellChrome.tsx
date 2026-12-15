@@ -9,12 +9,34 @@ import {
   useShellAssistant,
   useShellChrome,
   useShellMobileTrigger,
+  useShellSearch,
 } from '../ShellContext.js'
 import { ShellChrome, ShellIcon } from '../ShellIcon.js'
 import { MOBILE_NAVIGATION_ID, ShellAvatar, ShellBrand, ShellIconButton, ShellThemeToggle, useShellText } from './primitives.js'
 import { ShellLocaleOptions } from './ShellAccountMenu.js'
 import { ShellFilteredMenuGroups } from './ShellNav.js'
 import { ShellSearch } from './ShellSearch.js'
+
+export function ShellSidebarToggle(): ReactElement {
+  const { navigation, app } = useShellChrome()
+  const { setQuery } = useShellSearch()
+  const translate = useTranslate()
+  return (
+    <span className={`lumi-shell-${app.layout}-collapse-control`}>
+      <ShellIconButton
+        icon={navigation.collapsed ? 'panel-left-open' : 'panel-left-close'}
+        label={navigation.collapsed ? translate('lumi.admin.expandSidebar', undefined, 'Expand sidebar') : translate('lumi.admin.collapseSidebar', undefined, 'Collapse sidebar')}
+        expanded={!navigation.collapsed}
+        onClick={() => {
+          if (app.layout === 'single')
+            setQuery('')
+          navigation.toggleCollapsed()
+        }}
+        testId="admin-sidebar-toggle"
+      />
+    </span>
+  )
+}
 
 export function ShellMobileButton({
   layout,
@@ -159,7 +181,7 @@ export function ShellMobileNavigation(): ReactNode {
           className="mb-4 flex h-10 shrink-0 items-center gap-2 rounded-md border border-border bg-background px-3 focus-within:ring-2 focus-within:ring-ring"
           minWidth={768}
         />
-        <LumiScrollArea className="flex-1" viewportAs="nav" contentClassName="space-y-4">
+        <LumiScrollArea className="flex-1" viewportAs="nav" contentClassName={shell.app.layout === 'single' ? 'lumi-shell-single-menu space-y-4' : 'space-y-4'}>
           <ShellFilteredMenuGroups groups={shell.groups} />
         </LumiScrollArea>
         {shell.auth.error

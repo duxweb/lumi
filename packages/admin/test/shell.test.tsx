@@ -501,6 +501,43 @@ describe('lumi Admin Shell M2', () => {
     await router.dispose()
   })
 
+  it('persists the single icon rail, keeps page links and allows a fixed member sidebar', async () => {
+    const manifest = shellManifest('single-rail', 'single')
+    const mount = () => renderAdmin({
+      context: createLumi({ dataProvider }),
+      registry,
+      manifest,
+      sidebarFooter: <div>Sidebar footer</div>,
+      createRouter: memoryRouter(),
+    })
+    const toggle = '[data-testid="admin-sidebar-toggle"]'
+    const sidebar = '.lumi-shell-single-sidebar'
+    const first = await mount()
+    const button = first.container.querySelector<HTMLButtonElement>(toggle)!
+    expect(button.getAttribute('aria-expanded')).toBe('true')
+    await act(async () => button.click())
+    expect(button.getAttribute('aria-expanded')).toBe('false')
+    expect(first.container.querySelector('[data-slot="sidebar-footer"]')).toBeNull()
+    expect(first.container.querySelector('[data-testid="admin-menu-search"]')).toBeNull()
+    await first.cleanup()
+
+    const second = await mount()
+    expect(second.container.querySelector(sidebar)?.hasAttribute('data-collapsed')).toBe(true)
+    const link = second.container.querySelector<HTMLAnchorElement>('[data-testid="nav-profile"]')!
+    expect(link.textContent).toContain('Profile')
+    await act(async () => link.click())
+    expect(link.getAttribute('aria-current')).toBe('page')
+    await second.cleanup()
+
+    manifest.app = { ...manifest.app, sidebar: { collapsible: false }, subtitle: 'Compute center' }
+    const fixed = await mount()
+    expect(fixed.container.querySelector(toggle)).toBeNull()
+    expect(fixed.container.querySelector(sidebar)?.hasAttribute('data-collapsed')).toBe(false)
+    expect(fixed.container.querySelector('[data-testid="admin-workspace"]')?.textContent).toContain('Compute center')
+    expect(fixed.container.querySelector('[data-slot="sidebar-footer"]')).not.toBeNull()
+    await fixed.cleanup()
+  })
+
   it('selects default dual and explicit single layouts for the same Manifest behavior', async () => {
     const dual = await renderAdmin({
       context: createLumi({ dataProvider }),

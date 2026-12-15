@@ -23,9 +23,11 @@ export {
   ShellMobileButton,
   ShellMobileNavigation,
   ShellModuleEntry,
+  ShellSidebarToggle,
 } from './shell/ShellChrome.js'
 export {
   ShellFilteredMenuGroups,
+  ShellIconRail,
   ShellMenuGroup,
   ShellNoResults,
 } from './shell/ShellNav.js'

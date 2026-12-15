@@ -369,13 +369,13 @@ adminMenuRoutes(manifest: AdminManifest): AdminRoute[]
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `manifest` | `{ app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 10 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }` | 是 | 本地 Manifest 对象或远程 URL。 |
+| `manifest` | `{ app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }` | 是 | 本地 Manifest 对象或远程 URL。 |
 
 `manifest` 的字段：
 
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `app` | `{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 10 more ...; header?: { ...; } \| undefined; }` | 是 |  |
+| `app` | `{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }` | 是 |  |
 | `menu` | `AdminMenuEntry[] \| undefined` | 否 | A recursive navigation tree. Older manifests can continue deriving a flat menu from route metadata. |
 | `routes` | `AdminRoute[]` | 是 |  |
 
@@ -460,14 +460,14 @@ assertAdminRoutesAvailable(manifest: AdminManifest, options: AssertAdminRoutesOp
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `manifest` | `{ app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 10 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }` | 是 | 本地 Manifest 对象或远程 URL。 |
+| `manifest` | `{ app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }` | 是 | 本地 Manifest 对象或远程 URL。 |
 | `options` | `AssertAdminRoutesOptions` | 是 |  |
 
 `manifest` 的字段：
 
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `app` | `{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 10 more ...; header?: { ...; } \| undefined; }` | 是 |  |
+| `app` | `{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }` | 是 |  |
 | `menu` | `AdminMenuEntry[] \| undefined` | 否 | A recursive navigation tree. Older manifests can continue deriving a flat menu from route metadata. |
 | `routes` | `AdminRoute[]` | 是 |  |
 
@@ -599,7 +599,7 @@ composeAdminExtensions(list: readonly AdminExtension[]): MountAdminExtensions
 | `i18nProvider` | `I18nProvider \| undefined` | 否 | 翻译、切换语言和格式化。 |
 | `liveProvider` | `LiveProvider \| undefined` | 否 | Pushes backend changes; with it, queries refetch what an event touches. |
 | `loadPageModule` | `AdminPageModuleLoader \| undefined` | 否 | Loads a `page.module` route's component; defaults to `import()` and the module's default export. Each URL loads once. |
-| `manifestLoader` | `LumiJsonLoader<{ app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 10 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }> ...` | 否 |  |
+| `manifestLoader` | `LumiJsonLoader<{ app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }> ...` | 否 |  |
 | `menuBadges` | `Readonly<Record<string, ShellMenuBadge>> \| undefined` | 否 | Live counts beside menu items, keyed by route name. |
 | `notificationProvider` | `NotificationProvider \| undefined` | 否 | Draws `notify` notices; without one the action is a no-op. |
 | `onEvent` | `AdminEventHandler \| undefined` | 否 |  |
@@ -648,9 +648,9 @@ createAdmin(options: CreateAdminOptions): LumiAdminReact
 | `headerEnd` | `ReactNode` | 否 | Rendered on the header's trailing edge — the design's notifications bell and anything else app-wide the shell cannot supply the feature for. |
 | `loadPageModule` | `AdminPageModuleLoader \| undefined` | 否 | Loads a `page.module` route's component; defaults to `import()` and the module's default export. Each URL loads once. |
 | `login` | `{ title?: string \| undefined; logo?: string \| undefined; subtitle?: string \| undefined; badge?: string \| undefined; heroTitle?: string \| undefined; heroHighlight?: string \| undefined; ... 9 more ...; copyright?: string \| undefined; } \| undefined` | 否 | Copy, demo account and links of the sign-in page; see `AdminLoginConfig`. |
-| `manifest` | `string \| { app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 10 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }` | 是 | 本地 Manifest 对象或远程 URL。 |
+| `manifest` | `string \| { app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }` | 是 | 本地 Manifest 对象或远程 URL。 |
 | `manifestAuth` | `"public" \| "protected" \| undefined` | 否 |  |
-| `manifestLoader` | `LumiJsonLoader<{ app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 10 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }> ...` | 否 |  |
+| `manifestLoader` | `LumiJsonLoader<{ app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }> ...` | 否 |  |
 | `menuBadges` | `Readonly<Record<string, ShellMenuBadge>> \| undefined` | 否 | Live counts beside menu items, keyed by route name. |
 | `onEvent` | `AdminEventHandler \| undefined` | 否 |  |
 | `onWorkspaceChange` | `((value: string) => void) \| undefined` | 否 | Called when the user picks another workspace in the sidebar switcher (`app.workspaces`). |
@@ -780,13 +780,13 @@ createAdminMenu(manifest: AdminManifest): AdminMenuItem[]
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `manifest` | `{ app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 10 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }` | 是 | 本地 Manifest 对象或远程 URL。 |
+| `manifest` | `{ app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }` | 是 | 本地 Manifest 对象或远程 URL。 |
 
 `manifest` 的字段：
 
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `app` | `{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 10 more ...; header?: { ...; } \| undefined; }` | 是 |  |
+| `app` | `{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }` | 是 |  |
 | `menu` | `AdminMenuEntry[] \| undefined` | 否 | A recursive navigation tree. Older manifests can continue deriving a flat menu from route metadata. |
 | `routes` | `AdminRoute[]` | 是 |  |
 
@@ -843,15 +843,15 @@ createManifestLoader(catalog: Catalog, options?: CreateLumiLoaderOptions & Docum
 | `timeout` | `number \| undefined` | 否 | 超时毫秒数。 |
 | `trustedOrigins` | `string[] \| undefined` | 否 |  |
 
-返回 `LumiJsonLoader<{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 10 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }>`。
+返回 `LumiJsonLoader<{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }>`。
 
 返回结构：
 
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `invalidate` | `(url?: string, cacheKey?: string) => void` | 是 |  |
-| `load` | `(input: string \| { app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 10 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }...` | 是 |  |
-| `peek` | `(url: string, cacheKey?: string) => { app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; } \| undefined` | 是 |  |
+| `load` | `(input: string \| { app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }...` | 是 |  |
+| `peek` | `(url: string, cacheKey?: string) => { app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; ... 12 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; } \| undefined` | 是 |  |
 
 ### createPageModuleCache
 
@@ -1375,7 +1375,7 @@ LumiAdminShellProvider(props: LumiAdminShellProviderProps): ReactElement
 
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `app` | `{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 10 more ...; header?: { ...; } \| undefined; }` | 是 |  |
+| `app` | `{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }` | 是 |  |
 | `assistant` | `ReactNode` | 否 | Host slot for a panel beside the page, such as an AI assistant. The shell owns its frame, toggle and persisted open state; the host owns everything inside it. |
 | `assistantDefaultOpen` | `boolean \| undefined` | 否 | Whether the assistant panel starts open before the reader toggles it; defaults to open. |
 | `authError` | `unknown` | 否 |  |
@@ -3605,12 +3605,12 @@ LumiSettingsRow({ label, description, icon, required, columns, actions, status, 
 An icon-only button of the shell's header; `label` is its accessible name.
 
 ```typescript
-LumiShellIconButton(props: { icon: ShellChromeIcon; label: string; onClick: () => void; testId?: string; state?: string; className?: string; disabled?: boolean; pressed?: boolean; tooltipSide?: "top" | "right" | "bottom" | "left"; }): ReactElement
+LumiShellIconButton(props: { icon: ShellChromeIcon; label: string; onClick: () => void; testId?: string; state?: string; className?: string; disabled?: boolean; pressed?: boolean; expanded?: boolean; tooltipSide?: "top" | "right" | "bottom" | "left"; }): ReactElement
 ```
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `props` | `{ icon: ShellChromeIcon; label: string; onClick: () => void; testId?: string; state?: string; className?: string; disabled?: boolean; pressed?: boolean; tooltipSide?: "top" \| "right" \| "bottom" \| "left"; }` | 是 |  |
+| `props` | `{ icon: ShellChromeIcon; label: string; onClick: () => void; testId?: string; state?: string; className?: string; disabled?: boolean; pressed?: boolean; expanded?: boolean; tooltipSide?: "top" \| "right" \| "bottom" \| "left"; }` | 是 |  |
 
 `props` 的字段：
 
@@ -3618,6 +3618,7 @@ LumiShellIconButton(props: { icon: ShellChromeIcon; label: string; onClick: () =
 | --- | --- | --- | --- |
 | `className` | `string \| undefined` | 否 |  |
 | `disabled` | `boolean \| undefined` | 否 |  |
+| `expanded` | `boolean \| undefined` | 否 |  |
 | `icon` | `"check" \| "home" \| "search" \| "menu" \| "bell" \| "chevron-down" \| "chevron-right" \| "chevrons-up-down" \| "circle-dot" \| "ellipsis" \| "eye" \| "eye-off" \| "folder" \| "languages" \| ... 8 more ... \| "x"` | 是 |  |
 | `label` | `string` | 是 |  |
 | `onClick` | `() => void` | 是 |  |
@@ -3959,7 +3960,7 @@ resolveAdminBaseConfig(source: string | unknown, overrides?: Partial<AdminBaseCo
 | `i18n` | `{ locale: string; fallbackLocale?: string \| undefined; translations?: Record<string, string \| Record<string, string>> \| undefined; format?: { currency: string; currencyUnit: "major" \| "minor"; timeZone: string; dateTimeInput: "iso-utc"; } \| undefined; } \| undefined` | 否 |  |
 | `modules` | `string[] \| undefined` | 否 | Extension modules the base imports before it mounts: plain ES modules whose default export receives the runtime (React, Lumi, UI, Admin, zod) and returns the components, actions and callbacks they add. |
 | `packKey` | `string \| undefined` | 否 | Key of packed manifests, pages and themes. The backend may answer `{ "packed": "…" }` instead of readable JSON so the text does not show in the network panel; that works without any setting here, and this is the key when the backend masks the packed bytes with one. It hides documents from a casual look only: this file is itself readable. |
-| `panels` | `{ manifest: string \| { app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 10 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefine...` | 是 | The back offices this deployment serves, chosen by path. |
+| `panels` | `{ manifest: string \| { app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefine...` | 是 | The back offices this deployment serves, chosen by path. |
 | `theme` | `string \| { mode?: "light" \| "dark" \| "system" \| undefined; primary?: string \| undefined; brand?: string \| undefined; radius?: "sm" \| "md" \| "lg" \| undefined; fontSize?: "sm" \| "md" \| "lg" \| undefined; ... 5 more ...; info?: string \| undefined; } \| undefined` | 否 | Theme every panel uses unless it names its own. |
 
 ### resolveAdminLabel
@@ -4006,7 +4007,7 @@ resolveAdminSource(src: string, manifestSource: string | AdminManifest): string
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `src` | `string` | 是 |  |
-| `manifestSource` | `string \| { app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 10 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }` | 是 |  |
+| `manifestSource` | `string \| { app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }` | 是 |  |
 
 返回 `string`。
 
@@ -4058,7 +4059,7 @@ selectAdminPanel(config: AdminBaseConfig, pathname: string, panel?: string): Adm
 | `i18n` | `{ locale: string; fallbackLocale?: string \| undefined; translations?: Record<string, string \| Record<string, string>> \| undefined; format?: { currency: string; currencyUnit: "major" \| "minor"; timeZone: string; dateTimeInput: "iso-utc"; } \| undefined; } \| undefined` | 否 |  |
 | `modules` | `string[] \| undefined` | 否 | Extension modules the base imports before it mounts: plain ES modules whose default export receives the runtime (React, Lumi, UI, Admin, zod) and returns the components, actions and callbacks they add. |
 | `packKey` | `string \| undefined` | 否 | Key of packed manifests, pages and themes. The backend may answer `{ "packed": "…" }` instead of readable JSON so the text does not show in the network panel; that works without any setting here, and this is the key when the backend masks the packed bytes with one. It hides documents from a casual look only: this file is itself readable. |
-| `panels` | `{ manifest: string \| { app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 10 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefine...` | 是 | The back offices this deployment serves, chosen by path. |
+| `panels` | `{ manifest: string \| { app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefine...` | 是 | The back offices this deployment serves, chosen by path. |
 | `theme` | `string \| { mode?: "light" \| "dark" \| "system" \| undefined; primary?: string \| undefined; brand?: string \| undefined; radius?: "sm" \| "md" \| "lg" \| undefined; fontSize?: "sm" \| "md" \| "lg" \| undefined; ... 5 more ...; info?: string \| undefined; } \| undefined` | 否 | Theme every panel uses unless it names its own. |
 
 返回 `AdminPanelSetup`。
@@ -4391,7 +4392,7 @@ useShell(): ShellContextValue
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `active` | `{ pathname: string; item?: LumiAdminMenuItem; group?: LumiAdminMenuGroup; module?: LumiAdminModule; breadcrumbs: readonly ShellBreadcrumb[]; }` | 是 |  |
-| `app` | `Pick<{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 10 more ...; header?: { ...; } \| undefined; }, "id" \| ... 5 more ... \| "header"> & { ...; }` | 是 |  |
+| `app` | `Pick<{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }, "id" \| ... 6 more ... \| "header"> & { ...; }` | 是 |  |
 | `assistant` | `{ available: boolean; open: boolean; toggle: () => void; }` | 是 | The host-provided assistant panel beside the page; `available` is false when the host supplies none. |
 | `auth` | `{ available: boolean; pending: boolean; error?: unknown; logout: () => Promise<void>; }` | 是 |  |
 | `colorMode` | `{ preference: ShellColorModePreference; resolved: Exclude<ShellColorModePreference, "system">; set: (value: ShellColorModePreference) => void; toggle: () => void; }` | 是 |  |
@@ -4419,7 +4420,7 @@ useShellChrome(): ShellChromeContextValue
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `active` | `{ pathname: string; item?: LumiAdminMenuItem; group?: LumiAdminMenuGroup; module?: LumiAdminModule; breadcrumbs: readonly ShellBreadcrumb[]; }` | 是 |  |
-| `app` | `Pick<{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 10 more ...; header?: { ...; } \| undefined; }, "id" \| ... 5 more ... \| "header"> & { ...; }` | 是 |  |
+| `app` | `Pick<{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }, "id" \| ... 6 more ... \| "header"> & { ...; }` | 是 |  |
 | `assistant` | `{ available: boolean; open: boolean; toggle: () => void; }` | 是 | The host-provided assistant panel beside the page; `available` is false when the host supplies none. |
 | `auth` | `{ available: boolean; pending: boolean; error?: unknown; logout: () => Promise<void>; }` | 是 |  |
 | `colorMode` | `{ preference: ShellColorModePreference; resolved: Exclude<ShellColorModePreference, "system">; set: (value: ShellColorModePreference) => void; toggle: () => void; }` | 是 |  |
@@ -4572,23 +4573,23 @@ withAdminMenuRoutes(manifest: AdminManifest): AdminManifest
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `manifest` | `{ app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 10 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }` | 是 | 本地 Manifest 对象或远程 URL。 |
+| `manifest` | `{ app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }` | 是 | 本地 Manifest 对象或远程 URL。 |
 
 `manifest` 的字段：
 
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `app` | `{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 10 more ...; header?: { ...; } \| undefined; }` | 是 |  |
+| `app` | `{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }` | 是 |  |
 | `menu` | `AdminMenuEntry[] \| undefined` | 否 | A recursive navigation tree. Older manifests can continue deriving a flat menu from route metadata. |
 | `routes` | `AdminRoute[]` | 是 |  |
 
-返回 `{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 10 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }`。
+返回 `{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }`。
 
 返回结构：
 
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `app` | `{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 10 more ...; header?: { ...; } \| undefined; }` | 是 |  |
+| `app` | `{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }` | 是 |  |
 | `menu` | `AdminMenuEntry[] \| undefined` | 否 | A recursive navigation tree. Older manifests can continue deriving a flat menu from route metadata. |
 | `routes` | `AdminRoute[]` | 是 |  |
 
@@ -4634,7 +4635,7 @@ const adminActionDefinitions: { navigate: { params: z.ZodObject<{ to: z.ZodStrin
 导入路径：`@duxweb/lumi-admin/catalog`
 
 ```typescript
-const adminAppSchema: z.ZodObject<{ id: z.ZodString; title: z.ZodOptional<z.ZodString>; titleKey: z.ZodOptional<z.ZodString>; subtitle: z.ZodOptional<z.ZodString>; subtitleKey: z.ZodOptional<z.ZodString>; ... 11 more ...; header: z.ZodOptional<...>; }, z.core.$strict>
+const adminAppSchema: z.ZodObject<{ id: z.ZodString; title: z.ZodOptional<z.ZodString>; titleKey: z.ZodOptional<z.ZodString>; subtitle: z.ZodOptional<z.ZodString>; subtitleKey: z.ZodOptional<z.ZodString>; ... 12 more ...; header: z.ZodOptional<...>; }, z.core.$strict>
 ```
 
 ### adminAssistantSchema
@@ -4717,7 +4718,7 @@ const adminLoginConfigSchema: z.ZodObject<{ title: z.ZodOptional<z.ZodString>; l
 导入路径：`@duxweb/lumi-admin/catalog`
 
 ```typescript
-const adminManifestSchema: z.ZodObject<{ app: z.ZodObject<{ id: z.ZodString; title: z.ZodOptional<z.ZodString>; titleKey: z.ZodOptional<z.ZodString>; subtitle: z.ZodOptional<z.ZodString>; subtitleKey: z.ZodOptional<z.ZodString>; ... 11 more ...; header: z.ZodOptional<...>; }, z.core.$strict>; routes: z.ZodArray<...>; menu: z.ZodOptional<...>;...
+const adminManifestSchema: z.ZodObject<{ app: z.ZodObject<{ id: z.ZodString; title: z.ZodOptional<z.ZodString>; titleKey: z.ZodOptional<z.ZodString>; subtitle: z.ZodOptional<z.ZodString>; subtitleKey: z.ZodOptional<z.ZodString>; ... 12 more ...; header: z.ZodOptional<...>; }, z.core.$strict>; routes: z.ZodArray<...>; menu: z.ZodOptional<...>;...
 ```
 
 ### adminPageSchema
@@ -4748,7 +4749,7 @@ const adminPagesSourceSchema: z.ZodObject<{ endpoint: z.ZodString; method: z.Zod
 One back office: its path, menus, sign-in page, and which data, auth and access it uses.
 
 ```typescript
-const adminPanelConfigSchema: z.ZodUnion<readonly [z.ZodObject<{ name: z.ZodOptional<z.ZodString>; } & { path: z.ZodOptional<z.ZodString>; manifest: z.ZodUnion<readonly [z.ZodString, z.ZodObject<{ app: z.ZodObject<{ id: z.ZodString; title: z.ZodOptional<z.ZodString>; ... 14 more ...; header: z.ZodOptional<...>; }, z.core.$strict>; routes: z.ZodA...
+const adminPanelConfigSchema: z.ZodUnion<readonly [z.ZodObject<{ name: z.ZodOptional<z.ZodString>; } & { path: z.ZodOptional<z.ZodString>; manifest: z.ZodUnion<readonly [z.ZodString, z.ZodObject<{ app: z.ZodObject<{ id: z.ZodString; title: z.ZodOptional<z.ZodString>; ... 15 more ...; header: z.ZodOptional<...>; }, z.core.$strict>; routes: z.ZodA...
 ```
 
 ### adminRegistry
@@ -5328,9 +5329,9 @@ interface CreateAdminOptions
 | `headerEnd` | `ReactNode` | 否 | Rendered on the header's trailing edge — the design's notifications bell and anything else app-wide the shell cannot supply the feature for. |
 | `loadPageModule` | `AdminPageModuleLoader \| undefined` | 否 | Loads a `page.module` route's component; defaults to `import()` and the module's default export. Each URL loads once. |
 | `login` | `{ title?: string \| undefined; logo?: string \| undefined; subtitle?: string \| undefined; badge?: string \| undefined; heroTitle?: string \| undefined; heroHighlight?: string \| undefined; ... 9 more ...; copyright?: string \| undefined; } \| undefined` | 否 | Copy, demo account and links of the sign-in page; see `AdminLoginConfig`. |
-| `manifest` | `string \| { app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 10 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }` | 是 | 本地 Manifest 对象或远程 URL。 |
+| `manifest` | `string \| { app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }` | 是 | 本地 Manifest 对象或远程 URL。 |
 | `manifestAuth` | `"public" \| "protected" \| undefined` | 否 |  |
-| `manifestLoader` | `LumiJsonLoader<{ app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 10 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }> ...` | 否 |  |
+| `manifestLoader` | `LumiJsonLoader<{ app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }> ...` | 否 |  |
 | `menuBadges` | `Readonly<Record<string, ShellMenuBadge>> \| undefined` | 否 | Live counts beside menu items, keyed by route name. |
 | `onEvent` | `AdminEventHandler \| undefined` | 否 |  |
 | `onWorkspaceChange` | `((value: string) => void) \| undefined` | 否 | Called when the user picks another workspace in the sidebar switcher (`app.workspaces`). |
@@ -5549,7 +5550,7 @@ interface LumiAdminShellProviderProps
 
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `app` | `{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 10 more ...; header?: { ...; } \| undefined; }` | 是 |  |
+| `app` | `{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }` | 是 |  |
 | `assistant` | `ReactNode` | 否 | Host slot for a panel beside the page, such as an AI assistant. The shell owns its frame, toggle and persisted open state; the host owns everything inside it. |
 | `assistantDefaultOpen` | `boolean \| undefined` | 否 | Whether the assistant panel starts open before the reader toggles it; defaults to open. |
 | `authError` | `unknown` | 否 |  |
@@ -7871,7 +7872,7 @@ interface ShellContextValue
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `active` | `{ pathname: string; item?: LumiAdminMenuItem; group?: LumiAdminMenuGroup; module?: LumiAdminModule; breadcrumbs: readonly ShellBreadcrumb[]; }` | 是 |  |
-| `app` | `Pick<{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 10 more ...; header?: { ...; } \| undefined; }, "id" \| ... 5 more ... \| "header"> & { ...; }` | 是 |  |
+| `app` | `Pick<{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }, "id" \| ... 6 more ... \| "header"> & { ...; }` | 是 |  |
 | `assistant` | `{ available: boolean; open: boolean; toggle: () => void; }` | 是 | The host-provided assistant panel beside the page; `available` is false when the host supplies none. |
 | `auth` | `{ available: boolean; pending: boolean; error?: unknown; logout: () => Promise<void>; }` | 是 |  |
 | `colorMode` | `{ preference: ShellColorModePreference; resolved: Exclude<ShellColorModePreference, "system">; set: (value: ShellColorModePreference) => void; toggle: () => void; }` | 是 |  |
@@ -8071,7 +8072,7 @@ type AdminAccessConfig = AdminAccessConfig
 导入路径：`@duxweb/lumi-admin/catalog`
 
 ```typescript
-type AdminApp = { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 10 more ...; header?: { ...; } | undefined; }
+type AdminApp = { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }
 ```
 
 | 名称 | 类型 | 必填 | 说明 |
@@ -8086,6 +8087,7 @@ type AdminApp = { id: string; title?: string | undefined; titleKey?: string | un
 | `logo` | `string \| undefined` | 否 |  |
 | `notices` | `{ resource: string; page?: string \| undefined; } \| undefined` | 否 | The reader's notices: the header bell lists `resource` and links to `page` for all of them; changes arrive on the resource's live channel. |
 | `search` | `"sidebar" \| "header" \| "none" \| undefined` | 否 | Where the menu search sits: atop the sidebar (default), in the header, or nowhere. |
+| `sidebar` | `{ collapsible?: boolean \| undefined; } \| undefined` | 否 | Single layout only. Desktop navigation collapses to an icon rail by default. |
 | `subtitle` | `string \| undefined` | 否 |  |
 | `subtitleKey` | `string \| undefined` | 否 |  |
 | `tabs` | `boolean \| undefined` | 否 |  |
@@ -8153,7 +8155,7 @@ type AdminBaseConfig = { data: { url: string; name?: string | undefined; live?: 
 | `i18n` | `{ locale: string; fallbackLocale?: string \| undefined; translations?: Record<string, string \| Record<string, string>> \| undefined; format?: { currency: string; currencyUnit: "major" \| "minor"; timeZone: string; dateTimeInput: "iso-utc"; } \| undefined; } \| undefined` | 否 |  |
 | `modules` | `string[] \| undefined` | 否 | Extension modules the base imports before it mounts: plain ES modules whose default export receives the runtime (React, Lumi, UI, Admin, zod) and returns the components, actions and callbacks they add. |
 | `packKey` | `string \| undefined` | 否 | Key of packed manifests, pages and themes. The backend may answer `{ "packed": "…" }` instead of readable JSON so the text does not show in the network panel; that works without any setting here, and this is the key when the backend masks the packed bytes with one. It hides documents from a casual look only: this file is itself readable. |
-| `panels` | `{ manifest: string \| { app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 10 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefine...` | 是 | The back offices this deployment serves, chosen by path. |
+| `panels` | `{ manifest: string \| { app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefine...` | 是 | The back offices this deployment serves, chosen by path. |
 | `theme` | `string \| { mode?: "light" \| "dark" \| "system" \| undefined; primary?: string \| undefined; brand?: string \| undefined; radius?: "sm" \| "md" \| "lg" \| undefined; fontSize?: "sm" \| "md" \| "lg" \| undefined; ... 5 more ...; info?: string \| undefined; } \| undefined` | 否 | Theme every panel uses unless it names its own. |
 
 ### AdminDataConfig
@@ -8221,7 +8223,7 @@ type AdminExtension = AdminExtension
 | `i18nProvider` | `I18nProvider \| undefined` | 否 | 翻译、切换语言和格式化。 |
 | `liveProvider` | `LiveProvider \| undefined` | 否 | Pushes backend changes; with it, queries refetch what an event touches. |
 | `loadPageModule` | `AdminPageModuleLoader \| undefined` | 否 | Loads a `page.module` route's component; defaults to `import()` and the module's default export. Each URL loads once. |
-| `manifestLoader` | `LumiJsonLoader<{ app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 10 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }> ...` | 否 |  |
+| `manifestLoader` | `LumiJsonLoader<{ app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }> ...` | 否 |  |
 | `menuBadges` | `Readonly<Record<string, ShellMenuBadge>> \| undefined` | 否 | Live counts beside menu items, keyed by route name. |
 | `notificationProvider` | `NotificationProvider \| undefined` | 否 | Draws `notify` notices; without one the action is a no-op. |
 | `onEvent` | `AdminEventHandler \| undefined` | 否 |  |
@@ -8304,12 +8306,12 @@ type AdminLoginConfig = { title?: string | undefined; logo?: string | undefined;
 导入路径：`@duxweb/lumi-admin/catalog`
 
 ```typescript
-type AdminManifest = { app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 10 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }
+type AdminManifest = { app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }
 ```
 
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `app` | `{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 10 more ...; header?: { ...; } \| undefined; }` | 是 |  |
+| `app` | `{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }` | 是 |  |
 | `menu` | `AdminMenuEntry[] \| undefined` | 否 | A recursive navigation tree. Older manifests can continue deriving a flat menu from route metadata. |
 | `routes` | `AdminRoute[]` | 是 |  |
 
@@ -8388,7 +8390,7 @@ type AdminPanelConfig = AdminPanelConfig
 | `data` | `string \| undefined` | 否 | The `data` its pages use by default; other backends stay reachable by name. |
 | `dictionaries` | `{ resource: string; } \| undefined` | 否 | Where dictionaries are read: the resource that lists one dictionary's entries, with `{code}` in place of its code; `dictionaries/{code}` by default. |
 | `login` | `{ title?: string \| undefined; logo?: string \| undefined; subtitle?: string \| undefined; badge?: string \| undefined; heroTitle?: string \| undefined; heroHighlight?: string \| undefined; ... 9 more ...; copyright?: string \| undefined; } \| undefined` | 否 |  |
-| `manifest` | `string \| { app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 10 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }` | 是 | The Admin manifest, or the URL that serves it. |
+| `manifest` | `string \| { app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }` | 是 | The Admin manifest, or the URL that serves it. |
 | `manifestAuth` | `"public" \| "protected" \| undefined` | 否 | Whether the manifest needs a signed-in reader before it loads. |
 | `menuBadges` | `Record<string, { label: string \| number; tone?: "warning" \| "neutral" \| undefined; }> \| undefined` | 否 | Counts beside menu items, keyed by route name. |
 | `name` | `string` | 是 |  |
@@ -8632,7 +8634,7 @@ type MountAdminExtensions = MountAdminExtensions
 | `i18nProvider` | `I18nProvider \| undefined` | 否 | 翻译、切换语言和格式化。 |
 | `liveProvider` | `LiveProvider \| undefined` | 否 | Pushes backend changes; with it, queries refetch what an event touches. |
 | `loadPageModule` | `AdminPageModuleLoader \| undefined` | 否 | Loads a `page.module` route's component; defaults to `import()` and the module's default export. Each URL loads once. |
-| `manifestLoader` | `LumiJsonLoader<{ app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 10 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }> ...` | 否 |  |
+| `manifestLoader` | `LumiJsonLoader<{ app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }> ...` | 否 |  |
 | `menuBadges` | `Readonly<Record<string, ShellMenuBadge>> \| undefined` | 否 | Live counts beside menu items, keyed by route name. |
 | `notificationProvider` | `NotificationProvider \| undefined` | 否 | Draws `notify` notices; without one the action is a no-op. |
 | `onEvent` | `AdminEventHandler \| undefined` | 否 |  |
@@ -8667,7 +8669,7 @@ type ShellChromeContextValue = ShellChromeContextValue
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `active` | `{ pathname: string; item?: LumiAdminMenuItem; group?: LumiAdminMenuGroup; module?: LumiAdminModule; breadcrumbs: readonly ShellBreadcrumb[]; }` | 是 |  |
-| `app` | `Pick<{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 10 more ...; header?: { ...; } \| undefined; }, "id" \| ... 5 more ... \| "header"> & { ...; }` | 是 |  |
+| `app` | `Pick<{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }, "id" \| ... 6 more ... \| "header"> & { ...; }` | 是 |  |
 | `assistant` | `{ available: boolean; open: boolean; toggle: () => void; }` | 是 | The host-provided assistant panel beside the page; `available` is false when the host supplies none. |
 | `auth` | `{ available: boolean; pending: boolean; error?: unknown; logout: () => Promise<void>; }` | 是 |  |
 | `colorMode` | `{ preference: ShellColorModePreference; resolved: Exclude<ShellColorModePreference, "system">; set: (value: ShellColorModePreference) => void; toggle: () => void; }` | 是 |  |
@@ -64521,12 +64523,15 @@ description: "manifest.json 描述整个后台：应用信息、菜单分组、�
 | `title`、`subtitle`、`logo` | 侧栏顶部的名称、副标题和图标地址。要翻译时用 `titleKey`、`subtitleKey`。 |
 | `documentTitle` | 浏览器标签页的标题模板，`{page}` 是当前路由的菜单名，`{app}` 是 `title`。默认 `"{page} · {app}"`，`false` 表示不修改。 |
 | `layout` | `single` 一栏菜单；`dual` 左侧模块栏加菜单栏，菜单项多时用。 |
+| `sidebar.collapsible` | 单栏默认可折叠。设置为 `false` 后保持展开，忽略已保存的收起偏好。 |
 | `tabs` | 打开过的页面显示为标签。 |
 | `search` | 菜单搜索放在 `sidebar`（默认）、`header` 或 `none`。 |
 | `locales` | 账号菜单里可切换的语言，两种以上才显示，见 [切换语言](/guide/i18n/#切换语言)。 |
 | `workspaces`、`workspace` | 可切换的工作区（租户、店铺、团队），见下文。 |
 | `header` | 页头右侧的按钮，见下文。 |
 | `assistant` | AI 助手面板，见 [AI 助手](/guide/assistant/)。 |
+
+单栏展开宽 240px，菜单行高 42px。点击面包屑前的按钮可收起到 64px，悬停图标显示名称，点击目录打开子菜单。框架按应用保存偏好。小于 768px 时使用移动抽屉。品牌信息使用 `app.title`、`app.subtitle` 和 `app.logo`，选中态跟随主题色。
 
 ### 工作区
 

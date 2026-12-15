@@ -9,11 +9,13 @@ import {
   ShellAssistantToggle,
   ShellFilteredMenuGroups,
   ShellHeaderEnd,
+  ShellIconRail,
   ShellMain,
   ShellMobileButton,
   ShellMobileNavigation,
   ShellSearch,
   ShellSidebarSearch,
+  ShellSidebarToggle,
   ShellTabs,
   ShellWorkspace,
 } from './ShellParts.js'
@@ -26,25 +28,25 @@ export function LumiAdminSingleShell({ children }: LumiAdminSingleShellProps): R
   const translate = useTranslate()
   const sidebarFooter = useShellSidebarFooter()
   const breadcrumbs = shell.active.breadcrumbs
+  const { collapsed } = shell.navigation
 
   return (
     // Shell wrappers clip instead of hiding overflow: a hidden box is still a scroll container, so
     // scrollIntoView and fragment navigation would scroll it and offset the whole shell. Only main scrolls.
     <div data-lumi-shell data-layout="single" className="lumi-page lumi-shell-frame fixed inset-0 flex overflow-clip text-foreground">
-      <aside aria-label={translate('lumi.admin.navigation', undefined, 'Navigation')} className="lumi-shell-column lumi-shell-surface lumi-shell-panel lumi-shell-single-sidebar w-60 shrink-0 flex-col overflow-clip">
-        {/* Without a rail the workspace always heads the sidebar; the search, when
-            it lives here, sits right under it. */}
-        <div className="flex h-12 shrink-0 items-center px-2"><ShellWorkspace /></div>
-        {shell.app.search === 'sidebar' ? <div className="shrink-0 px-2 pb-2"><ShellSidebarSearch minWidth={768} /></div> : null}
-        <LumiScrollArea className="flex-1 px-2 pb-3" viewportAs="nav" viewportProps={{ 'data-testid': 'admin-sidebar' }} contentClassName="flex flex-col gap-1">
-          <ShellFilteredMenuGroups groups={shell.groups} panel />
+      <aside data-collapsed={collapsed ? '' : undefined} aria-label={translate('lumi.admin.navigation', undefined, 'Navigation')} className="lumi-shell-column lumi-shell-surface lumi-shell-panel lumi-shell-single-sidebar shrink-0 flex-col overflow-clip">
+        <div className="lumi-shell-single-brand flex shrink-0 items-center"><ShellWorkspace compact={collapsed} /></div>
+        {!collapsed && shell.app.search === 'sidebar' ? <div className="shrink-0 px-2 pb-2"><ShellSidebarSearch minWidth={768} /></div> : null}
+        <LumiScrollArea className="flex-1 px-2 pb-3" viewportAs="nav" viewportProps={{ 'data-testid': 'admin-sidebar' }} contentClassName={collapsed ? 'lumi-shell-icon-list' : 'flex flex-col gap-1'}>
+          {collapsed ? <ShellIconRail /> : <ShellFilteredMenuGroups groups={shell.groups} panel />}
         </LumiScrollArea>
-        {sidebarFooter ? <div data-slot="sidebar-footer" className="shrink-0 p-2">{sidebarFooter}</div> : null}
+        {!collapsed && sidebarFooter ? <div data-slot="sidebar-footer" className="shrink-0 p-2">{sidebarFooter}</div> : null}
         {shell.auth.error ? <p role="alert" className="px-3 pb-2 text-caption text-destructive">{translate('lumi.admin.authError', undefined, 'Session unavailable')}</p> : null}
       </aside>
       <div className="lumi-shell-surface lumi-shell-workspace flex min-w-0 flex-1 flex-col overflow-clip">
         <header className="lumi-shell-header flex h-12 shrink-0 items-center gap-3 px-3">
           <ShellMobileButton layout="single" />
+          {shell.app.sidebar?.collapsible !== false ? <ShellSidebarToggle /> : null}
           <div className="flex min-w-0 items-center gap-1.5 text-label">
             {breadcrumbs.slice(-2).map((breadcrumb, index, list) => {
               const isLast = index === list.length - 1
@@ -69,7 +71,7 @@ export function LumiAdminSingleShell({ children }: LumiAdminSingleShellProps): R
               )
             })}
           </div>
-          {shell.app.search === 'header' ? <ShellSearch className="lumi-shell-header-search lumi-shell-single-search ml-4" shortcut minWidth={768} /> : null}
+          {!collapsed && shell.app.search === 'header' ? <ShellSearch className="lumi-shell-header-search lumi-shell-single-search ml-4" shortcut minWidth={768} /> : null}
           <div className="flex-1" />
           {/* One account entry: theme and sign-out sit inside it. Host chrome
               — the design's notifications bell — leads it. */}

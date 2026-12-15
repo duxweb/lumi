@@ -1,12 +1,14 @@
 import type { ReactElement, ReactNode } from 'react'
-import type { AdminMenuLinkItem, AdminMenuPageItem } from '../../../menu.js'
+import type { AdminMenuDirectoryItem, AdminMenuLinkItem, AdminMenuPageItem } from '../../../menu.js'
 import type { LumiAdminMenuGroup, LumiAdminMenuItem } from '../../types.js'
 import { useTranslate } from '@duxweb/lumi'
+import { LumiPopover, LumiTooltip } from '@duxweb/lumi-ui'
 import { useEffect, useId, useState } from 'react'
 import { Link } from 'react-router'
+import { flattenAdminMenuPages } from '../../../menu.js'
 import { useShellChrome, useShellMenuBadge, useShellSearch } from '../ShellContext.js'
 import { ShellChrome, ShellIcon } from '../ShellIcon.js'
-import { cx, useFilteredGroups, useShellText } from './primitives.js'
+import { cx, useFilteredGroups, useRailPopover, useShellText } from './primitives.js'
 
 function ShellNavLink({
   item,
@@ -106,7 +108,7 @@ function ShellMenuEntry({
         aria-controls={contentId}
         aria-expanded={expanded}
         className={cx(
-          'flex h-8 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-body text-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+          'lumi-shell-nav-folder flex h-8 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-body text-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
           surface === 'sidebar'
           && 'text-[color:var(--lumi-fg-secondary)] hover:bg-[color-mix(in_oklch,var(--sidebar-accent)_55%,transparent)] hover:text-sidebar-foreground',
         )}
@@ -241,5 +243,72 @@ export function ShellFilteredMenuGroups({
       ))}
       <ShellNoResults />
     </>
+  )
+}
+
+/** Keep the existing links, router guards and badge providers in the narrow layout. */
+export function ShellIconRail(): ReactElement {
+  const { groups } = useShellChrome()
+  const text = useShellText()
+  return (
+    <>
+      {groups.map(group => (
+        <div key={group.name} role="group" aria-label={text(group.label)} className="lumi-shell-icon-group">
+          {group.items.map(item => item.type === 'directory'
+            ? <RailDirectory key={item.name} item={item} />
+            : (
+                <LumiTooltip key={item.name} content={text(item.label)} side="right">
+                  <ShellMenuEntry item={item} surface="sidebar" />
+                </LumiTooltip>
+              ))}
+        </div>
+      ))}
+    </>
+  )
+}
+
+function RailDirectory({ item }: { item: AdminMenuDirectoryItem }): ReactElement {
+  const { active } = useShellChrome()
+  const text = useShellText()
+  const [open, setOpen] = useRailPopover()
+  const selected = flattenAdminMenuPages(item.children).some(child => child.path === active.item?.path)
+  const label = text(item.label)
+
+  useEffect(() => {
+    setOpen(false)
+  }, [active.pathname])
+
+  return (
+    <LumiPopover
+      side="right"
+      align="start"
+      width="sm"
+      title={label}
+      open={open}
+      onOpenChange={setOpen}
+      trigger={(
+        <LumiTooltip content={label} side="right">
+          <button
+            type="button"
+            className="lumi-shell-nav-link"
+            data-testid={`nav-${item.name}`}
+            data-active={selected ? '' : undefined}
+            aria-label={label}
+          >
+            <ShellIcon name={item.icon ?? 'folder'} />
+          </button>
+        </LumiTooltip>
+      )}
+    >
+      <div
+        className="lumi-shell-single-menu"
+        onClick={(event) => {
+          if (event.target instanceof Element && event.target.closest('a'))
+            setOpen(false)
+        }}
+      >
+        {item.children.map(child => <ShellMenuEntry key={child.name} item={child} surface="main" />)}
+      </div>
+    </LumiPopover>
   )
 }

@@ -566,7 +566,11 @@ function LumiAdminShellProviderContent(props: LumiAdminShellProviderProps & { co
       mobileTrigger.current?.focus()
   }, [state.mobileOpen])
 
-  const toggleCollapsed = useCallback((): void => dispatch({ type: 'toggle-collapsed' }), [])
+  const collapsible = layout === 'dual' || props.app.sidebar?.collapsible !== false
+  const toggleCollapsed = useCallback((): void => {
+    if (collapsible)
+      dispatch({ type: 'toggle-collapsed' })
+  }, [collapsible])
   const toggleAssistant = useCallback((): void => dispatch({ type: 'toggle-assistant' }), [])
   const openMobile = useCallback((): void => {
     mobileFocusTarget.current = 'trigger'
@@ -705,7 +709,7 @@ function LumiAdminShellProviderContent(props: LumiAdminShellProviderProps & { co
   })), [sanitizedTabs, allItems, routeLabels, locale, translate, homePath])
 
   const facade = useMemo<ShellChromeContextValue>(() => ({
-    app: { id: props.app.id, title, subtitle, logo: props.app.logo, layout, header: props.app.header, search },
+    app: { id: props.app.id, title, subtitle, logo: props.app.logo, layout, sidebar: props.app.sidebar, header: props.app.header, search },
     workspace: { options: workspaceOptions, current: currentWorkspace, select: selectWorkspace },
     menu,
     groups,
@@ -744,7 +748,7 @@ function LumiAdminShellProviderContent(props: LumiAdminShellProviderProps & { co
       ].filter(breadcrumb => breadcrumb !== undefined),
     },
     navigation: {
-      collapsed: state.collapsed,
+      collapsed: collapsible && state.collapsed,
       mobileOpen: state.mobileOpen,
       toggleCollapsed,
       openMobile,
@@ -827,6 +831,7 @@ function LumiAdminShellProviderContent(props: LumiAdminShellProviderProps & { co
     selectWorkspace,
     workspaceOptions,
     colorMode,
+    collapsible,
     go,
     groups,
     homePath,

@@ -28015,7 +28015,7 @@
         "importPath": "@duxweb/lumi-admin/catalog",
         "kind": "type",
         "description": "",
-        "type": "{ id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 10 more ...; header?: { ...; } | undefined; }",
+        "type": "{ id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }",
         "signatures": [],
         "parameters": [],
         "returns": [],
@@ -28082,6 +28082,12 @@
             "description": "Where the menu search sits: atop the sidebar (default), in the header, or nowhere."
           },
           {
+            "name": "sidebar",
+            "type": "{ collapsible?: boolean | undefined; } | undefined",
+            "required": false,
+            "description": "Single layout only. Desktop navigation collapses to an icon rail by default."
+          },
+          {
             "name": "subtitle",
             "type": "string | undefined",
             "required": false,
@@ -28130,7 +28136,7 @@
         "importPath": "@duxweb/lumi-admin/catalog",
         "kind": "variable",
         "description": "",
-        "type": "z.ZodObject<{ id: z.ZodString; title: z.ZodOptional<z.ZodString>; titleKey: z.ZodOptional<z.ZodString>; subtitle: z.ZodOptional<z.ZodString>; subtitleKey: z.ZodOptional<z.ZodString>; ... 11 more ...; header: z.ZodOptional<...>; }, z.core.$strict>",
+        "type": "z.ZodObject<{ id: z.ZodString; title: z.ZodOptional<z.ZodString>; titleKey: z.ZodOptional<z.ZodString>; subtitle: z.ZodOptional<z.ZodString>; subtitleKey: z.ZodOptional<z.ZodString>; ... 12 more ...; header: z.ZodOptional<...>; }, z.core.$strict>",
         "signatures": [],
         "parameters": [],
         "returns": [],
@@ -28387,7 +28393,7 @@
           },
           {
             "name": "panels",
-            "type": "{ manifest: string | { app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 10 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefine...",
+            "type": "{ manifest: string | { app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefine...",
             "required": true,
             "description": "The back offices this deployment serves, chosen by path."
           },
@@ -29046,7 +29052,7 @@
           },
           {
             "name": "manifestLoader",
-            "type": "LumiJsonLoader<{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 10 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }> ...",
+            "type": "LumiJsonLoader<{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }> ...",
             "required": false,
             "description": ""
           },
@@ -29619,7 +29625,7 @@
         "importPath": "@duxweb/lumi-admin/catalog",
         "kind": "type",
         "description": "",
-        "type": "{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 10 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }",
+        "type": "{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }",
         "signatures": [],
         "parameters": [],
         "returns": [],
@@ -29627,7 +29633,7 @@
         "members": [
           {
             "name": "app",
-            "type": "{ id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 10 more ...; header?: { ...; } | undefined; }",
+            "type": "{ id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }",
             "required": true,
             "description": ""
           },
@@ -29687,7 +29693,7 @@
         "importPath": "@duxweb/lumi-admin/catalog",
         "kind": "variable",
         "description": "",
-        "type": "z.ZodObject<{ app: z.ZodObject<{ id: z.ZodString; title: z.ZodOptional<z.ZodString>; titleKey: z.ZodOptional<z.ZodString>; subtitle: z.ZodOptional<z.ZodString>; subtitleKey: z.ZodOptional<z.ZodString>; ... 11 more ...; header: z.ZodOptional<...>; }, z.core.$strict>; routes: z.ZodArray<...>; menu: z.ZodOptional<...>;...",
+        "type": "z.ZodObject<{ app: z.ZodObject<{ id: z.ZodString; title: z.ZodOptional<z.ZodString>; titleKey: z.ZodOptional<z.ZodString>; subtitle: z.ZodOptional<z.ZodString>; subtitleKey: z.ZodOptional<z.ZodString>; ... 12 more ...; header: z.ZodOptional<...>; }, z.core.$strict>; routes: z.ZodArray<...>; menu: z.ZodOptional<...>;...",
         "signatures": [],
         "parameters": [],
         "returns": [],
@@ -30064,13 +30070,13 @@
         "parameters": [
           {
             "name": "manifest",
-            "type": "{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 10 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }",
+            "type": "{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }",
             "required": true,
             "description": "",
             "fields": [
               {
                 "name": "app",
-                "type": "{ id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 10 more ...; header?: { ...; } | undefined; }",
+                "type": "{ id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }",
                 "required": true,
                 "description": ""
               },
@@ -30389,7 +30395,7 @@
           },
           {
             "name": "manifest",
-            "type": "string | { app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 10 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }",
+            "type": "string | { app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }",
             "required": true,
             "description": "The Admin manifest, or the URL that serves it."
           },
@@ -30442,7 +30448,7 @@
         "importPath": "@duxweb/lumi-admin/catalog",
         "kind": "variable",
         "description": "One back office: its path, menus, sign-in page, and which data, auth and access it uses.",
-        "type": "z.ZodUnion<readonly [z.ZodObject<{ name: z.ZodOptional<z.ZodString>; } & { path: z.ZodOptional<z.ZodString>; manifest: z.ZodUnion<readonly [z.ZodString, z.ZodObject<{ app: z.ZodObject<{ id: z.ZodString; title: z.ZodOptional<z.ZodString>; ... 14 more ...; header: z.ZodOptional<...>; }, z.core.$strict>; routes: z.ZodA...",
+        "type": "z.ZodUnion<readonly [z.ZodObject<{ name: z.ZodOptional<z.ZodString>; } & { path: z.ZodOptional<z.ZodString>; manifest: z.ZodUnion<readonly [z.ZodString, z.ZodObject<{ app: z.ZodObject<{ id: z.ZodString; title: z.ZodOptional<z.ZodString>; ... 15 more ...; header: z.ZodOptional<...>; }, z.core.$strict>; routes: z.ZodA...",
         "signatures": [],
         "parameters": [],
         "returns": [],
@@ -30994,13 +31000,13 @@
         "parameters": [
           {
             "name": "manifest",
-            "type": "{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 10 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }",
+            "type": "{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }",
             "required": true,
             "description": "",
             "fields": [
               {
                 "name": "app",
-                "type": "{ id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 10 more ...; header?: { ...; } | undefined; }",
+                "type": "{ id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }",
                 "required": true,
                 "description": ""
               },
@@ -31607,7 +31613,7 @@
           },
           {
             "name": "manifestLoader",
-            "type": "LumiJsonLoader<{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 10 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }> ...",
+            "type": "LumiJsonLoader<{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }> ...",
             "required": false,
             "description": ""
           },
@@ -31818,7 +31824,7 @@
               },
               {
                 "name": "manifest",
-                "type": "string | { app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 10 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }",
+                "type": "string | { app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }",
                 "required": true,
                 "description": ""
               },
@@ -31830,7 +31836,7 @@
               },
               {
                 "name": "manifestLoader",
-                "type": "LumiJsonLoader<{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 10 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }> ...",
+                "type": "LumiJsonLoader<{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }> ...",
                 "required": false,
                 "description": ""
               },
@@ -32263,13 +32269,13 @@
         "parameters": [
           {
             "name": "manifest",
-            "type": "{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 10 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }",
+            "type": "{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }",
             "required": true,
             "description": "",
             "fields": [
               {
                 "name": "app",
-                "type": "{ id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 10 more ...; header?: { ...; } | undefined; }",
+                "type": "{ id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }",
                 "required": true,
                 "description": ""
               },
@@ -32397,7 +32403,7 @@
           },
           {
             "name": "manifest",
-            "type": "string | { app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 10 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }",
+            "type": "string | { app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }",
             "required": true,
             "description": ""
           },
@@ -32409,7 +32415,7 @@
           },
           {
             "name": "manifestLoader",
-            "type": "LumiJsonLoader<{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 10 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }> ...",
+            "type": "LumiJsonLoader<{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }> ...",
             "required": false,
             "description": ""
           },
@@ -32639,7 +32645,7 @@
           }
         ],
         "returns": [
-          "LumiJsonLoader<{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 10 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }>"
+          "LumiJsonLoader<{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }>"
         ],
         "returnFields": [
           {
@@ -32650,13 +32656,13 @@
           },
           {
             "name": "load",
-            "type": "(input: string | { app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 10 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }...",
+            "type": "(input: string | { app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }...",
             "required": true,
             "description": ""
           },
           {
             "name": "peek",
-            "type": "(url: string, cacheKey?: string) => { app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; ... 11 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; } | undefined",
+            "type": "(url: string, cacheKey?: string) => { app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; ... 12 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; } | undefined",
             "required": true,
             "description": ""
           }
@@ -34578,7 +34584,7 @@
             "fields": [
               {
                 "name": "app",
-                "type": "{ id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 10 more ...; header?: { ...; } | undefined; }",
+                "type": "{ id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }",
                 "required": true,
                 "description": ""
               },
@@ -34700,7 +34706,7 @@
         "members": [
           {
             "name": "app",
-            "type": "{ id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 10 more ...; header?: { ...; } | undefined; }",
+            "type": "{ id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }",
             "required": true,
             "description": ""
           },
@@ -52357,14 +52363,14 @@
         "importPath": "@duxweb/lumi-admin",
         "kind": "function",
         "description": "An icon-only button of the shell's header; `label` is its accessible name.",
-        "type": "(props: { icon: ShellChromeIcon; label: string; onClick: () => void; testId?: string; state?: string; className?: string; disabled?: boolean; pressed?: boolean; tooltipSide?: \"top\" | \"right\" | \"bottom\" | \"left\"; }) => ReactElement",
+        "type": "(props: { icon: ShellChromeIcon; label: string; onClick: () => void; testId?: string; state?: string; className?: string; disabled?: boolean; pressed?: boolean; expanded?: boolean; tooltipSide?: \"top\" | \"right\" | \"bottom\" | \"left\"; }) => ReactElement",
         "signatures": [
-          "LumiShellIconButton(props: { icon: ShellChromeIcon; label: string; onClick: () => void; testId?: string; state?: string; className?: string; disabled?: boolean; pressed?: boolean; tooltipSide?: \"top\" | \"right\" | \"bottom\" | \"left\"; }): ReactElement"
+          "LumiShellIconButton(props: { icon: ShellChromeIcon; label: string; onClick: () => void; testId?: string; state?: string; className?: string; disabled?: boolean; pressed?: boolean; expanded?: boolean; tooltipSide?: \"top\" | \"right\" | \"bottom\" | \"left\"; }): ReactElement"
         ],
         "parameters": [
           {
             "name": "props",
-            "type": "{ icon: ShellChromeIcon; label: string; onClick: () => void; testId?: string; state?: string; className?: string; disabled?: boolean; pressed?: boolean; tooltipSide?: \"top\" | \"right\" | \"bottom\" | \"left\"; }",
+            "type": "{ icon: ShellChromeIcon; label: string; onClick: () => void; testId?: string; state?: string; className?: string; disabled?: boolean; pressed?: boolean; expanded?: boolean; tooltipSide?: \"top\" | \"right\" | \"bottom\" | \"left\"; }",
             "required": true,
             "description": "",
             "fields": [
@@ -52376,6 +52382,12 @@
               },
               {
                 "name": "disabled",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "expanded",
                 "type": "boolean | undefined",
                 "required": false,
                 "description": ""
@@ -53561,7 +53573,7 @@
           },
           {
             "name": "manifestLoader",
-            "type": "LumiJsonLoader<{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 10 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }> ...",
+            "type": "LumiJsonLoader<{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }> ...",
             "required": false,
             "description": ""
           },
@@ -53997,7 +54009,7 @@
           },
           {
             "name": "panels",
-            "type": "{ manifest: string | { app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 10 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefine...",
+            "type": "{ manifest: string | { app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefine...",
             "required": true,
             "description": "The back offices this deployment serves, chosen by path."
           },
@@ -54086,7 +54098,7 @@
           },
           {
             "name": "manifestSource",
-            "type": "string | { app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 10 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }",
+            "type": "string | { app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }",
             "required": true,
             "description": "",
             "fields": []
@@ -54382,7 +54394,7 @@
               },
               {
                 "name": "panels",
-                "type": "{ manifest: string | { app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 10 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefine...",
+                "type": "{ manifest: string | { app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefine...",
                 "required": true,
                 "description": "The back offices this deployment serves, chosen by path."
               },
@@ -54502,7 +54514,7 @@
           },
           {
             "name": "app",
-            "type": "Pick<{ id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 10 more ...; header?: { ...; } | undefined; }, \"id\" | ... 5 more ... | \"header\"> & { ...; }",
+            "type": "Pick<{ id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }, \"id\" | ... 6 more ... | \"header\"> & { ...; }",
             "required": true,
             "description": ""
           },
@@ -54642,7 +54654,7 @@
           },
           {
             "name": "app",
-            "type": "Pick<{ id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 10 more ...; header?: { ...; } | undefined; }, \"id\" | ... 5 more ... | \"header\"> & { ...; }",
+            "type": "Pick<{ id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }, \"id\" | ... 6 more ... | \"header\"> & { ...; }",
             "required": true,
             "description": ""
           },
@@ -55862,7 +55874,7 @@
           },
           {
             "name": "app",
-            "type": "Pick<{ id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 10 more ...; header?: { ...; } | undefined; }, \"id\" | ... 5 more ... | \"header\"> & { ...; }",
+            "type": "Pick<{ id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }, \"id\" | ... 6 more ... | \"header\"> & { ...; }",
             "required": true,
             "description": ""
           },
@@ -55957,7 +55969,7 @@
           },
           {
             "name": "app",
-            "type": "Pick<{ id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 10 more ...; header?: { ...; } | undefined; }, \"id\" | ... 5 more ... | \"header\"> & { ...; }",
+            "type": "Pick<{ id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }, \"id\" | ... 6 more ... | \"header\"> & { ...; }",
             "required": true,
             "description": ""
           },
@@ -56296,13 +56308,13 @@
         "parameters": [
           {
             "name": "manifest",
-            "type": "{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 10 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }",
+            "type": "{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }",
             "required": true,
             "description": "",
             "fields": [
               {
                 "name": "app",
-                "type": "{ id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 10 more ...; header?: { ...; } | undefined; }",
+                "type": "{ id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }",
                 "required": true,
                 "description": ""
               },
@@ -56322,12 +56334,12 @@
           }
         ],
         "returns": [
-          "{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 10 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }"
+          "{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }"
         ],
         "returnFields": [
           {
             "name": "app",
-            "type": "{ id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 10 more ...; header?: { ...; } | undefined; }",
+            "type": "{ id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }",
             "required": true,
             "description": ""
           },

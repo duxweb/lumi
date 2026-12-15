@@ -5,7 +5,7 @@ import type { LumiDataTableFeatures } from '../internal/data-table/features.js'
 import type { FixedPin, FixedSide } from '../internal/fixed-columns.js'
 import type { InlineEditType } from './inline-edit.js'
 import { functionalUpdate, useTable } from '@tanstack/react-table'
-import { createContext, memo, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { createContext, Fragment, memo, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { AlertCircleIcon, ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon, CheckCircleIcon, CheckIcon, CopyIcon, ImageIcon, InfoIcon, LumiIcon, MoreHorizontalIcon, MoreVerticalIcon, XIcon } from '../icons.js'
 import { lumiDataTableFeatures } from '../internal/data-table/features.js'
 import { fixedCellProps, fixedSide, orderFixedColumns, pinCells, useFixedColumns } from '../internal/fixed-columns.js'
@@ -770,6 +770,8 @@ const EMPTY_ROWS: Record<string, unknown>[] = []
 
 /** Host-side composition slot; absent from TableProps, so JSON reaches it only through the `rowActions` slot. */
 export interface TableSlots {
+  /** Full-width detail for an expanded flat row. Tree tables use their child rows instead. */
+  renderExpandedRow?: ((row: Record<string, unknown>, index: number) => ReactNode) | undefined
   /**
    * Controls drawn inline in each row's `actions` column, in place of the
    * column's `actions` menu: each control carries its own command.
@@ -977,23 +979,26 @@ const LumiTableRow = memo(({
         const content = column.truncate && column.kind !== 'entity' && column.kind !== 'metrics' && !column.copyable
           ? <OverflowText slot="table-truncate" className="block truncate" enabled text={stringValue(row, column.labelField) ?? stringValue(row, column.field)}>{renderCell(row, column, rowKey, rowIndex)}</OverflowText>
           : renderCell(row, column, rowKey, rowIndex)
-        const branch = treeColumn && cellIndex === 0
+        const branch = (treeColumn || canExpand) && cellIndex === 0
         const open = branch && canExpand && expanded
         return (
           <TableCell key={`${rowId}_${column.field}`} {...pin} data-field={column.field} data-kind={column.kind} data-truncate={column.truncate || undefined} data-wrap={(column.wrap && !column.truncate) || undefined} data-tree={branch || undefined}>
-            {branch && tableRow && roots
+            {branch
               ? (
                   <>
-                    <span className="lumi-table-tree__guides" aria-hidden>
-                      {rowGuides(tableRow, roots).map((guide, level) => <span key={level} className="lumi-table-tree__guide" data-guide={guide} />)}
-                      {open && <span className="lumi-table-tree__guide" data-guide="stem" />}
-                    </span>
+                    {treeColumn && tableRow && roots && (
+                      <span className="lumi-table-tree__guides" aria-hidden>
+                        {rowGuides(tableRow, roots).map((guide, level) => <span key={level} className="lumi-table-tree__guide" data-guide={guide} />)}
+                        {open && <span className="lumi-table-tree__guide" data-guide="stem" />}
+                      </span>
+                    )}
                     <span className="lumi-table-tree" style={{ '--lumi-table-tree-level': depth } as CSSProperties}>
                       {canExpand
                         ? (
                             <button
                               type="button"
                               className="lumi-table-tree__toggle"
+                              data-hit-area=""
                               aria-expanded={open}
                               aria-label={open ? t('lumi.table.collapseRow', 'Collapse row {id}', { id: rowKey }) : t('lumi.table.expandRow', 'Expand row {id}', { id: rowKey })}
                               data-open={open || undefined}
@@ -1001,7 +1006,9 @@ const LumiTableRow = memo(({
                                 event.stopPropagation()
                                 onToggleExpand(rowId)
                               }}
-                            />
+                            >
+                              <span className="lumi-table-tree__hit" aria-hidden />
+                            </button>
                           )
                         : <span className="lumi-table-tree__leaf" />}
                       <span className="lumi-table-tree__content">{content}</span>
@@ -1018,7 +1025,7 @@ const LumiTableRow = memo(({
 
 export function LumiTable(props: TableProps & TableSlots & HostProps): ReactElement {
   const { t, locale } = useUiText()
-  const { rows: inputRows, columns, visibleColumns, columnOrder, sorters: controlledSorters, rowKey = 'id', highlightField, tree, childrenField = 'children', defaultExpandDepth = 0, expandedKeys: controlledExpanded, onExpandedChange, loading, empty = t('lumi.common.noData', 'No data'), showHeader, selectable, selectedKeys = EMPTY_KEYS, total, summary, totals, bulkActions, onSelectionChange, onBulkAction, onSort, onRowClick, onRowAction, renderRowActions, renderRowLeadingActions, renderCell: customRenderCell, onCellEdit, className, ...rest } = props
+  const { rows: inputRows, columns, visibleColumns, columnOrder, sorters: controlledSorters, rowKey = 'id', highlightField, tree, childrenField = 'children', defaultExpandDepth = 0, expandedKeys: controlledExpanded, onExpandedChange, loading, empty = t('lumi.common.noData', 'No data'), showHeader, selectable, selectedKeys = EMPTY_KEYS, total, summary, totals, bulkActions, onSelectionChange, onBulkAction, onSort, onRowClick, onRowAction, renderRowActions, renderRowLeadingActions, renderExpandedRow, renderCell: customRenderCell, onCellEdit, className, ...rest } = props
   const rows = inputRows ?? EMPTY_ROWS
   const extras = useSelectionExtras()
   const frame = useRef<HTMLDivElement>(null)
@@ -1066,11 +1073,12 @@ export function LumiTable(props: TableProps & TableSlots & HostProps): ReactElem
   const pageKeys = useMemo(() => flatRows.map(entry => rowId(entry.row, entry.index)), [flatRows, rowKey])
   const rowsById = useMemo(() => new Map(flatRows.map((entry, index) => [flatIds[index]!, entry.row])), [flatRows, flatIds])
   const keysById = useMemo(() => new Map([...selectedKeys, ...pageKeys].map(key => [serializeRowId(key), key])), [pageKeys, selectedKeys])
+  const details = !tree && Boolean(renderExpandedRow)
   // Rows the reader opened or closed; the rest follow `defaultExpandDepth`.
   const [toggled, setToggled] = useState<Readonly<Record<string, boolean>>>({})
   const controlledOpen = useMemo(() => controlledExpanded ? new Set(controlledExpanded.map(serializeRowId)) : undefined, [controlledExpanded])
   const expanded = useMemo<ExpandedState>(() => {
-    if (!tree)
+    if (!tree && !details)
       return {}
     const open: Record<string, boolean> = {}
     flatRows.forEach((entry, index) => {
@@ -1079,7 +1087,7 @@ export function LumiTable(props: TableProps & TableSlots & HostProps): ReactElem
         open[id] = true
     })
     return open
-  }, [tree, flatRows, flatIds, controlledOpen, toggled, defaultExpandDepth])
+  }, [tree, details, flatRows, flatIds, controlledOpen, toggled, defaultExpandDepth])
   const toggleRow = (id: string): void => {
     const next = !(expanded as Record<string, boolean>)[id]
     if (!controlledOpen)
@@ -1372,32 +1380,41 @@ export function LumiTable(props: TableProps & TableSlots & HostProps): ReactElem
               : table.getRowModel().rows.map((tableRow) => {
                   const row = tableRow.original
                   const key = keysById.get(tableRow.id) ?? rowId(row, tableRow.index)
+                  const open = (details || treeColumn) && tableRow.getIsExpanded()
                   return (
-                    <LumiTableRow
-                      key={tableRow.id}
-                      row={row}
-                      rowId={tableRow.id}
-                      rowKey={key}
-                      rowIndex={tableRow.index}
-                      depth={tableRow.depth}
-                      selected={tableRow.getIsSelected()}
-                      selectable={Boolean(selectable)}
-                      highlighted={Boolean(highlightField && (row as Record<string, unknown>)[highlightField])}
-                      agentHighlighted={flagged.has(String(key))}
-                      treeColumn={treeColumn}
-                      canExpand={treeColumn && tableRow.getCanExpand()}
-                      expanded={treeColumn && tableRow.getIsExpanded()}
-                      tableRow={treeColumn ? tableRow : undefined}
-                      roots={treeColumn ? roots : undefined}
-                      shown={shown}
-                      pins={pins}
-                      firstColumn={firstColumn}
-                      onRowClick={onRowClick}
-                      onToggleSelect={handleToggleSelect}
-                      onToggleExpand={handleToggleExpand}
-                      renderCell={renderCell}
-                      t={t}
-                    />
+                    <Fragment key={tableRow.id}>
+                      <LumiTableRow
+                        row={row}
+                        rowId={tableRow.id}
+                        rowKey={key}
+                        rowIndex={tableRow.index}
+                        depth={tableRow.depth}
+                        selected={tableRow.getIsSelected()}
+                        selectable={Boolean(selectable)}
+                        highlighted={Boolean(highlightField && (row as Record<string, unknown>)[highlightField])}
+                        agentHighlighted={flagged.has(String(key))}
+                        treeColumn={treeColumn}
+                        canExpand={details || (treeColumn && tableRow.getCanExpand())}
+                        expanded={open}
+                        tableRow={treeColumn ? tableRow : undefined}
+                        roots={treeColumn ? roots : undefined}
+                        shown={shown}
+                        pins={pins}
+                        firstColumn={firstColumn}
+                        onRowClick={onRowClick}
+                        onToggleSelect={handleToggleSelect}
+                        onToggleExpand={handleToggleExpand}
+                        renderCell={renderCell}
+                        t={t}
+                      />
+                      {details && open && (
+                        <TableRow data-detail="">
+                          <TableCell colSpan={firstColumn + shown.length} className="whitespace-normal">
+                            {renderExpandedRow?.(row, tableRow.index)}
+                          </TableCell>
+                        </TableRow>
+                      )}
+                    </Fragment>
                   )
                 })}
         </TableBody>

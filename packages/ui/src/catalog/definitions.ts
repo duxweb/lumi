@@ -574,6 +574,10 @@ export const uiComponentDefinitions = {
   Table: {
     props: z
       .strictObject({
+        /** Adjust cell padding without changing typography. Defaults to md. */
+        size: sizeSchema.optional(),
+        /** Draw a rounded outline, enabled by default for standalone tables. */
+        bordered: z.boolean().optional(),
         rows: z.array(z.record(z.string(), z.unknown())),
         columns: z.array(
           z.strictObject({

@@ -37520,6 +37520,12 @@
                 "description": ""
               },
               {
+                "name": "bordered",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": "Draw a rounded outline, enabled by default for standalone tables."
+              },
+              {
                 "name": "bulkActions",
                 "type": "{ value: string; label: string; icon?: string | undefined; tone?: \"success\" | \"warning\" | \"danger\" | \"info\" | \"neutral\" | \"primary\" | undefined; disabled?: boolean | undefined; }[] | undefined",
                 "required": false,
@@ -37676,6 +37682,12 @@
                 "description": "Custom cell renderer for host-side React tables (e.g. inline checkboxes or\nselects in a permission matrix). Returning `undefined` falls back to the\nbuilt-in column renderer."
               },
               {
+                "name": "renderExpandedRow",
+                "type": "((row: Record<string, unknown>, index: number) => ReactNode) | undefined",
+                "required": false,
+                "description": "Full-width detail for an expanded flat row. Tree tables use their child rows instead."
+              },
+              {
                 "name": "renderRowActions",
                 "type": "((row: Record<string, unknown>, index: number) => ReactNode) | undefined",
                 "required": false,
@@ -37716,6 +37728,12 @@
                 "type": "boolean | undefined",
                 "required": false,
                 "description": ""
+              },
+              {
+                "name": "size",
+                "type": "\"sm\" | \"md\" | \"lg\" | undefined",
+                "required": false,
+                "description": "Adjust cell padding without changing typography. Defaults to md."
               },
               {
                 "name": "sorters",
@@ -37808,6 +37826,12 @@
             "type": "string | undefined",
             "required": false,
             "description": ""
+          },
+          {
+            "name": "bordered",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": "Draw a rounded outline, enabled by default for standalone tables."
           },
           {
             "name": "bulkActions",
@@ -37966,6 +37990,12 @@
             "description": "Custom cell renderer for host-side React tables (e.g. inline checkboxes or\nselects in a permission matrix). Returning `undefined` falls back to the\nbuilt-in column renderer."
           },
           {
+            "name": "renderExpandedRow",
+            "type": "((row: Record<string, unknown>, index: number) => ReactNode) | undefined",
+            "required": false,
+            "description": "Full-width detail for an expanded flat row. Tree tables use their child rows instead."
+          },
+          {
             "name": "renderRowActions",
             "type": "((row: Record<string, unknown>, index: number) => ReactNode) | undefined",
             "required": false,
@@ -38006,6 +38036,12 @@
             "type": "boolean | undefined",
             "required": false,
             "description": ""
+          },
+          {
+            "name": "size",
+            "type": "\"sm\" | \"md\" | \"lg\" | undefined",
+            "required": false,
+            "description": "Adjust cell padding without changing typography. Defaults to md."
           },
           {
             "name": "sorters",
@@ -122790,7 +122826,7 @@
         "parameters": [
           {
             "name": "props",
-            "type": "{ rows: Record<string, unknown>[]; columns: { field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; ... 28 more ...; actions?: { ...; }[] | undefined; }[]; ... 22 more ...; 'aria-label'?: string | undefined; } & { ...; ...",
+            "type": "{ rows: Record<string, unknown>[]; columns: { field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; ... 28 more ...; actions?: { ...; }[] | undefined; }[]; ... 24 more ...; 'aria-label'?: string | undefined; } & { ...; ...",
             "required": true,
             "description": "",
             "fields": [
@@ -122811,6 +122847,12 @@
                 "type": "string | undefined",
                 "required": false,
                 "description": ""
+              },
+              {
+                "name": "bordered",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": "Draw a rounded outline, enabled by default for standalone tables."
               },
               {
                 "name": "bulkActions",
@@ -122933,6 +122975,12 @@
                 "description": "Custom cell renderer for host-side React tables (e.g. inline checkboxes or\nselects in a permission matrix). Returning `undefined` falls back to the\nbuilt-in column renderer."
               },
               {
+                "name": "renderExpandedRow",
+                "type": "((row: Record<string, unknown>, index: number) => ReactNode) | undefined",
+                "required": false,
+                "description": "Full-width detail for an expanded flat row. Tree tables use their child rows instead."
+              },
+              {
                 "name": "renderRowActions",
                 "type": "((row: Record<string, unknown>, index: number) => ReactNode) | undefined",
                 "required": false,
@@ -122979,6 +123027,12 @@
                 "type": "boolean | undefined",
                 "required": false,
                 "description": ""
+              },
+              {
+                "name": "size",
+                "type": "\"sm\" | \"md\" | \"lg\" | undefined",
+                "required": false,
+                "description": "Adjust cell padding without changing typography. Defaults to md."
               },
               {
                 "name": "sorters",
@@ -123037,7 +123091,7 @@
         "parameters": [
           {
             "name": "props",
-            "type": "{ rows: Record<string, unknown>[]; columns: { field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; ... 28 more ...; actions?: { ...; }[] | undefined; }[]; ... 22 more ...; 'aria-label'?: string | undefined; } & { ...; ...",
+            "type": "{ rows: Record<string, unknown>[]; columns: { field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; ... 28 more ...; actions?: { ...; }[] | undefined; }[]; ... 24 more ...; 'aria-label'?: string | undefined; } & { ...; ...",
             "required": true,
             "description": "",
             "fields": [
@@ -123058,6 +123112,12 @@
                 "type": "string | undefined",
                 "required": false,
                 "description": ""
+              },
+              {
+                "name": "bordered",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": "Draw a rounded outline, enabled by default for standalone tables."
               },
               {
                 "name": "bulkActions",
@@ -123180,6 +123240,12 @@
                 "description": "Custom cell renderer for host-side React tables (e.g. inline checkboxes or\nselects in a permission matrix). Returning `undefined` falls back to the\nbuilt-in column renderer."
               },
               {
+                "name": "renderExpandedRow",
+                "type": "((row: Record<string, unknown>, index: number) => ReactNode) | undefined",
+                "required": false,
+                "description": "Full-width detail for an expanded flat row. Tree tables use their child rows instead."
+              },
+              {
                 "name": "renderRowActions",
                 "type": "((row: Record<string, unknown>, index: number) => ReactNode) | undefined",
                 "required": false,
@@ -123226,6 +123292,12 @@
                 "type": "boolean | undefined",
                 "required": false,
                 "description": ""
+              },
+              {
+                "name": "size",
+                "type": "\"sm\" | \"md\" | \"lg\" | undefined",
+                "required": false,
+                "description": "Adjust cell padding without changing typography. Defaults to md."
               },
               {
                 "name": "sorters",
@@ -145239,6 +145311,12 @@
             "description": ""
           },
           {
+            "name": "bordered",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": "Draw a rounded outline, enabled by default for standalone tables."
+          },
+          {
             "name": "bulkActions",
             "type": "{ value: string; label: string; icon?: string | undefined; tone?: \"success\" | \"warning\" | \"danger\" | \"info\" | \"neutral\" | \"primary\" | undefined; disabled?: boolean | undefined; }[] | undefined",
             "required": false,
@@ -145369,6 +145447,12 @@
             "type": "boolean | undefined",
             "required": false,
             "description": ""
+          },
+          {
+            "name": "size",
+            "type": "\"sm\" | \"md\" | \"lg\" | undefined",
+            "required": false,
+            "description": "Adjust cell padding without changing typography. Defaults to md."
           },
           {
             "name": "sorters",
@@ -145438,6 +145522,12 @@
             "description": ""
           },
           {
+            "name": "bordered",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": "Draw a rounded outline, enabled by default for standalone tables."
+          },
+          {
             "name": "bulkActions",
             "type": "{ value: string; label: string; icon?: string | undefined; tone?: \"success\" | \"warning\" | \"danger\" | \"info\" | \"neutral\" | \"primary\" | undefined; disabled?: boolean | undefined; }[] | undefined",
             "required": false,
@@ -145570,6 +145660,12 @@
             "description": ""
           },
           {
+            "name": "size",
+            "type": "\"sm\" | \"md\" | \"lg\" | undefined",
+            "required": false,
+            "description": "Adjust cell padding without changing typography. Defaults to md."
+          },
+          {
             "name": "sorters",
             "type": "{ field: string; order: \"asc\" | \"desc\"; }[] | undefined",
             "required": false,
@@ -145681,6 +145777,12 @@
             "description": "Custom cell renderer for host-side React tables (e.g. inline checkboxes or\nselects in a permission matrix). Returning `undefined` falls back to the\nbuilt-in column renderer."
           },
           {
+            "name": "renderExpandedRow",
+            "type": "((row: Record<string, unknown>, index: number) => ReactNode) | undefined",
+            "required": false,
+            "description": "Full-width detail for an expanded flat row. Tree tables use their child rows instead."
+          },
+          {
             "name": "renderRowActions",
             "type": "((row: Record<string, unknown>, index: number) => ReactNode) | undefined",
             "required": false,
@@ -145716,6 +145818,12 @@
             "type": "((row: Record<string, unknown>, column: TableColumn, index: number) => ReactNode) | undefined",
             "required": false,
             "description": "Custom cell renderer for host-side React tables (e.g. inline checkboxes or\nselects in a permission matrix). Returning `undefined` falls back to the\nbuilt-in column renderer."
+          },
+          {
+            "name": "renderExpandedRow",
+            "type": "((row: Record<string, unknown>, index: number) => ReactNode) | undefined",
+            "required": false,
+            "description": "Full-width detail for an expanded flat row. Tree tables use their child rows instead."
           },
           {
             "name": "renderRowActions",

@@ -9401,7 +9401,7 @@ LumiTable(props: TableProps & TableSlots & HostProps): ReactElement
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `props` | `{ rows: Record<string, unknown>[]; columns: { field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; ... 28 more ...; actions?: { ...; }[] \| undefined; }[]; ... 22 more ...; 'aria-label'?: string \| undefined; } & { ...; ...` | 是 |  |
+| `props` | `{ rows: Record<string, unknown>[]; columns: { field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; ... 28 more ...; actions?: { ...; }[] \| undefined; }[]; ... 24 more ...; 'aria-label'?: string \| undefined; } & { ...; ...` | 是 |  |
 
 `props` 的字段：
 
@@ -9410,6 +9410,7 @@ LumiTable(props: TableProps & TableSlots & HostProps): ReactElement
 | `activeAction` | `string \| undefined` | 否 |  |
 | `activeRow` | `Record<string, unknown> \| undefined` | 否 |  |
 | `aria-label` | `string \| undefined` | 否 |  |
+| `bordered` | `boolean \| undefined` | 否 | Draw a rounded outline, enabled by default for standalone tables. |
 | `bulkActions` | `{ value: string; label: string; icon?: string \| undefined; tone?: "success" \| "warning" \| "danger" \| "info" \| "neutral" \| "primary" \| undefined; disabled?: boolean \| undefined; }[] \| undefined` | 否 |  |
 | `children` | `ReactNode` | 否 |  |
 | `childrenField` | `string \| undefined` | 否 |  |
@@ -9430,6 +9431,7 @@ LumiTable(props: TableProps & TableSlots & HostProps): ReactElement
 | `onSelectionChange` | `((keys: Array<string \| number>) => void) \| undefined` | 否 |  |
 | `onSort` | `((sorters: Sorter[]) => void) \| undefined` | 否 |  |
 | `renderCell` | `((row: Record<string, unknown>, column: TableColumn, index: number) => ReactNode) \| undefined` | 否 | Custom cell renderer for host-side React tables (e.g. inline checkboxes or selects in a permission matrix). Returning `undefined` falls back to the built-in column renderer. |
+| `renderExpandedRow` | `((row: Record<string, unknown>, index: number) => ReactNode) \| undefined` | 否 | Full-width detail for an expanded flat row. Tree tables use their child rows instead. |
 | `renderRowActions` | `((row: Record<string, unknown>, index: number) => ReactNode) \| undefined` | 否 | Controls drawn inline in each row's `actions` column, in place of the column's `actions` menu: each control carries its own command. |
 | `renderRowLeadingActions` | `((row: Record<string, unknown>, index: number, rowId: string \| number) => ReactNode) \| undefined` | 否 | Leading controls drawn inline before the row's `⋯` actions menu inside the `actions` column (e.g. a quick "Reference in chat" button). |
 | `role` | `string \| undefined` | 否 |  |
@@ -9438,6 +9440,7 @@ LumiTable(props: TableProps & TableSlots & HostProps): ReactElement
 | `selectable` | `boolean \| undefined` | 否 |  |
 | `selectedKeys` | `(string \| number)[] \| undefined` | 否 |  |
 | `showHeader` | `boolean \| undefined` | 否 |  |
+| `size` | `"sm" \| "md" \| "lg" \| undefined` | 否 | Adjust cell padding without changing typography. Defaults to md. |
 | `sorters` | `{ field: string; order: "asc" \| "desc"; }[] \| undefined` | 否 | 排序条件数组。 |
 | `summary` | `string \| undefined` | 否 |  |
 | `total` | `number \| undefined` | 否 |  |
@@ -9459,7 +9462,7 @@ LumiTable(props: TableProps & TableSlots & HostProps): ReactElement
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `props` | `{ rows: Record<string, unknown>[]; columns: { field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; ... 28 more ...; actions?: { ...; }[] \| undefined; }[]; ... 22 more ...; 'aria-label'?: string \| undefined; } & { ...; ...` | 是 |  |
+| `props` | `{ rows: Record<string, unknown>[]; columns: { field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; ... 28 more ...; actions?: { ...; }[] \| undefined; }[]; ... 24 more ...; 'aria-label'?: string \| undefined; } & { ...; ...` | 是 |  |
 
 `props` 的字段：
 
@@ -9468,6 +9471,7 @@ LumiTable(props: TableProps & TableSlots & HostProps): ReactElement
 | `activeAction` | `string \| undefined` | 否 |  |
 | `activeRow` | `Record<string, unknown> \| undefined` | 否 |  |
 | `aria-label` | `string \| undefined` | 否 |  |
+| `bordered` | `boolean \| undefined` | 否 | Draw a rounded outline, enabled by default for standalone tables. |
 | `bulkActions` | `{ value: string; label: string; icon?: string \| undefined; tone?: "success" \| "warning" \| "danger" \| "info" \| "neutral" \| "primary" \| undefined; disabled?: boolean \| undefined; }[] \| undefined` | 否 |  |
 | `children` | `ReactNode` | 否 |  |
 | `childrenField` | `string \| undefined` | 否 |  |
@@ -9488,6 +9492,7 @@ LumiTable(props: TableProps & TableSlots & HostProps): ReactElement
 | `onSelectionChange` | `((keys: Array<string \| number>) => void) \| undefined` | 否 |  |
 | `onSort` | `((sorters: Sorter[]) => void) \| undefined` | 否 |  |
 | `renderCell` | `((row: Record<string, unknown>, column: TableColumn, index: number) => ReactNode) \| undefined` | 否 | Custom cell renderer for host-side React tables (e.g. inline checkboxes or selects in a permission matrix). Returning `undefined` falls back to the built-in column renderer. |
+| `renderExpandedRow` | `((row: Record<string, unknown>, index: number) => ReactNode) \| undefined` | 否 | Full-width detail for an expanded flat row. Tree tables use their child rows instead. |
 | `renderRowActions` | `((row: Record<string, unknown>, index: number) => ReactNode) \| undefined` | 否 | Controls drawn inline in each row's `actions` column, in place of the column's `actions` menu: each control carries its own command. |
 | `renderRowLeadingActions` | `((row: Record<string, unknown>, index: number, rowId: string \| number) => ReactNode) \| undefined` | 否 | Leading controls drawn inline before the row's `⋯` actions menu inside the `actions` column (e.g. a quick "Reference in chat" button). |
 | `role` | `string \| undefined` | 否 |  |
@@ -9496,6 +9501,7 @@ LumiTable(props: TableProps & TableSlots & HostProps): ReactElement
 | `selectable` | `boolean \| undefined` | 否 |  |
 | `selectedKeys` | `(string \| number)[] \| undefined` | 否 |  |
 | `showHeader` | `boolean \| undefined` | 否 |  |
+| `size` | `"sm" \| "md" \| "lg" \| undefined` | 否 | Adjust cell padding without changing typography. Defaults to md. |
 | `sorters` | `{ field: string; order: "asc" \| "desc"; }[] \| undefined` | 否 | 排序条件数组。 |
 | `summary` | `string \| undefined` | 否 |  |
 | `total` | `number \| undefined` | 否 |  |
@@ -17891,6 +17897,7 @@ interface TableSlots
 | --- | --- | --- | --- |
 | `onCellEdit` | `((edit: TableCellEdit) => void \| Promise<unknown>) \| undefined` | 否 | Saves a value the reader changed in an `editable` cell or a `switch` column. The cell shows the new value while the returned promise is pending and goes back to the row's value if it rejects; the host then updates `rows`. |
 | `renderCell` | `((row: Record<string, unknown>, column: TableColumn, index: number) => ReactNode) \| undefined` | 否 | Custom cell renderer for host-side React tables (e.g. inline checkboxes or selects in a permission matrix). Returning `undefined` falls back to the built-in column renderer. |
+| `renderExpandedRow` | `((row: Record<string, unknown>, index: number) => ReactNode) \| undefined` | 否 | Full-width detail for an expanded flat row. Tree tables use their child rows instead. |
 | `renderRowActions` | `((row: Record<string, unknown>, index: number) => ReactNode) \| undefined` | 否 | Controls drawn inline in each row's `actions` column, in place of the column's `actions` menu: each control carries its own command. |
 | `renderRowLeadingActions` | `((row: Record<string, unknown>, index: number, rowId: string \| number) => ReactNode) \| undefined` | 否 | Leading controls drawn inline before the row's `⋯` actions menu inside the `actions` column (e.g. a quick "Reference in chat" button). |
 
@@ -17908,6 +17915,7 @@ interface TableSlots
 | --- | --- | --- | --- |
 | `onCellEdit` | `((edit: TableCellEdit) => void \| Promise<unknown>) \| undefined` | 否 | Saves a value the reader changed in an `editable` cell or a `switch` column. The cell shows the new value while the returned promise is pending and goes back to the row's value if it rejects; the host then updates `rows`. |
 | `renderCell` | `((row: Record<string, unknown>, column: TableColumn, index: number) => ReactNode) \| undefined` | 否 | Custom cell renderer for host-side React tables (e.g. inline checkboxes or selects in a permission matrix). Returning `undefined` falls back to the built-in column renderer. |
+| `renderExpandedRow` | `((row: Record<string, unknown>, index: number) => ReactNode) \| undefined` | 否 | Full-width detail for an expanded flat row. Tree tables use their child rows instead. |
 | `renderRowActions` | `((row: Record<string, unknown>, index: number) => ReactNode) \| undefined` | 否 | Controls drawn inline in each row's `actions` column, in place of the column's `actions` menu: each control carries its own command. |
 | `renderRowLeadingActions` | `((row: Record<string, unknown>, index: number, rowId: string \| number) => ReactNode) \| undefined` | 否 | Leading controls drawn inline before the row's `⋯` actions menu inside the `actions` column (e.g. a quick "Reference in chat" button). |
 
@@ -26760,6 +26768,7 @@ type TableProps = TableProps
 | `activeAction` | `string \| undefined` | 否 |  |
 | `activeRow` | `Record<string, unknown> \| undefined` | 否 |  |
 | `aria-label` | `string \| undefined` | 否 |  |
+| `bordered` | `boolean \| undefined` | 否 | Draw a rounded outline, enabled by default for standalone tables. |
 | `bulkActions` | `{ value: string; label: string; icon?: string \| undefined; tone?: "success" \| "warning" \| "danger" \| "info" \| "neutral" \| "primary" \| undefined; disabled?: boolean \| undefined; }[] \| undefined` | 否 |  |
 | `childrenField` | `string \| undefined` | 否 |  |
 | `className` | `string \| undefined` | 否 |  |
@@ -26782,6 +26791,7 @@ type TableProps = TableProps
 | `selectable` | `boolean \| undefined` | 否 |  |
 | `selectedKeys` | `(string \| number)[] \| undefined` | 否 |  |
 | `showHeader` | `boolean \| undefined` | 否 |  |
+| `size` | `"sm" \| "md" \| "lg" \| undefined` | 否 | Adjust cell padding without changing typography. Defaults to md. |
 | `sorters` | `{ field: string; order: "asc" \| "desc"; }[] \| undefined` | 否 | 排序条件数组。 |
 | `summary` | `string \| undefined` | 否 |  |
 | `total` | `number \| undefined` | 否 |  |
@@ -26802,6 +26812,7 @@ type TableProps = TableProps
 | `activeAction` | `string \| undefined` | 否 |  |
 | `activeRow` | `Record<string, unknown> \| undefined` | 否 |  |
 | `aria-label` | `string \| undefined` | 否 |  |
+| `bordered` | `boolean \| undefined` | 否 | Draw a rounded outline, enabled by default for standalone tables. |
 | `bulkActions` | `{ value: string; label: string; icon?: string \| undefined; tone?: "success" \| "warning" \| "danger" \| "info" \| "neutral" \| "primary" \| undefined; disabled?: boolean \| undefined; }[] \| undefined` | 否 |  |
 | `childrenField` | `string \| undefined` | 否 |  |
 | `className` | `string \| undefined` | 否 |  |
@@ -26824,6 +26835,7 @@ type TableProps = TableProps
 | `selectable` | `boolean \| undefined` | 否 |  |
 | `selectedKeys` | `(string \| number)[] \| undefined` | 否 |  |
 | `showHeader` | `boolean \| undefined` | 否 |  |
+| `size` | `"sm" \| "md" \| "lg" \| undefined` | 否 | Adjust cell padding without changing typography. Defaults to md. |
 | `sorters` | `{ field: string; order: "asc" \| "desc"; }[] \| undefined` | 否 | 排序条件数组。 |
 | `summary` | `string \| undefined` | 否 |  |
 | `total` | `number \| undefined` | 否 |  |

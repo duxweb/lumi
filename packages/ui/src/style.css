@@ -738,6 +738,35 @@ textarea[data-slot="textarea"]:not([data-auto-resize="true"]) { field-sizing: fi
   background: color-mix(in oklab, var(--lumi-ui-current-tone) 10%, transparent);
 }
 
+/* Keep the scroll viewport inside the outline. A nested detail table owns its own density. */
+[data-table-size] {
+  --lumi-table-pad: initial;
+  --lumi-table-head-top: 1px;
+  --lumi-table-head-height: var(--lumi-control-lg);
+}
+[data-table-bordered] {
+  --lumi-table-head-top: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--lumi-radius-panel);
+  overflow: clip;
+  background: var(--card);
+}
+[data-table-size="sm"] {
+  --lumi-table-pad: var(--lumi-space-1);
+  --lumi-table-head-height: var(--lumi-control-md);
+}
+[data-table-size="lg"] {
+  --lumi-table-pad: var(--lumi-space-3);
+  --lumi-table-head-height: 2.75rem;
+}
+:where([data-table-size]) [data-slot="table-head"] {
+  border-top-width: var(--lumi-table-head-top);
+  height: var(--lumi-table-head-height);
+}
+:where([data-table-size]) [data-slot="table-cell"] {
+  padding-block: var(--lumi-table-pad, var(--lumi-space-2));
+}
+
 /* The header carries no fill — a fill would merge with a selected first row.
    It is framed by one line above and one below, running edge to edge; edge
    cells keep the same 1rem text inset as body rows, so columns stay aligned. */

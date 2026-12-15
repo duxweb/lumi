@@ -1025,7 +1025,8 @@ const LumiTableRow = memo(({
 
 export function LumiTable(props: TableProps & TableSlots & HostProps): ReactElement {
   const { t, locale } = useUiText()
-  const { rows: inputRows, columns, visibleColumns, columnOrder, sorters: controlledSorters, rowKey = 'id', highlightField, tree, childrenField = 'children', defaultExpandDepth = 0, expandedKeys: controlledExpanded, onExpandedChange, loading, empty = t('lumi.common.noData', 'No data'), showHeader, selectable, selectedKeys = EMPTY_KEYS, total, summary, totals, bulkActions, onSelectionChange, onBulkAction, onSort, onRowClick, onRowAction, renderRowActions, renderRowLeadingActions, renderExpandedRow, renderCell: customRenderCell, onCellEdit, className, ...rest } = props
+  const owned = useContext(TableScrollOwnedContext)
+  const { size = 'md', bordered = !owned, rows: inputRows, columns, visibleColumns, columnOrder, sorters: controlledSorters, rowKey = 'id', highlightField, tree, childrenField = 'children', defaultExpandDepth = 0, expandedKeys: controlledExpanded, onExpandedChange, loading, empty = t('lumi.common.noData', 'No data'), showHeader, selectable, selectedKeys = EMPTY_KEYS, total, summary, totals, bulkActions, onSelectionChange, onBulkAction, onSort, onRowClick, onRowAction, renderRowActions, renderRowLeadingActions, renderExpandedRow, renderCell: customRenderCell, onCellEdit, className, ...rest } = props
   const rows = inputRows ?? EMPTY_ROWS
   const extras = useSelectionExtras()
   const frame = useRef<HTMLDivElement>(null)
@@ -1304,7 +1305,7 @@ export function LumiTable(props: TableProps & TableSlots & HostProps): ReactElem
       )
     : null
   return (
-    <div {...rest} ref={frame} className={className} aria-busy={loading || undefined}>
+    <div {...rest} ref={frame} className={className} data-table-size={size} data-table-bordered={bordered || undefined} aria-busy={loading || undefined}>
       {loading && <span className="sr-only" role="status">{t('lumi.table.loading', 'Loading table')}</span>}
       {selectionBar}
       <Table>

@@ -1,5 +1,13 @@
 # @duxweb/lumi-ui
 
+## 0.1.11
+
+### Patch Changes
+
+- f59196a: Refresh the single sidebar with theme-aware 42px menu rows and a persistent desktop icon rail. Set `app.sidebar.collapsible` to `false` to keep it expanded. Fix the `text-body` utility so body text inherits its foreground colour.
+- Give standalone LumiTable instances a rounded outline by default. Use bordered={false} to remove it and size to adjust spacing without changing typography.
+- f59196a: Support full-width detail rows on flat React LumiTable instances with renderExpandedRow, expandedKeys and onExpandedChange.
+
 ## 0.1.10
 
 ### Patch Changes

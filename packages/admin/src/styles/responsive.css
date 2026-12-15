@@ -187,10 +187,3 @@
     min-height: var(--lumi-control-touch);
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .lumi-page-loading__line,
-  .lumi-page-loading__line::after {
-    animation: none;
-  }
-}

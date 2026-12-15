@@ -1693,6 +1693,7 @@ LumiDataGrid(props: LumiDataGridProps): ReactElement
 | `aiReference` | `boolean \| undefined` | 否 | Show the leading "Reference in chat" quick button in each row's actions column when the AI assistant is enabled (defaults to true). |
 | `aria-label` | `string \| undefined` | 否 |  |
 | `ariaLabel` | `string \| undefined` | 否 |  |
+| `bordered` | `boolean \| undefined` | 否 | Draw a rounded outline, enabled by default for standalone tables. |
 | `bulkActions` | `{ value: string; label: string; icon?: string \| undefined; tone?: "success" \| "warning" \| "danger" \| "info" \| "neutral" \| "primary" \| undefined; disabled?: boolean \| undefined; }[] \| undefined` | 否 |  |
 | `childrenField` | `string \| undefined` | 否 |  |
 | `className` | `string \| undefined` | 否 |  |
@@ -1719,6 +1720,7 @@ LumiDataGrid(props: LumiDataGridProps): ReactElement
 | `pageSize` | `number` | 是 | 每页条数。 |
 | `pageSizeOptions` | `number[] \| undefined` | 否 |  |
 | `renderCell` | `((row: Record<string, unknown>, column: TableColumn, index: number) => ReactNode) \| undefined` | 否 | Custom cell renderer for host-side React tables (e.g. inline checkboxes or selects in a permission matrix). Returning `undefined` falls back to the built-in column renderer. |
+| `renderExpandedRow` | `((row: Record<string, unknown>, index: number) => ReactNode) \| undefined` | 否 | Full-width detail for an expanded flat row. Tree tables use their child rows instead. |
 | `renderRowActions` | `((row: Record<string, unknown>, index: number) => ReactNode) \| undefined` | 否 | Controls drawn inline in each row's `actions` column, in place of the column's `actions` menu: each control carries its own command. |
 | `renderRowLeadingActions` | `((row: Record<string, unknown>, index: number, rowId: string \| number) => ReactNode) \| undefined` | 否 | Leading controls drawn inline before the row's `⋯` actions menu inside the `actions` column (e.g. a quick "Reference in chat" button). |
 | `rowKey` | `string \| undefined` | 否 |  |
@@ -1726,6 +1728,7 @@ LumiDataGrid(props: LumiDataGridProps): ReactElement
 | `selectable` | `boolean \| undefined` | 否 |  |
 | `selectedKeys` | `(string \| number)[] \| undefined` | 否 |  |
 | `showHeader` | `boolean \| undefined` | 否 |  |
+| `size` | `"sm" \| "md" \| "lg" \| undefined` | 否 | Adjust cell padding without changing typography. Defaults to md. |
 | `sorters` | `{ field: string; order: "asc" \| "desc"; }[] \| undefined` | 否 | 排序条件数组。 |
 | `state` | `LumiRecoverablePageState \| undefined` | 否 |  |
 | `summary` | `string \| undefined` | 否 |  |
@@ -5753,6 +5756,7 @@ interface LumiDataGridProps
 | `aiReference` | `boolean \| undefined` | 否 | Show the leading "Reference in chat" quick button in each row's actions column when the AI assistant is enabled (defaults to true). |
 | `aria-label` | `string \| undefined` | 否 |  |
 | `ariaLabel` | `string \| undefined` | 否 |  |
+| `bordered` | `boolean \| undefined` | 否 | Draw a rounded outline, enabled by default for standalone tables. |
 | `bulkActions` | `{ value: string; label: string; icon?: string \| undefined; tone?: "success" \| "warning" \| "danger" \| "info" \| "neutral" \| "primary" \| undefined; disabled?: boolean \| undefined; }[] \| undefined` | 否 |  |
 | `childrenField` | `string \| undefined` | 否 |  |
 | `className` | `string \| undefined` | 否 |  |
@@ -5779,6 +5783,7 @@ interface LumiDataGridProps
 | `pageSize` | `number` | 是 | 每页条数。 |
 | `pageSizeOptions` | `number[] \| undefined` | 否 |  |
 | `renderCell` | `((row: Record<string, unknown>, column: TableColumn, index: number) => ReactNode) \| undefined` | 否 | Custom cell renderer for host-side React tables (e.g. inline checkboxes or selects in a permission matrix). Returning `undefined` falls back to the built-in column renderer. |
+| `renderExpandedRow` | `((row: Record<string, unknown>, index: number) => ReactNode) \| undefined` | 否 | Full-width detail for an expanded flat row. Tree tables use their child rows instead. |
 | `renderRowActions` | `((row: Record<string, unknown>, index: number) => ReactNode) \| undefined` | 否 | Controls drawn inline in each row's `actions` column, in place of the column's `actions` menu: each control carries its own command. |
 | `renderRowLeadingActions` | `((row: Record<string, unknown>, index: number, rowId: string \| number) => ReactNode) \| undefined` | 否 | Leading controls drawn inline before the row's `⋯` actions menu inside the `actions` column (e.g. a quick "Reference in chat" button). |
 | `rowKey` | `string \| undefined` | 否 |  |
@@ -5786,6 +5791,7 @@ interface LumiDataGridProps
 | `selectable` | `boolean \| undefined` | 否 |  |
 | `selectedKeys` | `(string \| number)[] \| undefined` | 否 |  |
 | `showHeader` | `boolean \| undefined` | 否 |  |
+| `size` | `"sm" \| "md" \| "lg" \| undefined` | 否 | Adjust cell padding without changing typography. Defaults to md. |
 | `sorters` | `{ field: string; order: "asc" \| "desc"; }[] \| undefined` | 否 | 排序条件数组。 |
 | `state` | `LumiRecoverablePageState \| undefined` | 否 |  |
 | `summary` | `string \| undefined` | 否 |  |

@@ -57,6 +57,11 @@
   transition: none;
 }
 
+/* A paused reveal would leave this miniature invisible. */
+.lumi-preview-card__stage .lumi-page-loading {
+  animation: none;
+}
+
 .lumi-preview-card__badge {
   position: absolute;
   top: var(--lumi-space-3);

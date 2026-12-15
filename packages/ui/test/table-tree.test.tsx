@@ -5,7 +5,7 @@ import { resolve } from 'node:path'
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { LumiTable } from '../src/components/display.js'
+import { LumiTable, LumiTableScrollOwner } from '../src/components/display.js'
 
 let cleanup: (() => Promise<void>) | undefined
 
@@ -40,6 +40,27 @@ function guides(host: HTMLElement, name: string): string[] {
   const row = Array.from(host.querySelectorAll('tbody tr')).find(tr => tr.querySelector('td')?.textContent?.trim() === name)!
   return Array.from(row.querySelectorAll('.lumi-table-tree__guide'), guide => (guide as HTMLElement).dataset.guide ?? '')
 }
+
+describe('table presentation', () => {
+  it('uses a frame by default and supports larger cells without leaking props to the DOM', async () => {
+    const view = await mount(<LumiTable rows={rows} columns={columns} size="lg" />)
+    const frame = view.querySelector('[data-table-bordered]')
+    expect(frame?.getAttribute('data-table-size')).toBe('lg')
+    expect(frame?.hasAttribute('bordered')).toBe(false)
+    expect(frame?.querySelector('table')).toBeTruthy()
+  })
+
+  it('does not double-frame an owned grid or an explicitly unframed table', async () => {
+    const view = await mount(
+      <>
+        <LumiTableScrollOwner><LumiTable rows={rows} columns={columns} /></LumiTableScrollOwner>
+        <LumiTable rows={rows} columns={columns} bordered={false} />
+      </>,
+    )
+    expect(view.querySelector('[data-table-bordered]')).toBeNull()
+    expect(view.querySelector('[data-table-size="md"]')).toBeTruthy()
+  })
+})
 
 describe('tree table', () => {
   it('shows top-level rows and opens a row from its +/- box', async () => {

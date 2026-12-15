@@ -1,7 +1,7 @@
 import type { EmptyProps } from '@duxweb/lumi-ui'
 import type { ReactElement, ReactNode } from 'react'
 import type { OutlineIconComponent } from '../icons.js'
-import { LumiButton as Button, LumiEmpty, useUiText } from '@duxweb/lumi-ui'
+import { LumiButton as Button, LumiEmpty, LumiSkeletonShape, useUiText } from '@duxweb/lumi-ui'
 import { CheckCircleIcon, ClockIcon, CloudOffIcon, InboxIcon, ShieldXIcon, TriangleAlertIcon } from '../icons.js'
 
 export type LumiRecoverableStateKind = 'empty' | 'error' | 'permission' | 'offline' | 'timeout'
@@ -113,9 +113,15 @@ export function LumiLoadingState(props: { label?: string }): ReactElement {
   const { label = t('lumi.page.loadingContent', 'Loading content') } = props
   return (
     <div className="lumi-page-loading" role="status" aria-label={label} aria-busy="true">
-      <span className="lumi-page-loading__line" data-skeleton="shimmer" />
-      <span className="lumi-page-loading__line" data-skeleton="shimmer" />
-      <span className="lumi-page-loading__line" data-skeleton="shimmer" />
+      <LumiSkeletonShape className="lumi-page-loading__title" animated={false} />
+      {Array.from({ length: 4 }, (_, index) => (
+        <div key={index} className="lumi-page-loading__row" aria-hidden>
+          <LumiSkeletonShape animated={false} />
+          <LumiSkeletonShape animated={false} />
+          <LumiSkeletonShape animated={false} />
+          <LumiSkeletonShape animated={false} />
+        </div>
+      ))}
     </div>
   )
 }

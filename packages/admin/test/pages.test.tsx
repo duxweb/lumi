@@ -247,6 +247,19 @@ describe('admin page composition', () => {
     await mounted.cleanup()
   })
 
+  it('announces page loading once and keeps the placeholder text-free and free of shimmer', async () => {
+    const mounted = await render(<LumiPage state={{ kind: 'loading', label: 'Loading channels' }} />)
+    const status = mounted.container.querySelector('[role="status"]')!
+    expect(mounted.container.querySelectorAll('[role="status"]')).toHaveLength(1)
+    expect(status.getAttribute('aria-label')).toBe('Loading channels')
+    expect(status.getAttribute('aria-busy')).toBe('true')
+    expect(status.textContent).toBe('')
+    expect(status.querySelector('.lumi-page-loading__title[aria-hidden="true"]')).not.toBeNull()
+    expect(status.querySelectorAll('.lumi-page-loading__row[aria-hidden="true"]')).toHaveLength(4)
+    expect(status.querySelector('[data-skeleton="shimmer"]')).toBeNull()
+    await mounted.cleanup()
+  })
+
   it('renders recoverable states with a reason, next step, and accessible action', async () => {
     const retry = vi.fn()
     const mounted = await render(

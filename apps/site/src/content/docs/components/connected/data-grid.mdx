@@ -9,6 +9,8 @@ description: "受控的 Admin 结果网格，带分页。"
 
 | 参数 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
+| `size` | 调整表头高度和单元格垂直内边距，保持字号不变。可选 `sm`、`md`、`lg`。 | `"sm" \| "md" \| "lg"` | `"md"` |
+| `bordered` | 在数据网格的滚动区域内为表格额外绘制圆角外框。默认关闭，避免重复边框。 | `boolean` | `false` |
 | `rows`（必填） | 表格数据。 | `object[]` |  |
 | `columns`（必填） | 列定义，同 Table。 字段：`field`、`label?`、`width?`、`sortable?`、`align?`、`kind?`、`hidden?`、`editable?`、`editor?`、`lockedField?`、`options?`、`dictionary?`、`valueMap?`、`toneMap?`、`descriptionField?`、`imageField?`、`imageFit?`、`imageRatio?`、`iconField?`、`colorField?`、`labelField?`、`avatar?`、`initials?`、`truncate?`、`wrap?`、`copyable?`、`copyField?`、`fixed?`、`currency?`、`metrics?`、`metricLayout?`、`metricAccent?`、`metricPopover?`、`actions?` | `object[]` |  |
 | `bulkActions` | 勾选行后出现的批量操作按钮，每项 `{ action, label, tone? }`。 字段：`value`、`label`、`icon?`、`tone?`、`disabled?` | `object[]` |  |

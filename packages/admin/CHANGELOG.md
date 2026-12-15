@@ -1,5 +1,12 @@
 # @duxweb/lumi-admin
 
+## 0.1.11
+
+### Patch Changes
+
+- Replace large page loading blocks with a short title placeholder and four quiet rows. Avoid shimmer, respect reduced motion, and keep the accessible loading label.
+- f59196a: Refresh the single sidebar with theme-aware 42px menu rows and a persistent desktop icon rail. Set `app.sidebar.collapsible` to `false` to keep it expanded. Fix the `text-body` utility so body text inherits its foreground colour.
+
 ## 0.1.10
 
 ### Patch Changes

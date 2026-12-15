@@ -17,6 +17,7 @@
     "table-1": {
       "type": "Table",
       "props": {
+        "bordered": false,
         "rowKey": "id",
         "columns": [
           {
@@ -205,6 +206,7 @@
     "table-2": {
       "type": "Table",
       "props": {
+        "bordered": false,
         "rowKey": "id",
         "selectable": true,
         "selectedKeys": {
@@ -358,6 +360,7 @@
     "table-4": {
       "type": "Table",
       "props": {
+        "bordered": false,
         "columns": [
           {
             "field": "name",
@@ -388,6 +391,7 @@
     "table-5": {
       "type": "Table",
       "props": {
+        "bordered": false,
         "columns": [
           {
             "field": "name",
@@ -687,6 +691,7 @@
     "table-fixed": {
       "type": "Table",
       "props": {
+        "bordered": false,
         "rowKey": "id",
         "selectable": true,
         "selectedKeys": {
@@ -923,6 +928,7 @@
     "table-tree": {
       "type": "Table",
       "props": {
+        "bordered": false,
         "rowKey": "id",
         "tree": true,
         "defaultExpandDepth": 1,

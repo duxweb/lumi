@@ -1,3 +1,5 @@
+import labels from './locales/zh-CN.json' with { type: 'json' }
+
 // Chinese explanations for the props each component declares in the Catalog.
 // The Catalog stays the only source of prop names and types; this file only
 // says what a prop is for. `apps/site/test/prop-docs.test.ts` fails when a
@@ -469,6 +471,8 @@ export const COMPONENT_PROPS: Readonly<Record<string, Readonly<Record<string, Pr
     defaultOpen: { text: '初始展开的分区 key 列表。' },
   },
   Table: {
+    size: { text: labels.tableSize },
+    bordered: { text: labels.tableBordered, default: 'true' },
     columns: { text: '列定义，每项 `{ field, label, kind?, width?, sortable? }`。`kind` 决定单元格样式：`badge`、`tags`、`currency`、`date`、`entity`、`actions` 等。' },
     rows: { text: '表格数据，每行一个对象。' },
     loading: { text: '显示加载遮罩，并保留上一页数据避免闪烁。', default: 'false' },
@@ -478,6 +482,8 @@ export const COMPONENT_PROPS: Readonly<Record<string, Readonly<Record<string, Pr
     showHeader: { text: '设为 `false` 时隐藏表头，适合卡片里的紧凑列表；表头仍保留给读屏器。', default: 'true' },
   },
   DataGrid: {
+    size: { text: labels.tableSize },
+    bordered: { text: labels.gridBordered, default: 'false' },
     columns: { text: '列定义，同 Table。' },
     showHeader: { text: '设为 `false` 时隐藏表头；表头仍保留给读屏器。', default: 'true' },
     rows: { text: '表格数据。' },

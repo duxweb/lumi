@@ -19143,6 +19143,25 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
         "properties": {
+          "size": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "sm"
+              },
+              {
+                "type": "string",
+                "const": "md"
+              },
+              {
+                "type": "string",
+                "const": "lg"
+              }
+            ]
+          },
+          "bordered": {
+            "type": "boolean"
+          },
           "rows": {
             "type": "array",
             "items": {
@@ -19863,6 +19882,22 @@
         "additionalProperties": false
       },
       "props": [
+        {
+          "name": "size",
+          "type": "{\"anyOf\":[{\"type\":\"string\",\"const\":\"sm\"},{\"type\":\"string\",\"const\":\"md\"},{\"type\":\"string\",\"const\":\"lg\"}]}",
+          "typeLabel": "\"sm\" | \"md\" | \"lg\"",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "bordered",
+          "type": "{\"type\":\"boolean\"}",
+          "typeLabel": "boolean",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
         {
           "name": "rows",
           "type": "{\"type\":\"array\",\"items\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{}}}",
@@ -33806,6 +33841,25 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "type": "object",
         "properties": {
+          "size": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "sm"
+              },
+              {
+                "type": "string",
+                "const": "md"
+              },
+              {
+                "type": "string",
+                "const": "lg"
+              }
+            ]
+          },
+          "bordered": {
+            "type": "boolean"
+          },
           "rows": {
             "type": "array",
             "items": {
@@ -34586,6 +34640,22 @@
         "additionalProperties": false
       },
       "props": [
+        {
+          "name": "size",
+          "type": "{\"anyOf\":[{\"type\":\"string\",\"const\":\"sm\"},{\"type\":\"string\",\"const\":\"md\"},{\"type\":\"string\",\"const\":\"lg\"}]}",
+          "typeLabel": "\"sm\" | \"md\" | \"lg\"",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
+        {
+          "name": "bordered",
+          "type": "{\"type\":\"boolean\"}",
+          "typeLabel": "boolean",
+          "fields": [],
+          "description": "",
+          "required": false
+        },
         {
           "name": "rows",
           "type": "{\"type\":\"array\",\"items\":{\"type\":\"object\",\"propertyNames\":{\"type\":\"string\"},\"additionalProperties\":{}}}",

@@ -452,17 +452,16 @@ export function AdminProductDetailRoute(): ReactElement {
   )
 }
 
-function SettingsToggle({ name, label, description, icon, value, onChange }: {
+function SettingsToggle({ name, label, description, value, onChange }: {
   name: string
   label: string
   description: string
-  icon?: string
   value: boolean
   onChange: (value: boolean) => void
 }): ReactElement {
   const id = useId()
   return (
-    <LumiToggleRow className="lumi-settings-form__toggle" title={label} description={description} icon={icon} controlId={id}>
+    <LumiToggleRow className="lumi-settings-form__toggle" title={label} description={description} controlId={id}>
       <Switch id={id} name={name} ariaLabel={label} aria-describedby={`${id}-description`} value={value} onChange={onChange} />
     </LumiToggleRow>
   )
@@ -561,7 +560,7 @@ export function AdminSettingsRoute(): ReactElement {
               </LumiSettingsForm>
               <LumiSettingsForm form={access} disabled={profile.isPending} label={t('Account access')} description={t('Review the account role and sign-in availability')}>
                 <FormField name="role" label={t('Role')} value={t('Administrator')} disabled />
-                <SettingsToggle name="active" icon="user" label={t('Account active')} description={t('Allow this account to sign in to the workspace')} value={access.values.active ?? false} onChange={value => access.setValue('active', value)} />
+                <SettingsToggle name="active" label={t('Account active')} description={t('Allow this account to sign in to the workspace')} value={access.values.active ?? false} onChange={value => access.setValue('active', value)} />
               </LumiSettingsForm>
             </>
           ),
@@ -575,22 +574,22 @@ export function AdminSettingsRoute(): ReactElement {
           content: (
             <>
               <LumiSettingsForm form={delivery} disabled={profile.isPending} label={t('Notification delivery')} description={t('Choose where you receive updates about your workspace')}>
-                <SettingsToggle name="emailUpdates" icon="mail" label={t('Email notifications')} description={t('Receive important workspace updates in your inbox')} value={delivery.values.emailUpdates ?? false} onChange={value => delivery.setValue('emailUpdates', value)} />
-                <SettingsToggle name="inApp" icon="bell" label={t('In-app notifications')} description={t('See new activity in the notification center')} value={delivery.values.inApp ?? false} onChange={value => delivery.setValue('inApp', value)} />
-                <SettingsToggle name="digest" icon="news" label={t('Weekly digest')} description={t('Get a weekly summary of orders, inventory, and team activity')} value={delivery.values.digest ?? false} onChange={value => delivery.setValue('digest', value)} />
+                <SettingsToggle name="emailUpdates" label={t('Email notifications')} description={t('Receive important workspace updates in your inbox')} value={delivery.values.emailUpdates ?? false} onChange={value => delivery.setValue('emailUpdates', value)} />
+                <SettingsToggle name="inApp" label={t('In-app notifications')} description={t('See new activity in the notification center')} value={delivery.values.inApp ?? false} onChange={value => delivery.setValue('inApp', value)} />
+                <SettingsToggle name="digest" label={t('Weekly digest')} description={t('Get a weekly summary of orders, inventory, and team activity')} value={delivery.values.digest ?? false} onChange={value => delivery.setValue('digest', value)} />
               </LumiSettingsForm>
               <LumiSettingsForm form={events} disabled={profile.isPending} label={t('Activity updates')} description={t('Keep the signals you need and reduce the noise')}>
-                <SettingsToggle name="orderUpdates" icon="package" label={t('Order updates')} description={t('New orders and changes to payment or fulfillment status')} value={events.values.orderUpdates ?? false} onChange={value => events.setValue('orderUpdates', value)} />
+                <SettingsToggle name="orderUpdates" label={t('Order updates')} description={t('New orders and changes to payment or fulfillment status')} value={events.values.orderUpdates ?? false} onChange={value => events.setValue('orderUpdates', value)} />
                 <LumiToggleRow title={t('Overdue shipments')} description={t('Paid orders still unshipped after this long')} controlId={overdueId}>
                   <Select id={overdueId} ariaLabel={t('Overdue shipments')} aria-describedby={`${overdueId}-description`} options={OVERDUE_OPTIONS(t)} value={events.values.overdueHours ?? 24} onChange={value => events.setValue('overdueHours', Number(value))} />
                 </LumiToggleRow>
-                <SettingsToggle name="inventoryAlerts" icon="box" label={t('Inventory alerts')} description={t('Products running low or returning to stock')} value={events.values.inventoryAlerts ?? false} onChange={value => events.setValue('inventoryAlerts', value)} />
+                <SettingsToggle name="inventoryAlerts" label={t('Inventory alerts')} description={t('Products running low or returning to stock')} value={events.values.inventoryAlerts ?? false} onChange={value => events.setValue('inventoryAlerts', value)} />
                 <LumiToggleRow title={t('Low stock threshold')} description={t('Alert when any SKU\'s sellable stock falls below')} controlId={stockId} error={fieldError(events, 'lowStockThreshold')}>
                   <NumberInput id={stockId} name="lowStockThreshold" ariaLabel={t('Low stock threshold')} aria-describedby={`${stockId}-description ${stockId}-error`} invalid={Boolean(fieldError(events, 'lowStockThreshold'))} suffix={t('items')} value={events.values.lowStockThreshold ?? 20} onChange={value => events.setValue('lowStockThreshold', value ?? 0)} />
                 </LumiToggleRow>
               </LumiSettingsForm>
               <LumiSettingsForm form={brief} disabled={profile.isPending} label={t('Daily brief')} description={t('Agent sums up each day\'s changes and to-dos, and sends them to the channels you choose')}>
-                <SettingsToggle name="dailyBrief" icon="sparkles" label={t('Receive the daily brief')} description={t('Sent on weekdays, paused on holidays')} value={brief.values.dailyBrief ?? false} onChange={value => brief.setValue('dailyBrief', value)} />
+                <SettingsToggle name="dailyBrief" label={t('Receive the daily brief')} description={t('Sent on weekdays, paused on holidays')} value={brief.values.dailyBrief ?? false} onChange={value => brief.setValue('dailyBrief', value)} />
                 <LumiToggleRow title={t('Send time')} description={t('In your account\'s time zone')} controlId={briefTimeId}>
                   <Select id={briefTimeId} ariaLabel={t('Send time')} aria-describedby={`${briefTimeId}-description`} options={BRIEF_TIME_OPTIONS} value={brief.values.briefTime ?? '09:00'} onChange={value => brief.setValue('briefTime', String(value))} />
                 </LumiToggleRow>
@@ -616,8 +615,8 @@ export function AdminSettingsRoute(): ReactElement {
                 <FormField name="firstDay" label={t('Start of week')} fieldType="enum" widget="Select" value={locale.values.firstDay ?? ''} options={FIRST_DAY_OPTIONS(t)} onChange={value => locale.setValue('firstDay', value)} />
               </LumiSettingsForm>
               <LumiSettingsForm form={workspace} disabled={profile.isPending} label={t('Workspace preferences')} description={t('Make your daily workflow feel more familiar')}>
-                <SettingsToggle name="rememberTabs" icon="layers" label={t('Restore open tabs')} description={t('Continue where you left off when you return')} value={workspace.values.rememberTabs ?? false} onChange={value => workspace.setValue('rememberTabs', value)} />
-                <SettingsToggle name="confirmLeave" icon="triangle-alert" label={t('Unsaved changes reminder')} description={t('Ask before leaving a page with unsaved edits')} value={workspace.values.confirmLeave ?? false} onChange={value => workspace.setValue('confirmLeave', value)} />
+                <SettingsToggle name="rememberTabs" label={t('Restore open tabs')} description={t('Continue where you left off when you return')} value={workspace.values.rememberTabs ?? false} onChange={value => workspace.setValue('rememberTabs', value)} />
+                <SettingsToggle name="confirmLeave" label={t('Unsaved changes reminder')} description={t('Ask before leaving a page with unsaved edits')} value={workspace.values.confirmLeave ?? false} onChange={value => workspace.setValue('confirmLeave', value)} />
               </LumiSettingsForm>
             </>
           ),
@@ -631,9 +630,9 @@ export function AdminSettingsRoute(): ReactElement {
           content: (
             <>
               <LumiSettingsForm form={security} disabled={profile.isPending} label={t('Security alerts')} description={t('Choose which account events you want to hear about')}>
-                <SettingsToggle name="signInAlerts" icon="key-round" label={t('New sign-in alerts')} description={t('Notify me when my account signs in from a new device')} value={security.values.signInAlerts ?? false} onChange={value => security.setValue('signInAlerts', value)} />
-                <SettingsToggle name="permissionAlerts" icon="shield" label={t('Permission changes')} description={t('Notify me when my role or access permissions change')} value={security.values.permissionAlerts ?? false} onChange={value => security.setValue('permissionAlerts', value)} />
-                <SettingsToggle name="exportAlerts" icon="cloud-download" label={t('Data export alerts')} description={t('Notify me when an export is requested from my account')} value={security.values.exportAlerts ?? false} onChange={value => security.setValue('exportAlerts', value)} />
+                <SettingsToggle name="signInAlerts" label={t('New sign-in alerts')} description={t('Notify me when my account signs in from a new device')} value={security.values.signInAlerts ?? false} onChange={value => security.setValue('signInAlerts', value)} />
+                <SettingsToggle name="permissionAlerts" label={t('Permission changes')} description={t('Notify me when my role or access permissions change')} value={security.values.permissionAlerts ?? false} onChange={value => security.setValue('permissionAlerts', value)} />
+                <SettingsToggle name="exportAlerts" label={t('Data export alerts')} description={t('Notify me when an export is requested from my account')} value={security.values.exportAlerts ?? false} onChange={value => security.setValue('exportAlerts', value)} />
               </LumiSettingsForm>
               <LumiSettingsForm form={password} saveMode="manual" label={t('Change password')} description={t('Use at least 8 characters. You stay signed in on this device')} savedLabel={t('Password changed')} columns={2} onSaved={() => password.reset(EMPTY_PASSWORD)}>
                 <div className="lumi-settings-form__full">

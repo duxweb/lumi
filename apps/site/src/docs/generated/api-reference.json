@@ -1160,7 +1160,7 @@
           },
           {
             "name": "kind",
-            "type": "\"input\" | \"select\" | \"link\" | \"button\" | \"switch\" | \"checkbox\" | \"combobox\" | \"menuitem\" | \"option\" | \"radio\" | \"tab\" | \"textarea\"",
+            "type": "\"input\" | \"select\" | \"link\" | \"button\" | \"switch\" | \"menuitem\" | \"checkbox\" | \"combobox\" | \"option\" | \"radio\" | \"tab\" | \"textarea\"",
             "required": true,
             "description": ""
           },
@@ -6518,6 +6518,12 @@
             "description": "",
             "fields": [
               {
+                "name": "coordinate",
+                "type": "((signal: AbortSignal, receive: (event: LiveEvent) => void, listen: (emit: (event: LiveEvent) => void) => Promise<void>) => Promise<void>) | undefined",
+                "required": false,
+                "description": "Coordinate readers of the same stream. Only the owner calls listen and relays its events to peers."
+              },
+              {
                 "name": "credentials",
                 "type": "RequestCredentials | undefined",
                 "required": false,
@@ -8545,7 +8551,7 @@
         "importPath": "@duxweb/lumi",
         "kind": "variable",
         "description": "",
-        "type": "{ readonly 'lumi.common.all': \"All\"; readonly 'lumi.common.cancel': \"Cancel\"; readonly 'lumi.common.save': \"Save\"; readonly 'lumi.common.delete': \"Delete\"; readonly 'lumi.common.confirm': \"Confirm\"; ... 685 more ...; readonly 'lumi.agent.conversation': \"Conversation\"; }",
+        "type": "{ readonly 'lumi.common.all': \"All\"; readonly 'lumi.common.cancel': \"Cancel\"; readonly 'lumi.common.save': \"Save\"; readonly 'lumi.common.delete': \"Delete\"; readonly 'lumi.common.confirm': \"Confirm\"; ... 694 more ...; readonly 'lumi.agent.conversation': \"Conversation\"; }",
         "signatures": [],
         "parameters": [],
         "returns": [],
@@ -20099,6 +20105,12 @@
         "returnFields": [],
         "members": [
           {
+            "name": "coordinate",
+            "type": "((signal: AbortSignal, receive: (event: LiveEvent) => void, listen: (emit: (event: LiveEvent) => void) => Promise<void>) => Promise<void>) | undefined",
+            "required": false,
+            "description": "Coordinate readers of the same stream. Only the owner calls listen and relays its events to peers."
+          },
+          {
             "name": "credentials",
             "type": "RequestCredentials | undefined",
             "required": false,
@@ -27803,7 +27815,7 @@
         "importPath": "@duxweb/lumi",
         "kind": "variable",
         "description": "",
-        "type": "Record<\"lumi.common.all\" | \"lumi.common.cancel\" | \"lumi.common.save\" | \"lumi.common.delete\" | \"lumi.common.confirm\" | \"lumi.common.loading\" | \"lumi.common.noData\" | \"lumi.common.yes\" | ... 682 more ... | \"lumi.agent.conversation\", string>",
+        "type": "Record<\"lumi.common.all\" | \"lumi.common.cancel\" | \"lumi.common.save\" | \"lumi.common.delete\" | \"lumi.common.confirm\" | \"lumi.common.loading\" | \"lumi.common.noData\" | \"lumi.common.yes\" | ... 691 more ... | \"lumi.agent.conversation\", string>",
         "signatures": [],
         "parameters": [],
         "returns": [],
@@ -28015,7 +28027,7 @@
         "importPath": "@duxweb/lumi-admin/catalog",
         "kind": "type",
         "description": "",
-        "type": "{ id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }",
+        "type": "{ id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 12 more ...; header?: { ...; } | undefined; }",
         "signatures": [],
         "parameters": [],
         "returns": [],
@@ -28074,6 +28086,12 @@
             "type": "{ resource: string; page?: string | undefined; } | undefined",
             "required": false,
             "description": "The reader's notices: the header bell lists `resource` and links to\n`page` for all of them; changes arrive on the resource's live channel."
+          },
+          {
+            "name": "profile",
+            "type": "string | undefined",
+            "required": false,
+            "description": "Account menu destination for the signed-in reader."
           },
           {
             "name": "search",
@@ -28136,7 +28154,7 @@
         "importPath": "@duxweb/lumi-admin/catalog",
         "kind": "variable",
         "description": "",
-        "type": "z.ZodObject<{ id: z.ZodString; title: z.ZodOptional<z.ZodString>; titleKey: z.ZodOptional<z.ZodString>; subtitle: z.ZodOptional<z.ZodString>; subtitleKey: z.ZodOptional<z.ZodString>; ... 12 more ...; header: z.ZodOptional<...>; }, z.core.$strict>",
+        "type": "z.ZodObject<{ id: z.ZodString; title: z.ZodOptional<z.ZodString>; titleKey: z.ZodOptional<z.ZodString>; subtitle: z.ZodOptional<z.ZodString>; subtitleKey: z.ZodOptional<z.ZodString>; ... 13 more ...; header: z.ZodOptional<...>; }, z.core.$strict>",
         "signatures": [],
         "parameters": [],
         "returns": [],
@@ -28393,7 +28411,7 @@
           },
           {
             "name": "panels",
-            "type": "{ manifest: string | { app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefine...",
+            "type": "{ manifest: string | { app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 12 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefine...",
             "required": true,
             "description": "The back offices this deployment serves, chosen by path."
           },
@@ -29052,7 +29070,7 @@
           },
           {
             "name": "manifestLoader",
-            "type": "LumiJsonLoader<{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }> ...",
+            "type": "LumiJsonLoader<{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 12 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }> ...",
             "required": false,
             "description": ""
           },
@@ -29504,7 +29522,7 @@
         "importPath": "@duxweb/lumi-admin/catalog",
         "kind": "type",
         "description": "",
-        "type": "{ title?: string | undefined; logo?: string | undefined; subtitle?: string | undefined; badge?: string | undefined; heroTitle?: string | undefined; heroHighlight?: string | undefined; ... 9 more ...; copyright?: string | undefined; }",
+        "type": "{ variant?: \"signal\" | undefined; locales?: { value: string; label: string; }[] | undefined; page?: { src: string; } | { module: string; } | undefined; registerPage?: { src: string; } | { module: string; } | undefined; ... 18 more ...; copyright?: string | undefined; }",
         "signatures": [],
         "parameters": [],
         "returns": [],
@@ -29547,6 +29565,12 @@
             "description": "`false` hides \"Forgot password?\"; `href` opens that page. Otherwise an auth\nprovider with `forgotPassword` opens the built-in reset page, and one\nwithout shows `message` (or a default asking for the administrator) as a toast."
           },
           {
+            "name": "formTitle",
+            "type": "string | undefined",
+            "required": false,
+            "description": "Heading above the sign-in fields."
+          },
+          {
             "name": "help",
             "type": "{ linkLabel: string; href: string; label?: string | undefined; } | undefined",
             "required": false,
@@ -29565,6 +29589,18 @@
             "description": "A phrase of the headline drawn in the brand colour."
           },
           {
+            "name": "heroImage",
+            "type": "string | undefined",
+            "required": false,
+            "description": "Illustrated account panel and optional dark variant."
+          },
+          {
+            "name": "heroImageDark",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
             "name": "heroTitle",
             "type": "string | undefined",
             "required": false,
@@ -29577,16 +29613,34 @@
             "description": "Links under the card, such as help, privacy or terms."
           },
           {
+            "name": "locales",
+            "type": "{ value: string; label: string; }[] | undefined",
+            "required": false,
+            "description": "Languages available before a protected manifest has loaded."
+          },
+          {
             "name": "logo",
             "type": "string | undefined",
             "required": false,
             "description": "The mark's image; defaults to the manifest's app logo, then the title's first letter."
           },
           {
+            "name": "page",
+            "type": "{ src: string; } | { module: string; } | undefined",
+            "required": false,
+            "description": "Trusted JSON or JS layout hosting the built-in AuthForm."
+          },
+          {
             "name": "register",
             "type": "false | undefined",
             "required": false,
             "description": "`false` hides \"Create an account\" even when the auth provider can register."
+          },
+          {
+            "name": "registerPage",
+            "type": "{ src: string; } | { module: string; } | undefined",
+            "required": false,
+            "description": ""
           },
           {
             "name": "remember",
@@ -29605,6 +29659,12 @@
             "type": "string | undefined",
             "required": false,
             "description": "Product name beside the mark; defaults to the manifest's app title."
+          },
+          {
+            "name": "variant",
+            "type": "\"signal\" | undefined",
+            "required": false,
+            "description": "Signal uses a brand-colored layered mark when no custom artwork is set."
           }
         ]
       },
@@ -29613,7 +29673,7 @@
         "importPath": "@duxweb/lumi-admin/catalog",
         "kind": "variable",
         "description": "The sign-in page. Every string is looked up in the app's messages first\n(the string itself is the key), so a JSON deployment can translate its own\ncopy; anything left out falls back to Lumi's translated defaults.",
-        "type": "z.ZodObject<{ title: z.ZodOptional<z.ZodString>; logo: z.ZodOptional<z.ZodString>; subtitle: z.ZodOptional<z.ZodString>; badge: z.ZodOptional<z.ZodString>; heroTitle: z.ZodOptional<...>; ... 10 more ...; copyright: z.ZodOptional<...>; }, z.core.$strict>",
+        "type": "z.ZodObject<{ variant: z.ZodOptional<z.ZodLiteral<\"signal\">>; locales: z.ZodOptional<z.ZodArray<z.ZodObject<{ value: z.ZodString; label: z.ZodString; }, z.core.$strict>>>; ... 20 more ...; copyright: z.ZodOptional<...>; }, z.core.$strict>",
         "signatures": [],
         "parameters": [],
         "returns": [],
@@ -29625,7 +29685,7 @@
         "importPath": "@duxweb/lumi-admin/catalog",
         "kind": "type",
         "description": "",
-        "type": "{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }",
+        "type": "{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 12 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }",
         "signatures": [],
         "parameters": [],
         "returns": [],
@@ -29633,7 +29693,7 @@
         "members": [
           {
             "name": "app",
-            "type": "{ id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }",
+            "type": "{ id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 12 more ...; header?: { ...; } | undefined; }",
             "required": true,
             "description": ""
           },
@@ -29693,7 +29753,7 @@
         "importPath": "@duxweb/lumi-admin/catalog",
         "kind": "variable",
         "description": "",
-        "type": "z.ZodObject<{ app: z.ZodObject<{ id: z.ZodString; title: z.ZodOptional<z.ZodString>; titleKey: z.ZodOptional<z.ZodString>; subtitle: z.ZodOptional<z.ZodString>; subtitleKey: z.ZodOptional<z.ZodString>; ... 12 more ...; header: z.ZodOptional<...>; }, z.core.$strict>; routes: z.ZodArray<...>; menu: z.ZodOptional<...>;...",
+        "type": "z.ZodObject<{ app: z.ZodObject<{ id: z.ZodString; title: z.ZodOptional<z.ZodString>; titleKey: z.ZodOptional<z.ZodString>; subtitle: z.ZodOptional<z.ZodString>; subtitleKey: z.ZodOptional<z.ZodString>; ... 13 more ...; header: z.ZodOptional<...>; }, z.core.$strict>; routes: z.ZodArray<...>; menu: z.ZodOptional<...>;...",
         "signatures": [],
         "parameters": [],
         "returns": [],
@@ -30070,13 +30130,13 @@
         "parameters": [
           {
             "name": "manifest",
-            "type": "{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }",
+            "type": "{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 12 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }",
             "required": true,
             "description": "",
             "fields": [
               {
                 "name": "app",
-                "type": "{ id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }",
+                "type": "{ id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 12 more ...; header?: { ...; } | undefined; }",
                 "required": true,
                 "description": ""
               },
@@ -30106,17 +30166,23 @@
         "importPath": "@duxweb/lumi-admin",
         "kind": "function",
         "description": "A route whose page is a JavaScript module: loads it, then renders it with the route's params and query.",
-        "type": "({ url, load }: { url: string; load: AdminPageModuleLoader; }) => ReactElement",
+        "type": "({ url, load, fallback }: { url: string; load: AdminPageModuleLoader; fallback?: ReactElement; }) => ReactElement",
         "signatures": [
-          "AdminModulePage({ url, load }: { url: string; load: AdminPageModuleLoader; }): ReactElement"
+          "AdminModulePage({ url, load, fallback }: { url: string; load: AdminPageModuleLoader; fallback?: ReactElement; }): ReactElement"
         ],
         "parameters": [
           {
             "name": "__0",
-            "type": "{ url: string; load: AdminPageModuleLoader; }",
+            "type": "{ url: string; load: AdminPageModuleLoader; fallback?: ReactElement; }",
             "required": true,
             "description": "",
             "fields": [
+              {
+                "name": "fallback",
+                "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | undefined",
+                "required": false,
+                "description": ""
+              },
               {
                 "name": "load",
                 "type": "AdminPageModuleLoader",
@@ -30376,6 +30442,12 @@
             "description": "The `auth` it signs in with. Panels naming the same one share a session."
           },
           {
+            "name": "brand",
+            "type": "string | undefined",
+            "required": false,
+            "description": "Shared brand override for this panel and its public account pages."
+          },
+          {
             "name": "data",
             "type": "string | undefined",
             "required": false,
@@ -30389,13 +30461,13 @@
           },
           {
             "name": "login",
-            "type": "{ title?: string | undefined; logo?: string | undefined; subtitle?: string | undefined; badge?: string | undefined; heroTitle?: string | undefined; heroHighlight?: string | undefined; ... 9 more ...; copyright?: string | undefined; } | undefined",
+            "type": "{ variant?: \"signal\" | undefined; locales?: { value: string; label: string; }[] | undefined; page?: { src: string; } | { module: string; } | undefined; registerPage?: { src: string; } | { module: string; } | undefined; ... 18 more ...; copyright?: string | undefined; } | undefined",
             "required": false,
             "description": ""
           },
           {
             "name": "manifest",
-            "type": "string | { app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }",
+            "type": "string | { app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 12 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }",
             "required": true,
             "description": "The Admin manifest, or the URL that serves it."
           },
@@ -30448,7 +30520,7 @@
         "importPath": "@duxweb/lumi-admin/catalog",
         "kind": "variable",
         "description": "One back office: its path, menus, sign-in page, and which data, auth and access it uses.",
-        "type": "z.ZodUnion<readonly [z.ZodObject<{ name: z.ZodOptional<z.ZodString>; } & { path: z.ZodOptional<z.ZodString>; manifest: z.ZodUnion<readonly [z.ZodString, z.ZodObject<{ app: z.ZodObject<{ id: z.ZodString; title: z.ZodOptional<z.ZodString>; ... 15 more ...; header: z.ZodOptional<...>; }, z.core.$strict>; routes: z.ZodA...",
+        "type": "z.ZodUnion<readonly [z.ZodObject<{ name: z.ZodOptional<z.ZodString>; } & { path: z.ZodOptional<z.ZodString>; manifest: z.ZodUnion<readonly [z.ZodString, z.ZodObject<{ app: z.ZodObject<{ id: z.ZodString; title: z.ZodOptional<z.ZodString>; ... 16 more ...; header: z.ZodOptional<...>; }, z.core.$strict>; routes: z.ZodA...",
         "signatures": [],
         "parameters": [],
         "returns": [],
@@ -31000,13 +31072,13 @@
         "parameters": [
           {
             "name": "manifest",
-            "type": "{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }",
+            "type": "{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 12 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }",
             "required": true,
             "description": "",
             "fields": [
               {
                 "name": "app",
-                "type": "{ id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }",
+                "type": "{ id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 12 more ...; header?: { ...; } | undefined; }",
                 "required": true,
                 "description": ""
               },
@@ -31613,7 +31685,7 @@
           },
           {
             "name": "manifestLoader",
-            "type": "LumiJsonLoader<{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }> ...",
+            "type": "LumiJsonLoader<{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 12 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }> ...",
             "required": false,
             "description": ""
           },
@@ -31763,6 +31835,12 @@
                 "description": "Router prefix used by a host-mounted Admin, e.g. `/admin`."
               },
               {
+                "name": "brand",
+                "type": "string | undefined",
+                "required": false,
+                "description": "Override the theme's brand on both public and authenticated pages."
+              },
+              {
                 "name": "cacheKey",
                 "type": "string | undefined",
                 "required": false,
@@ -31818,13 +31896,13 @@
               },
               {
                 "name": "login",
-                "type": "{ title?: string | undefined; logo?: string | undefined; subtitle?: string | undefined; badge?: string | undefined; heroTitle?: string | undefined; heroHighlight?: string | undefined; ... 9 more ...; copyright?: string | undefined; } | undefined",
+                "type": "{ variant?: \"signal\" | undefined; locales?: { value: string; label: string; }[] | undefined; page?: { src: string; } | { module: string; } | undefined; registerPage?: { src: string; } | { module: string; } | undefined; ... 18 more ...; copyright?: string | undefined; } | undefined",
                 "required": false,
                 "description": "Copy, demo account and links of the sign-in page; see `AdminLoginConfig`."
               },
               {
                 "name": "manifest",
-                "type": "string | { app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }",
+                "type": "string | { app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 12 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }",
                 "required": true,
                 "description": ""
               },
@@ -31836,7 +31914,7 @@
               },
               {
                 "name": "manifestLoader",
-                "type": "LumiJsonLoader<{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }> ...",
+                "type": "LumiJsonLoader<{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 12 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }> ...",
                 "required": false,
                 "description": ""
               },
@@ -32269,13 +32347,13 @@
         "parameters": [
           {
             "name": "manifest",
-            "type": "{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }",
+            "type": "{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 12 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }",
             "required": true,
             "description": "",
             "fields": [
               {
                 "name": "app",
-                "type": "{ id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }",
+                "type": "{ id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 12 more ...; header?: { ...; } | undefined; }",
                 "required": true,
                 "description": ""
               },
@@ -32342,6 +32420,12 @@
             "description": "Router prefix used by a host-mounted Admin, e.g. `/admin`."
           },
           {
+            "name": "brand",
+            "type": "string | undefined",
+            "required": false,
+            "description": "Override the theme's brand on both public and authenticated pages."
+          },
+          {
             "name": "cacheKey",
             "type": "string | undefined",
             "required": false,
@@ -32397,13 +32481,13 @@
           },
           {
             "name": "login",
-            "type": "{ title?: string | undefined; logo?: string | undefined; subtitle?: string | undefined; badge?: string | undefined; heroTitle?: string | undefined; heroHighlight?: string | undefined; ... 9 more ...; copyright?: string | undefined; } | undefined",
+            "type": "{ variant?: \"signal\" | undefined; locales?: { value: string; label: string; }[] | undefined; page?: { src: string; } | { module: string; } | undefined; registerPage?: { src: string; } | { module: string; } | undefined; ... 18 more ...; copyright?: string | undefined; } | undefined",
             "required": false,
             "description": "Copy, demo account and links of the sign-in page; see `AdminLoginConfig`."
           },
           {
             "name": "manifest",
-            "type": "string | { app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }",
+            "type": "string | { app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 12 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }",
             "required": true,
             "description": ""
           },
@@ -32415,7 +32499,7 @@
           },
           {
             "name": "manifestLoader",
-            "type": "LumiJsonLoader<{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }> ...",
+            "type": "LumiJsonLoader<{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 12 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }> ...",
             "required": false,
             "description": ""
           },
@@ -32645,7 +32729,7 @@
           }
         ],
         "returns": [
-          "LumiJsonLoader<{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }>"
+          "LumiJsonLoader<{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 12 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }>"
         ],
         "returnFields": [
           {
@@ -32656,13 +32740,13 @@
           },
           {
             "name": "load",
-            "type": "(input: string | { app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }...",
+            "type": "(input: string | { app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 12 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }...",
             "required": true,
             "description": ""
           },
           {
             "name": "peek",
-            "type": "(url: string, cacheKey?: string) => { app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; ... 12 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; } | undefined",
+            "type": "(url: string, cacheKey?: string) => { app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; ... 13 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; } | undefined",
             "required": true,
             "description": ""
           }
@@ -33423,10 +33507,28 @@
                 "description": "A phrase of the headline drawn in the brand colour."
               },
               {
+                "name": "heroImage",
+                "type": "string | undefined",
+                "required": false,
+                "description": "Background artwork for the illustrated account panel."
+              },
+              {
+                "name": "heroImageDark",
+                "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
                 "name": "heroTitle",
                 "type": "string | undefined",
                 "required": false,
                 "description": "The headline beside the form (folded away on narrow screens)."
+              },
+              {
+                "name": "layout",
+                "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | undefined",
+                "required": false,
+                "description": "Optional replacement layout. Render LumiAuthForm inside it."
               },
               {
                 "name": "links",
@@ -33475,6 +33577,12 @@
                 "type": "string | undefined",
                 "required": false,
                 "description": "Product name beside the mark; defaults to the `lumi.admin.title` message."
+              },
+              {
+                "name": "variant",
+                "type": "\"signal\" | undefined",
+                "required": false,
+                "description": "Use the Signal artwork and unframed form."
               }
             ]
           }
@@ -33533,10 +33641,28 @@
             "description": "A phrase of the headline drawn in the brand colour."
           },
           {
+            "name": "heroImage",
+            "type": "string | undefined",
+            "required": false,
+            "description": "Background artwork for the illustrated account panel."
+          },
+          {
+            "name": "heroImageDark",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
             "name": "heroTitle",
             "type": "string | undefined",
             "required": false,
             "description": "The headline beside the form (folded away on narrow screens)."
+          },
+          {
+            "name": "layout",
+            "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | undefined",
+            "required": false,
+            "description": "Optional replacement layout. Render LumiAuthForm inside it."
           },
           {
             "name": "links",
@@ -33585,6 +33711,12 @@
             "type": "string | undefined",
             "required": false,
             "description": "Product name beside the mark; defaults to the `lumi.admin.title` message."
+          },
+          {
+            "name": "variant",
+            "type": "\"signal\" | undefined",
+            "required": false,
+            "description": "Use the Signal artwork and unframed form."
           }
         ]
       },
@@ -33641,6 +33773,12 @@
                 "description": "`false` hides \"Forgot password?\"; `href` opens that page. Otherwise an auth\nprovider with `forgotPassword` opens the built-in reset page, and one\nwithout shows `message` (or a default asking for the administrator) as a toast."
               },
               {
+                "name": "formTitle",
+                "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
                 "name": "help",
                 "type": "{ label?: string; linkLabel: string; href: string; } | undefined",
                 "required": false,
@@ -33659,10 +33797,28 @@
                 "description": "A phrase of the headline drawn in the brand colour."
               },
               {
+                "name": "heroImage",
+                "type": "string | undefined",
+                "required": false,
+                "description": "Background artwork for the illustrated account panel."
+              },
+              {
+                "name": "heroImageDark",
+                "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
                 "name": "heroTitle",
                 "type": "string | undefined",
                 "required": false,
                 "description": "The headline beside the form (folded away on narrow screens)."
+              },
+              {
+                "name": "layout",
+                "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | undefined",
+                "required": false,
+                "description": "Optional replacement layout. Render LumiAuthForm inside it."
               },
               {
                 "name": "links",
@@ -33723,6 +33879,12 @@
                 "type": "string | undefined",
                 "required": false,
                 "description": "Product name beside the mark; defaults to the `lumi.admin.title` message."
+              },
+              {
+                "name": "variant",
+                "type": "\"signal\" | undefined",
+                "required": false,
+                "description": "Use the Signal artwork and unframed form."
               }
             ]
           }
@@ -33812,6 +33974,12 @@
             "description": "`false` hides \"Forgot password?\"; `href` opens that page. Otherwise an auth\nprovider with `forgotPassword` opens the built-in reset page, and one\nwithout shows `message` (or a default asking for the administrator) as a toast."
           },
           {
+            "name": "formTitle",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
             "name": "help",
             "type": "{ label?: string; linkLabel: string; href: string; } | undefined",
             "required": false,
@@ -33830,10 +33998,28 @@
             "description": "A phrase of the headline drawn in the brand colour."
           },
           {
+            "name": "heroImage",
+            "type": "string | undefined",
+            "required": false,
+            "description": "Background artwork for the illustrated account panel."
+          },
+          {
+            "name": "heroImageDark",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
             "name": "heroTitle",
             "type": "string | undefined",
             "required": false,
             "description": "The headline beside the form (folded away on narrow screens)."
+          },
+          {
+            "name": "layout",
+            "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | undefined",
+            "required": false,
+            "description": "Optional replacement layout. Render LumiAuthForm inside it."
           },
           {
             "name": "links",
@@ -33894,6 +34080,12 @@
             "type": "string | undefined",
             "required": false,
             "description": "Product name beside the mark; defaults to the `lumi.admin.title` message."
+          },
+          {
+            "name": "variant",
+            "type": "\"signal\" | undefined",
+            "required": false,
+            "description": "Use the Signal artwork and unframed form."
           }
         ]
       },
@@ -34109,10 +34301,28 @@
                 "description": "A phrase of the headline drawn in the brand colour."
               },
               {
+                "name": "heroImage",
+                "type": "string | undefined",
+                "required": false,
+                "description": "Background artwork for the illustrated account panel."
+              },
+              {
+                "name": "heroImageDark",
+                "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
                 "name": "heroTitle",
                 "type": "string | undefined",
                 "required": false,
                 "description": "The headline beside the form (folded away on narrow screens)."
+              },
+              {
+                "name": "layout",
+                "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | undefined",
+                "required": false,
+                "description": "Optional replacement layout. Render LumiAuthForm inside it."
               },
               {
                 "name": "links",
@@ -34167,6 +34377,12 @@
                 "type": "string | undefined",
                 "required": false,
                 "description": "Product name beside the mark; defaults to the `lumi.admin.title` message."
+              },
+              {
+                "name": "variant",
+                "type": "\"signal\" | undefined",
+                "required": false,
+                "description": "Use the Signal artwork and unframed form."
               }
             ]
           }
@@ -34225,10 +34441,28 @@
             "description": "A phrase of the headline drawn in the brand colour."
           },
           {
+            "name": "heroImage",
+            "type": "string | undefined",
+            "required": false,
+            "description": "Background artwork for the illustrated account panel."
+          },
+          {
+            "name": "heroImageDark",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
             "name": "heroTitle",
             "type": "string | undefined",
             "required": false,
             "description": "The headline beside the form (folded away on narrow screens)."
+          },
+          {
+            "name": "layout",
+            "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | undefined",
+            "required": false,
+            "description": "Optional replacement layout. Render LumiAuthForm inside it."
           },
           {
             "name": "links",
@@ -34283,6 +34517,12 @@
             "type": "string | undefined",
             "required": false,
             "description": "Product name beside the mark; defaults to the `lumi.admin.title` message."
+          },
+          {
+            "name": "variant",
+            "type": "\"signal\" | undefined",
+            "required": false,
+            "description": "Use the Signal artwork and unframed form."
           }
         ]
       },
@@ -34345,10 +34585,28 @@
                 "description": "A phrase of the headline drawn in the brand colour."
               },
               {
+                "name": "heroImage",
+                "type": "string | undefined",
+                "required": false,
+                "description": "Background artwork for the illustrated account panel."
+              },
+              {
+                "name": "heroImageDark",
+                "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
                 "name": "heroTitle",
                 "type": "string | undefined",
                 "required": false,
                 "description": "The headline beside the form (folded away on narrow screens)."
+              },
+              {
+                "name": "layout",
+                "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | undefined",
+                "required": false,
+                "description": "Optional replacement layout. Render LumiAuthForm inside it."
               },
               {
                 "name": "links",
@@ -34397,6 +34655,12 @@
                 "type": "string | null",
                 "required": true,
                 "description": "The token from the reset link, usually its `token` query parameter."
+              },
+              {
+                "name": "variant",
+                "type": "\"signal\" | undefined",
+                "required": false,
+                "description": "Use the Signal artwork and unframed form."
               }
             ]
           }
@@ -34461,10 +34725,28 @@
             "description": "A phrase of the headline drawn in the brand colour."
           },
           {
+            "name": "heroImage",
+            "type": "string | undefined",
+            "required": false,
+            "description": "Background artwork for the illustrated account panel."
+          },
+          {
+            "name": "heroImageDark",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
             "name": "heroTitle",
             "type": "string | undefined",
             "required": false,
             "description": "The headline beside the form (folded away on narrow screens)."
+          },
+          {
+            "name": "layout",
+            "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | undefined",
+            "required": false,
+            "description": "Optional replacement layout. Render LumiAuthForm inside it."
           },
           {
             "name": "links",
@@ -34513,6 +34795,12 @@
             "type": "string | null",
             "required": true,
             "description": "The token from the reset link, usually its `token` query parameter."
+          },
+          {
+            "name": "variant",
+            "type": "\"signal\" | undefined",
+            "required": false,
+            "description": "Use the Signal artwork and unframed form."
           }
         ]
       },
@@ -34584,7 +34872,7 @@
             "fields": [
               {
                 "name": "app",
-                "type": "{ id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }",
+                "type": "{ id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 12 more ...; header?: { ...; } | undefined; }",
                 "required": true,
                 "description": ""
               },
@@ -34706,7 +34994,7 @@
         "members": [
           {
             "name": "app",
-            "type": "{ id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }",
+            "type": "{ id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 12 more ...; header?: { ...; } | undefined; }",
             "required": true,
             "description": ""
           },
@@ -35991,10 +36279,28 @@
             "description": "A phrase of the headline drawn in the brand colour."
           },
           {
+            "name": "heroImage",
+            "type": "string | undefined",
+            "required": false,
+            "description": "Background artwork for the illustrated account panel."
+          },
+          {
+            "name": "heroImageDark",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
             "name": "heroTitle",
             "type": "string | undefined",
             "required": false,
             "description": "The headline beside the form (folded away on narrow screens)."
+          },
+          {
+            "name": "layout",
+            "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | undefined",
+            "required": false,
+            "description": "Optional replacement layout. Render LumiAuthForm inside it."
           },
           {
             "name": "links",
@@ -36031,8 +36337,30 @@
             "type": "string | undefined",
             "required": false,
             "description": "Product name beside the mark; defaults to the `lumi.admin.title` message."
+          },
+          {
+            "name": "variant",
+            "type": "\"signal\" | undefined",
+            "required": false,
+            "description": "Use the Signal artwork and unframed form."
           }
         ]
+      },
+      {
+        "name": "LumiAuthForm",
+        "importPath": "@duxweb/lumi-admin",
+        "kind": "function",
+        "description": "The active form retains its provider, validation and success handler.",
+        "type": "() => ReactElement",
+        "signatures": [
+          "LumiAuthForm(): ReactElement"
+        ],
+        "parameters": [],
+        "returns": [
+          "ReactElement<unknown, string | JSXElementConstructor<any>>"
+        ],
+        "returnFields": [],
+        "members": []
       },
       {
         "name": "LumiAuthLayout",
@@ -36093,10 +36421,28 @@
                 "description": "A phrase of the headline drawn in the brand colour."
               },
               {
+                "name": "heroImage",
+                "type": "string | undefined",
+                "required": false,
+                "description": "Background artwork for the illustrated account panel."
+              },
+              {
+                "name": "heroImageDark",
+                "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
                 "name": "heroTitle",
                 "type": "string | undefined",
                 "required": false,
                 "description": "The headline beside the form (folded away on narrow screens)."
+              },
+              {
+                "name": "layout",
+                "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | undefined",
+                "required": false,
+                "description": "Optional replacement layout. Render LumiAuthForm inside it."
               },
               {
                 "name": "links",
@@ -36139,6 +36485,12 @@
                 "type": "string | undefined",
                 "required": false,
                 "description": "Product name beside the mark; defaults to the `lumi.admin.title` message."
+              },
+              {
+                "name": "variant",
+                "type": "\"signal\" | undefined",
+                "required": false,
+                "description": "Use the Signal artwork and unframed form."
               }
             ]
           }
@@ -42405,18 +42757,30 @@
         "name": "LumiNoticesPage",
         "importPath": "@duxweb/lumi-admin",
         "kind": "function",
-        "description": "Every notice of the signed-in administrator, newest first, all or unread only.",
-        "type": "({ resource }: { resource?: string; }) => ReactElement",
+        "description": "The signed-in reader's inbox. A host can supply separate light and dark cover images.",
+        "type": "({ resource, cover, coverDark }: { resource?: string; cover?: string; coverDark?: string; }) => ReactElement",
         "signatures": [
-          "LumiNoticesPage({ resource }: { resource?: string; }): ReactElement"
+          "LumiNoticesPage({ resource, cover, coverDark }: { resource?: string; cover?: string; coverDark?: string; }): ReactElement"
         ],
         "parameters": [
           {
             "name": "__0",
-            "type": "{ resource?: string; }",
+            "type": "{ resource?: string; cover?: string; coverDark?: string; }",
             "required": true,
             "description": "",
             "fields": [
+              {
+                "name": "cover",
+                "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "coverDark",
+                "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
               {
                 "name": "resource",
                 "type": "string | undefined",
@@ -45417,7 +45781,7 @@
                 "name": "cleanLabel",
                 "type": "string | undefined",
                 "required": false,
-                "description": "`manual` footer text while every change is saved."
+                "description": ""
               },
               {
                 "name": "color",
@@ -45537,7 +45901,7 @@
                 "name": "icon",
                 "type": "string | undefined",
                 "required": false,
-                "description": "An icon name shown in a tile before the heading."
+                "description": ""
               },
               {
                 "name": "id",
@@ -46719,7 +47083,7 @@
                 "name": "savedLabel",
                 "type": "string | undefined",
                 "required": false,
-                "description": "`auto`: shown briefly beside the heading. `manual`: shown in the footer after a save."
+                "description": "Success toast after a save."
               },
               {
                 "name": "saveFailedLabel",
@@ -47207,7 +47571,7 @@
             "name": "cleanLabel",
             "type": "string | undefined",
             "required": false,
-            "description": "`manual` footer text while every change is saved."
+            "description": ""
           },
           {
             "name": "color",
@@ -47327,7 +47691,7 @@
             "name": "icon",
             "type": "string | undefined",
             "required": false,
-            "description": "An icon name shown in a tile before the heading."
+            "description": ""
           },
           {
             "name": "id",
@@ -48509,7 +48873,7 @@
             "name": "savedLabel",
             "type": "string | undefined",
             "required": false,
-            "description": "`auto`: shown briefly beside the heading. `manual`: shown in the footer after a save."
+            "description": "Success toast after a save."
           },
           {
             "name": "saveFailedLabel",
@@ -48850,9 +49214,9 @@
         "importPath": "@duxweb/lumi-admin",
         "kind": "function",
         "description": "A settings group owns one card with a heading, fields and optional footer.",
-        "type": "({ label, description, icon, required, columns, actions, status, children, className, ...rest }: LumiSettingsRowProps) => ReactElement",
+        "type": "({ label, description, icon: _icon, required, columns, actions, status, children, className, ...rest }: LumiSettingsRowProps) => ReactElement",
         "signatures": [
-          "LumiSettingsRow({ label, description, icon, required, columns, actions, status, children, className, ...rest }: LumiSettingsRowProps): ReactElement"
+          "LumiSettingsRow({ label, description, icon: _icon, required, columns, actions, status, children, className, ...rest }: LumiSettingsRowProps): ReactElement"
         ],
         "parameters": [
           {
@@ -49327,7 +49691,7 @@
                 "name": "icon",
                 "type": "string | undefined",
                 "required": false,
-                "description": "An icon name shown in a tile before the heading."
+                "description": ""
               },
               {
                 "name": "id",
@@ -51057,7 +51421,7 @@
             "name": "icon",
             "type": "string | undefined",
             "required": false,
-            "description": "An icon name shown in a tile before the heading."
+            "description": ""
           },
           {
             "name": "id",
@@ -52398,18 +52762,24 @@
         "name": "LumiShellIconButton",
         "importPath": "@duxweb/lumi-admin",
         "kind": "function",
-        "description": "An icon-only button of the shell's header; `label` is its accessible name.",
-        "type": "(props: { icon: ShellChromeIcon; label: string; onClick: () => void; testId?: string; state?: string; className?: string; disabled?: boolean; pressed?: boolean; expanded?: boolean; tooltipSide?: \"top\" | \"right\" | \"bottom\" | \"left\"; }) => ReactElement",
+        "description": "A chrome button with an optional caption on wider screens.",
+        "type": "(props: { icon: ShellChromeIcon; caption?: string; label: string; onClick: () => void; role?: \"menuitem\"; testId?: string; state?: string; className?: string; disabled?: boolean; pressed?: boolean; expanded?: boolean; tooltipSide?: \"top\" | \"right\" | \"bottom\" | \"left\"; }) => ReactElement",
         "signatures": [
-          "LumiShellIconButton(props: { icon: ShellChromeIcon; label: string; onClick: () => void; testId?: string; state?: string; className?: string; disabled?: boolean; pressed?: boolean; expanded?: boolean; tooltipSide?: \"top\" | \"right\" | \"bottom\" | \"left\"; }): ReactElement"
+          "LumiShellIconButton(props: { icon: ShellChromeIcon; caption?: string; label: string; onClick: () => void; role?: \"menuitem\"; testId?: string; state?: string; className?: string; disabled?: boolean; pressed?: boolean; expanded?: boolean; tooltipSide?: \"top\" | \"right\" | \"bottom\" | \"left\"; }): ReactElement"
         ],
         "parameters": [
           {
             "name": "props",
-            "type": "{ icon: ShellChromeIcon; label: string; onClick: () => void; testId?: string; state?: string; className?: string; disabled?: boolean; pressed?: boolean; expanded?: boolean; tooltipSide?: \"top\" | \"right\" | \"bottom\" | \"left\"; }",
+            "type": "{ icon: ShellChromeIcon; caption?: string; label: string; onClick: () => void; role?: \"menuitem\"; testId?: string; state?: string; className?: string; disabled?: boolean; pressed?: boolean; expanded?: boolean; tooltipSide?: \"top\" | \"right\" | \"bottom\" | \"left\"; }",
             "required": true,
             "description": "",
             "fields": [
+              {
+                "name": "caption",
+                "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
               {
                 "name": "className",
                 "type": "string | undefined",
@@ -52430,7 +52800,7 @@
               },
               {
                 "name": "icon",
-                "type": "\"check\" | \"home\" | \"search\" | \"menu\" | \"bell\" | \"chevron-down\" | \"chevron-right\" | \"chevrons-up-down\" | \"circle-dot\" | \"ellipsis\" | \"eye\" | \"eye-off\" | \"folder\" | \"languages\" | ... 8 more ... | \"x\"",
+                "type": "\"check\" | \"home\" | \"search\" | \"user\" | \"menu\" | \"bell\" | \"chevron-down\" | \"chevron-right\" | \"chevrons-up-down\" | \"circle-dot\" | \"ellipsis\" | \"eye\" | \"eye-off\" | \"folder\" | \"languages\" | ... 11 more ... | \"x\"",
                 "required": true,
                 "description": ""
               },
@@ -52451,6 +52821,12 @@
                 "type": "boolean | undefined",
                 "required": false,
                 "description": "A toggle that is on reads in the info colour, as the design's `.ibtn.on`."
+              },
+              {
+                "name": "role",
+                "type": "\"menuitem\" | undefined",
+                "required": false,
+                "description": ""
               },
               {
                 "name": "state",
@@ -52515,7 +52891,7 @@
         "importPath": "@duxweb/lumi-admin",
         "kind": "type",
         "description": "",
-        "type": "\"check\" | \"home\" | \"search\" | \"menu\" | \"bell\" | \"chevron-down\" | \"chevron-right\" | \"chevrons-up-down\" | \"circle-dot\" | \"ellipsis\" | \"eye\" | \"eye-off\" | \"folder\" | \"languages\" | ... 8 more ... | \"x\"",
+        "type": "\"check\" | \"home\" | \"search\" | \"user\" | \"menu\" | \"bell\" | \"chevron-down\" | \"chevron-right\" | \"chevrons-up-down\" | \"circle-dot\" | \"ellipsis\" | \"eye\" | \"eye-off\" | \"folder\" | \"languages\" | ... 11 more ... | \"x\"",
         "signatures": [],
         "parameters": [],
         "returns": [],
@@ -52862,9 +53238,9 @@
         "importPath": "@duxweb/lumi-admin",
         "kind": "function",
         "description": "A settings switch is a row, not a field and not a card: the sentence explains\nit on the left and the control answers on the right. Giving each one a card\nwould make six minor preferences look like six major objects.",
-        "type": "({ title, description, icon, controlId, children, error, className }: LumiToggleRowProps) => ReactElement",
+        "type": "({ title, description, controlId, children, error, className }: LumiToggleRowProps) => ReactElement",
         "signatures": [
-          "LumiToggleRow({ title, description, icon, controlId, children, error, className }: LumiToggleRowProps): ReactElement"
+          "LumiToggleRow({ title, description, controlId, children, error, className }: LumiToggleRowProps): ReactElement"
         ],
         "parameters": [
           {
@@ -52907,7 +53283,7 @@
                 "name": "icon",
                 "type": "string | undefined",
                 "required": false,
-                "description": "Manifest icon name shown before the title, e.g. `mail` or `bell`."
+                "description": ""
               },
               {
                 "name": "title",
@@ -52969,7 +53345,7 @@
             "name": "icon",
             "type": "string | undefined",
             "required": false,
-            "description": "Manifest icon name shown before the title, e.g. `mail` or `bell`."
+            "description": ""
           },
           {
             "name": "title",
@@ -53609,7 +53985,7 @@
           },
           {
             "name": "manifestLoader",
-            "type": "LumiJsonLoader<{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }> ...",
+            "type": "LumiJsonLoader<{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 12 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }> ...",
             "required": false,
             "description": ""
           },
@@ -54045,7 +54421,7 @@
           },
           {
             "name": "panels",
-            "type": "{ manifest: string | { app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefine...",
+            "type": "{ manifest: string | { app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 12 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefine...",
             "required": true,
             "description": "The back offices this deployment serves, chosen by path."
           },
@@ -54134,7 +54510,7 @@
           },
           {
             "name": "manifestSource",
-            "type": "string | { app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }",
+            "type": "string | { app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 12 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }",
             "required": true,
             "description": "",
             "fields": []
@@ -54430,7 +54806,7 @@
               },
               {
                 "name": "panels",
-                "type": "{ manifest: string | { app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefine...",
+                "type": "{ manifest: string | { app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 12 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefine...",
                 "required": true,
                 "description": "The back offices this deployment serves, chosen by path."
               },
@@ -54550,7 +54926,7 @@
           },
           {
             "name": "app",
-            "type": "Pick<{ id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }, \"id\" | ... 6 more ... | \"header\"> & { ...; }",
+            "type": "Pick<{ id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 12 more ...; header?: { ...; } | undefined; }, \"id\" | ... 7 more ... | \"header\"> & { ...; }",
             "required": true,
             "description": ""
           },
@@ -54610,7 +54986,7 @@
           },
           {
             "name": "tabs",
-            "type": "{ enabled: boolean; items: readonly ShellTab[]; activeKey?: string; activate: (key: string) => void; close: (key: string) => void; closeOthers: (key: string) => void; closeAll: () => void; reload: (key: string) => void; }",
+            "type": "{ enabled: boolean; items: readonly ShellTab[]; activeKey?: string; activate: (key: string) => void; close: (key: string) => void; setLocked: (key: string, locked: boolean) => void; ... 4 more ...; reload: (key: string) => void; }",
             "required": true,
             "description": ""
           },
@@ -54690,7 +55066,7 @@
           },
           {
             "name": "app",
-            "type": "Pick<{ id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }, \"id\" | ... 6 more ... | \"header\"> & { ...; }",
+            "type": "Pick<{ id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 12 more ...; header?: { ...; } | undefined; }, \"id\" | ... 7 more ... | \"header\"> & { ...; }",
             "required": true,
             "description": ""
           },
@@ -54750,7 +55126,7 @@
           },
           {
             "name": "tabs",
-            "type": "{ enabled: boolean; items: readonly ShellTab[]; activeKey?: string; activate: (key: string) => void; close: (key: string) => void; closeOthers: (key: string) => void; closeAll: () => void; reload: (key: string) => void; }",
+            "type": "{ enabled: boolean; items: readonly ShellTab[]; activeKey?: string; activate: (key: string) => void; close: (key: string) => void; setLocked: (key: string, locked: boolean) => void; ... 4 more ...; reload: (key: string) => void; }",
             "required": true,
             "description": ""
           },
@@ -54830,6 +55206,12 @@
             "description": ""
           },
           {
+            "name": "icon",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
             "name": "key",
             "type": "string",
             "required": true,
@@ -54839,6 +55221,12 @@
             "name": "label",
             "type": "string",
             "required": true,
+            "description": ""
+          },
+          {
+            "name": "locked",
+            "type": "boolean | undefined",
+            "required": false,
             "description": ""
           },
           {
@@ -55910,7 +56298,7 @@
           },
           {
             "name": "app",
-            "type": "Pick<{ id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }, \"id\" | ... 6 more ... | \"header\"> & { ...; }",
+            "type": "Pick<{ id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 12 more ...; header?: { ...; } | undefined; }, \"id\" | ... 7 more ... | \"header\"> & { ...; }",
             "required": true,
             "description": ""
           },
@@ -55970,7 +56358,7 @@
           },
           {
             "name": "tabs",
-            "type": "{ enabled: boolean; items: readonly ShellTab[]; activeKey?: string; activate: (key: string) => void; close: (key: string) => void; closeOthers: (key: string) => void; closeAll: () => void; reload: (key: string) => void; }",
+            "type": "{ enabled: boolean; items: readonly ShellTab[]; activeKey?: string; activate: (key: string) => void; close: (key: string) => void; setLocked: (key: string, locked: boolean) => void; ... 4 more ...; reload: (key: string) => void; }",
             "required": true,
             "description": ""
           },
@@ -56005,7 +56393,7 @@
           },
           {
             "name": "app",
-            "type": "Pick<{ id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }, \"id\" | ... 6 more ... | \"header\"> & { ...; }",
+            "type": "Pick<{ id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 12 more ...; header?: { ...; } | undefined; }, \"id\" | ... 7 more ... | \"header\"> & { ...; }",
             "required": true,
             "description": ""
           },
@@ -56065,7 +56453,7 @@
           },
           {
             "name": "tabs",
-            "type": "{ enabled: boolean; items: readonly ShellTab[]; activeKey?: string; activate: (key: string) => void; close: (key: string) => void; closeOthers: (key: string) => void; closeAll: () => void; reload: (key: string) => void; }",
+            "type": "{ enabled: boolean; items: readonly ShellTab[]; activeKey?: string; activate: (key: string) => void; close: (key: string) => void; setLocked: (key: string, locked: boolean) => void; ... 4 more ...; reload: (key: string) => void; }",
             "required": true,
             "description": ""
           },
@@ -56344,13 +56732,13 @@
         "parameters": [
           {
             "name": "manifest",
-            "type": "{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }",
+            "type": "{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 12 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }",
             "required": true,
             "description": "",
             "fields": [
               {
                 "name": "app",
-                "type": "{ id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }",
+                "type": "{ id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 12 more ...; header?: { ...; } | undefined; }",
                 "required": true,
                 "description": ""
               },
@@ -56370,12 +56758,12 @@
           }
         ],
         "returns": [
-          "{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }"
+          "{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 12 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }"
         ],
         "returnFields": [
           {
             "name": "app",
-            "type": "{ id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }",
+            "type": "{ id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 12 more ...; header?: { ...; } | undefined; }",
             "required": true,
             "description": ""
           },
@@ -91561,6 +91949,104 @@
                 "type": "string | undefined",
                 "required": false,
                 "description": "What the reader is looking at, e.g. `Order detail · 1`."
+              }
+            ]
+          }
+        ],
+        "returns": [
+          "ReactElement<unknown, string | JSXElementConstructor<any>>"
+        ],
+        "returnFields": [],
+        "members": []
+      },
+      {
+        "name": "LumiContextMenu",
+        "importPath": "@duxweb/lumi-ui",
+        "kind": "function",
+        "description": "Open a command menu at the pointer, by long press, or from the keyboard.",
+        "type": "({ children, label, items, onSelect }: Pick<MenuProps, \"items\" | \"label\"> & { children: ReactElement; onSelect: (key: string) => void; }) => ReactElement",
+        "signatures": [
+          "LumiContextMenu({ children, label, items, onSelect }: Pick<MenuProps, \"items\" | \"label\"> & { children: ReactElement; onSelect: (key: string) => void; }): ReactElement"
+        ],
+        "parameters": [
+          {
+            "name": "__0",
+            "type": "Pick<{ label: string; items: { key: string; label: string; icon?: string | null | undefined; shortcut?: string | null | undefined; tone?: \"danger\" | null | undefined; disabled?: boolean | null | undefined; group?: string | ... 1 more ... | undefined; separatorBefore?: boolean | ... 1 more ... | undefined; }[]; ... 8...",
+            "required": true,
+            "description": "",
+            "fields": [
+              {
+                "name": "children",
+                "type": "ReactElement<unknown, string | JSXElementConstructor<any>>",
+                "required": true,
+                "description": ""
+              },
+              {
+                "name": "items",
+                "type": "{ key: string; label: string; icon?: string | null | undefined; shortcut?: string | null | undefined; tone?: \"danger\" | null | undefined; disabled?: boolean | null | undefined; group?: string | null | undefined; separatorBefore?: boolean | ... 1 more ... | undefined; }[]",
+                "required": true,
+                "description": ""
+              },
+              {
+                "name": "label",
+                "type": "string",
+                "required": true,
+                "description": ""
+              },
+              {
+                "name": "onSelect",
+                "type": "(key: string) => void",
+                "required": true,
+                "description": ""
+              }
+            ]
+          }
+        ],
+        "returns": [
+          "ReactElement<unknown, string | JSXElementConstructor<any>>"
+        ],
+        "returnFields": [],
+        "members": []
+      },
+      {
+        "name": "LumiContextMenu",
+        "importPath": "@duxweb/lumi-ui/base-ui",
+        "kind": "function",
+        "description": "Open a command menu at the pointer, by long press, or from the keyboard.",
+        "type": "({ children, label, items, onSelect }: Pick<MenuProps, \"items\" | \"label\"> & { children: ReactElement; onSelect: (key: string) => void; }) => ReactElement",
+        "signatures": [
+          "LumiContextMenu({ children, label, items, onSelect }: Pick<MenuProps, \"items\" | \"label\"> & { children: ReactElement; onSelect: (key: string) => void; }): ReactElement"
+        ],
+        "parameters": [
+          {
+            "name": "__0",
+            "type": "Pick<{ label: string; items: { key: string; label: string; icon?: string | null | undefined; shortcut?: string | null | undefined; tone?: \"danger\" | null | undefined; disabled?: boolean | null | undefined; group?: string | ... 1 more ... | undefined; separatorBefore?: boolean | ... 1 more ... | undefined; }[]; ... 8...",
+            "required": true,
+            "description": "",
+            "fields": [
+              {
+                "name": "children",
+                "type": "ReactElement<unknown, string | JSXElementConstructor<any>>",
+                "required": true,
+                "description": ""
+              },
+              {
+                "name": "items",
+                "type": "{ key: string; label: string; icon?: string | null | undefined; shortcut?: string | null | undefined; tone?: \"danger\" | null | undefined; disabled?: boolean | null | undefined; group?: string | null | undefined; separatorBefore?: boolean | ... 1 more ... | undefined; }[]",
+                "required": true,
+                "description": ""
+              },
+              {
+                "name": "label",
+                "type": "string",
+                "required": true,
+                "description": ""
+              },
+              {
+                "name": "onSelect",
+                "type": "(key: string) => void",
+                "required": true,
+                "description": ""
               }
             ]
           }

@@ -117,7 +117,7 @@
   --lumi-glass-panel-filter: blur(28px) saturate(1.8);
   --lumi-glass-border: color-mix(in oklab, var(--foreground) 6%, transparent);
   /* Hover and resting fills on glass: the accent step as a foreground alpha. */
-  --lumi-glass-tint: color-mix(in oklab, var(--foreground) 6%, transparent);
+  --lumi-glass-tint: var(--lumi-hover-bg);
   --popover-foreground: var(--foreground);
   /* Primary is the high-contrast neutral of the main action; brand is the
      theme colour for emphasis, selection, focus and data. Each has its own
@@ -146,7 +146,7 @@
      enterprise tier and a primary action share one blue. */
   --info: var(--lumi-theme-info, var(--brand));
   --destructive-foreground: white;
-  --border: color-mix(in oklab, var(--lumi-neutral-seed) 17.6%, white); /* oklch(0.922 0 0) */
+  --border: color-mix(in oklab, var(--lumi-neutral-seed) 11%, white);
   /* Control edges sit one step darker than layout rules. */
   --input: color-mix(in oklab, var(--lumi-neutral-seed) 25%, white);
   /* A focused control's edge is the info colour (the brand blue by default;
@@ -164,9 +164,8 @@
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
   --sidebar-primary-foreground: var(--primary-foreground);
-  /* One clear step under the sidebar: the resting row and the current one must
-     not be mistaken for each other. */
-  --sidebar-accent: color-mix(in oklab, var(--lumi-neutral-seed) 12.5%, white);
+  /* Match the selected row in lists and settings navigation. */
+  --sidebar-accent: var(--lumi-selected-bg);
   --sidebar-accent-foreground: var(--accent-foreground);
   --sidebar-border: var(--border);
   --sidebar-ring: var(--ring);
@@ -244,7 +243,7 @@
   --lumi-ui-destructive-seeded: color-mix(in oklab, var(--lumi-theme-danger) 78%, white);
   --destructive: var(--lumi-ui-destructive-seeded, oklch(0.704 0.191 22.216));
   --destructive-foreground: black;
-  --border: oklch(1 0 0 / 10%);
+  --border: oklch(1 0 0 / 7%);
   --input: oklch(1 0 0 / 13%);
   --brand: color-mix(in oklab, var(--lumi-theme-brand, #2d5bff) 74%, white);
   /* Status seeds are re-lit for a dark ground, as the design draft does:
@@ -522,7 +521,14 @@ textarea[data-slot="textarea"]:not([data-auto-resize="true"]) { field-sizing: fi
   background: currentColor;
 }
 
-/* Card's `outline` is likewise the stock look (`bg-card` + `ring-1`). */
+[data-slot="card"][data-appearance="outline"], [data-slot="frame"][data-variant="default"] {
+  border-color: var(--lumi-card-border);
+}
+
+[data-slot="frame-panel"] {
+  box-shadow: none;
+}
+
 [data-slot="card"][data-appearance="filled"] {
   background: var(--muted);
   box-shadow: none;
@@ -638,7 +644,22 @@ textarea[data-slot="textarea"]:not([data-auto-resize="true"]) { field-sizing: fi
 }
 
 [data-slot="alert"][data-tone] [data-slot="alert-title"] {
-  font-weight: var(--lumi-font-weight-semibold);
+  font-weight: 400;
+}
+
+/* A single text block shares one row with the icon, including when it wraps. */
+[data-slot="alert"][data-tone]:not(:has(> [data-slot="alert-title"] + [data-slot="alert-description"])) {
+  align-items: center;
+}
+
+[data-slot="alert"][data-tone]:not(:has(> [data-slot="alert-title"] + [data-slot="alert-description"])) > svg {
+  grid-row: 1;
+  translate: none;
+}
+
+[data-slot="alert"][data-tone]:not(:has(> [data-slot="alert-title"] + [data-slot="alert-description"])) > [data-slot="alert-action"] {
+  top: 50%;
+  translate: 0 -50%;
 }
 
 [data-slot="alert"][data-tone] [data-slot="alert-description"] {
@@ -682,12 +703,18 @@ textarea[data-slot="textarea"]:not([data-auto-resize="true"]) { field-sizing: fi
   color: color-mix(in oklab, var(--primary-foreground) 78%, var(--primary));
 }
 
-[data-slot="alert"][data-tone] [data-slot="alert-action"] [data-slot="button"] {
+/* Inline actions and the dismiss button share the surrounding alert text color. */
+[data-slot="alert"][data-tone] [data-slot="button"][data-variant="ghost"] {
   color: inherit;
+  background-color: transparent;
 }
 
-[data-slot="alert"][data-tone] [data-slot="alert-action"] [data-slot="button"]:hover {
-  background: color-mix(in oklab, var(--lumi-ui-current-tone) 14%, transparent);
+[data-slot="alert"][data-tone] [data-slot="button"][data-variant="ghost"]:is(:hover, :focus-visible) {
+  background-color: color-mix(in srgb, currentColor 9%, transparent);
+}
+
+[data-slot="alert"][data-tone] [data-slot="button"][data-variant="ghost"]:active {
+  background-color: color-mix(in srgb, currentColor 15%, transparent);
 }
 
 /* The shared segment meter: progress, chart bars and proportions all light

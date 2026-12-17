@@ -734,6 +734,7 @@ export const COMPONENT_PROPS: Readonly<Record<string, Readonly<Record<string, Pr
     navLabel: { text: '左侧分区导航的读屏名称。' },
   },
   SettingsForm: {
+    icon: { text: labels.settingsFormIcon },
     title: { text: '设置卡片标题，也是卡片区域的读屏名称。' },
     saveMode: { text: '`auto` 每次修改自动保存：开关、选择即时提交，文本和数字在失去焦点或回车时提交，校验不通过的值不提交；`manual` 显示“放弃 / 保存”，适合需要确认的修改（如密码、个人资料）。', default: '"auto"' },
     valuesPath: { text: '卡片表单值存放在页面状态里的路径，子字段绑定到它下面。' },

@@ -91,7 +91,7 @@
 
   /* The canvas sits behind floating panels; the workspace is the panel the
      page itself is laid on. Both derive from the adapter's neutrals. */
-  --lumi-surface-canvas: color-mix(in oklab, var(--muted) 45%, var(--border));
+  --lumi-surface-canvas: color-mix(in oklab, var(--lumi-neutral-seed) 12.74%, white);
   --lumi-surface-workspace: var(--background);
   /* Placeholders and helper text under a field: the quietest readable line.
      Light themes sit at muted-foreground, already at the 4.5:1 floor. */
@@ -104,13 +104,13 @@
 
   /* Pointing at a row, an option or a ghost control. Translucent so it reads
      the same on cards, workspaces and frosted glass popovers. */
-  --lumi-hover-bg: color-mix(in oklab, var(--foreground) 6%, transparent);
+  --lumi-hover-bg: color-mix(in oklab, var(--foreground) 3%, transparent);
   --lumi-hover-fg: var(--foreground);
   /* The chosen item among peers: an option, a day, a time, a choice card, a
      list row, the open page in the menu. A neutral grey tint with full text,
      never the brand colour and never a solid fill. The tints are translucent,
      so they read the same on a card, a popover or the page. */
-  --lumi-selected-bg: color-mix(in oklab, var(--foreground) 10%, transparent);
+  --lumi-selected-bg: color-mix(in oklab, var(--foreground) 6%, transparent);
   --lumi-selected-border: color-mix(in oklab, var(--foreground) 45%, transparent);
   --lumi-selected-fg: var(--foreground);
   /* Days between the ends of a chosen range: the tint without the edge. */
@@ -159,6 +159,10 @@
   --lumi-duration-panel: 220ms;
 
   /* Shared elevation & media-overlay scrims. */
+  /* Shell edges, content cards and internal dividers have separate contrast. */
+  --lumi-card-border: color-mix(in oklab, var(--lumi-neutral-seed) 17.6%, white);
+  --lumi-panel-border: transparent;
+  --lumi-shadow-panel: 0 1px 3px rgb(0 0 0 / 3%), 0 3px 12px -3px rgb(0 0 0 / 4%);
   --lumi-shadow-sm: 0 1px 2px oklch(0 0 0 / 0.08);
   --lumi-shadow-toast: 0 10px 28px -12px oklch(0 0 0 / 0.24), 0 2px 6px -2px oklch(0 0 0 / 0.08);
   --lumi-shadow-tooltip: 0 8px 24px -8px oklch(0 0 0 / 0.18), 0 1px 2px oklch(0 0 0 / 0.06);
@@ -175,6 +179,9 @@
   /* The dark warning seed is already the bright fill amber. */
   --lumi-warning: var(--warning);
   --lumi-surface-canvas: var(--background);
+  --lumi-card-border: var(--border);
+  --lumi-panel-border: color-mix(in srgb, var(--sidebar) 96%, white);
+  --lumi-shadow-panel: none;
   --lumi-surface-workspace: color-mix(in oklab, var(--card) 45%, var(--background));
   --lumi-surface-subtle: color-mix(in oklab, var(--muted) 42%, var(--card));
   /* Dark has headroom: one step toward the ground, still above 4.5:1 on a card. */

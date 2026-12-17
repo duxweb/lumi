@@ -1,6 +1,6 @@
 import type { ReactElement, ReactNode } from 'react'
 import type { AccordionProps, MenuItem, MenuProps, TooltipProps } from '../catalog/types-public.js'
-import { Accordion as AccordionPrimitive, DropdownMenu as MenuPrimitive, Tooltip as TooltipPrimitive } from 'radix-ui'
+import { Accordion as AccordionPrimitive, ContextMenu as ContextPrimitive, DropdownMenu as MenuPrimitive, Tooltip as TooltipPrimitive } from 'radix-ui'
 import { Children, isValidElement } from 'react'
 import { ChevronDownIcon, useOutlineIcon } from '../icons.js'
 import { POPOVER_LAYER, TOOLTIP_LAYER } from '../internal/layers.js'
@@ -78,10 +78,11 @@ export function LumiTooltip(props: TooltipProps & HostProps): ReactElement {
     : <TooltipPrimitive.Provider delayDuration={250}>{root}</TooltipPrimitive.Provider>
 }
 
-function MenuEntry({ item, onSelect }: { item: MenuItem, onSelect: (key: string) => void }): ReactElement {
+function MenuEntry({ item, onSelect, context }: { item: MenuItem, onSelect: (key: string) => void, context?: boolean }): ReactElement {
+  const Item = context ? ContextPrimitive.Item : MenuPrimitive.Item
   const Icon = useOutlineIcon(item.icon ?? undefined)
   return (
-    <MenuPrimitive.Item
+    <Item
       data-slot="menu-item"
       data-tone={item.tone ?? undefined}
       disabled={item.disabled ?? undefined}
@@ -91,7 +92,45 @@ function MenuEntry({ item, onSelect }: { item: MenuItem, onSelect: (key: string)
       {Icon && <Icon aria-hidden className="size-4 shrink-0 opacity-70" />}
       <span className="min-w-0 flex-1 truncate">{item.label}</span>
       {item.shortcut && <kbd className="ms-4 font-sans text-[length:var(--lumi-fs-caption)] text-muted-foreground">{item.shortcut}</kbd>}
-    </MenuPrimitive.Item>
+    </Item>
+  )
+}
+
+/** Open a command menu at the pointer, by long press, or from the keyboard. */
+export function LumiContextMenu({ children, label, items, onSelect }: Pick<MenuProps, 'items' | 'label'> & { children: ReactElement, onSelect: (key: string) => void }): ReactElement {
+  const contentRef = usePortalScrollIsolation<HTMLDivElement>()
+  return (
+    <ContextPrimitive.Root modal={false}>
+      <ContextPrimitive.Trigger
+        asChild
+        onKeyDown={(event) => {
+          if (event.key !== 'ContextMenu' && !(event.shiftKey && event.key === 'F10'))
+            return
+          event.preventDefault()
+          const rect = event.currentTarget.getBoundingClientRect()
+          event.currentTarget.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: rect.left, clientY: rect.bottom }))
+        }}
+      >
+        {children}
+      </ContextPrimitive.Trigger>
+      <ContextPrimitive.Portal>
+        <ContextPrimitive.Content
+          aria-label={label}
+          ref={contentRef}
+          data-slot="context-menu"
+          collisionPadding={8}
+          style={POPOVER_LAYER}
+          className={cn('flex flex-col rounded-overlay text-popover-foreground outline-hidden', MENU_PANEL_CLASS, MENU_SCROLL_CLASS)}
+        >
+          {items.map((item, index) => (
+            <span key={item.key} className="contents">
+              {item.separatorBefore && index > 0 && <ContextPrimitive.Separator className="my-1 h-px bg-border" />}
+              <MenuEntry item={item} context onSelect={onSelect} />
+            </span>
+          ))}
+        </ContextPrimitive.Content>
+      </ContextPrimitive.Portal>
+    </ContextPrimitive.Root>
   )
 }
 

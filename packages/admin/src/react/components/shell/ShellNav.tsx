@@ -194,7 +194,7 @@ export function ShellMenuGroup({
       <div
         id={contentId}
         hidden={collapsed}
-        className="space-y-0.5"
+        className="space-y-1"
       >
         {group.items.map(item => (
           <ShellMenuEntry key={item.name} item={item} surface={surface} />

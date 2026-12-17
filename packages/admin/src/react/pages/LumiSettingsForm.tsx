@@ -24,12 +24,12 @@ export interface LumiSettingsFormProps<T extends Record<string, any>> extends Om
   saveLabel?: string
   discardLabel?: string
   savingLabel?: string
-  /** `auto`: shown briefly beside the heading. `manual`: shown in the footer after a save. */
+  /** Success toast after a save. */
   savedLabel?: string
   saveFailedLabel?: string
   retryLabel?: string
   dirtyLabel?: string
-  /** `manual` footer text while every change is saved. */
+  /** @deprecated Saved cards no longer render an idle footer. */
   cleanLabel?: string
   onSaved?: (result: Awaited<ReturnType<UseFormReturn<T>['submit']>>) => void
   /** Native field checks must settle before a manual or automatic save. */
@@ -38,7 +38,6 @@ export interface LumiSettingsFormProps<T extends Record<string, any>> extends Om
 
 type AutoState = 'idle' | 'saving'
 
-const SAVED_VISIBLE_MS = 2000
 const NON_TEXT_INPUTS = new Set(['button', 'checkbox', 'color', 'file', 'hidden', 'image', 'radio', 'range', 'reset', 'submit'])
 
 /** Typed fields commit on blur or Enter rather than on every keystroke. */
@@ -64,11 +63,11 @@ export function LumiSettingsForm<T extends Record<string, any>>(props: LumiSetti
     disabled = false,
     saveLabel = t('lumi.form.save', 'Save'),
     discardLabel = t('lumi.settings.discard', 'Discard'),
-    savingLabel = t('lumi.form.saving', 'Saving…'),
+    savingLabel = t('lumi.form.saving', 'Saving'),
     savedLabel = saveMode === 'auto' ? t('lumi.settings.saved', 'Saved') : t('lumi.form.saved', 'Changes saved'),
     saveFailedLabel = t('lumi.form.saveFailed', 'Save failed'),
     dirtyLabel = t('lumi.form.dirty', 'Unsaved'),
-    cleanLabel = t('lumi.settings.saved', 'Saved'),
+    cleanLabel: _cleanLabel,
     onSaved,
     beforeSubmit,
     className,
@@ -87,7 +86,7 @@ export function LumiSettingsForm<T extends Record<string, any>>(props: LumiSetti
   onSavedRef.current = onSaved
 
   const [autoState, setAutoState] = useState<AutoState>('idle')
-  const [manualResult, setManualResult] = useState<'idle' | 'success' | 'error'>('idle')
+  const [manualResult, setManualResult] = useState<'idle' | 'error'>('idle')
   const [busy, setBusy] = useState(false)
   const [invalid, setInvalid] = useState(false)
   const [flushes, setFlushes] = useState(0)
@@ -192,17 +191,9 @@ export function LumiSettingsForm<T extends Record<string, any>>(props: LumiSetti
   }, [])
 
   useEffect(() => {
-    if (!auto && form.isDirty)
+    if (!auto && !form.isDirty)
       setManualResult('idle')
   }, [auto, form.isDirty])
-
-  // "Saved" shows for a moment, then the footer goes away with nothing left to save.
-  useEffect(() => {
-    if (manualResult !== 'success')
-      return
-    const timer = setTimeout(() => setManualResult(state => state === 'success' ? 'idle' : state), SAVED_VISIBLE_MS)
-    return () => clearTimeout(timer)
-  }, [manualResult])
 
   const flush = (): void => {
     flushRequested.current = true
@@ -226,7 +217,7 @@ export function LumiSettingsForm<T extends Record<string, any>>(props: LumiSetti
     if (beforeSubmit && !(await beforeSubmit()))
       return
     void form.submit().then((result) => {
-      setManualResult('success')
+      toast.open({ key: 'lumi-settings-save', tone: 'success', message: savedLabel })
       onSavedRef.current?.(result)
     }, () => setManualResult('error'))
   }
@@ -235,40 +226,25 @@ export function LumiSettingsForm<T extends Record<string, any>>(props: LumiSetti
     ? <LumiSaveStatus state="saving" className="lumi-settings-row__save">{savingLabel}</LumiSaveStatus>
     : undefined
 
-  // A manual card always closes with its footer band: a quiet "saved" while
-  // clean, Discard and Save once there is an edit, then the save's result in
-  // colour for a moment before it settles back to the quiet line.
-  const pending = form.isDirty || form.isSubmitting || manualResult === 'error'
-  const actions = auto
-    ? undefined
-    : (
+  const actions = !auto && (form.isDirty || form.isSubmitting)
+    ? (
         <>
           {form.isSubmitting
             ? <LumiSaveStatus state="saving">{savingLabel}</LumiSaveStatus>
             : manualResult === 'error'
               ? <LumiSaveStatus state="error">{saveFailedLabel}</LumiSaveStatus>
-              : form.isDirty
-                ? <LumiSaveStatus state="dirty">{dirtyLabel}</LumiSaveStatus>
-                : manualResult === 'success'
-                  ? <LumiSaveStatus state="success">{savedLabel}</LumiSaveStatus>
-                  : <LumiSaveStatus state="idle" className="lumi-settings-row__clean">{cleanLabel}</LumiSaveStatus>}
-          {pending && (
-            <>
-              <Button
-                label={discardLabel}
-                appearance="outline"
-                size="sm"
-                disabled={!form.isDirty || form.isSubmitting}
-                onClick={() => {
-                  form.reset(committed.current)
-                  setManualResult('idle')
-                }}
-              />
-              <Button type="submit" size="sm" label={saveLabel} loading={form.isSubmitting} disabled={!form.isDirty || form.isSubmitting || disabled} />
-            </>
-          )}
+              : <LumiSaveStatus state="dirty">{dirtyLabel}</LumiSaveStatus>}
+          <Button
+            label={discardLabel}
+            appearance="outline"
+            size="sm"
+            disabled={form.isSubmitting}
+            onClick={() => form.reset(committed.current)}
+          />
+          <Button type="submit" size="sm" label={saveLabel} loading={form.isSubmitting} disabled={form.isSubmitting || disabled} />
         </>
       )
+    : undefined
 
   return (
     <Form

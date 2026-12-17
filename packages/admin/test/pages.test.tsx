@@ -1022,6 +1022,7 @@ describe('admin page composition', () => {
                 content: (
                   <LumiSettingsRow
                     label="Display name"
+                    icon="user"
                     description="Shown throughout the workspace."
                     required
                     columns={2}
@@ -1107,6 +1108,7 @@ describe('admin page composition', () => {
     expect(
       container.querySelector('.lumi-settings-row__label')?.textContent,
     ).toContain('Display name')
+    expect(container.querySelector('.lumi-settings-row__copy svg')).toBeNull()
     expect(
       container.querySelector('.lumi-settings-row__description')?.textContent,
     ).toBe('Shown throughout the workspace.')

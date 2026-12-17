@@ -36,11 +36,13 @@ export interface ShellTab {
   key: string
   path: string
   label: string
+  icon?: string
   closable: boolean
+  locked?: boolean
 }
 
 export interface ShellContextValue {
-  app: Pick<AdminApp, 'id' | 'title' | 'subtitle' | 'logo' | 'layout' | 'sidebar' | 'tabs' | 'header'> & {
+  app: Pick<AdminApp, 'id' | 'title' | 'subtitle' | 'logo' | 'layout' | 'sidebar' | 'tabs' | 'header' | 'profile'> & {
     title: string
     layout: AdminLayout
     /** Where the menu search sits; the sidebar head shows the workspace otherwise. */
@@ -84,6 +86,9 @@ export interface ShellContextValue {
     activeKey?: string
     activate: (key: string) => void
     close: (key: string) => void
+    setLocked: (key: string, locked: boolean) => void
+    closeLeft: (key: string) => void
+    closeRight: (key: string) => void
     closeOthers: (key: string) => void
     closeAll: () => void
     reload: (key: string) => void

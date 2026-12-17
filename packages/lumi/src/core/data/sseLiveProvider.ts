@@ -14,6 +14,8 @@ export interface SseLiveProviderOptions {
   headers?: () => Record<string, string>
   credentials?: RequestCredentials
   fetcher?: typeof fetch
+  /** Coordinate readers of the same stream. Only the owner calls listen and relays its events to peers. */
+  coordinate?: (signal: AbortSignal, receive: (event: LiveEvent) => void, listen: (emit: (event: LiveEvent) => void) => Promise<void>) => Promise<void>
   /** Where `publish` posts an event; without it the provider only listens. */
   publishUrl?: string
   /** First wait before reconnecting, doubled up to 30 seconds. */
@@ -69,33 +71,39 @@ export function createSseLiveProvider(options: SseLiveProviderOptions): SseLiveP
       return
     const own = new AbortController()
     controller = own
+    const listen = async (emit: (event: LiveEvent) => void): Promise<void> => {
+      const response = await f(options.url, { headers: { Accept: 'text/event-stream', ...options.headers?.() }, ...(options.credentials ? { credentials: options.credentials } : {}), signal: own.signal })
+      if (!response.ok || !response.body) {
+        void response.body?.cancel().catch(() => undefined)
+        throw new Error(`live stream answered ${response.status}`)
+      }
+      // The backoff starts over only once the connection proved itself: it
+      // delivered an event or stayed open. One that opens and drops at once
+      // keeps backing off instead of reconnecting forever at the first delay.
+      const opened = Date.now()
+      const proven = (): void => {
+        if (controller === own)
+          delay = initialDelay
+      }
+      try {
+        for await (const frame of parseSseJson(response.body, isLiveEvent, own.signal)) {
+          if (controller !== own)
+            break
+          proven()
+          emit(frame)
+        }
+      }
+      finally {
+        if (Date.now() - opened >= STABLE_MS)
+          proven()
+      }
+    }
     void (async () => {
       try {
-        const response = await f(options.url, { headers: { Accept: 'text/event-stream', ...options.headers?.() }, ...(options.credentials ? { credentials: options.credentials } : {}), signal: own.signal })
-        if (!response.ok || !response.body) {
-          void response.body?.cancel().catch(() => undefined)
-          throw new Error(`live stream answered ${response.status}`)
-        }
-        // The backoff starts over only once the connection proved itself: it
-        // delivered an event or stayed open. One that opens and drops at once
-        // keeps backing off instead of reconnecting forever at the first delay.
-        const opened = Date.now()
-        const proven = (): void => {
-          if (controller === own)
-            delay = initialDelay
-        }
-        try {
-          for await (const frame of parseSseJson(response.body, isLiveEvent, own.signal)) {
-            if (controller !== own)
-              break
-            proven()
-            dispatch(frame)
-          }
-        }
-        finally {
-          if (Date.now() - opened >= STABLE_MS)
-            proven()
-        }
+        if (options.coordinate)
+          await options.coordinate(own.signal, dispatch, listen)
+        else
+          await listen(dispatch)
       }
       catch {}
       // Dropped or refused: try again later, unless closed or replaced meanwhile.

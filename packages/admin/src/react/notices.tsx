@@ -1,13 +1,13 @@
 import type { LiveEvent } from '@duxweb/lumi'
 import type { ReactElement, ReactNode } from 'react'
-import { useCustomMutation, useList, useSubscription } from '@duxweb/lumi'
-import { LumiButton, LumiPagination, LumiPopover, LumiScrollArea, LumiSwitch, LumiTabs, useUiText } from '@duxweb/lumi-ui'
+import { sessionVersion, useCustomMutation, useDelete, useList, useLumi, useNotify, useSubscription } from '@duxweb/lumi'
+import { LumiButton, LumiDialog, LumiPagination, LumiPopover, LumiScrollArea, LumiSwitch, useUiText } from '@duxweb/lumi-ui'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { requestAssistantSession } from './assistant-session.js'
 import { useShellChrome } from './components/ShellContext.js'
 import { ShellIcon } from './components/ShellIcon.js'
-import { LumiPage, LumiPageHeader } from './pages/LumiPage.js'
-import { LumiEmptyState } from './pages/state.js'
+import { LumiPage } from './pages/LumiPage.js'
+import { LumiEmptyState, LumiLoadingState } from './pages/state.js'
 
 /** The manifest's `app.notices`: the reader's notices resource and the page listing them all. */
 export interface AdminNoticesConfig {
@@ -37,7 +37,7 @@ interface NoticePayload {
   unread?: number
 }
 
-const KIND_ICON: Record<AdminNotice['kind'], string> = { info: 'info', success: 'check-circle', warning: 'alert', action: 'bell' }
+const KIND_ICON: Record<AdminNotice['kind'], string> = { info: 'mail', success: 'circle-check', warning: 'shield', action: 'sparkles' }
 
 /** Kinds that may reach the desktop while the admin is in another tab: they ask for something. */
 const DESKTOP_KINDS = new Set<AdminNotice['kind']>(['action', 'warning'])
@@ -146,17 +146,48 @@ function useDesktopNotices(resource: string, enabled: boolean): void {
   })
 }
 
-function useMarkRead(resource: string): (ids?: Array<number | string>) => void {
-  const mutation = useCustomMutation<{ unread: number }, { ids?: Array<number | string> }>({
+function useMarkRead(resource: string, showUndo?: (undo: () => void) => void): { pending: boolean, one: (notice: AdminNotice) => void, all: () => void } {
+  const lumi = useLumi()
+  const notify = useNotify()
+  const { t } = useUiText()
+  interface Selection { ids: Array<number | string>, unread?: boolean }
+  const mutation = useCustomMutation<{ unread: number, changed?: number[] }, Selection>({
     resource,
-    build: variables => ({ url: `${resource}/read`, method: 'POST', payload: { ids: variables.ids ?? [] } }),
+    build: payload => ({ url: `${resource}/read`, method: 'POST', payload }),
   })
-  return useCallback((ids) => {
-    mutation.mutate({ ...(ids ? { ids } : {}) })
-  }, [mutation])
+  return {
+    pending: mutation.isPending,
+    one: (notice: AdminNotice) => {
+      if (!notice.read)
+        mutation.mutate({ ids: [notice.id] })
+    },
+    all: () => {
+      const version = sessionVersion(lumi)
+      mutation.mutate({ ids: [] }, {
+        onSuccess: ({ data }) => {
+          const ids = data?.changed
+          if (!ids?.length || version !== sessionVersion(lumi))
+            return
+          const undo = (): void => {
+            if (version === sessionVersion(lumi))
+              mutation.mutate({ ids, unread: true })
+          }
+          if (showUndo) {
+            showUndo(undo)
+            return
+          }
+          notify.open({
+            title: t('lumi.notices.done', 'All notices read'),
+            duration: 5000,
+            actions: [{ label: t('lumi.mutation.undo', 'Undo'), onPress: undo }],
+          })
+        },
+      })
+    },
+  }
 }
 
-function NoticeRow({ notice, onOpen, actions }: { notice: AdminNotice, onOpen: (notice: AdminNotice) => void, actions?: ReactNode }): ReactElement {
+function NoticeRow({ notice, onOpen, actions, timestamp }: { notice: AdminNotice, timestamp?: string, onOpen: (notice: AdminNotice) => void, actions?: ReactNode }): ReactElement {
   const text = useNoticeText()
   const body = text.body(notice)
   return (
@@ -166,8 +197,8 @@ function NoticeRow({ notice, onOpen, actions }: { notice: AdminNotice, onOpen: (
         <span className="lumi-notice__copy">
           <span className="lumi-notice__title">{text.title(notice)}</span>
           {body && <span className="lumi-notice__body">{body}</span>}
-          <time className="lumi-notice__time" dateTime={notice.created_at}>{text.when(notice.created_at)}</time>
         </span>
+        <time className="lumi-notice__time" dateTime={notice.created_at}>{timestamp ?? text.when(notice.created_at)}</time>
       </button>
       {actions}
     </li>
@@ -184,131 +215,253 @@ export function LumiNoticeBell({ config }: { config: AdminNoticesConfig }): Reac
   const { t } = useUiText()
   const shell = useShellChrome()
   const [open, setOpen] = useState(false)
+  const [detail, setDetail] = useState<AdminNotice>()
   const desktop = useDesktopPreference()
   useDesktopNotices(config.resource, desktop.enabled)
   const list = useList<AdminNotice>({ resource: config.resource, pagination: { page: 1, pageSize: 8 } })
-  const markRead = useMarkRead(config.resource)
+  // Keep undo inside the panel so a floating notification cannot cover the bell.
+  const [undo, setUndo] = useState<() => void>()
+  const markRead = useMarkRead(config.resource, action => setUndo(() => action))
+  useEffect(() => {
+    if (!undo)
+      return
+    const timer = window.setTimeout(setUndo, 5000, undefined)
+    return () => window.clearTimeout(timer)
+  }, [undo])
   const openLink = useOpenNoticeLink()
   const notices = list.data?.data ?? []
   const unread = Number((list.data?.raw as { meta?: { unread?: number } } | undefined)?.meta?.unread ?? notices.filter(notice => !notice.read).length)
   const label = unread > 0 ? t('lumi.notices.unread', '{count} unread notices', { count: unread }) : t('lumi.notices.title', 'Notices')
   const onOpen = (notice: AdminNotice): void => {
-    if (!notice.read)
-      markRead([notice.id])
+    markRead.one(notice)
     setOpen(false)
-    openLink(notice.link)
+    if (notice.link)
+      openLink(notice.link)
+    else
+      setDetail(notice)
   }
   return (
-    <LumiPopover
-      open={open}
-      onOpenChange={setOpen}
-      side="bottom"
-      align="end"
-      width="lg"
-      title={t('lumi.notices.title', 'Notices')}
-      aria-label={label}
-      className="lumi-notice-bell__panel"
-      trigger={(
-        <button type="button" className="lumi-shell-icon-button lumi-notice-bell relative inline-grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={label} title={label} data-testid="admin-header-notices">
-          <ShellIcon name="bell" className="size-4" />
-          {unread > 0 && <span className="lumi-notice-bell__count" aria-hidden>{unread > 99 ? '99+' : unread}</span>}
-        </button>
-      )}
-      footer={(
-        <div className="lumi-notice-bell__foot">
-          {desktop.supported && (
-            <label className="lumi-notice-bell__desktop">
-              <LumiSwitch size="sm" value={desktop.enabled} onChange={next => desktop.toggle(Boolean(next))} ariaLabel={t('lumi.notices.desktop', 'Desktop notices')} />
-              <span>{t('lumi.notices.desktop', 'Desktop notices')}</span>
-            </label>
-          )}
-          <span className="lumi-notice-bell__links">
-            {unread > 0 && <LumiButton size="sm" appearance="ghost" label={t('lumi.notices.readAll', 'Mark all read')} onClick={() => markRead()} />}
+    <>
+      <LumiPopover
+        open={open}
+        onOpenChange={setOpen}
+        side="bottom"
+        align="end"
+        width="lg"
+        aria-label={label}
+        trigger={(
+          <button type="button" className="lumi-shell-icon-button lumi-notice-bell relative inline-grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={label} title={label} data-testid="admin-header-notices">
+            <ShellIcon name="bell" className="size-4" />
+            {unread > 0 && <span className="lumi-notice-bell__count" aria-hidden>{unread > 99 ? '99+' : unread}</span>}
+          </button>
+        )}
+        footer={(
+          <div className="lumi-notice-bell__foot">
+            {desktop.supported && (
+              <label className="lumi-notice-bell__desktop">
+                <LumiSwitch size="sm" value={desktop.enabled} onChange={next => desktop.toggle(Boolean(next))} ariaLabel={t('lumi.notices.desktop', 'Desktop notices')} />
+                <span>{t('lumi.notices.desktop', 'Desktop notices')}</span>
+              </label>
+            )}
             {config.page && (
-              <LumiButton
-                size="sm"
-                appearance="ghost"
-                label={t('lumi.notices.viewAll', 'View all')}
+              <button
+                type="button"
+                className="lumi-notice-bell__view"
                 onClick={() => {
                   setOpen(false)
                   shell.navigation.navigate(config.page!)
                 }}
-              />
+              >
+                {t('lumi.notices.viewAll', 'View all')}
+                <ShellIcon name="chevron-right" className="size-3.5 rtl:rotate-180" />
+              </button>
             )}
-          </span>
-        </div>
-      )}
-    >
-      {notices.length
-        ? (
-            <LumiScrollArea className="lumi-notice-bell__list" maxHeight={360} viewportAs="ul">
-              {notices.map(notice => <NoticeRow key={notice.id} notice={notice} onOpen={onOpen} />)}
-            </LumiScrollArea>
-          )
-        : <LumiEmptyState kind="empty" title={t('lumi.notices.empty', 'No notices')} reason={t('lumi.notices.emptyHint', 'What needs your attention shows up here')} nextStep="" />}
-    </LumiPopover>
+          </div>
+        )}
+      >
+        <header className="lumi-notice-bell__head">
+          <h3>{t('lumi.notices.title', 'Notices')}</h3>
+          {unread > 0 && <span>{unread}</span>}
+          {undo
+            ? (
+                <button
+                  type="button"
+                  disabled={markRead.pending}
+                  onClick={() => {
+                    setUndo(undefined)
+                    undo()
+                  }}
+                >
+                  {t('lumi.mutation.undo', 'Undo')}
+                </button>
+              )
+            : unread > 0 && (
+              <button type="button" disabled={markRead.pending} onClick={markRead.all}>
+                <ShellIcon name="tick-double-02" className="size-4" />
+                {t('lumi.notices.markAll', 'Mark all read')}
+              </button>
+            )}
+        </header>
+        {notices.length
+          ? (
+              <LumiScrollArea className="lumi-notice-bell__list" maxHeight={360} viewportAs="ul">
+                {notices.map(notice => <NoticeRow key={notice.id} notice={notice} onOpen={onOpen} />)}
+              </LumiScrollArea>
+            )
+          : list.isLoading
+            ? <LumiLoadingState />
+            : <LumiEmptyState compact kind={list.error ? 'error' : 'empty'} title={list.error ? t('lumi.notices.error', 'Could not load notices') : t('lumi.notices.empty', 'No notices')} reason={list.error?.message ?? t('lumi.notices.emptyHint', 'What needs your attention shows up here')} nextStep="" />}
+      </LumiPopover>
+      {detail && <NoticeDetail detail={detail} close={() => setDetail(undefined)} />}
+    </>
   )
 }
 
-/** Every notice of the signed-in administrator, newest first, all or unread only. */
-export function LumiNoticesPage({ resource = 'system/notices' }: { resource?: string }): ReactElement {
+const PAGE_SIZE = 20
+
+interface InboxDate {
+  group: number
+  timestamp: string
+  full: string
+}
+
+function useInboxDates(): { labels: string[], format: (notice: AdminNotice) => InboxDate } {
+  const { locale, t } = useUiText()
+  const [today, setToday] = useState(() => new Date())
+  useEffect(() => {
+    const tomorrow = new Date(today)
+    tomorrow.setHours(24, 0, 0, 0)
+    const timer = setTimeout(() => setToday(new Date()), Math.max(0, tomorrow.getTime() - Date.now()))
+    return () => clearTimeout(timer)
+  }, [today])
+  return useMemo(() => {
+    const yesterday = new Date(today)
+    yesterday.setDate(today.getDate() - 1)
+    const time = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+    const date = new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric' })
+    const full = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' })
+    const labels = [t('lumi.notices.today', 'Today'), t('lumi.notices.yesterday', 'Yesterday'), t('lumi.notices.earlier', 'Earlier')]
+    const format = (notice: AdminNotice): InboxDate => {
+      const at = new Date(notice.created_at)
+      const group = at.toDateString() === today.toDateString() ? 0 : at.toDateString() === yesterday.toDateString() ? 1 : 2
+      if (Number.isNaN(at.getTime()))
+        return { group, timestamp: '', full: '' }
+      return { group, timestamp: (group === 2 ? date : time).format(at), full: full.format(at) }
+    }
+    return { format, labels }
+  }, [today, locale, t])
+}
+
+/** The signed-in reader's inbox. A host can supply separate light and dark cover images. */
+export function LumiNoticesPage({ resource = 'system/notices', cover, coverDark }: { resource?: string, cover?: string, coverDark?: string }): ReactElement {
   const { t } = useUiText()
-  const [view, setView] = useState('all')
+  const dates = useInboxDates()
+  const [unreadOnly, setUnreadOnly] = useState(false)
   const [page, setPage] = useState(1)
-  useEffect(() => setPage(1), [view])
-  const list = useList<AdminNotice>({ resource, pagination: { page, pageSize: 20 }, filters: view === 'unread' ? [{ field: 'status', operator: 'eq', value: 'unread' }] : [] })
+  const [detail, setDetail] = useState<AdminNotice>()
+  const list = useList<AdminNotice>({ resource, pagination: { page, pageSize: PAGE_SIZE }, filters: unreadOnly ? [{ field: 'status', operator: 'eq', value: 'unread' }] : [] })
   const markRead = useMarkRead(resource)
-  const remove = useCustomMutation<unknown, { id: number | string }>({ resource, build: variables => ({ url: `${resource}/${variables.id}`, method: 'DELETE' }) })
-  const openLink = useOpenNoticeLink()
-  const notices = list.data?.data ?? []
+  const remove = useDelete({ resource, mutationMode: 'undoable' })
   const total = list.data?.total ?? 0
   const unread = Number((list.data?.raw as { meta?: { unread?: number } } | undefined)?.meta?.unread ?? 0)
+  const title = t('lumi.notices.center', 'Notification center')
+  const groups = dates.labels.map(label => ({ label, rows: [] as Array<{ notice: AdminNotice, timestamp: string }> }))
+  for (const notice of list.data?.data ?? []) {
+    const { group, timestamp } = dates.format(notice)
+    groups[group]!.rows.push({ notice, timestamp })
+  }
+  useEffect(() => {
+    if (list.data && !list.isPlaceholderData)
+      setPage(current => Math.min(current, Math.max(1, Math.ceil(total / PAGE_SIZE))))
+  }, [list.data, list.isPlaceholderData, total])
+  const filter = (next: boolean): void => {
+    setPage(1)
+    setUnreadOnly(next)
+  }
+  const open = (notice: AdminNotice): void => {
+    markRead.one(notice)
+    setDetail(notice)
+  }
   return (
-    <LumiPage className="lumi-notices-page">
-      <LumiPageHeader
-        title={t('lumi.notices.title', 'Notices')}
-        actions={unread > 0 ? <LumiButton appearance="outline" icon="check" label={t('lumi.notices.readAll', 'Mark all read')} onClick={() => markRead()} /> : undefined}
-      />
-      <LumiTabs
-        value={view}
-        onChange={next => setView(String(next))}
-        items={[
-          { value: 'all', label: t('lumi.notices.all', 'All') },
-          { value: 'unread', label: unread > 0 ? `${t('lumi.notices.unreadTab', 'Unread')} ${unread}` : t('lumi.notices.unreadTab', 'Unread') },
-        ]}
-      />
-      <section className="lumi-notices-page__list">
-        {notices.length
-          ? (
+    <LumiPage ariaLabel={title}>
+      <div className="lumi-notices-page">
+        <header className="lumi-notices-page__cover">
+          {cover && <img src={cover} alt="" />}
+          {coverDark && <img src={coverDark} alt="" data-dark="" />}
+          <h1>{title}</h1>
+          <p role="status">{list.data && (unread ? t('lumi.notices.summary', 'You have {count} unread notices', { count: unread }) : t('lumi.notices.done', 'All notices read'))}</p>
+        </header>
+        <section className="lumi-notices-page__list">
+          <div className="lumi-notices-page__filters">
+            <button type="button" aria-pressed={!unreadOnly} onClick={() => filter(false)}>{t('lumi.notices.all', 'All')}</button>
+            <button type="button" aria-pressed={unreadOnly} onClick={() => filter(true)}>
+              {t('lumi.notices.unreadTab', 'Unread')}
+              {unread > 0 && <span>{unread}</span>}
+            </button>
+            <button type="button" disabled={!unread || markRead.pending} onClick={markRead.all}>
+              <ShellIcon name="tick-double-02" className="size-4" />
+              {t('lumi.notices.markAll', 'Mark all read')}
+            </button>
+          </div>
+          {list.isLoading && <LumiLoadingState />}
+          {list.error && <LumiEmptyState kind="error" title={t('lumi.notices.error', 'Could not load notices')} reason={list.error.message} nextStep="" />}
+          {!list.isLoading && !list.error && !total && (
+            <LumiEmptyState
+              kind="empty"
+              title={unreadOnly ? t('lumi.notices.noneUnread', 'Nothing unread') : t('lumi.notices.empty', 'No notices')}
+              reason={t('lumi.notices.emptyHint', 'What needs your attention shows up here')}
+              nextStep=""
+              actions={unreadOnly && <LumiButton appearance="ghost" label={t('lumi.notices.viewAll', 'View all')} onClick={() => filter(false)} />}
+            />
+          )}
+          {groups.map(({ label, rows }) => rows.length > 0 && (
+            <section key={label}>
+              <h2>{label}</h2>
               <ul>
-                {notices.map(notice => (
+                {rows.map(({ notice, timestamp }) => (
                   <NoticeRow
                     key={notice.id}
                     notice={notice}
-                    onOpen={(item) => {
-                      if (!item.read)
-                        markRead([item.id])
-                      openLink(item.link)
-                    }}
-                    actions={(
-                      <span className="lumi-notice__actions">
-                        {!notice.read && <LumiButton size="sm" appearance="ghost" shape="square" icon="check" label={t('lumi.notices.markRead', 'Mark read')} onClick={() => markRead([notice.id])} />}
-                        <LumiButton size="sm" appearance="ghost" shape="square" icon="delete-02" label={t('lumi.notices.delete', 'Delete')} onClick={() => remove.mutate({ id: notice.id })} />
-                      </span>
-                    )}
+                    timestamp={timestamp}
+                    onOpen={open}
+                    actions={<LumiButton className="lumi-notice__delete" size="sm" appearance="ghost" shape="square" icon="delete-02" label={t('lumi.notices.delete', 'Delete')} onClick={() => remove.mutate({ id: notice.id })} />}
                   />
                 ))}
               </ul>
-            )
-          : list.isLoading
-            ? null
-            : <LumiEmptyState kind="empty" title={view === 'unread' ? t('lumi.notices.noneUnread', 'Nothing unread') : t('lumi.notices.empty', 'No notices')} reason={t('lumi.notices.emptyHint', 'What needs your attention shows up here')} nextStep="" />}
-        {total > 20 && (
-          <div className="lumi-notices-page__pager">
-            <LumiPagination page={page} pageSize={20} total={total} showTotal onPageChange={setPage} ariaLabel={t('lumi.notices.title', 'Notices')} />
-          </div>
-        )}
-      </section>
+            </section>
+          ))}
+          {total > PAGE_SIZE && (
+            <div className="lumi-notices-page__pager">
+              <LumiPagination page={page} pageSize={PAGE_SIZE} total={total} showTotal onPageChange={setPage} ariaLabel={title} />
+            </div>
+          )}
+        </section>
+        {detail && <NoticeDetail detail={detail} close={() => setDetail(undefined)} />}
+      </div>
     </LumiPage>
+  )
+}
+
+function NoticeDetail({ detail, close }: { detail: AdminNotice, close: () => void }): ReactElement {
+  const { t } = useUiText()
+  const dates = useInboxDates()
+  const text = useNoticeText()
+  const openLink = useOpenNoticeLink()
+  return (
+    <LumiDialog
+      data-testid="notice-detail"
+      open
+      size="sm"
+      title={text.title(detail)}
+      description={dates.format(detail).full}
+      onOpenChange={next => !next && close()}
+      confirmText={detail.link ? t('lumi.notices.open', 'Open related item') : undefined}
+      onConfirm={() => {
+        close()
+        openLink(detail.link)
+      }}
+    >
+      {text.body(detail) && <p className="whitespace-pre-wrap wrap-anywhere">{text.body(detail)}</p>}
+    </LumiDialog>
   )
 }

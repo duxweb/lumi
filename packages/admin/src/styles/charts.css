@@ -401,7 +401,7 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  border: 1px solid var(--border);
+  border: 1px solid var(--lumi-card-border);
   border-radius: var(--lumi-radius-panel);
   background: var(--card);
 }

@@ -30,6 +30,7 @@ import type { LumiAdminMenuItem } from './types.js'
 import {
   createOverlayController,
   LumiDataProviderScope,
+  LumiSpecPage,
 } from '@duxweb/lumi'
 import { LumiIframe, notifier, toaster } from '@duxweb/lumi-ui'
 import { QueryClient } from '@tanstack/react-query'
@@ -55,6 +56,7 @@ import {
   AdminDrawerPage,
   AdminErrorBoundary,
   AdminIncludedPage,
+  AdminPageErrorBoundary,
   AdminSpecRoute,
   ManifestAuthBoundary,
 } from './admin/boundaries.js'
@@ -80,6 +82,7 @@ import {
 import { AssistantContextProvider, createAssistantContextRegistry } from './assistant-context.js'
 import { adoptBootstrapColorMode } from './colorMode.js'
 import { LumiAdminShell } from './components/LumiAdminShell.js'
+import { LumiAuthForm } from './components/LumiAuthLayout.js'
 import {
   AdminRouteLabelsContext,
   clearShellTabs,
@@ -142,6 +145,8 @@ export interface CreateAdminOptions {
   loadPageModule?: AdminPageModuleLoader
   /** Sites `Iframe` elements and `page.iframe` routes may show; this site always may. Without it any https site may. */
   frameOrigins?: string[]
+  /** Override the theme's brand on both public and authenticated pages. */
+  brand?: string
   theme?: string | ThemeConfig
   themeLoader?: LumiJsonLoader<ThemeConfig>
   routes?: RouteObject[]
@@ -345,6 +350,26 @@ export function createAdmin(options: CreateAdminOptions): LumiAdminReact {
     context,
     manifest: options.manifest,
     login: options.login,
+    renderLayout: page => (
+      <AdminPageErrorBoundary resetKey={'module' in page ? page.module : page.src} fallback={() => <LumiAuthForm />}>
+        {'module' in page
+          ? <AdminModulePage url={resolveAdminSource(page.module, options.manifest)} load={loadPageModule} fallback={<LumiAuthForm />} />
+          : (
+              <LumiSpecPage
+                context={context}
+                catalog={catalog}
+                registry={registry}
+                handlers={options.handlers}
+                queryClient={queryClient}
+                src={pageAddress(page.src)}
+                loader={specLoader}
+                cacheKey={options.cacheKey}
+                agent={false}
+                errorFallback={() => <LumiAuthForm />}
+              />
+            )}
+      </AdminPageErrorBoundary>
+    ),
     routerProxy,
     refresh,
   })
@@ -764,6 +789,8 @@ export function createAdmin(options: CreateAdminOptions): LumiAdminReact {
       )
     }
     const app = current.manifest?.app ?? lastLoaded?.app
+    // Inline seeds are public. The protected manifest and theme URLs stay private.
+    const theme = current.theme ?? lastLoaded?.theme ?? (typeof options.theme === 'object' ? options.theme : undefined)
     const storageBase
       = options.shellStorageKey
         ?? `lumi:${app?.id ?? 'admin-bootstrap'}:shell`
@@ -775,7 +802,8 @@ export function createAdmin(options: CreateAdminOptions): LumiAdminReact {
       <AdminThemeRoot
         key={storageBase}
         router={current.router}
-        theme={current.manifest ? current.theme : lastLoaded?.theme}
+        theme={options.brand ? { ...theme, brand: options.brand } : theme}
+        loginLocales={options.login?.locales}
         app={app}
         storageBase={storageBase}
         env={providersEnv}

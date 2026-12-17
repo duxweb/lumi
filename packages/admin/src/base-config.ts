@@ -13,16 +13,30 @@ import { adminManifestSchema } from './config.js'
 /** A message table, or a URL that answers one. */
 const messageSource = z.union([z.string().min(1), z.record(z.string(), z.string())])
 
+const accountPage = z.union([z.strictObject({ src: z.string().min(1) }), z.strictObject({ module: z.string().min(1) })])
+
 /**
  * The sign-in page. Every string is looked up in the app's messages first
  * (the string itself is the key), so a JSON deployment can translate its own
  * copy; anything left out falls back to Lumi's translated defaults.
  */
 export const adminLoginConfigSchema = z.strictObject({
+  /** Signal uses a brand-colored layered mark when no custom artwork is set. */
+  variant: z.literal('signal').optional(),
+  /** Languages available before a protected manifest has loaded. */
+  locales: z.array(z.strictObject({ value: z.string().min(1), label: z.string().min(1) })).optional(),
+  /** Trusted JSON or JS layout hosting the built-in AuthForm. */
+  page: accountPage.optional(),
+  registerPage: accountPage.optional(),
   /** Product name beside the mark; defaults to the manifest's app title. */
   title: z.string().optional(),
   /** The mark's image; defaults to the manifest's app logo, then the title's first letter. */
   logo: z.string().optional(),
+  /** Heading above the sign-in fields. */
+  formTitle: z.string().optional(),
+  /** Illustrated account panel and optional dark variant. */
+  heroImage: z.string().optional(),
+  heroImageDark: z.string().optional(),
   /** Line under the "Welcome back" heading. */
   subtitle: z.string().optional(),
   /** A short label above the headline, such as the product line. */
@@ -157,6 +171,8 @@ export const adminPanelConfigSchema = oneOrMany({
   manifestAuth: z.enum(['public', 'protected']).optional(),
   /** Theme tokens, or the URL that serves them; defaults to the root `theme`. */
   theme: z.union([z.string().min(1), themeConfigSchema]).optional(),
+  /** Shared brand override for this panel and its public account pages. */
+  brand: themeConfigSchema.shape.brand,
   login: adminLoginConfigSchema.optional(),
   /** Loads page JSON through the backend instead of as files. */
   pages: adminPagesSourceSchema.optional(),

@@ -14,12 +14,10 @@
   font-family: var(--font-family, var(--lumi-font-sans));
 }
 
-/* Cards ride on a 10% hairline ring rather than a border, so a card never
-   thickens the line where it meets a bordered neighbour. Derived from
-   `--foreground`, so it follows the theme instead of pinning a second grey. */
+/* Inset rules remain visible even when the panel uses only a shadow. */
 :root,
 [data-theme] {
-  --lumi-hairline: color-mix(in oklab, var(--foreground) 10%, transparent);
+  --lumi-hairline: var(--border);
 }
 
 /*
@@ -30,8 +28,9 @@
  * brand-tinted states.
  */
 .lumi-shell-frame {
-  gap: var(--lumi-space-2);
-  padding: var(--lumi-space-2);
+  --lumi-surface-workspace: var(--sidebar);
+  gap: var(--lumi-space-3);
+  padding: var(--lumi-space-3);
   background-color: var(--lumi-surface-canvas);
 }
 
@@ -42,7 +41,7 @@
 /* The rail's own inset already separates its icons from the sidebar; the frame
    gap on top of it doubled the distance. */
 .lumi-shell-frame[data-layout='dual'] > .lumi-shell-dual-rail {
-  margin-inline-end: calc(-1 * var(--lumi-space-2) + 2px);
+  margin-inline-end: calc(-1 * var(--lumi-space-3));
 }
 
 .lumi-export-dialog {
@@ -62,8 +61,9 @@
 
 .lumi-shell-surface {
   min-height: 0;
-  border: 1px solid var(--sidebar-border);
-  border-radius: var(--lumi-radius-xl);
+  border: 1px solid var(--lumi-panel-border);
+  box-shadow: var(--lumi-shadow-panel);
+  border-radius: 14px;
 }
 
 .lumi-shell-panel {
@@ -90,10 +90,9 @@
   background-color: color-mix(in oklab, var(--foreground) 5%, var(--lumi-surface-canvas));
 }
 
-/* The current module is a quiet grey tile with a full-strength glyph: located, not shouted. */
 .lumi-shell-module[data-active='true'] {
   color: var(--foreground);
-  background-color: color-mix(in oklab, var(--foreground) 10%, var(--lumi-surface-canvas));
+  background-color: var(--sidebar);
 }
 
 /* A menu count: a small pill that stays one step quieter than the label. */
@@ -149,8 +148,15 @@ details[open] > summary.lumi-shell-workspace-head {
 }
 
 
-.lumi-shell-header,
-.lumi-shell-tab-strip {
+.lumi-shell-dual-context .lumi-shell-sidebar-search {
+  height: 36px;
+}
+
+.lumi-shell-dual-context :is(.lumi-shell-nav-folder, .lumi-shell-nav-link) {
+  height: 37px;
+}
+
+.lumi-shell-header {
   border-bottom: 1px solid var(--border);
 }
 
@@ -222,6 +228,33 @@ details[open] > summary.lumi-shell-workspace-head {
   display: flex;
 }
 
+/* Slide the full-width conversation so its text never reflows. A negative
+   margin returns both the column and its gap to the workspace on desktop. */
+.lumi-shell-assistant {
+  --assistant-width: min(24rem, 32vw);
+  --assistant-offset: calc(-1 * (var(--assistant-width) + var(--lumi-space-3)));
+  width: var(--assistant-width);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lumi-shell-assistant {
+    transition: margin-inline-end var(--lumi-duration-panel) var(--lumi-ease-out),
+      opacity var(--lumi-duration-base) ease;
+  }
+
+  .lumi-shell-assistant[data-state='closed'] {
+    margin-inline-end: var(--assistant-offset);
+    opacity: 0;
+  }
+
+  @starting-style {
+    .lumi-shell-assistant[data-state='open'] {
+      margin-inline-end: var(--assistant-offset);
+      opacity: 0;
+    }
+  }
+}
+
 @media (width < 1200px) {
   .lumi-shell-dual-context,
   .lumi-shell-dual-collapse-control,
@@ -234,7 +267,7 @@ details[open] > summary.lumi-shell-workspace-head {
     inset-block: var(--lumi-space-2);
     inset-inline-end: var(--lumi-space-2);
     z-index: var(--lumi-z-overlay);
-    width: min(24rem, calc(100vw - 2 * var(--lumi-space-2)));
+    --assistant-width: min(24rem, calc(100vw - 2 * var(--lumi-space-2)));
     box-shadow: var(--shadow-overlay);
   }
 }
@@ -259,6 +292,7 @@ details[open] > summary.lumi-shell-workspace-head {
   }
 
   .lumi-shell-workspace {
+    box-shadow: none;
     border: 0;
     border-radius: 0;
   }
@@ -266,7 +300,7 @@ details[open] > summary.lumi-shell-workspace-head {
   .lumi-shell-assistant {
     inset-block: 0;
     inset-inline-end: 0;
-    width: min(24rem, 100vw);
+    --assistant-width: min(24rem, 100vw);
     border-block: 0;
     border-inline-end: 0;
     border-radius: 0;
@@ -328,62 +362,55 @@ details[open] > summary.lumi-shell-workspace-head {
   flex-direction: column;
 }
 
-/* Soft right fade when the tab strip overflows into its menu button. */
-.lumi-shell-tab-strip nav[data-overflowing='true'] {
-  -webkit-mask-image: linear-gradient(to right, black calc(100% - 24px), transparent);
-  mask-image: linear-gradient(to right, black calc(100% - 24px), transparent);
+.lumi-shell-frame:not(:has([data-slot='menu-search-input'])) .lumi-shell-tab-search {
+  display: none;
 }
 
-[dir='rtl'] .lumi-shell-tab-strip nav[data-overflowing='true'] {
-  -webkit-mask-image: linear-gradient(to left, black calc(100% - 24px), transparent);
-  mask-image: linear-gradient(to left, black calc(100% - 24px), transparent);
+@media (width < 1200px) {
+  .lumi-shell-frame[data-layout='dual'] .lumi-shell-tab-search {
+    display: none;
+  }
 }
 
-/* Open-page tabs: a short rule between tabs. Close floats over the end of the
-   label on hover, so a tab keeps its width and the strip never shifts. */
-.lumi-shell-tab + .lumi-shell-tab::before {
+@media (width < 768px) {
+  .lumi-shell-tab-search,
+  .lumi-shell-single-collapse-control {
+    display: none;
+  }
+}
+
+@media (width >= 768px) {
+  .lumi-shell-header button.lumi-shell-assistant-toggle {
+    display: inline-flex;
+    gap: var(--lumi-space-2);
+    width: auto;
+    padding-inline: var(--lumi-space-2);
+    align-items: center;
+    color: var(--foreground);
+  }
+}
+
+.lumi-shell-header > :is(.lumi-shell-single-collapse-control, .lumi-shell-dual-collapse-control) + .lumi-shell-tab-strip::before {
   content: '';
-  position: absolute;
-  inset-inline-start: 0;
-  top: 50%;
-  width: 1px;
-  height: 14px;
-  translate: 0 -50%;
-  background: var(--border);
-  pointer-events: none;
-}
-
-/* The button sits on the strip's own surface, with a soft edge that fades the
-   label out beneath it instead of cutting it off. */
-.lumi-shell-tab__close {
-  position: absolute;
-  inset-inline-end: 4px;
-  top: 50%;
-  translate: 0 -50%;
-  background: var(--lumi-surface-workspace);
-  box-shadow: -6px 0 6px 2px var(--lumi-surface-workspace);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 120ms ease;
-}
-
-[dir='rtl'] .lumi-shell-tab__close {
-  box-shadow: 6px 0 6px 2px var(--lumi-surface-workspace);
+  height: 16px;
+  margin-inline-end: var(--lumi-space-2);
+  border-inline-start: 1px solid var(--border);
 }
 
 .lumi-shell-tab__close:hover {
-  background: color-mix(in oklab, var(--accent) 100%, var(--lumi-surface-workspace));
+  background: color-mix(in oklab, var(--foreground) 8%, transparent);
 }
 
-.lumi-shell-tab:hover .lumi-shell-tab__close,
-.lumi-shell-tab:focus-within .lumi-shell-tab__close {
-  opacity: 1;
-  pointer-events: auto;
-}
+@media (width < 480px) {
+  .lumi-shell-tab-strip details {
+    position: static;
+  }
 
-@media (hover: none) {
-  .lumi-shell-tab[data-current] .lumi-shell-tab__close {
-    opacity: 1;
-    pointer-events: auto;
+  .lumi-shell-header {
+    position: relative;
+  }
+
+  .lumi-shell-tab-strip [role='menu'] {
+    inset-inline-end: var(--lumi-space-3);
   }
 }

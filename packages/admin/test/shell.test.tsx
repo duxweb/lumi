@@ -360,6 +360,9 @@ describe('lumi Admin Shell M2', () => {
       'activeKey',
       'activate',
       'close',
+      'setLocked',
+      'closeLeft',
+      'closeRight',
       'closeOthers',
       'closeAll',
       'reload',
@@ -553,7 +556,7 @@ describe('lumi Admin Shell M2', () => {
       dual.container
         .querySelector('.lumi-shell-dual-rail')
         ?.classList
-        .contains('w-14'),
+        .contains('w-15'),
     ).toBe(true)
     expect(
       dual.container.querySelector('[data-testid="page-content"]')?.textContent,
@@ -561,6 +564,7 @@ describe('lumi Admin Shell M2', () => {
     expect(
       dual.container.querySelector('[data-testid="admin-logout"]'),
     ).toBeNull()
+    expect(dual.container.querySelector('[data-testid="admin-profile"]')).toBeNull()
     await dual.cleanup()
 
     const single = await renderAdmin({
@@ -581,6 +585,30 @@ describe('lumi Admin Shell M2', () => {
       single.container.querySelector('[data-testid="admin-logout"]'),
     ).toBeNull()
     await single.cleanup()
+  })
+
+  it('links to a registered profile even when the sidebar omits it', async () => {
+    for (const layout of ['single', 'dual'] as const) {
+      const manifest = shellManifest(`profile-${layout}`, layout)
+      manifest.app.profile = '/settings/profile'
+      manifest.menu = [{ type: 'page', name: 'home', label: 'Home', path: '/' }]
+      const mounted = await renderAdmin({
+        context: createLumi({ dataProvider }),
+        registry,
+        manifest,
+        createRouter: memoryRouter(),
+      })
+      const profile = mounted.container.querySelector<HTMLButtonElement>('[data-testid="admin-profile"]')!
+      expect(profile.getAttribute('aria-label')).toBe('Profile')
+      expect(profile.getAttribute('role')).toBe('menuitem')
+      const details = profile.closest('details')!
+      details.open = true
+      await act(async () => profile.click())
+      expect(details.open).toBe(false)
+      expect(mounted.container.querySelector('[data-testid="page-content"]')?.textContent).toBe('Profile')
+      expect(mounted.container.querySelector('.lumi-shell-header')?.textContent).toContain('Profile')
+      await mounted.cleanup()
+    }
   })
 
   it('puts the search in the header on request and switches workspaces from the sidebar head', async () => {
@@ -722,6 +750,34 @@ describe('lumi Admin Shell M2', () => {
     expect(closed.container.querySelector('[data-testid="admin-assistant"]')).toBeNull()
     expect(closed.container.querySelector<HTMLButtonElement>('[data-testid="admin-assistant-toggle"]')!.dataset.state).toBe('closed')
     await closed.cleanup()
+  })
+
+  it('keeps the assistant inert during exit and cancels removal on reopen', async () => {
+    const mounted = await renderAdmin({
+      context: createLumi({ dataProvider }),
+      registry,
+      manifest: shellManifest('assistant-motion'),
+      createRouter: memoryRouter(),
+      assistant: <p>Agent</p>,
+      shellStorageKey: 'assistant-motion-shell',
+    })
+    const panel = mounted.container.querySelector<HTMLElement>('[data-testid="admin-assistant"]')!
+    const toggle = mounted.container.querySelector<HTMLButtonElement>('[data-testid="admin-assistant-toggle"]')!
+    let finish!: () => void
+    const finished = new Promise<void>((resolve) => {
+      finish = resolve
+    })
+    Object.defineProperty(panel, 'getAnimations', { value: () => [{ finished }] })
+    await act(async () => toggle.click())
+    expect(panel.hasAttribute('inert')).toBe(true)
+    expect(mounted.container.contains(panel)).toBe(true)
+    await act(async () => toggle.click())
+    await act(async () => finish())
+    expect(panel.hasAttribute('inert')).toBe(false)
+    expect(mounted.container.contains(panel)).toBe(true)
+    await act(async () => toggle.click())
+    expect(mounted.container.contains(panel)).toBe(false)
+    await mounted.cleanup()
   })
 
   it('gathers identity, the three color modes, and logout behind one account menu', async () => {
@@ -1457,11 +1513,8 @@ describe('lumi Admin Shell M2', () => {
     const inactiveClose = mounted.container.querySelector<HTMLElement>(
       '[data-testid="admin-tab-close--page-1"]',
     )!
-    // Line tabs: the active tab claims a segment of the strip's own rule, and
-    // never a brand-coloured surface.
-    expect(activeTab.className).toContain('border-foreground')
-    expect(activeTab.className).not.toContain('bg-primary')
-    // Close buttons rest hidden and appear on hover or focus (see style.css).
+    expect(activeTab.closest('header')).not.toBeNull()
+    expect(activeTab.className).toContain('bg-sidebar-accent')
     expect(activeClose.className).toContain('lumi-shell-tab__close')
     expect(inactiveClose.className).toContain('lumi-shell-tab__close')
     expect(inactiveClose.className).not.toContain('opacity-0')
@@ -1492,6 +1545,44 @@ describe('lumi Admin Shell M2', () => {
 
     scrollWidth.mockRestore()
     clientWidth.mockRestore()
+    await mounted.cleanup()
+  })
+
+  it('preserves locked tabs on visits and closes neighboring pages around the menu target', async () => {
+    const key = 'lumi:locks:shell:tabs'
+    const paths = ['/', '/settings', '/settings/profile']
+    sessionStorage.setItem(key, JSON.stringify(paths.map(path => ({ path, key: path }))))
+    let shell!: ShellContextValue
+    function Probe({ children }: PropsWithChildren): ReactElement {
+      shell = useShell()
+      return <div>{children}</div>
+    }
+    const mounted = await renderAdmin({
+      context: createLumi({ dataProvider }),
+      registry,
+      manifest: shellManifest('locks'),
+      shell: Probe,
+      createRouter: memoryRouter(['/settings/profile']),
+    })
+    const keys = () => shell.tabs.items.map(tab => tab.key)
+    await act(async () => shell.tabs.setLocked('/settings', true))
+    await act(async () => shell.tabs.activate('/settings'))
+    expect(shell.tabs.items[1]).toMatchObject({ locked: true, closable: false })
+    expect(JSON.parse(sessionStorage.getItem(key)!)[1].locked).toBe(true)
+    await act(async () => shell.tabs.close('/settings'))
+    await act(async () => shell.tabs.closeLeft('/settings/profile'))
+    await act(async () => shell.tabs.closeOthers('/settings/profile'))
+    expect(keys()).toEqual(paths)
+    await act(async () => shell.tabs.activate('/settings/profile'))
+    await act(async () => shell.tabs.closeRight('/settings'))
+    expect(keys()).toEqual(['/', '/settings'])
+    expect(shell.tabs.activeKey).toBe('/settings')
+    await act(async () => shell.tabs.closeAll())
+    expect(keys()).toEqual(['/', '/settings'])
+    await act(async () => shell.tabs.setLocked('/settings', false))
+    await act(async () => shell.tabs.closeOthers('/'))
+    expect(keys()).toEqual(['/'])
+    expect(shell.tabs.activeKey).toBe('/')
     await mounted.cleanup()
   })
 
@@ -2039,6 +2130,14 @@ describe('lumi Admin Shell M2', () => {
     expect(notices.facade.active.module?.name).toBe('system')
     expect(notices.facade.active.item?.name).toBe('system.user.list')
     await notices.cleanup()
+
+    // A bell destination owns its breadcrumb without selecting Users.
+    manifest.app.notices = { resource: 'system/notices', page: '/system/notices' }
+    const personal = await openAt('/system/notices')
+    expect(personal.facade.active.item?.name).toBe('system.notice.page')
+    expect(personal.facade.active.breadcrumbs.at(-1)?.label).toBe('Notices')
+    expect(personal.facade.active.group).toBeUndefined()
+    await personal.cleanup()
   })
 
   it('pins app.home as the non-closable home tab and uses it for closeAll', async () => {

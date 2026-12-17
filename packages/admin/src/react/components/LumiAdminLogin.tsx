@@ -9,6 +9,7 @@ import { AuthHeading, AuthLink, LumiAuthLayout } from './LumiAuthLayout.js'
 import { ShellIcon } from './ShellIcon.js'
 
 export interface LumiAdminLoginProps extends LumiAuthBrandProps {
+  formTitle?: string
   /** Line under the "Welcome back" heading. */
   subtitle?: string
   /** A demo deployment's account, offered in a hint that fills the form. */
@@ -37,7 +38,7 @@ interface Failure {
 
 /** The sign-in page: brand panel, form, demo-account hint and links, from the `login` config. */
 export function LumiAdminLogin(props: LumiAdminLoginProps): ReactElement {
-  const { subtitle, demo, forgotPassword, register, assignedNote, remember: offerRememberProp, onSuccess, ...brand } = props
+  const { formTitle, subtitle, demo, forgotPassword, register, assignedNote, remember: offerRememberProp, onSuccess, ...brand } = props
   const translate = useTranslate()
   const login = useLogin()
   const toast = useToast()
@@ -119,7 +120,15 @@ export function LumiAdminLogin(props: LumiAdminLoginProps): ReactElement {
     setFailure(undefined)
   }
 
-  const forgotLabel = t('lumi.login.forgot', 'Forgot password?')
+  const signal = brand.variant === 'signal' && !brand.layout
+  const forgotBelow = signal || brand.heroImage
+  const heading = formTitle ?? (signal
+    ? t('lumi.login.workspaceTitle', 'Sign in')
+    : t('lumi.login.welcome', 'Welcome back'))
+  const description = subtitle ?? (signal
+    ? t('lumi.login.workspaceHint', 'Continue with your {title} account', { title: brand.title ?? 'Aula' })
+    : t('lumi.login.subtitle', 'Sign in to manage your workspace'))
+  const forgotLabel = t('lumi.login.forgot', 'Forgot password')
 
   const forgotLink = forgot === false
     ? null
@@ -139,7 +148,7 @@ export function LumiAdminLogin(props: LumiAdminLoginProps): ReactElement {
   return (
     <LumiAuthLayout {...brand} testId="admin-login">
       <form data-testid="admin-login-form" className="lumi-auth__form" aria-labelledby={headingId} noValidate onSubmit={event => void submit(event)}>
-        <AuthHeading id={headingId} title={t('lumi.login.welcome', 'Welcome back')} description={subtitle ?? t('lumi.login.subtitle', 'Sign in to manage your workspace')} />
+        <AuthHeading id={headingId} title={heading} description={description} />
 
         <div className="lumi-auth__fields">
           <div className="lumi-auth__field">
@@ -161,7 +170,7 @@ export function LumiAdminLogin(props: LumiAdminLoginProps): ReactElement {
           <div className="lumi-auth__field">
             <div className="lumi-auth__label-row">
               <label htmlFor={passwordId}>{t('lumi.login.password', 'Password')}</label>
-              {forgotLink}
+              {forgotBelow ? null : forgotLink}
             </div>
             <PasswordInput
               id={passwordId}
@@ -177,7 +186,10 @@ export function LumiAdminLogin(props: LumiAdminLoginProps): ReactElement {
           </div>
         </div>
 
-        {offerRemember ? <LumiCheckbox className="lumi-auth__remember" label={t('lumi.login.remember', 'Remember me')} name="remember" value={remember} onChange={setRemember} /> : null}
+        <div className="lumi-auth__options">
+          {offerRemember ? <LumiCheckbox className="lumi-auth__remember" label={t('lumi.login.remember', 'Remember me')} name="remember" value={remember} onChange={setRemember} /> : null}
+          {forgotBelow ? forgotLink : null}
+        </div>
 
         {/* The region is always present, so the message is announced when it lands. */}
         <div id={errorId} className="lumi-auth__alert" aria-live="assertive" aria-atomic="true">
@@ -193,7 +205,7 @@ export function LumiAdminLogin(props: LumiAdminLoginProps): ReactElement {
           type="submit"
           icon="arrow-right-02"
           iconPosition="right"
-          label={submitting ? t('lumi.login.submitting', 'Signing in...') : t('lumi.login.submit', 'Sign in')}
+          label={submitting ? t('lumi.login.submitting', 'Signing in') : t('lumi.login.submit', 'Sign in')}
         />
 
         {demo
@@ -216,7 +228,7 @@ export function LumiAdminLogin(props: LumiAdminLoginProps): ReactElement {
         {register
           ? (
               <p className="lumi-auth__switch">
-                {t('lumi.login.noAccount', 'New here?')}
+                {t('lumi.login.noAccount', 'New here')}
                 {' '}
                 <AuthLink to={register.href} navigate={brand.navigate} testId="admin-login-register">{t('lumi.login.createAccount', 'Create an account')}</AuthLink>
               </p>

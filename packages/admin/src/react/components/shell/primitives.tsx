@@ -97,11 +97,13 @@ export function ShellAvatar({ className }: { className: string }): ReactNode {
   )
 }
 
-/** An icon-only button of the shell's header; `label` is its accessible name. */
+/** A chrome button with an optional caption on wider screens. */
 export function ShellIconButton(props: {
   icon: ShellChromeIcon
+  caption?: string
   label: string
   onClick: () => void
+  role?: 'menuitem'
   testId?: string
   state?: string
   className?: string
@@ -115,6 +117,7 @@ export function ShellIconButton(props: {
     <LumiTooltip content={props.label} side={props.tooltipSide ?? 'bottom'}>
       <button
         type="button"
+        role={props.role}
         aria-label={props.label}
         data-testid={props.testId}
         data-state={props.state}
@@ -128,6 +131,7 @@ export function ShellIconButton(props: {
         onClick={props.onClick}
       >
         <ShellChrome name={props.icon} className="size-4" />
+        {props.caption && <span className="hidden text-label md:inline">{props.caption}</span>}
       </button>
     </LumiTooltip>
   )

@@ -123,6 +123,12 @@ export const adminComponentDefinitions = {
     events: [],
     description: 'Record summary, content and activity.',
   },
+  AuthForm: {
+    props: z.strictObject({}),
+    slots: [],
+    events: [],
+    description: 'The active sign-in or registration form inside a custom account page.',
+  },
   SettingsPage: {
     props: z.strictObject({
       ...header,
@@ -156,7 +162,7 @@ export const adminComponentDefinitions = {
       .extend({
         title: z.string(),
         description: z.string().optional(),
-        /** Icon name shown in a tile before the card title. */
+        /** @deprecated Settings headings are text only. This value is ignored. */
         icon: z.string().optional(),
         id: stringOrNumber.optional(),
         valuesPath: z.string().startsWith('/'),

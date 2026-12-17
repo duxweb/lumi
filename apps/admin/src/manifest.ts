@@ -39,6 +39,7 @@ export function createAdminManifest(): AdminManifest {
         { value: 'zh-CN', label: '简体中文' },
       ],
       layout: 'dual',
+      profile: '/account/center',
       tabs: true,
       // The sidebar head is the menu search by default; `?search=header` moves
       // the search to the header and shows the workspace switcher instead.

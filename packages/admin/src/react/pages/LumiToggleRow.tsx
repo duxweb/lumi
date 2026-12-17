@@ -1,11 +1,10 @@
 import type { ReactElement, ReactNode } from 'react'
-import { ShellIcon } from '../components/ShellIcon.js'
 
 export interface LumiToggleRowProps {
   title: ReactNode
   /** One line on what turning it on actually does. */
   description?: ReactNode
-  /** Manifest icon name shown before the title, e.g. `mail` or `bell`. */
+  /** @deprecated Settings labels are text only. This value is ignored. */
   icon?: string
   /**
    * Id of the control on the right. The title becomes its `<label>` and the
@@ -24,17 +23,11 @@ export interface LumiToggleRowProps {
  * it on the left and the control answers on the right. Giving each one a card
  * would make six minor preferences look like six major objects.
  */
-export function LumiToggleRow({ title, description, icon, controlId, children, error, className }: LumiToggleRowProps): ReactElement {
-  const heading = (
-    <>
-      {icon && <ShellIcon name={icon} className="lumi-toggle-row__icon" />}
-      {title}
-    </>
-  )
+export function LumiToggleRow({ title, description, controlId, children, error, className }: LumiToggleRowProps): ReactElement {
   return (
     <div className={['lumi-toggle-row', className].filter(Boolean).join(' ')} data-invalid={error ? '' : undefined}>
       <span className="lumi-toggle-row__copy">
-        {controlId ? <label className="lumi-toggle-row__title" htmlFor={controlId}>{heading}</label> : <b className="lumi-toggle-row__title">{heading}</b>}
+        {controlId ? <label className="lumi-toggle-row__title" htmlFor={controlId}>{title}</label> : <b className="lumi-toggle-row__title">{title}</b>}
         {description && <small id={controlId ? `${controlId}-description` : undefined}>{description}</small>}
         {error && <small className="lumi-toggle-row__error" id={controlId ? `${controlId}-error` : undefined} role="alert">{error}</small>}
       </span>

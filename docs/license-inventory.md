@@ -81,6 +81,7 @@ The original observations stay visible in the dependency table. See the release 
 | @radix-ui/react-collapsible@1.1.20 | MIT | base JS | LICENSE | — |
 | @radix-ui/react-collection@1.1.15 | MIT | base JS | LICENSE | — |
 | @radix-ui/react-compose-refs@1.1.5 | MIT | base JS | LICENSE | — |
+| @radix-ui/react-context-menu@2.3.7 | MIT | base JS | LICENSE | — |
 | @radix-ui/react-context@1.2.2 | MIT | base JS | LICENSE | — |
 | @radix-ui/react-dialog@1.1.23 | MIT | base JS | LICENSE | — |
 | @radix-ui/react-direction@1.1.4 | MIT | base JS | LICENSE | — |

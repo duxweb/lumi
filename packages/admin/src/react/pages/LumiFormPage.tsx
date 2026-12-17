@@ -131,7 +131,7 @@ export function LumiFormPage<T extends Record<string, any>>(props: LumiFormPageP
     formTitle,
     formDescription,
     saveLabel = t('lumi.form.save', 'Save'),
-    savingLabel = t('lumi.form.saving', 'Saving…'),
+    savingLabel = t('lumi.form.saving', 'Saving'),
     dirtyLabel = t('lumi.form.dirty', 'Unsaved'),
     savedLabel = t('lumi.form.saved', 'Changes saved'),
     resetLabel = t('lumi.form.reset', 'Reset'),

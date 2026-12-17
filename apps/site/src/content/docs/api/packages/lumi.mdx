@@ -1278,6 +1278,7 @@ createSseLiveProvider(options: SseLiveProviderOptions): SseLiveProvider
 
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
+| `coordinate` | `((signal: AbortSignal, receive: (event: LiveEvent) => void, listen: (emit: (event: LiveEvent) => void) => Promise<void>) => Promise<void>) \| undefined` | 否 | Coordinate readers of the same stream. Only the owner calls listen and relays its events to peers. |
 | `credentials` | `RequestCredentials \| undefined` | 否 |  |
 | `fetcher` | `((input: RequestInfo \| URL, init?: RequestInit) => Promise<Response>) \| undefined` | 否 |  |
 | `headers` | `(() => Record<string, string>) \| undefined` | 否 | Extra headers for each connection, e.g. the token and the tenant; read again on every reconnect. |
@@ -6314,7 +6315,7 @@ const dictionarySourceSchema: z.ZodObject<{ dictionary: z.ZodString; dataProvide
 ### enUS
 
 ```typescript
-const enUS: { readonly 'lumi.common.all': "All"; readonly 'lumi.common.cancel': "Cancel"; readonly 'lumi.common.save': "Save"; readonly 'lumi.common.delete': "Delete"; readonly 'lumi.common.confirm': "Confirm"; ... 685 more ...; readonly 'lumi.agent.conversation': "Conversation"; }
+const enUS: { readonly 'lumi.common.all': "All"; readonly 'lumi.common.cancel': "Cancel"; readonly 'lumi.common.save': "Save"; readonly 'lumi.common.delete': "Delete"; readonly 'lumi.common.confirm': "Confirm"; ... 694 more ...; readonly 'lumi.agent.conversation': "Conversation"; }
 ```
 
 ### exportListParamsSchema
@@ -6574,7 +6575,7 @@ const writeParamsSchema: z.ZodObject<{ resource: z.ZodString; dataProviderName: 
 ### zhCN
 
 ```typescript
-const zhCN: Record<"lumi.common.all" | "lumi.common.cancel" | "lumi.common.save" | "lumi.common.delete" | "lumi.common.confirm" | "lumi.common.loading" | "lumi.common.noData" | "lumi.common.yes" | ... 682 more ... | "lumi.agent.conversation", string>
+const zhCN: Record<"lumi.common.all" | "lumi.common.cancel" | "lumi.common.save" | "lumi.common.delete" | "lumi.common.confirm" | "lumi.common.loading" | "lumi.common.noData" | "lumi.common.yes" | ... 691 more ... | "lumi.agent.conversation", string>
 ```
 
 ## 接口
@@ -6826,7 +6827,7 @@ interface AgentDomControl
 | `expanded` | `boolean \| undefined` | 否 |  |
 | `id` | `string` | 是 | 记录主键。 |
 | `inputType` | `string \| undefined` | 否 |  |
-| `kind` | `"input" \| "select" \| "link" \| "button" \| "switch" \| "checkbox" \| "combobox" \| "menuitem" \| "option" \| "radio" \| "tab" \| "textarea"` | 是 |  |
+| `kind` | `"input" \| "select" \| "link" \| "button" \| "switch" \| "menuitem" \| "checkbox" \| "combobox" \| "option" \| "radio" \| "tab" \| "textarea"` | 是 |  |
 | `label` | `string \| undefined` | 否 |  |
 | `name` | `string \| undefined` | 否 |  |
 | `placeholder` | `string \| undefined` | 否 |  |
@@ -8936,6 +8937,7 @@ interface SseLiveProviderOptions
 
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
+| `coordinate` | `((signal: AbortSignal, receive: (event: LiveEvent) => void, listen: (emit: (event: LiveEvent) => void) => Promise<void>) => Promise<void>) \| undefined` | 否 | Coordinate readers of the same stream. Only the owner calls listen and relays its events to peers. |
 | `credentials` | `RequestCredentials \| undefined` | 否 |  |
 | `fetcher` | `((input: RequestInfo \| URL, init?: RequestInit) => Promise<Response>) \| undefined` | 否 |  |
 | `headers` | `(() => Record<string, string>) \| undefined` | 否 | Extra headers for each connection, e.g. the token and the tenant; read again on every reconnect. |

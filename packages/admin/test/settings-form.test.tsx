@@ -267,10 +267,10 @@ describe('lumiSettingsForm manual save', () => {
     const view = active = setup('manual')
     await view.mount()
     const buttons = (): HTMLButtonElement[] => [...view.query('.lumi-settings-row__actions').querySelectorAll('button')]
-    expect(view.query('.lumi-settings-row__actions [data-state="idle"]').textContent).toBe('Saved')
-    expect(buttons()).toHaveLength(0)
+    expect(view.query('.lumi-settings-row__actions')).toBeNull()
     await view.click(view.input('Email'))
     expect(view.calls).toHaveLength(0)
+    expect(buttons()).toHaveLength(2)
     expect(buttons().every(button => !button.disabled)).toBe(true)
 
     await view.click(view.query<HTMLAnchorElement>('a'))
@@ -284,6 +284,7 @@ describe('lumiSettingsForm manual save', () => {
     await view.click(view.query<HTMLButtonElement>('button[type="submit"]'))
     expect(view.calls.map(call => call.variables)).toEqual([{ ...INITIAL, email: true }])
     await view.settle(0)
-    expect(view.query('.lumi-settings-row__actions').textContent).toContain('Changes saved')
+    expect(view.query('.lumi-settings-row__actions')).toBeNull()
+    expect(view.toast.open).toHaveBeenCalledWith(expect.objectContaining({ tone: 'success', message: 'Changes saved' }))
   })
 })

@@ -4,7 +4,7 @@ import { useTranslate } from '@duxweb/lumi'
 import { useEffect, useId, useRef } from 'react'
 import { useShellChrome } from '../ShellContext.js'
 import { ShellChrome } from '../ShellIcon.js'
-import { cx, ShellAvatar } from './primitives.js'
+import { cx, ShellAvatar, ShellIconButton } from './primitives.js'
 
 /** Roving focus for the `<details>` menus the shell opens from its own chrome. */
 export function moveMenuFocus(event: ReactKeyboardEvent<HTMLElement>): void {
@@ -253,6 +253,27 @@ export function ShellLocaleOptions({ inMenu = false, onSelect, className }: { in
   )
 }
 
+export function ShellProfileButton({ onSelect }: { onSelect?: () => void }): ReactNode {
+  const { app, navigation } = useShellChrome()
+  const translate = useTranslate()
+  const path = app.profile
+  if (!path)
+    return null
+  return (
+    <ShellIconButton
+      icon="user"
+      role={onSelect ? 'menuitem' : undefined}
+      label={translate('lumi.admin.profile', undefined, 'Profile')}
+      testId={onSelect ? 'admin-profile' : 'admin-mobile-profile'}
+      tooltipSide="top"
+      onClick={() => {
+        onSelect?.()
+        navigation.navigate(path)
+      }}
+    />
+  )
+}
+
 /**
  * The desktop account entry follows the header theme switch. Identity details,
  * the same theme choices, and sign-out remain available inside its menu.
@@ -294,20 +315,23 @@ export function ShellAccountMenu({
         )}
         onKeyDown={moveMenuFocus}
       >
-        <div className="flex min-w-0 flex-col gap-0.5 px-2.5 py-2">
-          <span
-            data-testid="admin-user"
-            className="truncate text-label text-foreground"
-          >
-            {name}
-          </span>
-          {shell.identity.value?.email
-            ? (
-                <span className="truncate text-caption text-muted-foreground">
-                  {shell.identity.value.email}
-                </span>
-              )
-            : null}
+        <div className="flex items-center gap-2 py-2 pl-2.5 pr-2">
+          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span
+              data-testid="admin-user"
+              className="truncate text-label text-foreground"
+            >
+              {name}
+            </span>
+            {shell.identity.value?.email
+              ? (
+                  <span className="truncate text-caption text-muted-foreground">
+                    {shell.identity.value.email}
+                  </span>
+                )
+              : null}
+          </div>
+          <ShellProfileButton onSelect={() => close(true)} />
         </div>
         <div className="my-1 h-px bg-border" aria-hidden />
         {/* Three modes, one row, one shared control. */}

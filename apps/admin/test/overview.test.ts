@@ -10,10 +10,10 @@ import { CAPABILITIES, HIDDEN_ROUTES, LINKED_CAPABILITIES } from '../src/capabil
 
 const catalog = defineCatalog(schema, adminCatalogDefinitions)
 // Not drawn on their own: the data and agent connectors, the row template inside Repeater,
-// Include (another page in its place), Iframe (another site, not loaded in a thumbnail),
+// AuthForm (requires an active account route), Include (another page in its place), Iframe (another site, not loaded in a thumbnail),
 // SchemaFields/ChoiceMatrix (backend schema/resource-driven connected form widgets), and the agent workspace, a whole page with its own
 // route that talks to a live endpoint.
-const NOT_SHOWN = new Set(['Query', 'CanAccess', 'AssistantContext', 'AgentSession', 'AgentWorkspace', 'RepeaterRow', 'Include', 'Iframe', 'SchemaFields', 'ChoiceMatrix'])
+const NOT_SHOWN = new Set(['Query', 'CanAccess', 'AssistantContext', 'AgentSession', 'AgentWorkspace', 'RepeaterRow', 'AuthForm', 'Include', 'Iframe', 'SchemaFields', 'ChoiceMatrix'])
 // Read a live resource, so their thumbnails draw the parts they render, from static rows.
 const DRAWN_FROM_PARTS = new Set(['ListPage', 'AuditLog'])
 
@@ -33,6 +33,11 @@ function routeOf(path: string): { spec?: string, group?: string } | undefined {
 }
 
 describe('component overview', () => {
+  it('accepts the provider-backed form slot in an account layout', () => {
+    const spec = { root: 'form', elements: { form: { type: 'AuthForm', props: {}, children: [] } } }
+    expect(validateDocument(spec, catalog)).toEqual({ valid: true, issues: [] })
+  })
+
   it('draws every visual Catalog component once from a valid native Spec', () => {
     const names = COMPONENT_OVERVIEW.components.map(entry => entry.name)
     expect(new Set(names).size).toBe(names.length)

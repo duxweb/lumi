@@ -75,7 +75,9 @@ import {
   PanelLeftOpenIcon as PanelLeftOpenData,
   PanelRightIcon as PanelRightData,
   PanelsTopLeftIcon as PanelsTopLeftData,
+  PauseIcon as PauseData,
   PenLineIcon as PenLineData,
+  PlayIcon as PlayData,
   PlugIcon as PlugData,
   PlusSignIcon as PlusData,
   Invoice01Icon as ReceiptData,
@@ -159,6 +161,8 @@ export const FilesIcon = outlineIcon(FilesData, 'FilesIcon')
 export const FolderIcon = outlineIcon(FolderData, 'FolderIcon')
 export const FolderKanbanIcon = outlineIcon(FolderKanbanData, 'FolderKanbanIcon')
 export const GaugeIcon = outlineIcon(GaugeData, 'GaugeIcon')
+export const PauseIcon = outlineIcon(PauseData, 'PauseIcon')
+export const PlayIcon = outlineIcon(PlayData, 'PlayIcon')
 export const GlobeIcon = outlineIcon(GlobeData, 'GlobeIcon')
 export const HouseIcon = outlineIcon(HouseData, 'HouseIcon')
 export const KeyRoundIcon = outlineIcon(KeyRoundData, 'KeyRoundIcon')

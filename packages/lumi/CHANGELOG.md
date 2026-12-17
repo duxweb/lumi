@@ -1,5 +1,15 @@
 # @duxweb/lumi
 
+## 0.2.0
+
+### Minor Changes
+
+- Share the bearer event stream across matching browser tabs to keep HTTP/1.1 connections available for page requests. Give the bell's hidden notices page its own breadcrumb and selection.
+
+### Patch Changes
+
+- Remove idle settings footers and prevent navigation resizing animations when settings open. Soften light theme selection and hover backgrounds across lists and navigation. Give the notification bell compact previews, right-aligned timestamps and a detail dialog for messages without a link. Add a date-grouped inbox with theme artwork, notice details and undo. Support locking pages and closing neighboring tabs through the shared context menu. Use the caption token for secondary entity text in tables.
+
 ## 0.1.11
 
 ## 0.1.10

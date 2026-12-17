@@ -12,8 +12,15 @@ describe('admin base config', () => {
       access: { separator: '.' },
       panels: {
         manifest: '/manifest.json',
+        brand: '#c1ff44',
         menuBadges: { orders: { label: 11, tone: 'warning' } },
         login: {
+          variant: 'signal',
+          page: { src: '/account/login.json' },
+          registerPage: { module: '/account/register.js' },
+          formTitle: 'Hello',
+          heroImage: '/day.webp',
+          heroImageDark: '/night.webp',
           features: [{ icon: 'shield', title: 'One base script', description: 'Every page from JSON' }],
           demo: { username: 'admin', password: 'admin' },
           forgotPassword: { href: '/reset' },

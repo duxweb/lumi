@@ -1,7 +1,7 @@
 import type { HTMLAttributes, ReactElement, ReactNode, Ref } from 'react'
 import type { LumiPageHeaderProps } from './LumiPage.js'
 import type { LumiPageState } from './state.js'
-import { LumiIcon, LumiTabs as Tabs, useUiText } from '@duxweb/lumi-ui'
+import { LumiTabs as Tabs, useUiText } from '@duxweb/lumi-ui'
 import { useCallback, useId, useLayoutEffect, useState } from 'react'
 import { LumiPage, LumiPageHeader } from './LumiPage.js'
 import { SettingsHoldContext } from './settings-guard.js'
@@ -47,7 +47,7 @@ export interface LumiSettingsPageProps extends LumiPageHeaderProps {
 export interface LumiSettingsRowProps extends Omit<HTMLAttributes<HTMLElement>, 'children' | 'title'> {
   label: ReactNode
   description?: ReactNode
-  /** An icon name shown in a tile before the heading. */
+  /** @deprecated Settings headings are text only. This value is ignored. */
   icon?: string
   required?: boolean
   /** Arranges compact controls below the heading. Two columns collapse on narrow screens. */
@@ -62,13 +62,12 @@ export interface LumiSettingsRowProps extends Omit<HTMLAttributes<HTMLElement>, 
 }
 
 /** A settings group owns one card with a heading, fields and optional footer. */
-export function LumiSettingsRow({ label, description, icon, required, columns = 1, actions, status, children, className, ...rest }: LumiSettingsRowProps): ReactElement {
+export function LumiSettingsRow({ label, description, icon: _icon, required, columns = 1, actions, status, children, className, ...rest }: LumiSettingsRowProps): ReactElement {
   const titleId = useId()
   return (
     <section {...rest} className={['lumi-settings-row', className].filter(Boolean).join(' ')} aria-labelledby={titleId}>
       <div className="lumi-settings-page__measure lumi-settings-row__inner">
         <header className="lumi-settings-row__copy">
-          {icon && <span className="lumi-settings-row__icon" aria-hidden><LumiIcon name={icon} /></span>}
           <h3 className="lumi-settings-row__label" id={titleId}>
             {label}
             {required && <span data-slot="required-mark" aria-hidden> *</span>}

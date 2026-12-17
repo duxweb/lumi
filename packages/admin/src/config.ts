@@ -123,6 +123,8 @@ export const adminAppSchema = z.strictObject({
   logo: z.string().optional(),
   /** Default landing/pinned home route path (e.g. `/dashboard` or `/system/files`). */
   home: z.string().regex(PLAIN_ROUTE_PATH_RE, 'a route path such as /dashboard, without parameters').optional(),
+  /** Account menu destination for the signed-in reader. */
+  profile: z.string().regex(PLAIN_ROUTE_PATH_RE, 'a route path such as /account/center, without parameters').optional(),
   layout: z.enum(['single', 'dual']).optional(),
   /** Single layout only. Desktop navigation collapses to an icon rail by default. */
   sidebar: z.strictObject({ collapsible: z.boolean().optional() }).optional(),

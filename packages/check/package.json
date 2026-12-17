@@ -1,7 +1,7 @@
 {
   "name": "@duxweb/lumi-check",
   "type": "module",
-  "version": "0.1.11",
+  "version": "0.2.0",
   "description": "Native json-render Catalog validation CLI.",
   "author": "DuxWeb",
   "license": "MIT",

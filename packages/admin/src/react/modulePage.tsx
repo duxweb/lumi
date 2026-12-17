@@ -41,7 +41,7 @@ export function createPageModuleCache(load: AdminPageModuleLoader): AdminPageMod
 }
 
 /** A route whose page is a JavaScript module: loads it, then renders it with the route's params and query. */
-export function AdminModulePage({ url, load }: { url: string, load: AdminPageModuleLoader }): ReactElement {
+export function AdminModulePage({ url, load, fallback }: { url: string, load: AdminPageModuleLoader, fallback?: ReactElement }): ReactElement {
   const { t } = useUiText()
   const params = useParams()
   const { search } = useLocation()
@@ -59,7 +59,7 @@ export function AdminModulePage({ url, load }: { url: string, load: AdminPageMod
   if (!loaded || loaded.url !== url)
     return <LumiLoadingState label={t('lumi.page.loading', 'Loading page…')} />
   if (!loaded.Page)
-    return <div role="alert">{loaded.error instanceof Error ? loaded.error.message : 'Could not load page.'}</div>
+    return fallback ?? <div role="alert">{loaded.error instanceof Error ? loaded.error.message : 'Could not load page.'}</div>
   const { Page } = loaded
   return <Page params={params} query={Object.fromEntries(new URLSearchParams(search))} />
 }

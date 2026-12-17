@@ -580,8 +580,8 @@ test('settings cards save on their own without clearing other drafts', async ({ 
   const identityRequest = putUser()
   await identity.getByRole('button', { name: 'Save', exact: true }).click()
   expect((await identityRequest).postDataJSON()).toEqual({ name: 'Ada Settings', email: 'ada@lumi.test', bio: 'Building better operations, one small improvement at a time.' })
-  await expect(identity.getByText('Profile saved successfully')).toBeVisible()
-  // With nothing left to save the footer keeps only its status.
+  await expect(page.locator('[data-slot=toast-message]').getByText('Profile saved successfully')).toBeVisible()
+  await expect(identity.locator('.lumi-settings-row__actions')).toHaveCount(0)
   await expect(identity.getByRole('button', { name: 'Save', exact: true })).toHaveCount(0)
   await expect(identity.getByRole('button', { name: 'Discard', exact: true })).toHaveCount(0)
 })
@@ -635,6 +635,7 @@ test('settings examples persist notification, region, workspace, and security pr
 
   await page.getByRole('tab', { name: 'Security', exact: true }).click()
   const security = page.getByRole('region', { name: 'Security alerts', exact: true })
+  await expect(security.locator('.lumi-toggle-row__title svg')).toHaveCount(0)
   expect(await saved(() => security.getByRole('switch', { name: 'Data export alerts' }).check())).toEqual(expect.objectContaining({ exportAlerts: true }))
   await expect(page.locator('[data-slot="toast-message"]').getByText('Saved', { exact: true })).toBeVisible()
   await page.reload()
@@ -707,7 +708,10 @@ test('the CRUD guide page creates, edits and deletes customers through per-row b
 
 test('account center reads the signed-in user without requiring user administration access', async ({ page }) => {
   await login(page, 'manager')
-  await visit(page, '/account/center', 'Account center')
+  await openAccountMenu(page)
+  await page.getByRole('menuitem', { name: 'Profile', exact: true }).click()
+  await expect(page.getByTestId('admin-logout')).toBeHidden()
+  await expect(page).toHaveURL(/\/account\/center$/)
   await expect(page.getByRole('main').getByText('mina@lumi.test', { exact: true })).toBeVisible()
   await expect(page.getByRole('main').getByText('ada@lumi.test', { exact: true })).toHaveCount(0)
 })
@@ -1342,7 +1346,7 @@ test.describe('React Admin M3 pages', () => {
     await visit(page, '/settings/profile', 'Settings')
     await expect(page.getByRole('textbox', { name: 'Role' })).toBeDisabled()
     await expect(page.getByRole('button', { name: 'Save', exact: true })).toHaveCount(0)
-    await expect(page.getByRole('region', { name: 'Personal information', exact: true }).getByText('Saved', { exact: true })).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Personal information', exact: true }).locator('.lumi-settings-row__actions')).toHaveCount(0)
 
     await openAccountMenu(page)
     await page.getByTestId('admin-logout').click()
@@ -1369,7 +1373,7 @@ test.describe('React Admin M3 pages', () => {
       const shellBox = await shell.boundingBox()
       expect(shellBox?.x).toBe(0)
       expect(shellBox?.width).toBe(viewport.width)
-      expect(await shell.evaluate(element => getComputedStyle(element).padding)).toBe(viewport.width < 768 ? '0px' : '8px 8px 8px 0px')
+      expect(await shell.evaluate(element => getComputedStyle(element).padding)).toBe(viewport.width < 768 ? '0px' : '12px 12px 12px 0px')
 
       for (const [name, path, heading] of visualPages) {
         await visit(page, path, heading)

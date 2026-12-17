@@ -26,6 +26,7 @@ export interface AuthRoutesEnv {
   context: LumiContext
   manifest: string | AdminManifest
   login?: AdminLoginConfig
+  renderLayout: (page: NonNullable<AdminLoginConfig['page']>) => ReactElement
   routerProxy: RouterProvider
   refresh: () => Promise<void>
 }
@@ -51,6 +52,8 @@ export function createAuthRoutes(env: AuthRoutesEnv): () => RouteObject[] {
     return {
       title: text(config?.title) ?? appTitle,
       logo: config?.logo ? resolveAdminSource(config.logo, manifest) : app?.logo ? resolveAdminSource(app.logo, manifest) : undefined,
+      heroImage: config?.heroImage ? resolveAdminSource(config.heroImage, manifest) : undefined,
+      heroImageDark: config?.heroImageDark ? resolveAdminSource(config.heroImageDark, manifest) : undefined,
       badge: text(config?.badge),
       heroTitle: text(config?.heroTitle),
       heroHighlight: text(config?.heroHighlight),
@@ -59,7 +62,8 @@ export function createAuthRoutes(env: AuthRoutesEnv): () => RouteObject[] {
       help: config?.help && { label: text(config.help.label), linkLabel: text(config.help.linkLabel)!, href: config.help.href },
       links: config?.links?.map(link => ({ href: link.href, label: text(link.label)! })),
       copyright: text(config?.copyright),
-      locales: app?.locales,
+      locales: app?.locales ?? config?.locales,
+      variant: config?.variant,
       storageBase,
       navigate: to => void navigate(to),
     }
@@ -90,6 +94,8 @@ export function createAuthRoutes(env: AuthRoutesEnv): () => RouteObject[] {
     return (
       <LumiAdminLogin
         {...brand}
+        layout={config?.page && env.renderLayout(config.page)}
+        formTitle={text(config?.formTitle)}
         subtitle={text(config?.subtitle)}
         demo={config?.demo}
         forgotPassword={forgot}
@@ -108,6 +114,7 @@ export function createAuthRoutes(env: AuthRoutesEnv): () => RouteObject[] {
     return (
       <LumiAdminRegister
         {...brand}
+        layout={config?.registerPage && env.renderLayout(config.registerPage)}
         loginHref={LOGIN_ROUTE_PATH}
         onSuccess={async (result) => {
           // A provider that does not sign the new account in sends the reader to sign in.

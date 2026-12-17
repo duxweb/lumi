@@ -9,15 +9,13 @@
   border-radius: var(--lumi-radius-panel);
   background: var(--card);
   color: var(--card-foreground);
-  box-shadow: 0 0 0 1px var(--lumi-hairline);
-  transition: box-shadow 150ms ease;
+  border: 1px solid var(--lumi-card-border);
+  transition: border-color 150ms ease;
 }
 
 /* Hover only firms up the edge; nothing moves. */
 .lumi-preview-card[data-link]:hover {
-  box-shadow:
-    0 0 0 1px color-mix(in oklab, var(--foreground) 22%, transparent),
-    0 2px 6px color-mix(in oklab, var(--foreground) 6%, transparent);
+  border-color: color-mix(in oklab, var(--foreground) 22%, transparent);
 }
 
 .lumi-preview-card__media {

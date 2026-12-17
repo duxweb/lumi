@@ -1,7 +1,7 @@
 {
   "name": "@duxweb/lumi-admin",
   "type": "module",
-  "version": "0.1.11",
+  "version": "0.2.0",
   "description": "Native json-render Admin configuration and React application shell.",
   "author": "DuxWeb",
   "license": "MIT",
@@ -43,8 +43,8 @@
     "build:base": "vite build -c vite.base.config.ts && node ../../scripts/license-inventory.mjs --base"
   },
   "peerDependencies": {
-    "@duxweb/lumi": "workspace:^0",
-    "@duxweb/lumi-ui": "workspace:^",
+    "@duxweb/lumi": "workspace:^0.2.0",
+    "@duxweb/lumi-ui": "workspace:^0.2.0",
     "@hugeicons/core-free-icons": "catalog:",
     "@hugeicons/react": "catalog:",
     "@json-render/core": "catalog:",

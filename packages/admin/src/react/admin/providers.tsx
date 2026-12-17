@@ -131,18 +131,20 @@ export function AdminThemeRoot({
   router,
   theme,
   app,
+  loginLocales,
   storageBase,
   env,
 }: {
   router: DataRouter
   theme?: ThemeConfig
   app?: AdminApp
+  loginLocales?: AdminApp['locales']
   storageBase: string
   env: AdminProvidersEnv
 }): ReactElement {
   // The saved language applies before the first paint of the app.
   useState(() => {
-    const stored = readStoredLocale(storageBase, app?.locales?.map(item => item.value) ?? [])
+    const stored = readStoredLocale(storageBase, (app?.locales ?? loginLocales)?.map(item => item.value) ?? [])
     if (stored)
       void env.i18nProvider.changeLocale(stored)
     return stored

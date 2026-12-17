@@ -3,7 +3,7 @@ title: "@duxweb/lumi-ui API"
 description: "@duxweb/lumi-ui 的全部公开方法、类型、参数和返回值。"
 ---
 
-Native json-render integration and shadcn-style React components. 入口：`@duxweb/lumi-ui`、`@duxweb/lumi-ui/base-ui`、`@duxweb/lumi-ui/designer`、`@duxweb/lumi-ui/catalog`、`@duxweb/lumi-ui/charts`、`@duxweb/lumi-ui/agent`。共 1225 个公开符号，由 TypeScript 入口自动生成。
+Native json-render integration and shadcn-style React components. 入口：`@duxweb/lumi-ui`、`@duxweb/lumi-ui/base-ui`、`@duxweb/lumi-ui/designer`、`@duxweb/lumi-ui/catalog`、`@duxweb/lumi-ui/charts`、`@duxweb/lumi-ui/agent`。共 1227 个公开符号，由 TypeScript 入口自动生成。
 
 ## 函数
 
@@ -3606,6 +3606,54 @@ LumiContextChips(props: ContextChipsProps & HostProps): ReactElement
 | `shared` | `boolean \| undefined` | 否 | Whether the viewed page is shared; shows a switch. |
 | `usage` | `{ used: number; limit: number; unit?: string \| undefined; } \| undefined` | 否 |  |
 | `viewing` | `string \| undefined` | 否 | What the reader is looking at, e.g. `Order detail · 1`. |
+
+返回 `ReactElement<unknown, string | JSXElementConstructor<any>>`。
+
+### LumiContextMenu
+
+Open a command menu at the pointer, by long press, or from the keyboard.
+
+```typescript
+LumiContextMenu({ children, label, items, onSelect }: Pick<MenuProps, "items" | "label"> & { children: ReactElement; onSelect: (key: string) => void; }): ReactElement
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `__0` | `Pick<{ label: string; items: { key: string; label: string; icon?: string \| null \| undefined; shortcut?: string \| null \| undefined; tone?: "danger" \| null \| undefined; disabled?: boolean \| null \| undefined; group?: string \| ... 1 more ... \| undefined; separatorBefore?: boolean \| ... 1 more ... \| undefined; }[]; ... 8...` | 是 |  |
+
+`__0` 的字段：
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `children` | `ReactElement<unknown, string \| JSXElementConstructor<any>>` | 是 |  |
+| `items` | `{ key: string; label: string; icon?: string \| null \| undefined; shortcut?: string \| null \| undefined; tone?: "danger" \| null \| undefined; disabled?: boolean \| null \| undefined; group?: string \| null \| undefined; separatorBefore?: boolean \| ... 1 more ... \| undefined; }[]` | 是 |  |
+| `label` | `string` | 是 |  |
+| `onSelect` | `(key: string) => void` | 是 |  |
+
+返回 `ReactElement<unknown, string | JSXElementConstructor<any>>`。
+
+### LumiContextMenu
+
+导入路径：`@duxweb/lumi-ui/base-ui`
+
+Open a command menu at the pointer, by long press, or from the keyboard.
+
+```typescript
+LumiContextMenu({ children, label, items, onSelect }: Pick<MenuProps, "items" | "label"> & { children: ReactElement; onSelect: (key: string) => void; }): ReactElement
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `__0` | `Pick<{ label: string; items: { key: string; label: string; icon?: string \| null \| undefined; shortcut?: string \| null \| undefined; tone?: "danger" \| null \| undefined; disabled?: boolean \| null \| undefined; group?: string \| ... 1 more ... \| undefined; separatorBefore?: boolean \| ... 1 more ... \| undefined; }[]; ... 8...` | 是 |  |
+
+`__0` 的字段：
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `children` | `ReactElement<unknown, string \| JSXElementConstructor<any>>` | 是 |  |
+| `items` | `{ key: string; label: string; icon?: string \| null \| undefined; shortcut?: string \| null \| undefined; tone?: "danger" \| null \| undefined; disabled?: boolean \| null \| undefined; group?: string \| null \| undefined; separatorBefore?: boolean \| ... 1 more ... \| undefined; }[]` | 是 |  |
+| `label` | `string` | 是 |  |
+| `onSelect` | `(key: string) => void` | 是 |  |
 
 返回 `ReactElement<unknown, string | JSXElementConstructor<any>>`。
 

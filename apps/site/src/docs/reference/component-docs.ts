@@ -109,6 +109,7 @@ export const COMPONENT_LEADS: Readonly<Record<string, string>> = {
   DashboardPage: '仪表盘的指标和内容面板。',
   DetailPage: '记录的摘要、内容和动态。',
   SettingsPage: '绑定的设置导航。默认子元素可用 visible 选择显示哪个分区的内容。',
+  AuthForm: '在自定义登录或注册页中嵌入当前表单，沿用认证服务、校验及成功跳转。',
   SettingsForm: '绑定到一条记录的设置卡片。`auto`（默认）通过 submitForm 保存每次改动：选择类控件在改变时保存，输入类字段在失焦或按 Enter 时保存，无效的值不提交。`manual` 加上放弃和保存按钮，用于需要确认的改动。把字段绑定到 valuesPath 下的路径。',
   DataGrid: '受控的 Admin 结果网格，带分页。`rowActions` 插槽里的元素会画在 `kind: "actions"` 列的每一行，各自绑定自己的动作；属性里用 `$item` 读这一行，动作执行前这一行会写入绑定的 `activeRow`，参数里用 `{ "$state": "/table/row/id" }` 读取。`bulkActions` 在网格上方显示勾选操作栏；`bulkAction` 把点击的值写入 `activeAction`。',
   FilterBar: 'Admin 筛选工具栏。把 value 绑定到查询的筛选条件。',

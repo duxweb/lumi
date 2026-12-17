@@ -2,7 +2,7 @@ import type { ReactElement, ReactNode, Ref, RefObject } from 'react'
 import type { LumiAdminModule } from '../../types.js'
 import { useTranslate } from '@duxweb/lumi'
 import { LumiScrollArea, LumiTooltip } from '@duxweb/lumi-ui'
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { flattenAdminMenuPages } from '../../../menu.js'
 import {
@@ -13,7 +13,7 @@ import {
 } from '../ShellContext.js'
 import { ShellChrome, ShellIcon } from '../ShellIcon.js'
 import { MOBILE_NAVIGATION_ID, ShellAvatar, ShellBrand, ShellIconButton, ShellThemeToggle, useShellText } from './primitives.js'
-import { ShellLocaleOptions } from './ShellAccountMenu.js'
+import { ShellLocaleOptions, ShellProfileButton } from './ShellAccountMenu.js'
 import { ShellFilteredMenuGroups } from './ShellNav.js'
 import { ShellSearch } from './ShellSearch.js'
 
@@ -207,6 +207,7 @@ export function ShellMobileNavigation(): ReactNode {
             {shell.identity.value?.name
               ?? translate('lumi.admin.user', undefined, 'User')}
           </span>
+          <ShellProfileButton />
           <ShellThemeToggle />
           {shell.auth.available
             ? (
@@ -242,7 +243,7 @@ export function ShellModuleEntry({
         data-testid={`module-${module.name}`}
         aria-label={label}
         data-active={active || undefined}
-        className="lumi-shell-module relative mx-auto grid size-8 shrink-0 place-items-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="lumi-shell-module relative mx-auto grid size-9 shrink-0 place-items-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         onClick={(event) => {
           event.preventDefault()
           shell.navigation.navigate(first?.path ?? '/')
@@ -250,8 +251,8 @@ export function ShellModuleEntry({
       >
         <ShellIcon
           name={module.icon}
-          className="size-4"
-          fallback={<ShellChrome name="folder" className="size-4" />}
+          className="size-4.5"
+          fallback={<ShellChrome name="folder" className="size-4.5" />}
         />
       </Link>
     </LumiTooltip>
@@ -277,7 +278,8 @@ export function ShellAssistantToggle(): ReactNode {
     : translate('lumi.admin.showAssistant', undefined, 'Show assistant')
   return (
     <ShellIconButton
-      icon="panel-right"
+      icon="sparkles"
+      caption={translate('lumi.admin.assistant', undefined, 'Assistant')}
       label={label}
       testId="admin-assistant-toggle"
       state={shell.assistant.open ? 'open' : 'closed'}
@@ -293,13 +295,42 @@ export function ShellAssistantPanel(): ReactNode {
   const shell = useShellChrome()
   const translate = useTranslate()
   const content = useShellAssistant()
-  if (!shell.assistant.open)
+  const { open, available } = shell.assistant
+  const panel = useRef<HTMLElement>(null)
+  const [present, setPresent] = useState(open)
+
+  // Keep the host mounted only through the exit transition. Reopening cancels
+  // the pending removal and lets the browser reverse the current transition.
+  useLayoutEffect(() => {
+    if (open) {
+      setPresent(true)
+      return
+    }
+    const transitions = panel.current?.getAnimations?.()
+    if (!transitions?.length) {
+      setPresent(false)
+      return
+    }
+    let cancelled = false
+    void Promise.allSettled(transitions.map(motion => motion.finished)).then(() => {
+      if (!cancelled)
+        setPresent(false)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [open])
+
+  if (!available || (!open && !present))
     return null
   return (
     <aside
+      ref={panel}
+      inert={!open}
+      data-state={open ? 'open' : 'closed'}
       data-testid="admin-assistant"
       aria-label={translate('lumi.admin.assistant', undefined, 'Assistant')}
-      className="lumi-shell-surface lumi-shell-assistant w-[min(24rem,32vw)] shrink-0 flex-col overflow-clip"
+      className="lumi-shell-surface lumi-shell-assistant shrink-0 flex-col overflow-clip"
     >
       {content}
     </aside>

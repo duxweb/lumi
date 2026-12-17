@@ -1,9 +1,10 @@
 import type { MouseEvent, ReactElement, ReactNode } from 'react'
 import { useChangeLocale, useLocale, useTranslate } from '@duxweb/lumi'
-import { useId } from 'react'
+import { createContext, useContext, useId } from 'react'
 import { useAdminColorMode, writeStoredLocale } from '../colorMode.js'
 import { ShellChrome, ShellIcon } from './ShellIcon.js'
 import { BrandMark, LocaleOptions, moveMenuFocus, ThemeModeSwitch, useDetailsMenu } from './ShellParts.js'
+import { SignalArtwork, SignalMotion } from './SignalArtwork.js'
 
 export interface LumiAdminLoginFeature {
   /** A Shell icon name (`shield`, `layout-dashboard`…) or any HugeIcons free icon. */
@@ -18,6 +19,10 @@ export interface LumiAdminLoginFeature {
  * recovery — so the four read as one place.
  */
 export interface LumiAuthBrandProps {
+  /** Use the Signal artwork and unframed form. */
+  variant?: 'signal'
+  /** Optional replacement layout. Render LumiAuthForm inside it. */
+  layout?: ReactElement
   /** Product name beside the mark; defaults to the `lumi.admin.title` message. */
   title?: string
   /** Image URL of the mark; without one the mark is the title's initial. */
@@ -29,6 +34,9 @@ export interface LumiAuthBrandProps {
   /** A phrase of the headline drawn in the brand colour. */
   heroHighlight?: string
   heroDescription?: string
+  /** Background artwork for the illustrated account panel. */
+  heroImage?: string
+  heroImageDark?: string
   /** Points listed under the headline, each an icon, a title and a line; pass `[]` to show none. */
   features?: readonly LumiAdminLoginFeature[]
   /** Where a reader who cannot get in finds help, at the top right. */
@@ -46,6 +54,13 @@ export interface LumiAuthBrandProps {
   storageBase?: string
   /** Moves between the account pages without a reload; links load the page when left out. */
   navigate?: (to: string) => void
+}
+
+const AuthFormContext = createContext<ReactNode>(null)
+
+/** The active form retains its provider, validation and success handler. */
+export function LumiAuthForm(): ReactElement {
+  return <div className="lumi-auth__custom-form">{useContext(AuthFormContext)}</div>
 }
 
 interface LumiAuthLayoutProps extends LumiAuthBrandProps {
@@ -69,21 +84,29 @@ export function useAuthText(): (key: string, fallback: string, params?: Record<s
 export function LumiAuthLayout(props: LumiAuthLayoutProps): ReactElement {
   const t = useAuthText()
   const colorMode = useAdminColorMode()
+  const signal = props.variant === 'signal'
+  const image = (colorMode?.resolved === 'dark' && props.heroImageDark) || props.heroImage
   const ids = useId()
   const heroId = `${ids}-hero`
   const title = props.title ?? t('lumi.admin.title', 'Lumi Admin')
-  const heroTitle = props.heroTitle ?? t('lumi.login.heroTitle', 'Management made simple')
+  const heroTitle = props.heroTitle ?? (signal ? '' : t('lumi.login.heroTitle', 'Management made simple'))
   const highlight = props.heroHighlight ?? (props.heroTitle === undefined ? t('lumi.login.heroHighlight', 'simple and efficient') : undefined)
-  const features = props.features ?? [
-    { icon: 'layout-dashboard', title: t('lumi.login.feature1Title', 'Everything at a glance'), description: t('lumi.login.feature1Copy', 'Key figures and to-dos on one dashboard') },
-    { icon: 'shield', title: t('lumi.login.feature2Title', 'Secure access'), description: t('lumi.login.feature2Copy', 'Roles decide what each person can see and do') },
-    { icon: 'languages', title: t('lumi.login.feature3Title', 'Works your way'), description: t('lumi.login.feature3Copy', 'Switch language and theme any time') },
-  ]
+  const lead = props.heroDescription ?? (signal ? '' : t('lumi.login.heroCopy', 'Data, workflows and permissions in one place'))
+  const features = props.features ?? (signal
+    ? []
+    : [
+        { icon: 'layout-dashboard', title: t('lumi.login.feature1Title', 'Everything at a glance'), description: t('lumi.login.feature1Copy', 'Key figures and to-dos on one dashboard') },
+        { icon: 'shield', title: t('lumi.login.feature2Title', 'Secure access'), description: t('lumi.login.feature2Copy', 'Roles decide what each person can see and do') },
+        { icon: 'languages', title: t('lumi.login.feature3Title', 'Works your way'), description: t('lumi.login.feature3Copy', 'Switch language and theme any time') },
+      ])
   const copyright = props.copyright ?? `© ${new Date().getFullYear()} ${title}`
   const showLocales = (props.locales?.length ?? 0) > 1
 
+  if (props.layout)
+    return <AuthFormContext.Provider value={props.children}>{props.layout}</AuthFormContext.Provider>
+
   return (
-    <div className="lumi-auth" data-testid={props.testId}>
+    <div className="lumi-auth" data-variant={props.variant} data-illustrated={image && !signal ? true : undefined} data-night-art={image && image === props.heroImageDark ? true : undefined} data-testid={props.testId}>
       <header className="lumi-auth__top">
         <div className="lumi-auth__brand">
           <BrandMark title={title} logo={props.logo} className="lumi-auth__mark" />
@@ -116,17 +139,19 @@ export function LumiAuthLayout(props: LumiAuthLayoutProps): ReactElement {
 
       <div className="lumi-auth__body">
         <main className="lumi-auth__main">
+          {signal && props.badge && <span className="lumi-auth__badge">{props.badge}</span>}
           <div className="lumi-auth__card">{props.children}</div>
         </main>
-        <aside className="lumi-auth__hero" aria-labelledby={heroId}>
-          {props.badge ? <span className="lumi-auth__badge">{props.badge}</span> : null}
-          <h2 id={heroId}><Highlighted text={heroTitle} phrase={highlight} /></h2>
-          <p className="lumi-auth__lead">{props.heroDescription ?? t('lumi.login.heroCopy', 'Data, workflows and permissions in one place')}</p>
+        <aside className="lumi-auth__hero" aria-labelledby={heroTitle ? heroId : undefined} aria-label={heroTitle ? undefined : title}>
+          {props.badge && !signal ? <span className="lumi-auth__badge">{props.badge}</span> : null}
+          {heroTitle && <h2 id={heroId}><Highlighted text={heroTitle} phrase={highlight} /></h2>}
+          {lead && <p className="lumi-auth__lead">{lead}</p>}
+          {image ? <img key={image} className="lumi-auth__art" src={image} alt="" onError={(event) => { event.currentTarget.hidden = true }} /> : signal ? <SignalArtwork title={title} /> : null}
           {features.length > 0
             ? (
                 <ul className="lumi-auth__features" aria-label={t('lumi.login.features', 'Features')}>
-                  {features.map(feature => (
-                    <li key={feature.title}>
+                  {features.map((feature, index) => (
+                    <li key={index}>
                       <span className="lumi-auth__feature-icon"><ShellIcon name={feature.icon ?? 'tick'} className="size-4" /></span>
                       <span className="lumi-auth__feature-text">
                         <strong>{feature.title}</strong>
@@ -151,6 +176,7 @@ export function LumiAuthLayout(props: LumiAuthLayoutProps): ReactElement {
               )
             : null}
         </div>
+        {signal && !image && <SignalMotion storageBase={props.storageBase} pause={t('lumi.login.pauseArt', 'Pause artwork')} play={t('lumi.login.playArt', 'Play artwork')} />}
       </footer>
     </div>
   )

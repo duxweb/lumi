@@ -24,6 +24,7 @@ import {
 } from '../catalog/index.js'
 import { AssistantContextElement } from './assistant-context.js'
 import { ChoiceMatrixBody } from './choice-matrix.js'
+import { LumiAuthForm } from './components/LumiAuthLayout.js'
 import { useDictionaryColumns, withDictionaryColumns } from './dictionary-columns.js'
 import { AdminFormField, FormFieldErrors } from './form-fields.js'
 import { AdminInclude } from './include.js'
@@ -545,6 +546,7 @@ const { registry: pages } = defineRegistry(pageCatalog, {
         <NativeFormPage {...context} />
       </ValidationProvider>
     ),
+    AuthForm: () => <LumiAuthForm />,
     SettingsForm: context => (
       <ValidationProvider>
         <NativeSettingsForm {...context} />
@@ -783,7 +785,6 @@ function NativeSettingsForm({
       form={form}
       label={props.title}
       description={props.description}
-      icon={props.icon}
       columns={props.columns}
       saveMode={props.saveMode}
       saveLabel={props.saveLabel}

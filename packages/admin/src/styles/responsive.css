@@ -70,6 +70,11 @@
     padding: var(--lumi-space-5) var(--lumi-space-4);
   }
 
+  .lumi-settings-row__inner > .lumi-settings-row__copy {
+    margin-inline: calc(-1 * var(--lumi-space-4));
+    padding-inline: var(--lumi-space-4);
+  }
+
   .lumi-settings-page__section-header-inner {
     padding: var(--lumi-space-5) var(--lumi-space-4) 0;
   }

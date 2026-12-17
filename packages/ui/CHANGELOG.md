@@ -1,5 +1,21 @@
 # @duxweb/lumi-ui
 
+## 0.2.0
+
+### Minor Changes
+
+- Remove idle settings footers and prevent navigation resizing animations when settings open. Soften light theme selection and hover backgrounds across lists and navigation. Give the notification bell compact previews, right-aligned timestamps and a detail dialog for messages without a link. Add a date-grouped inbox with theme artwork, notice details and undo. Support locking pages and closing neighboring tabs through the shared context menu. Use the caption token for secondary entity text in tables.
+
+### Patch Changes
+
+- Add an optional profile destination to the account menu and mobile drawer. Render settings headings and toggle labels as text, preserving section navigation icons.
+
+  Add the Signal account layout, shared panel brand overrides and a language menu before a protected manifest loads. Support illustrated account pages with theme-specific artwork and a configurable sign-in heading. Custom JSON and JavaScript layouts can embed the provider-backed AuthForm on sign-in and registration routes.
+
+  Use regular-weight alert titles and vertically center single-line alerts, including their icons and close buttons. Tint ghost buttons with the alert text color on hover, focus and press.
+
+- Combine open tabs and header controls in one row, align workspace and navigation surfaces, and give sidebar items more room. Add action icons to the tab context menu. Animate the assistant as it enters and leaves the workspace. Give light shell panels a faint shadow and dark shell panels a subtle edge. Use distinct borders on content cards and tables while preserving their backgrounds and internal dividers.
+
 ## 0.1.11
 
 ### Patch Changes

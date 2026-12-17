@@ -25,6 +25,10 @@ export const componentGroups = [
         "slug": "components/connected/detail-page"
       },
       {
+        "label": "AuthForm",
+        "slug": "components/connected/auth-form"
+      },
+      {
         "label": "SettingsPage",
         "slug": "components/connected/settings-page"
       },

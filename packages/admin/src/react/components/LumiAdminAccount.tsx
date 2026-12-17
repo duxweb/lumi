@@ -179,9 +179,9 @@ export function LumiAdminRegister(props: LumiAdminRegisterProps): ReactElement {
           </div>
         </div>
         <Failure id={`${form.ids}-failure`} title={t('lumi.register.failedTitle', 'Sign-up failed')} message={form.failure} testId="admin-register-error" />
-        <LumiButton className="lumi-auth__submit" loading={form.submitting} data-testid="admin-register-submit" block size="lg" type="submit" icon="arrow-right-02" iconPosition="right" label={form.submitting ? t('lumi.register.submitting', 'Creating account...') : t('lumi.register.submit', 'Create account')} />
+        <LumiButton className="lumi-auth__submit" loading={form.submitting} data-testid="admin-register-submit" block size="lg" type="submit" icon="arrow-right-02" iconPosition="right" label={form.submitting ? t('lumi.register.submitting', 'Creating account') : t('lumi.register.submit', 'Create account')} />
         <p className="lumi-auth__switch">
-          {t('lumi.register.haveAccount', 'Already have an account?')}
+          {t('lumi.register.haveAccount', 'Already have an account')}
           {' '}
           <AuthLink to={loginHref} navigate={brand.navigate} testId="admin-account-login">{t('lumi.register.signIn', 'Sign in')}</AuthLink>
         </p>

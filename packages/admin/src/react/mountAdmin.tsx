@@ -9,6 +9,7 @@ import { createRoot } from 'react-dom/client'
 import { createBrowserRouter } from 'react-router'
 import { adminBaseConfigSchema, adminConfigItems, selectAdminPanel } from '../base-config.js'
 import { createAdmin } from './createAdmin.js'
+import { shareLiveStream } from './live-stream.js'
 
 /**
  * Everything JSON cannot carry, supplied by a compiled host or by a page script
@@ -18,7 +19,7 @@ import { createAdmin } from './createAdmin.js'
  * request (data, uploads, agent, live) carries its credentials. `upload` and
  * `agent` options merge over the defaults.
  */
-export type MountAdminExtensions = Omit<CreateAdminOptions, 'context' | 'manifest' | 'theme' | 'login' | 'createRouter' | 'cacheKey' | 'manifestAuth' | 'shellStorageKey' | 'pages' | 'frameOrigins'>
+export type MountAdminExtensions = Omit<CreateAdminOptions, 'context' | 'manifest' | 'theme' | 'brand' | 'login' | 'createRouter' | 'cacheKey' | 'manifestAuth' | 'shellStorageKey' | 'pages' | 'frameOrigins'>
   & Pick<LumiConfig, 'i18nProvider' | 'tenantProvider' | 'liveProvider' | 'auditLogProvider' | 'toastProvider' | 'notificationProvider' | 'validator' | 'upload' | 'agent' | 'ai' | 'env'>
   & {
     /**
@@ -229,10 +230,6 @@ export async function mountAdmin(
   // The sidebar's workspace is the tenant every request carries; the Shell
   // checks the stored one against the manifest's `app.workspaces`.
   bound.tenant = tenantProvider ?? createTenantProvider({ storageKey: `lumi:${cacheKey ?? 'admin'}:tenant` })
-  // One event stream for the panel's backend, signed like data requests; Lumi
-  // reopens it for the new tenant once the reader switches.
-  const ownLive = !liveProvider && defaultData.live ? createSseLiveProvider({ url: joinUrl(defaultData.url, defaultData.live), http }) : undefined
-  const live = liveProvider ?? ownLive
   const given = dataProviders ?? {}
   const hooks = (name: string): AdminRequestHooks | undefined => {
     const entry = Object.hasOwn(given, name) ? given[name] : undefined
@@ -245,6 +242,12 @@ export async function mountAdmin(
   }
   // The panel's own hooks sign everything at its backend, sign-in included.
   bound.hooks = hooks(defaultData.name) ?? hooks('default')
+  // Custom signers and cookies may depend on identity invisible to the panel.
+  const liveUrl = defaultData.live && joinUrl(defaultData.url, defaultData.live)
+  const ownLive = !liveProvider && liveUrl
+    ? createSseLiveProvider(authProvider || bound.hooks || signIn.mode === 'cookie' ? { url: liveUrl, http } : shareLiveStream(http, liveUrl))
+    : undefined
+  const live = liveProvider ?? ownLive
   // Another backend gets only its own hooks, never the panel's.
   const rest = (item: AdminPanelSetup['defaultData']): DataProvider => {
     const own = item === defaultData ? undefined : hooks(item.name)
@@ -311,6 +314,7 @@ export async function mountAdmin(
     context,
     manifest: panel.manifest,
     theme: panel.theme ?? config.theme,
+    brand: panel.brand,
     login: panel.login,
     createRouter: setup.basename ? routes => createBrowserRouter(routes, { basename: setup.basename }) : undefined,
   })

@@ -33303,6 +33303,20 @@
       ]
     },
     {
+      "type": "AuthForm",
+      "category": "connected",
+      "description": "The active sign-in or registration form inside a custom account page.",
+      "slots": [],
+      "events": [],
+      "jsonSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "props": []
+    },
+    {
       "type": "SettingsPage",
       "category": "connected",
       "description": "Bound settings navigation. Default children can use visible to select section content.",

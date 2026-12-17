@@ -3,7 +3,7 @@ title: "@duxweb/lumi-admin API"
 description: "@duxweb/lumi-admin 的全部公开方法、类型、参数和返回值。"
 ---
 
-Native json-render Admin configuration and React application shell. 入口：`@duxweb/lumi-admin`、`@duxweb/lumi-admin/catalog`。共 366 个公开符号，由 TypeScript 入口自动生成。
+Native json-render Admin configuration and React application shell. 入口：`@duxweb/lumi-admin`、`@duxweb/lumi-admin/catalog`。共 367 个公开符号，由 TypeScript 入口自动生成。
 
 ## 函数
 
@@ -195,13 +195,13 @@ adminMenuRoutes(manifest: AdminManifest): AdminRoute[]
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `manifest` | `{ app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }` | 是 | 本地 Manifest 对象或远程 URL。 |
+| `manifest` | `{ app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 12 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }` | 是 | 本地 Manifest 对象或远程 URL。 |
 
 `manifest` 的字段：
 
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `app` | `{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }` | 是 |  |
+| `app` | `{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 12 more ...; header?: { ...; } \| undefined; }` | 是 |  |
 | `menu` | `AdminMenuEntry[] \| undefined` | 否 | A recursive navigation tree. Older manifests can continue deriving a flat menu from route metadata. |
 | `routes` | `AdminRoute[]` | 是 |  |
 
@@ -212,17 +212,18 @@ adminMenuRoutes(manifest: AdminManifest): AdminRoute[]
 A route whose page is a JavaScript module: loads it, then renders it with the route's params and query.
 
 ```typescript
-AdminModulePage({ url, load }: { url: string; load: AdminPageModuleLoader; }): ReactElement
+AdminModulePage({ url, load, fallback }: { url: string; load: AdminPageModuleLoader; fallback?: ReactElement; }): ReactElement
 ```
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `__0` | `{ url: string; load: AdminPageModuleLoader; }` | 是 |  |
+| `__0` | `{ url: string; load: AdminPageModuleLoader; fallback?: ReactElement; }` | 是 |  |
 
 `__0` 的字段：
 
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
+| `fallback` | `ReactElement<unknown, string \| JSXElementConstructor<any>> \| undefined` | 否 |  |
 | `load` | `AdminPageModuleLoader` | 是 |  |
 | `url` | `string` | 是 | 请求地址。 |
 
@@ -286,14 +287,14 @@ assertAdminRoutesAvailable(manifest: AdminManifest, options: AssertAdminRoutesOp
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `manifest` | `{ app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }` | 是 | 本地 Manifest 对象或远程 URL。 |
+| `manifest` | `{ app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 12 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }` | 是 | 本地 Manifest 对象或远程 URL。 |
 | `options` | `AssertAdminRoutesOptions` | 是 |  |
 
 `manifest` 的字段：
 
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `app` | `{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }` | 是 |  |
+| `app` | `{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 12 more ...; header?: { ...; } \| undefined; }` | 是 |  |
 | `menu` | `AdminMenuEntry[] \| undefined` | 否 | A recursive navigation tree. Older manifests can continue deriving a flat menu from route metadata. |
 | `routes` | `AdminRoute[]` | 是 |  |
 
@@ -425,7 +426,7 @@ composeAdminExtensions(list: readonly AdminExtension[]): MountAdminExtensions
 | `i18nProvider` | `I18nProvider \| undefined` | 否 | 翻译、切换语言和格式化。 |
 | `liveProvider` | `LiveProvider \| undefined` | 否 | Pushes backend changes; with it, queries refetch what an event touches. |
 | `loadPageModule` | `AdminPageModuleLoader \| undefined` | 否 | Loads a `page.module` route's component; defaults to `import()` and the module's default export. Each URL loads once. |
-| `manifestLoader` | `LumiJsonLoader<{ app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }> ...` | 否 |  |
+| `manifestLoader` | `LumiJsonLoader<{ app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 12 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }> ...` | 否 |  |
 | `menuBadges` | `Readonly<Record<string, ShellMenuBadge>> \| undefined` | 否 | Live counts beside menu items, keyed by route name. |
 | `notificationProvider` | `NotificationProvider \| undefined` | 否 | Draws `notify` notices; without one the action is a no-op. |
 | `onEvent` | `AdminEventHandler \| undefined` | 否 |  |
@@ -464,6 +465,7 @@ createAdmin(options: CreateAdminOptions): LumiAdminReact
 | `assistantDefaultOpen` | `boolean \| undefined` | 否 | Whether the assistant panel starts open for a reader who has not toggled it yet; defaults to open. The reader's own choice is remembered. |
 | `assistantMentions` | `AdminPromptMentions \| undefined` | 否 |  |
 | `basename` | `string \| undefined` | 否 | Router prefix used by a host-mounted Admin, e.g. `/admin`. |
+| `brand` | `string \| undefined` | 否 | Override the theme's brand on both public and authenticated pages. |
 | `cacheKey` | `string \| undefined` | 否 |  |
 | `catalog` | `Catalog<SchemaDefinition<SchemaType<string, unknown>, SchemaType<string, unknown>>, unknown> \| undefined` | 否 |  |
 | `context` | `LumiContext` | 是 | `createLumi` 创建的共享上下文。 |
@@ -473,10 +475,10 @@ createAdmin(options: CreateAdminOptions): LumiAdminReact
 | `handlers` | `Record<string, ActionHandler> \| undefined` | 否 |  |
 | `headerEnd` | `ReactNode` | 否 | Rendered on the header's trailing edge — the design's notifications bell and anything else app-wide the shell cannot supply the feature for. |
 | `loadPageModule` | `AdminPageModuleLoader \| undefined` | 否 | Loads a `page.module` route's component; defaults to `import()` and the module's default export. Each URL loads once. |
-| `login` | `{ title?: string \| undefined; logo?: string \| undefined; subtitle?: string \| undefined; badge?: string \| undefined; heroTitle?: string \| undefined; heroHighlight?: string \| undefined; ... 9 more ...; copyright?: string \| undefined; } \| undefined` | 否 | Copy, demo account and links of the sign-in page; see `AdminLoginConfig`. |
-| `manifest` | `string \| { app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }` | 是 | 本地 Manifest 对象或远程 URL。 |
+| `login` | `{ variant?: "signal" \| undefined; locales?: { value: string; label: string; }[] \| undefined; page?: { src: string; } \| { module: string; } \| undefined; registerPage?: { src: string; } \| { module: string; } \| undefined; ... 18 more ...; copyright?: string \| undefined; } \| undefined` | 否 | Copy, demo account and links of the sign-in page; see `AdminLoginConfig`. |
+| `manifest` | `string \| { app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 12 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }` | 是 | 本地 Manifest 对象或远程 URL。 |
 | `manifestAuth` | `"public" \| "protected" \| undefined` | 否 |  |
-| `manifestLoader` | `LumiJsonLoader<{ app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }> ...` | 否 |  |
+| `manifestLoader` | `LumiJsonLoader<{ app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 12 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }> ...` | 否 |  |
 | `menuBadges` | `Readonly<Record<string, ShellMenuBadge>> \| undefined` | 否 | Live counts beside menu items, keyed by route name. |
 | `onEvent` | `AdminEventHandler \| undefined` | 否 |  |
 | `onWorkspaceChange` | `((value: string) => void) \| undefined` | 否 | Called when the user picks another workspace in the sidebar switcher (`app.workspaces`). |
@@ -606,13 +608,13 @@ createAdminMenu(manifest: AdminManifest): AdminMenuItem[]
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `manifest` | `{ app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }` | 是 | 本地 Manifest 对象或远程 URL。 |
+| `manifest` | `{ app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 12 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }` | 是 | 本地 Manifest 对象或远程 URL。 |
 
 `manifest` 的字段：
 
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `app` | `{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }` | 是 |  |
+| `app` | `{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 12 more ...; header?: { ...; } \| undefined; }` | 是 |  |
 | `menu` | `AdminMenuEntry[] \| undefined` | 否 | A recursive navigation tree. Older manifests can continue deriving a flat menu from route metadata. |
 | `routes` | `AdminRoute[]` | 是 |  |
 
@@ -669,15 +671,15 @@ createManifestLoader(catalog: Catalog, options?: CreateLumiLoaderOptions & Docum
 | `timeout` | `number \| undefined` | 否 | 超时毫秒数。 |
 | `trustedOrigins` | `string[] \| undefined` | 否 |  |
 
-返回 `LumiJsonLoader<{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }>`。
+返回 `LumiJsonLoader<{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 12 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }>`。
 
 返回结构：
 
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `invalidate` | `(url?: string, cacheKey?: string) => void` | 是 |  |
-| `load` | `(input: string \| { app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }...` | 是 |  |
-| `peek` | `(url: string, cacheKey?: string) => { app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; ... 12 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; } \| undefined` | 是 |  |
+| `load` | `(input: string \| { app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 12 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }...` | 是 |  |
+| `peek` | `(url: string, cacheKey?: string) => { app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; ... 13 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; } \| undefined` | 是 |  |
 
 ### createPageModuleCache
 
@@ -1044,7 +1046,10 @@ LumiAdminForgotPassword(props: LumiAdminForgotPasswordProps): ReactElement
 | `help` | `{ label?: string; linkLabel: string; href: string; } \| undefined` | 否 | Where a reader who cannot get in finds help, at the top right. |
 | `heroDescription` | `string \| undefined` | 否 |  |
 | `heroHighlight` | `string \| undefined` | 否 | A phrase of the headline drawn in the brand colour. |
+| `heroImage` | `string \| undefined` | 否 | Background artwork for the illustrated account panel. |
+| `heroImageDark` | `string \| undefined` | 否 |  |
 | `heroTitle` | `string \| undefined` | 否 | The headline beside the form (folded away on narrow screens). |
+| `layout` | `ReactElement<unknown, string \| JSXElementConstructor<any>> \| undefined` | 否 | Optional replacement layout. Render LumiAuthForm inside it. |
 | `links` | `readonly { label: string; href: string; }[] \| undefined` | 否 | Links at the foot, such as privacy or terms. |
 | `locales` | `readonly { value: string; label: string; }[] \| undefined` | 否 | Languages offered before sign-in; the switch shows from two up. |
 | `loginHref` | `string \| undefined` | 否 | The sign-in page, linked from every account page; defaults to `/login`. |
@@ -1053,6 +1058,7 @@ LumiAdminForgotPassword(props: LumiAdminForgotPasswordProps): ReactElement
 | `storageBase` | `string \| undefined` | 否 | The Shell's storage namespace (`lumi:<app id>:shell`). The language chosen here is saved under it, so the Shell opens in the same language. |
 | `subtitle` | `string \| undefined` | 否 |  |
 | `title` | `string \| undefined` | 否 | Product name beside the mark; defaults to the `lumi.admin.title` message. |
+| `variant` | `"signal" \| undefined` | 否 | Use the Signal artwork and unframed form. |
 
 返回 `ReactElement<unknown, string | JSXElementConstructor<any>>`。
 
@@ -1078,10 +1084,14 @@ LumiAdminLogin(props: LumiAdminLoginProps): ReactElement
 | `demo` | `{ username: string; password: string; } \| undefined` | 否 | A demo deployment's account, offered in a hint that fills the form. |
 | `features` | `readonly LumiAdminLoginFeature[] \| undefined` | 否 | Points listed under the headline, each an icon, a title and a line; pass `[]` to show none. |
 | `forgotPassword` | `false \| { href?: string; message?: string; } \| undefined` | 否 | `false` hides "Forgot password?"; `href` opens that page. Otherwise an auth provider with `forgotPassword` opens the built-in reset page, and one without shows `message` (or a default asking for the administrator) as a toast. |
+| `formTitle` | `string \| undefined` | 否 |  |
 | `help` | `{ label?: string; linkLabel: string; href: string; } \| undefined` | 否 | Where a reader who cannot get in finds help, at the top right. |
 | `heroDescription` | `string \| undefined` | 否 |  |
 | `heroHighlight` | `string \| undefined` | 否 | A phrase of the headline drawn in the brand colour. |
+| `heroImage` | `string \| undefined` | 否 | Background artwork for the illustrated account panel. |
+| `heroImageDark` | `string \| undefined` | 否 |  |
 | `heroTitle` | `string \| undefined` | 否 | The headline beside the form (folded away on narrow screens). |
+| `layout` | `ReactElement<unknown, string \| JSXElementConstructor<any>> \| undefined` | 否 | Optional replacement layout. Render LumiAuthForm inside it. |
 | `links` | `readonly { label: string; href: string; }[] \| undefined` | 否 | Links at the foot, such as privacy or terms. |
 | `locales` | `readonly { value: string; label: string; }[] \| undefined` | 否 | Languages offered before sign-in; the switch shows from two up. |
 | `logo` | `string \| undefined` | 否 | Image URL of the mark; without one the mark is the title's initial. |
@@ -1092,6 +1102,7 @@ LumiAdminLogin(props: LumiAdminLoginProps): ReactElement
 | `storageBase` | `string \| undefined` | 否 | The Shell's storage namespace (`lumi:<app id>:shell`). The language chosen here is saved under it, so the Shell opens in the same language. |
 | `subtitle` | `string \| undefined` | 否 | Line under the "Welcome back" heading. |
 | `title` | `string \| undefined` | 否 | Product name beside the mark; defaults to the `lumi.admin.title` message. |
+| `variant` | `"signal" \| undefined` | 否 | Use the Signal artwork and unframed form. |
 
 返回 `ReactElement<unknown, string | JSXElementConstructor<any>>`。
 
@@ -1117,7 +1128,10 @@ LumiAdminRegister(props: LumiAdminRegisterProps): ReactElement
 | `help` | `{ label?: string; linkLabel: string; href: string; } \| undefined` | 否 | Where a reader who cannot get in finds help, at the top right. |
 | `heroDescription` | `string \| undefined` | 否 |  |
 | `heroHighlight` | `string \| undefined` | 否 | A phrase of the headline drawn in the brand colour. |
+| `heroImage` | `string \| undefined` | 否 | Background artwork for the illustrated account panel. |
+| `heroImageDark` | `string \| undefined` | 否 |  |
 | `heroTitle` | `string \| undefined` | 否 | The headline beside the form (folded away on narrow screens). |
+| `layout` | `ReactElement<unknown, string \| JSXElementConstructor<any>> \| undefined` | 否 | Optional replacement layout. Render LumiAuthForm inside it. |
 | `links` | `readonly { label: string; href: string; }[] \| undefined` | 否 | Links at the foot, such as privacy or terms. |
 | `locales` | `readonly { value: string; label: string; }[] \| undefined` | 否 | Languages offered before sign-in; the switch shows from two up. |
 | `loginHref` | `string \| undefined` | 否 | The sign-in page, linked from every account page; defaults to `/login`. |
@@ -1127,6 +1141,7 @@ LumiAdminRegister(props: LumiAdminRegisterProps): ReactElement
 | `storageBase` | `string \| undefined` | 否 | The Shell's storage namespace (`lumi:<app id>:shell`). The language chosen here is saved under it, so the Shell opens in the same language. |
 | `subtitle` | `string \| undefined` | 否 | Line under the heading. |
 | `title` | `string \| undefined` | 否 | Product name beside the mark; defaults to the `lumi.admin.title` message. |
+| `variant` | `"signal" \| undefined` | 否 | Use the Signal artwork and unframed form. |
 
 返回 `ReactElement<unknown, string | JSXElementConstructor<any>>`。
 
@@ -1153,7 +1168,10 @@ LumiAdminResetPassword(props: LumiAdminResetPasswordProps): ReactElement
 | `help` | `{ label?: string; linkLabel: string; href: string; } \| undefined` | 否 | Where a reader who cannot get in finds help, at the top right. |
 | `heroDescription` | `string \| undefined` | 否 |  |
 | `heroHighlight` | `string \| undefined` | 否 | A phrase of the headline drawn in the brand colour. |
+| `heroImage` | `string \| undefined` | 否 | Background artwork for the illustrated account panel. |
+| `heroImageDark` | `string \| undefined` | 否 |  |
 | `heroTitle` | `string \| undefined` | 否 | The headline beside the form (folded away on narrow screens). |
+| `layout` | `ReactElement<unknown, string \| JSXElementConstructor<any>> \| undefined` | 否 | Optional replacement layout. Render LumiAuthForm inside it. |
 | `links` | `readonly { label: string; href: string; }[] \| undefined` | 否 | Links at the foot, such as privacy or terms. |
 | `locales` | `readonly { value: string; label: string; }[] \| undefined` | 否 | Languages offered before sign-in; the switch shows from two up. |
 | `loginHref` | `string \| undefined` | 否 | The sign-in page, linked from every account page; defaults to `/login`. |
@@ -1162,6 +1180,7 @@ LumiAdminResetPassword(props: LumiAdminResetPasswordProps): ReactElement
 | `storageBase` | `string \| undefined` | 否 | The Shell's storage namespace (`lumi:<app id>:shell`). The language chosen here is saved under it, so the Shell opens in the same language. |
 | `title` | `string \| undefined` | 否 | Product name beside the mark; defaults to the `lumi.admin.title` message. |
 | `token` | `string \| null` | 是 | The token from the reset link, usually its `token` query parameter. |
+| `variant` | `"signal" \| undefined` | 否 | Use the Signal artwork and unframed form. |
 
 返回 `ReactElement<unknown, string | JSXElementConstructor<any>>`。
 
@@ -1201,7 +1220,7 @@ LumiAdminShellProvider(props: LumiAdminShellProviderProps): ReactElement
 
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `app` | `{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }` | 是 |  |
+| `app` | `{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 12 more ...; header?: { ...; } \| undefined; }` | 是 |  |
 | `assistant` | `ReactNode` | 否 | Host slot for a panel beside the page, such as an AI assistant. The shell owns its frame, toggle and persisted open state; the host owns everything inside it. |
 | `assistantDefaultOpen` | `boolean \| undefined` | 否 | Whether the assistant panel starts open before the reader toggles it; defaults to open. |
 | `authError` | `unknown` | 否 |  |
@@ -1414,6 +1433,16 @@ LumiAuditLog({ resource, id, pageSize, dataProviderName, empty, ariaLabel }: Lum
 
 返回 `ReactElement<unknown, string | JSXElementConstructor<any>>`。
 
+### LumiAuthForm
+
+The active form retains its provider, validation and success handler.
+
+```typescript
+LumiAuthForm(): ReactElement
+```
+
+返回 `ReactElement<unknown, string | JSXElementConstructor<any>>`。
+
 ### LumiAuthLayout
 
 The account pages' frame: the brand and display tools along the top, and
@@ -1440,7 +1469,10 @@ LumiAuthLayout(props: LumiAuthLayoutProps): ReactElement
 | `help` | `{ label?: string; linkLabel: string; href: string; } \| undefined` | 否 | Where a reader who cannot get in finds help, at the top right. |
 | `heroDescription` | `string \| undefined` | 否 |  |
 | `heroHighlight` | `string \| undefined` | 否 | A phrase of the headline drawn in the brand colour. |
+| `heroImage` | `string \| undefined` | 否 | Background artwork for the illustrated account panel. |
+| `heroImageDark` | `string \| undefined` | 否 |  |
 | `heroTitle` | `string \| undefined` | 否 | The headline beside the form (folded away on narrow screens). |
+| `layout` | `ReactElement<unknown, string \| JSXElementConstructor<any>> \| undefined` | 否 | Optional replacement layout. Render LumiAuthForm inside it. |
 | `links` | `readonly { label: string; href: string; }[] \| undefined` | 否 | Links at the foot, such as privacy or terms. |
 | `locales` | `readonly { value: string; label: string; }[] \| undefined` | 否 | Languages offered before sign-in; the switch shows from two up. |
 | `logo` | `string \| undefined` | 否 | Image URL of the mark; without one the mark is the title's initial. |
@@ -1448,6 +1480,7 @@ LumiAuthLayout(props: LumiAuthLayoutProps): ReactElement
 | `storageBase` | `string \| undefined` | 否 | The Shell's storage namespace (`lumi:<app id>:shell`). The language chosen here is saved under it, so the Shell opens in the same language. |
 | `testId` | `string \| undefined` | 否 |  |
 | `title` | `string \| undefined` | 否 | Product name beside the mark; defaults to the `lumi.admin.title` message. |
+| `variant` | `"signal" \| undefined` | 否 | Use the Signal artwork and unframed form. |
 
 返回 `ReactElement<unknown, string | JSXElementConstructor<any>>`。
 
@@ -2315,20 +2348,22 @@ LumiNoticeBell({ config }: { config: AdminNoticesConfig; }): ReactElement
 
 ### LumiNoticesPage
 
-Every notice of the signed-in administrator, newest first, all or unread only.
+The signed-in reader's inbox. A host can supply separate light and dark cover images.
 
 ```typescript
-LumiNoticesPage({ resource }: { resource?: string; }): ReactElement
+LumiNoticesPage({ resource, cover, coverDark }: { resource?: string; cover?: string; coverDark?: string; }): ReactElement
 ```
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `__0` | `{ resource?: string; }` | 是 |  |
+| `__0` | `{ resource?: string; cover?: string; coverDark?: string; }` | 是 |  |
 
 `__0` 的字段：
 
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
+| `cover` | `string \| undefined` | 否 |  |
+| `coverDark` | `string \| undefined` | 否 |  |
 | `resource` | `string \| undefined` | 否 | 交给 DataProvider 解释的数据目标，如 `orders`。 |
 
 返回 `ReactElement<unknown, string | JSXElementConstructor<any>>`。
@@ -2853,7 +2888,7 @@ LumiSettingsForm<T extends Record<string, any>>(props: LumiSettingsFormProps<T>)
 | `beforeSubmit` | `(() => boolean \| Promise<boolean>) \| undefined` | 否 | Native field checks must settle before a manual or automatic save. |
 | `children` | `ReactNode` | 否 |  |
 | `className` | `string \| undefined` | 否 |  |
-| `cleanLabel` | `string \| undefined` | 否 | `manual` footer text while every change is saved. |
+| `cleanLabel` | `string \| undefined` | 否 |  |
 | `color` | `string \| undefined` | 否 |  |
 | `columns` | `2 \| 1 \| undefined` | 否 | Arranges compact controls below the heading. Two columns collapse on narrow screens. |
 | `content` | `string \| undefined` | 否 |  |
@@ -2873,7 +2908,7 @@ LumiSettingsForm<T extends Record<string, any>>(props: LumiSettingsFormProps<T>)
 | `exportparts` | `string \| undefined` | 否 |  |
 | `form` | `UseFormReturn<T>` | 是 |  |
 | `hidden` | `boolean \| undefined` | 否 |  |
-| `icon` | `string \| undefined` | 否 | An icon name shown in a tile before the heading. |
+| `icon` | `string \| undefined` | 否 |  |
 | `id` | `string \| undefined` | 否 | 记录主键。 |
 | `inert` | `boolean \| undefined` | 否 |  |
 | `inlist` | `any` | 否 |  |
@@ -3070,7 +3105,7 @@ LumiSettingsForm<T extends Record<string, any>>(props: LumiSettingsFormProps<T>)
 | `retryLabel` | `string \| undefined` | 否 |  |
 | `rev` | `string \| undefined` | 否 |  |
 | `role` | `AriaRole \| undefined` | 否 |  |
-| `savedLabel` | `string \| undefined` | 否 | `auto`: shown briefly beside the heading. `manual`: shown in the footer after a save. |
+| `savedLabel` | `string \| undefined` | 否 | Success toast after a save. |
 | `saveFailedLabel` | `string \| undefined` | 否 |  |
 | `saveLabel` | `string \| undefined` | 否 |  |
 | `saveMode` | `LumiSettingsSaveMode \| undefined` | 否 | `auto` saves each change on its own: switches, selects and choices when they change, typed fields on blur or Enter. `manual` keeps Discard and Save in the card footer for changes that need an explicit confirmation. |
@@ -3130,7 +3165,7 @@ LumiSettingsPage(props: LumiSettingsPageProps): ReactElement
 A settings group owns one card with a heading, fields and optional footer.
 
 ```typescript
-LumiSettingsRow({ label, description, icon, required, columns, actions, status, children, className, ...rest }: LumiSettingsRowProps): ReactElement
+LumiSettingsRow({ label, description, icon: _icon, required, columns, actions, status, children, className, ...rest }: LumiSettingsRowProps): ReactElement
 ```
 
 | 参数 | 类型 | 必填 | 说明 |
@@ -3218,7 +3253,7 @@ LumiSettingsRow({ label, description, icon, required, columns, actions, status, 
 | `enterKeyHint` | `"search" \| "done" \| "enter" \| "go" \| "next" \| "previous" \| "send" \| undefined` | 否 |  |
 | `exportparts` | `string \| undefined` | 否 |  |
 | `hidden` | `boolean \| undefined` | 否 |  |
-| `icon` | `string \| undefined` | 否 | An icon name shown in a tile before the heading. |
+| `icon` | `string \| undefined` | 否 |  |
 | `id` | `string \| undefined` | 否 | 记录主键。 |
 | `inert` | `boolean \| undefined` | 否 |  |
 | `inlist` | `any` | 否 |  |
@@ -3431,27 +3466,29 @@ LumiSettingsRow({ label, description, icon, required, columns, actions, status, 
 
 ### LumiShellIconButton
 
-An icon-only button of the shell's header; `label` is its accessible name.
+A chrome button with an optional caption on wider screens.
 
 ```typescript
-LumiShellIconButton(props: { icon: ShellChromeIcon; label: string; onClick: () => void; testId?: string; state?: string; className?: string; disabled?: boolean; pressed?: boolean; expanded?: boolean; tooltipSide?: "top" | "right" | "bottom" | "left"; }): ReactElement
+LumiShellIconButton(props: { icon: ShellChromeIcon; caption?: string; label: string; onClick: () => void; role?: "menuitem"; testId?: string; state?: string; className?: string; disabled?: boolean; pressed?: boolean; expanded?: boolean; tooltipSide?: "top" | "right" | "bottom" | "left"; }): ReactElement
 ```
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `props` | `{ icon: ShellChromeIcon; label: string; onClick: () => void; testId?: string; state?: string; className?: string; disabled?: boolean; pressed?: boolean; expanded?: boolean; tooltipSide?: "top" \| "right" \| "bottom" \| "left"; }` | 是 |  |
+| `props` | `{ icon: ShellChromeIcon; caption?: string; label: string; onClick: () => void; role?: "menuitem"; testId?: string; state?: string; className?: string; disabled?: boolean; pressed?: boolean; expanded?: boolean; tooltipSide?: "top" \| "right" \| "bottom" \| "left"; }` | 是 |  |
 
 `props` 的字段：
 
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
+| `caption` | `string \| undefined` | 否 |  |
 | `className` | `string \| undefined` | 否 |  |
 | `disabled` | `boolean \| undefined` | 否 |  |
 | `expanded` | `boolean \| undefined` | 否 |  |
-| `icon` | `"check" \| "home" \| "search" \| "menu" \| "bell" \| "chevron-down" \| "chevron-right" \| "chevrons-up-down" \| "circle-dot" \| "ellipsis" \| "eye" \| "eye-off" \| "folder" \| "languages" \| ... 8 more ... \| "x"` | 是 |  |
+| `icon` | `"check" \| "home" \| "search" \| "user" \| "menu" \| "bell" \| "chevron-down" \| "chevron-right" \| "chevrons-up-down" \| "circle-dot" \| "ellipsis" \| "eye" \| "eye-off" \| "folder" \| "languages" \| ... 11 more ... \| "x"` | 是 |  |
 | `label` | `string` | 是 |  |
 | `onClick` | `() => void` | 是 |  |
 | `pressed` | `boolean \| undefined` | 否 | A toggle that is on reads in the info colour, as the design's `.ibtn.on`. |
+| `role` | `"menuitem" \| undefined` | 否 |  |
 | `state` | `string \| undefined` | 否 |  |
 | `testId` | `string \| undefined` | 否 |  |
 | `tooltipSide` | `"left" \| "right" \| "top" \| "bottom" \| undefined` | 否 |  |
@@ -3523,7 +3560,7 @@ it on the left and the control answers on the right. Giving each one a card
 would make six minor preferences look like six major objects.
 
 ```typescript
-LumiToggleRow({ title, description, icon, controlId, children, error, className }: LumiToggleRowProps): ReactElement
+LumiToggleRow({ title, description, controlId, children, error, className }: LumiToggleRowProps): ReactElement
 ```
 
 | 参数 | 类型 | 必填 | 说明 |
@@ -3539,7 +3576,7 @@ LumiToggleRow({ title, description, icon, controlId, children, error, className 
 | `controlId` | `string \| undefined` | 否 | Id of the control on the right. The title becomes its `<label>` and the description its `aria-describedby` target (`${controlId}-description`). |
 | `description` | `ReactNode` | 否 | One line on what turning it on actually does. |
 | `error` | `ReactNode` | 否 | Field error under the description, linked as `${controlId}-error`. |
-| `icon` | `string \| undefined` | 否 | Manifest icon name shown before the title, e.g. `mail` or `bell`. |
+| `icon` | `string \| undefined` | 否 |  |
 | `title` | `ReactNode` | 是 |  |
 
 返回 `ReactElement<unknown, string | JSXElementConstructor<any>>`。
@@ -3789,7 +3826,7 @@ resolveAdminBaseConfig(source: string | unknown, overrides?: Partial<AdminBaseCo
 | `i18n` | `{ locale: string; fallbackLocale?: string \| undefined; translations?: Record<string, string \| Record<string, string>> \| undefined; format?: { currency: string; currencyUnit: "major" \| "minor"; timeZone: string; dateTimeInput: "iso-utc"; } \| undefined; } \| undefined` | 否 |  |
 | `modules` | `string[] \| undefined` | 否 | Extension modules the base imports before it mounts: plain ES modules whose default export receives the runtime (React, Lumi, UI, Admin, zod) and returns the components, actions and callbacks they add. |
 | `packKey` | `string \| undefined` | 否 | Key of packed manifests, pages and themes. The backend may answer `{ "packed": "…" }` instead of readable JSON so the text does not show in the network panel; that works without any setting here, and this is the key when the backend masks the packed bytes with one. It hides documents from a casual look only: this file is itself readable. |
-| `panels` | `{ manifest: string \| { app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefine...` | 是 | The back offices this deployment serves, chosen by path. |
+| `panels` | `{ manifest: string \| { app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 12 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefine...` | 是 | The back offices this deployment serves, chosen by path. |
 | `theme` | `string \| { mode?: "light" \| "dark" \| "system" \| undefined; primary?: string \| undefined; brand?: string \| undefined; radius?: "sm" \| "md" \| "lg" \| undefined; fontSize?: "sm" \| "md" \| "lg" \| undefined; ... 5 more ...; info?: string \| undefined; } \| undefined` | 否 | Theme every panel uses unless it names its own. |
 
 ### resolveAdminLabel
@@ -3836,7 +3873,7 @@ resolveAdminSource(src: string, manifestSource: string | AdminManifest): string
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `src` | `string` | 是 |  |
-| `manifestSource` | `string \| { app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }` | 是 |  |
+| `manifestSource` | `string \| { app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 12 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }` | 是 |  |
 
 返回 `string`。
 
@@ -3888,7 +3925,7 @@ selectAdminPanel(config: AdminBaseConfig, pathname: string, panel?: string): Adm
 | `i18n` | `{ locale: string; fallbackLocale?: string \| undefined; translations?: Record<string, string \| Record<string, string>> \| undefined; format?: { currency: string; currencyUnit: "major" \| "minor"; timeZone: string; dateTimeInput: "iso-utc"; } \| undefined; } \| undefined` | 否 |  |
 | `modules` | `string[] \| undefined` | 否 | Extension modules the base imports before it mounts: plain ES modules whose default export receives the runtime (React, Lumi, UI, Admin, zod) and returns the components, actions and callbacks they add. |
 | `packKey` | `string \| undefined` | 否 | Key of packed manifests, pages and themes. The backend may answer `{ "packed": "…" }` instead of readable JSON so the text does not show in the network panel; that works without any setting here, and this is the key when the backend masks the packed bytes with one. It hides documents from a casual look only: this file is itself readable. |
-| `panels` | `{ manifest: string \| { app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefine...` | 是 | The back offices this deployment serves, chosen by path. |
+| `panels` | `{ manifest: string \| { app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 12 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefine...` | 是 | The back offices this deployment serves, chosen by path. |
 | `theme` | `string \| { mode?: "light" \| "dark" \| "system" \| undefined; primary?: string \| undefined; brand?: string \| undefined; radius?: "sm" \| "md" \| "lg" \| undefined; fontSize?: "sm" \| "md" \| "lg" \| undefined; ... 5 more ...; info?: string \| undefined; } \| undefined` | 否 | Theme every panel uses unless it names its own. |
 
 返回 `AdminPanelSetup`。
@@ -4221,7 +4258,7 @@ useShell(): ShellContextValue
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `active` | `{ pathname: string; item?: LumiAdminMenuItem; group?: LumiAdminMenuGroup; module?: LumiAdminModule; breadcrumbs: readonly ShellBreadcrumb[]; }` | 是 |  |
-| `app` | `Pick<{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }, "id" \| ... 6 more ... \| "header"> & { ...; }` | 是 |  |
+| `app` | `Pick<{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 12 more ...; header?: { ...; } \| undefined; }, "id" \| ... 7 more ... \| "header"> & { ...; }` | 是 |  |
 | `assistant` | `{ available: boolean; open: boolean; toggle: () => void; }` | 是 | The host-provided assistant panel beside the page; `available` is false when the host supplies none. |
 | `auth` | `{ available: boolean; pending: boolean; error?: unknown; logout: () => Promise<void>; }` | 是 |  |
 | `colorMode` | `{ preference: ShellColorModePreference; resolved: Exclude<ShellColorModePreference, "system">; set: (value: ShellColorModePreference) => void; toggle: () => void; }` | 是 |  |
@@ -4231,7 +4268,7 @@ useShell(): ShellContextValue
 | `menu` | `readonly AdminMenuItem[]` | 是 |  |
 | `modules` | `readonly LumiAdminModule[]` | 是 |  |
 | `navigation` | `{ query: string; collapsed: boolean; mobileOpen: boolean; setQuery: (value: string) => void; toggleCollapsed: () => void; openMobile: () => void; closeMobile: () => void; navigate: (path: string) => void; }` | 是 |  |
-| `tabs` | `{ enabled: boolean; items: readonly ShellTab[]; activeKey?: string; activate: (key: string) => void; close: (key: string) => void; closeOthers: (key: string) => void; closeAll: () => void; reload: (key: string) => void; }` | 是 |  |
+| `tabs` | `{ enabled: boolean; items: readonly ShellTab[]; activeKey?: string; activate: (key: string) => void; close: (key: string) => void; setLocked: (key: string, locked: boolean) => void; ... 4 more ...; reload: (key: string) => void; }` | 是 |  |
 | `workspace` | `{ options: readonly AdminWorkspace[]; current?: AdminWorkspace; select: (value: string) => void; }` | 是 | The workspaces the sidebar head switches between; a switcher from two up. |
 
 ### useShellChrome
@@ -4249,7 +4286,7 @@ useShellChrome(): ShellChromeContextValue
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `active` | `{ pathname: string; item?: LumiAdminMenuItem; group?: LumiAdminMenuGroup; module?: LumiAdminModule; breadcrumbs: readonly ShellBreadcrumb[]; }` | 是 |  |
-| `app` | `Pick<{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }, "id" \| ... 6 more ... \| "header"> & { ...; }` | 是 |  |
+| `app` | `Pick<{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 12 more ...; header?: { ...; } \| undefined; }, "id" \| ... 7 more ... \| "header"> & { ...; }` | 是 |  |
 | `assistant` | `{ available: boolean; open: boolean; toggle: () => void; }` | 是 | The host-provided assistant panel beside the page; `available` is false when the host supplies none. |
 | `auth` | `{ available: boolean; pending: boolean; error?: unknown; logout: () => Promise<void>; }` | 是 |  |
 | `colorMode` | `{ preference: ShellColorModePreference; resolved: Exclude<ShellColorModePreference, "system">; set: (value: ShellColorModePreference) => void; toggle: () => void; }` | 是 |  |
@@ -4259,7 +4296,7 @@ useShellChrome(): ShellChromeContextValue
 | `menu` | `readonly AdminMenuItem[]` | 是 |  |
 | `modules` | `readonly LumiAdminModule[]` | 是 |  |
 | `navigation` | `Omit<{ query: string; collapsed: boolean; mobileOpen: boolean; setQuery: (value: string) => void; toggleCollapsed: () => void; openMobile: () => void; closeMobile: () => void; navigate: (path: string) => void; }, "query" \| "setQuery">` | 是 |  |
-| `tabs` | `{ enabled: boolean; items: readonly ShellTab[]; activeKey?: string; activate: (key: string) => void; close: (key: string) => void; closeOthers: (key: string) => void; closeAll: () => void; reload: (key: string) => void; }` | 是 |  |
+| `tabs` | `{ enabled: boolean; items: readonly ShellTab[]; activeKey?: string; activate: (key: string) => void; close: (key: string) => void; setLocked: (key: string, locked: boolean) => void; ... 4 more ...; reload: (key: string) => void; }` | 是 |  |
 | `workspace` | `{ options: readonly AdminWorkspace[]; current?: AdminWorkspace; select: (value: string) => void; }` | 是 | The workspaces the sidebar head switches between; a switcher from two up. |
 
 ### useShellContextPanel
@@ -4402,23 +4439,23 @@ withAdminMenuRoutes(manifest: AdminManifest): AdminManifest
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `manifest` | `{ app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }` | 是 | 本地 Manifest 对象或远程 URL。 |
+| `manifest` | `{ app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 12 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }` | 是 | 本地 Manifest 对象或远程 URL。 |
 
 `manifest` 的字段：
 
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `app` | `{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }` | 是 |  |
+| `app` | `{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 12 more ...; header?: { ...; } \| undefined; }` | 是 |  |
 | `menu` | `AdminMenuEntry[] \| undefined` | 否 | A recursive navigation tree. Older manifests can continue deriving a flat menu from route metadata. |
 | `routes` | `AdminRoute[]` | 是 |  |
 
-返回 `{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }`。
+返回 `{ app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 12 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }`。
 
 返回结构：
 
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `app` | `{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }` | 是 |  |
+| `app` | `{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 12 more ...; header?: { ...; } \| undefined; }` | 是 |  |
 | `menu` | `AdminMenuEntry[] \| undefined` | 否 | A recursive navigation tree. Older manifests can continue deriving a flat menu from route metadata. |
 | `routes` | `AdminRoute[]` | 是 |  |
 
@@ -4464,7 +4501,7 @@ const adminActionDefinitions: { navigate: { params: z.ZodObject<{ to: z.ZodStrin
 导入路径：`@duxweb/lumi-admin/catalog`
 
 ```typescript
-const adminAppSchema: z.ZodObject<{ id: z.ZodString; title: z.ZodOptional<z.ZodString>; titleKey: z.ZodOptional<z.ZodString>; subtitle: z.ZodOptional<z.ZodString>; subtitleKey: z.ZodOptional<z.ZodString>; ... 12 more ...; header: z.ZodOptional<...>; }, z.core.$strict>
+const adminAppSchema: z.ZodObject<{ id: z.ZodString; title: z.ZodOptional<z.ZodString>; titleKey: z.ZodOptional<z.ZodString>; subtitle: z.ZodOptional<z.ZodString>; subtitleKey: z.ZodOptional<z.ZodString>; ... 13 more ...; header: z.ZodOptional<...>; }, z.core.$strict>
 ```
 
 ### adminAssistantSchema
@@ -4539,7 +4576,7 @@ The sign-in page. Every string is looked up in the app's messages first
 copy; anything left out falls back to Lumi's translated defaults.
 
 ```typescript
-const adminLoginConfigSchema: z.ZodObject<{ title: z.ZodOptional<z.ZodString>; logo: z.ZodOptional<z.ZodString>; subtitle: z.ZodOptional<z.ZodString>; badge: z.ZodOptional<z.ZodString>; heroTitle: z.ZodOptional<...>; ... 10 more ...; copyright: z.ZodOptional<...>; }, z.core.$strict>
+const adminLoginConfigSchema: z.ZodObject<{ variant: z.ZodOptional<z.ZodLiteral<"signal">>; locales: z.ZodOptional<z.ZodArray<z.ZodObject<{ value: z.ZodString; label: z.ZodString; }, z.core.$strict>>>; ... 20 more ...; copyright: z.ZodOptional<...>; }, z.core.$strict>
 ```
 
 ### adminManifestSchema
@@ -4547,7 +4584,7 @@ const adminLoginConfigSchema: z.ZodObject<{ title: z.ZodOptional<z.ZodString>; l
 导入路径：`@duxweb/lumi-admin/catalog`
 
 ```typescript
-const adminManifestSchema: z.ZodObject<{ app: z.ZodObject<{ id: z.ZodString; title: z.ZodOptional<z.ZodString>; titleKey: z.ZodOptional<z.ZodString>; subtitle: z.ZodOptional<z.ZodString>; subtitleKey: z.ZodOptional<z.ZodString>; ... 12 more ...; header: z.ZodOptional<...>; }, z.core.$strict>; routes: z.ZodArray<...>; menu: z.ZodOptional<...>;...
+const adminManifestSchema: z.ZodObject<{ app: z.ZodObject<{ id: z.ZodString; title: z.ZodOptional<z.ZodString>; titleKey: z.ZodOptional<z.ZodString>; subtitle: z.ZodOptional<z.ZodString>; subtitleKey: z.ZodOptional<z.ZodString>; ... 13 more ...; header: z.ZodOptional<...>; }, z.core.$strict>; routes: z.ZodArray<...>; menu: z.ZodOptional<...>;...
 ```
 
 ### adminPageSchema
@@ -4578,7 +4615,7 @@ const adminPagesSourceSchema: z.ZodObject<{ endpoint: z.ZodString; method: z.Zod
 One back office: its path, menus, sign-in page, and which data, auth and access it uses.
 
 ```typescript
-const adminPanelConfigSchema: z.ZodUnion<readonly [z.ZodObject<{ name: z.ZodOptional<z.ZodString>; } & { path: z.ZodOptional<z.ZodString>; manifest: z.ZodUnion<readonly [z.ZodString, z.ZodObject<{ app: z.ZodObject<{ id: z.ZodString; title: z.ZodOptional<z.ZodString>; ... 15 more ...; header: z.ZodOptional<...>; }, z.core.$strict>; routes: z.ZodA...
+const adminPanelConfigSchema: z.ZodUnion<readonly [z.ZodObject<{ name: z.ZodOptional<z.ZodString>; } & { path: z.ZodOptional<z.ZodString>; manifest: z.ZodUnion<readonly [z.ZodString, z.ZodObject<{ app: z.ZodObject<{ id: z.ZodString; title: z.ZodOptional<z.ZodString>; ... 16 more ...; header: z.ZodOptional<...>; }, z.core.$strict>; routes: z.ZodA...
 ```
 
 ### adminRegistry
@@ -5148,6 +5185,7 @@ interface CreateAdminOptions
 | `assistantDefaultOpen` | `boolean \| undefined` | 否 | Whether the assistant panel starts open for a reader who has not toggled it yet; defaults to open. The reader's own choice is remembered. |
 | `assistantMentions` | `AdminPromptMentions \| undefined` | 否 |  |
 | `basename` | `string \| undefined` | 否 | Router prefix used by a host-mounted Admin, e.g. `/admin`. |
+| `brand` | `string \| undefined` | 否 | Override the theme's brand on both public and authenticated pages. |
 | `cacheKey` | `string \| undefined` | 否 |  |
 | `catalog` | `Catalog<SchemaDefinition<SchemaType<string, unknown>, SchemaType<string, unknown>>, unknown> \| undefined` | 否 |  |
 | `context` | `LumiContext` | 是 | `createLumi` 创建的共享上下文。 |
@@ -5157,10 +5195,10 @@ interface CreateAdminOptions
 | `handlers` | `Record<string, ActionHandler> \| undefined` | 否 |  |
 | `headerEnd` | `ReactNode` | 否 | Rendered on the header's trailing edge — the design's notifications bell and anything else app-wide the shell cannot supply the feature for. |
 | `loadPageModule` | `AdminPageModuleLoader \| undefined` | 否 | Loads a `page.module` route's component; defaults to `import()` and the module's default export. Each URL loads once. |
-| `login` | `{ title?: string \| undefined; logo?: string \| undefined; subtitle?: string \| undefined; badge?: string \| undefined; heroTitle?: string \| undefined; heroHighlight?: string \| undefined; ... 9 more ...; copyright?: string \| undefined; } \| undefined` | 否 | Copy, demo account and links of the sign-in page; see `AdminLoginConfig`. |
-| `manifest` | `string \| { app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }` | 是 | 本地 Manifest 对象或远程 URL。 |
+| `login` | `{ variant?: "signal" \| undefined; locales?: { value: string; label: string; }[] \| undefined; page?: { src: string; } \| { module: string; } \| undefined; registerPage?: { src: string; } \| { module: string; } \| undefined; ... 18 more ...; copyright?: string \| undefined; } \| undefined` | 否 | Copy, demo account and links of the sign-in page; see `AdminLoginConfig`. |
+| `manifest` | `string \| { app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 12 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }` | 是 | 本地 Manifest 对象或远程 URL。 |
 | `manifestAuth` | `"public" \| "protected" \| undefined` | 否 |  |
-| `manifestLoader` | `LumiJsonLoader<{ app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }> ...` | 否 |  |
+| `manifestLoader` | `LumiJsonLoader<{ app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 12 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }> ...` | 否 |  |
 | `menuBadges` | `Readonly<Record<string, ShellMenuBadge>> \| undefined` | 否 | Live counts beside menu items, keyed by route name. |
 | `onEvent` | `AdminEventHandler \| undefined` | 否 |  |
 | `onWorkspaceChange` | `((value: string) => void) \| undefined` | 否 | Called when the user picks another workspace in the sidebar switcher (`app.workspaces`). |
@@ -5215,7 +5253,10 @@ interface LumiAdminForgotPasswordProps
 | `help` | `{ label?: string; linkLabel: string; href: string; } \| undefined` | 否 | Where a reader who cannot get in finds help, at the top right. |
 | `heroDescription` | `string \| undefined` | 否 |  |
 | `heroHighlight` | `string \| undefined` | 否 | A phrase of the headline drawn in the brand colour. |
+| `heroImage` | `string \| undefined` | 否 | Background artwork for the illustrated account panel. |
+| `heroImageDark` | `string \| undefined` | 否 |  |
 | `heroTitle` | `string \| undefined` | 否 | The headline beside the form (folded away on narrow screens). |
+| `layout` | `ReactElement<unknown, string \| JSXElementConstructor<any>> \| undefined` | 否 | Optional replacement layout. Render LumiAuthForm inside it. |
 | `links` | `readonly { label: string; href: string; }[] \| undefined` | 否 | Links at the foot, such as privacy or terms. |
 | `locales` | `readonly { value: string; label: string; }[] \| undefined` | 否 | Languages offered before sign-in; the switch shows from two up. |
 | `loginHref` | `string \| undefined` | 否 | The sign-in page, linked from every account page; defaults to `/login`. |
@@ -5224,6 +5265,7 @@ interface LumiAdminForgotPasswordProps
 | `storageBase` | `string \| undefined` | 否 | The Shell's storage namespace (`lumi:<app id>:shell`). The language chosen here is saved under it, so the Shell opens in the same language. |
 | `subtitle` | `string \| undefined` | 否 |  |
 | `title` | `string \| undefined` | 否 | Product name beside the mark; defaults to the `lumi.admin.title` message. |
+| `variant` | `"signal" \| undefined` | 否 | Use the Signal artwork and unframed form. |
 
 ### LumiAdminLoginFeature
 
@@ -5251,10 +5293,14 @@ interface LumiAdminLoginProps
 | `demo` | `{ username: string; password: string; } \| undefined` | 否 | A demo deployment's account, offered in a hint that fills the form. |
 | `features` | `readonly LumiAdminLoginFeature[] \| undefined` | 否 | Points listed under the headline, each an icon, a title and a line; pass `[]` to show none. |
 | `forgotPassword` | `false \| { href?: string; message?: string; } \| undefined` | 否 | `false` hides "Forgot password?"; `href` opens that page. Otherwise an auth provider with `forgotPassword` opens the built-in reset page, and one without shows `message` (or a default asking for the administrator) as a toast. |
+| `formTitle` | `string \| undefined` | 否 |  |
 | `help` | `{ label?: string; linkLabel: string; href: string; } \| undefined` | 否 | Where a reader who cannot get in finds help, at the top right. |
 | `heroDescription` | `string \| undefined` | 否 |  |
 | `heroHighlight` | `string \| undefined` | 否 | A phrase of the headline drawn in the brand colour. |
+| `heroImage` | `string \| undefined` | 否 | Background artwork for the illustrated account panel. |
+| `heroImageDark` | `string \| undefined` | 否 |  |
 | `heroTitle` | `string \| undefined` | 否 | The headline beside the form (folded away on narrow screens). |
+| `layout` | `ReactElement<unknown, string \| JSXElementConstructor<any>> \| undefined` | 否 | Optional replacement layout. Render LumiAuthForm inside it. |
 | `links` | `readonly { label: string; href: string; }[] \| undefined` | 否 | Links at the foot, such as privacy or terms. |
 | `locales` | `readonly { value: string; label: string; }[] \| undefined` | 否 | Languages offered before sign-in; the switch shows from two up. |
 | `logo` | `string \| undefined` | 否 | Image URL of the mark; without one the mark is the title's initial. |
@@ -5265,6 +5311,7 @@ interface LumiAdminLoginProps
 | `storageBase` | `string \| undefined` | 否 | The Shell's storage namespace (`lumi:<app id>:shell`). The language chosen here is saved under it, so the Shell opens in the same language. |
 | `subtitle` | `string \| undefined` | 否 | Line under the "Welcome back" heading. |
 | `title` | `string \| undefined` | 否 | Product name beside the mark; defaults to the `lumi.admin.title` message. |
+| `variant` | `"signal" \| undefined` | 否 | Use the Signal artwork and unframed form. |
 
 ### LumiAdminMenuGroup
 
@@ -5325,7 +5372,10 @@ interface LumiAdminRegisterProps
 | `help` | `{ label?: string; linkLabel: string; href: string; } \| undefined` | 否 | Where a reader who cannot get in finds help, at the top right. |
 | `heroDescription` | `string \| undefined` | 否 |  |
 | `heroHighlight` | `string \| undefined` | 否 | A phrase of the headline drawn in the brand colour. |
+| `heroImage` | `string \| undefined` | 否 | Background artwork for the illustrated account panel. |
+| `heroImageDark` | `string \| undefined` | 否 |  |
 | `heroTitle` | `string \| undefined` | 否 | The headline beside the form (folded away on narrow screens). |
+| `layout` | `ReactElement<unknown, string \| JSXElementConstructor<any>> \| undefined` | 否 | Optional replacement layout. Render LumiAuthForm inside it. |
 | `links` | `readonly { label: string; href: string; }[] \| undefined` | 否 | Links at the foot, such as privacy or terms. |
 | `locales` | `readonly { value: string; label: string; }[] \| undefined` | 否 | Languages offered before sign-in; the switch shows from two up. |
 | `loginHref` | `string \| undefined` | 否 | The sign-in page, linked from every account page; defaults to `/login`. |
@@ -5335,6 +5385,7 @@ interface LumiAdminRegisterProps
 | `storageBase` | `string \| undefined` | 否 | The Shell's storage namespace (`lumi:<app id>:shell`). The language chosen here is saved under it, so the Shell opens in the same language. |
 | `subtitle` | `string \| undefined` | 否 | Line under the heading. |
 | `title` | `string \| undefined` | 否 | Product name beside the mark; defaults to the `lumi.admin.title` message. |
+| `variant` | `"signal" \| undefined` | 否 | Use the Signal artwork and unframed form. |
 
 ### LumiAdminResetPasswordProps
 
@@ -5351,7 +5402,10 @@ interface LumiAdminResetPasswordProps
 | `help` | `{ label?: string; linkLabel: string; href: string; } \| undefined` | 否 | Where a reader who cannot get in finds help, at the top right. |
 | `heroDescription` | `string \| undefined` | 否 |  |
 | `heroHighlight` | `string \| undefined` | 否 | A phrase of the headline drawn in the brand colour. |
+| `heroImage` | `string \| undefined` | 否 | Background artwork for the illustrated account panel. |
+| `heroImageDark` | `string \| undefined` | 否 |  |
 | `heroTitle` | `string \| undefined` | 否 | The headline beside the form (folded away on narrow screens). |
+| `layout` | `ReactElement<unknown, string \| JSXElementConstructor<any>> \| undefined` | 否 | Optional replacement layout. Render LumiAuthForm inside it. |
 | `links` | `readonly { label: string; href: string; }[] \| undefined` | 否 | Links at the foot, such as privacy or terms. |
 | `locales` | `readonly { value: string; label: string; }[] \| undefined` | 否 | Languages offered before sign-in; the switch shows from two up. |
 | `loginHref` | `string \| undefined` | 否 | The sign-in page, linked from every account page; defaults to `/login`. |
@@ -5360,6 +5414,7 @@ interface LumiAdminResetPasswordProps
 | `storageBase` | `string \| undefined` | 否 | The Shell's storage namespace (`lumi:<app id>:shell`). The language chosen here is saved under it, so the Shell opens in the same language. |
 | `title` | `string \| undefined` | 否 | Product name beside the mark; defaults to the `lumi.admin.title` message. |
 | `token` | `string \| null` | 是 | The token from the reset link, usually its `token` query parameter. |
+| `variant` | `"signal" \| undefined` | 否 | Use the Signal artwork and unframed form. |
 
 ### LumiAdminShellProps
 
@@ -5379,7 +5434,7 @@ interface LumiAdminShellProviderProps
 
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `app` | `{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }` | 是 |  |
+| `app` | `{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 12 more ...; header?: { ...; } \| undefined; }` | 是 |  |
 | `assistant` | `ReactNode` | 否 | Host slot for a panel beside the page, such as an AI assistant. The shell owns its frame, toggle and persisted open state; the host owns everything inside it. |
 | `assistantDefaultOpen` | `boolean \| undefined` | 否 | Whether the assistant panel starts open before the reader toggles it; defaults to open. |
 | `authError` | `unknown` | 否 |  |
@@ -5560,13 +5615,17 @@ interface LumiAuthBrandProps
 | `help` | `{ label?: string; linkLabel: string; href: string; } \| undefined` | 否 | Where a reader who cannot get in finds help, at the top right. |
 | `heroDescription` | `string \| undefined` | 否 |  |
 | `heroHighlight` | `string \| undefined` | 否 | A phrase of the headline drawn in the brand colour. |
+| `heroImage` | `string \| undefined` | 否 | Background artwork for the illustrated account panel. |
+| `heroImageDark` | `string \| undefined` | 否 |  |
 | `heroTitle` | `string \| undefined` | 否 | The headline beside the form (folded away on narrow screens). |
+| `layout` | `ReactElement<unknown, string \| JSXElementConstructor<any>> \| undefined` | 否 | Optional replacement layout. Render LumiAuthForm inside it. |
 | `links` | `readonly { label: string; href: string; }[] \| undefined` | 否 | Links at the foot, such as privacy or terms. |
 | `locales` | `readonly { value: string; label: string; }[] \| undefined` | 否 | Languages offered before sign-in; the switch shows from two up. |
 | `logo` | `string \| undefined` | 否 | Image URL of the mark; without one the mark is the title's initial. |
 | `navigate` | `((to: string) => void) \| undefined` | 否 | Moves between the account pages without a reload; links load the page when left out. |
 | `storageBase` | `string \| undefined` | 否 | The Shell's storage namespace (`lumi:<app id>:shell`). The language chosen here is saved under it, so the Shell opens in the same language. |
 | `title` | `string \| undefined` | 否 | Product name beside the mark; defaults to the `lumi.admin.title` message. |
+| `variant` | `"signal" \| undefined` | 否 | Use the Signal artwork and unframed form. |
 
 ### LumiBarChartPoint
 
@@ -6943,7 +7002,7 @@ interface LumiSettingsFormProps
 | `beforeSubmit` | `(() => boolean \| Promise<boolean>) \| undefined` | 否 | Native field checks must settle before a manual or automatic save. |
 | `children` | `ReactNode` | 否 |  |
 | `className` | `string \| undefined` | 否 |  |
-| `cleanLabel` | `string \| undefined` | 否 | `manual` footer text while every change is saved. |
+| `cleanLabel` | `string \| undefined` | 否 |  |
 | `color` | `string \| undefined` | 否 |  |
 | `columns` | `2 \| 1 \| undefined` | 否 | Arranges compact controls below the heading. Two columns collapse on narrow screens. |
 | `content` | `string \| undefined` | 否 |  |
@@ -6963,7 +7022,7 @@ interface LumiSettingsFormProps
 | `exportparts` | `string \| undefined` | 否 |  |
 | `form` | `UseFormReturn<T>` | 是 |  |
 | `hidden` | `boolean \| undefined` | 否 |  |
-| `icon` | `string \| undefined` | 否 | An icon name shown in a tile before the heading. |
+| `icon` | `string \| undefined` | 否 |  |
 | `id` | `string \| undefined` | 否 | 记录主键。 |
 | `inert` | `boolean \| undefined` | 否 |  |
 | `inlist` | `any` | 否 |  |
@@ -7160,7 +7219,7 @@ interface LumiSettingsFormProps
 | `retryLabel` | `string \| undefined` | 否 |  |
 | `rev` | `string \| undefined` | 否 |  |
 | `role` | `AriaRole \| undefined` | 否 |  |
-| `savedLabel` | `string \| undefined` | 否 | `auto`: shown briefly beside the heading. `manual`: shown in the footer after a save. |
+| `savedLabel` | `string \| undefined` | 否 | Success toast after a save. |
 | `saveFailedLabel` | `string \| undefined` | 否 |  |
 | `saveLabel` | `string \| undefined` | 否 |  |
 | `saveMode` | `LumiSettingsSaveMode \| undefined` | 否 | `auto` saves each change on its own: switches, selects and choices when they change, typed fields on blur or Enter. `manual` keeps Discard and Save in the card footer for changes that need an explicit confirmation. |
@@ -7288,7 +7347,7 @@ interface LumiSettingsRowProps
 | `enterKeyHint` | `"search" \| "done" \| "enter" \| "go" \| "next" \| "previous" \| "send" \| undefined` | 否 |  |
 | `exportparts` | `string \| undefined` | 否 |  |
 | `hidden` | `boolean \| undefined` | 否 |  |
-| `icon` | `string \| undefined` | 否 | An icon name shown in a tile before the heading. |
+| `icon` | `string \| undefined` | 否 |  |
 | `id` | `string \| undefined` | 否 | 记录主键。 |
 | `inert` | `boolean \| undefined` | 否 |  |
 | `inlist` | `any` | 否 |  |
@@ -7580,7 +7639,7 @@ interface LumiToggleRowProps
 | `controlId` | `string \| undefined` | 否 | Id of the control on the right. The title becomes its `<label>` and the description its `aria-describedby` target (`${controlId}-description`). |
 | `description` | `ReactNode` | 否 | One line on what turning it on actually does. |
 | `error` | `ReactNode` | 否 | Field error under the description, linked as `${controlId}-error`. |
-| `icon` | `string \| undefined` | 否 | Manifest icon name shown before the title, e.g. `mail` or `bell`. |
+| `icon` | `string \| undefined` | 否 |  |
 | `title` | `ReactNode` | 是 |  |
 
 ### LumiTreeFilterProps
@@ -7704,7 +7763,7 @@ interface ShellContextValue
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `active` | `{ pathname: string; item?: LumiAdminMenuItem; group?: LumiAdminMenuGroup; module?: LumiAdminModule; breadcrumbs: readonly ShellBreadcrumb[]; }` | 是 |  |
-| `app` | `Pick<{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }, "id" \| ... 6 more ... \| "header"> & { ...; }` | 是 |  |
+| `app` | `Pick<{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 12 more ...; header?: { ...; } \| undefined; }, "id" \| ... 7 more ... \| "header"> & { ...; }` | 是 |  |
 | `assistant` | `{ available: boolean; open: boolean; toggle: () => void; }` | 是 | The host-provided assistant panel beside the page; `available` is false when the host supplies none. |
 | `auth` | `{ available: boolean; pending: boolean; error?: unknown; logout: () => Promise<void>; }` | 是 |  |
 | `colorMode` | `{ preference: ShellColorModePreference; resolved: Exclude<ShellColorModePreference, "system">; set: (value: ShellColorModePreference) => void; toggle: () => void; }` | 是 |  |
@@ -7714,7 +7773,7 @@ interface ShellContextValue
 | `menu` | `readonly AdminMenuItem[]` | 是 |  |
 | `modules` | `readonly LumiAdminModule[]` | 是 |  |
 | `navigation` | `{ query: string; collapsed: boolean; mobileOpen: boolean; setQuery: (value: string) => void; toggleCollapsed: () => void; openMobile: () => void; closeMobile: () => void; navigate: (path: string) => void; }` | 是 |  |
-| `tabs` | `{ enabled: boolean; items: readonly ShellTab[]; activeKey?: string; activate: (key: string) => void; close: (key: string) => void; closeOthers: (key: string) => void; closeAll: () => void; reload: (key: string) => void; }` | 是 |  |
+| `tabs` | `{ enabled: boolean; items: readonly ShellTab[]; activeKey?: string; activate: (key: string) => void; close: (key: string) => void; setLocked: (key: string, locked: boolean) => void; ... 4 more ...; reload: (key: string) => void; }` | 是 |  |
 | `workspace` | `{ options: readonly AdminWorkspace[]; current?: AdminWorkspace; select: (value: string) => void; }` | 是 | The workspaces the sidebar head switches between; a switcher from two up. |
 
 ### ShellMenuBadge
@@ -7752,8 +7811,10 @@ interface ShellTab
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `closable` | `boolean` | 是 |  |
+| `icon` | `string \| undefined` | 否 |  |
 | `key` | `string` | 是 |  |
 | `label` | `string` | 是 |  |
+| `locked` | `boolean \| undefined` | 否 |  |
 | `path` | `string` | 是 |  |
 
 ### SkuAttribute
@@ -7904,7 +7965,7 @@ type AdminAccessConfig = AdminAccessConfig
 导入路径：`@duxweb/lumi-admin/catalog`
 
 ```typescript
-type AdminApp = { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }
+type AdminApp = { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 12 more ...; header?: { ...; } | undefined; }
 ```
 
 | 名称 | 类型 | 必填 | 说明 |
@@ -7918,6 +7979,7 @@ type AdminApp = { id: string; title?: string | undefined; titleKey?: string | un
 | `locales` | `{ value: string; label: string; }[] \| undefined` | 否 | Languages offered in the account menu; shown from two entries up. |
 | `logo` | `string \| undefined` | 否 |  |
 | `notices` | `{ resource: string; page?: string \| undefined; } \| undefined` | 否 | The reader's notices: the header bell lists `resource` and links to `page` for all of them; changes arrive on the resource's live channel. |
+| `profile` | `string \| undefined` | 否 | Account menu destination for the signed-in reader. |
 | `search` | `"sidebar" \| "header" \| "none" \| undefined` | 否 | Where the menu search sits: atop the sidebar (default), in the header, or nowhere. |
 | `sidebar` | `{ collapsible?: boolean \| undefined; } \| undefined` | 否 | Single layout only. Desktop navigation collapses to an icon rail by default. |
 | `subtitle` | `string \| undefined` | 否 |  |
@@ -7987,7 +8049,7 @@ type AdminBaseConfig = { data: { url: string; name?: string | undefined; live?: 
 | `i18n` | `{ locale: string; fallbackLocale?: string \| undefined; translations?: Record<string, string \| Record<string, string>> \| undefined; format?: { currency: string; currencyUnit: "major" \| "minor"; timeZone: string; dateTimeInput: "iso-utc"; } \| undefined; } \| undefined` | 否 |  |
 | `modules` | `string[] \| undefined` | 否 | Extension modules the base imports before it mounts: plain ES modules whose default export receives the runtime (React, Lumi, UI, Admin, zod) and returns the components, actions and callbacks they add. |
 | `packKey` | `string \| undefined` | 否 | Key of packed manifests, pages and themes. The backend may answer `{ "packed": "…" }` instead of readable JSON so the text does not show in the network panel; that works without any setting here, and this is the key when the backend masks the packed bytes with one. It hides documents from a casual look only: this file is itself readable. |
-| `panels` | `{ manifest: string \| { app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefine...` | 是 | The back offices this deployment serves, chosen by path. |
+| `panels` | `{ manifest: string \| { app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 12 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefine...` | 是 | The back offices this deployment serves, chosen by path. |
 | `theme` | `string \| { mode?: "light" \| "dark" \| "system" \| undefined; primary?: string \| undefined; brand?: string \| undefined; radius?: "sm" \| "md" \| "lg" \| undefined; fontSize?: "sm" \| "md" \| "lg" \| undefined; ... 5 more ...; info?: string \| undefined; } \| undefined` | 否 | Theme every panel uses unless it names its own. |
 
 ### AdminDataConfig
@@ -8055,7 +8117,7 @@ type AdminExtension = AdminExtension
 | `i18nProvider` | `I18nProvider \| undefined` | 否 | 翻译、切换语言和格式化。 |
 | `liveProvider` | `LiveProvider \| undefined` | 否 | Pushes backend changes; with it, queries refetch what an event touches. |
 | `loadPageModule` | `AdminPageModuleLoader \| undefined` | 否 | Loads a `page.module` route's component; defaults to `import()` and the module's default export. Each URL loads once. |
-| `manifestLoader` | `LumiJsonLoader<{ app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }> ...` | 否 |  |
+| `manifestLoader` | `LumiJsonLoader<{ app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 12 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }> ...` | 否 |  |
 | `menuBadges` | `Readonly<Record<string, ShellMenuBadge>> \| undefined` | 否 | Live counts beside menu items, keyed by route name. |
 | `notificationProvider` | `NotificationProvider \| undefined` | 否 | Draws `notify` notices; without one the action is a no-op. |
 | `onEvent` | `AdminEventHandler \| undefined` | 否 |  |
@@ -8111,7 +8173,7 @@ type AdminLayout = AdminLayout
 导入路径：`@duxweb/lumi-admin/catalog`
 
 ```typescript
-type AdminLoginConfig = { title?: string | undefined; logo?: string | undefined; subtitle?: string | undefined; badge?: string | undefined; heroTitle?: string | undefined; heroHighlight?: string | undefined; ... 9 more ...; copyright?: string | undefined; }
+type AdminLoginConfig = { variant?: "signal" | undefined; locales?: { value: string; label: string; }[] | undefined; page?: { src: string; } | { module: string; } | undefined; registerPage?: { src: string; } | { module: string; } | undefined; ... 18 more ...; copyright?: string | undefined; }
 ```
 
 | 名称 | 类型 | 必填 | 说明 |
@@ -8122,28 +8184,35 @@ type AdminLoginConfig = { title?: string | undefined; logo?: string | undefined;
 | `demo` | `{ username: string; password: string; } \| undefined` | 否 | A demo deployment's account, offered in a hint that fills the form. Leave it out in production. |
 | `features` | `{ title: string; icon?: string \| undefined; description?: string \| undefined; }[] \| undefined` | 否 | Points listed under the headline, each an icon, a title and a line; `[]` shows none. |
 | `forgotPassword` | `false \| { href?: string \| undefined; message?: string \| undefined; } \| undefined` | 否 | `false` hides "Forgot password?"; `href` opens that page. Otherwise an auth provider with `forgotPassword` opens the built-in reset page, and one without shows `message` (or a default asking for the administrator) as a toast. |
+| `formTitle` | `string \| undefined` | 否 | Heading above the sign-in fields. |
 | `help` | `{ linkLabel: string; href: string; label?: string \| undefined; } \| undefined` | 否 | Where a reader who cannot get in finds help, at the top right. |
 | `heroDescription` | `string \| undefined` | 否 |  |
 | `heroHighlight` | `string \| undefined` | 否 | A phrase of the headline drawn in the brand colour. |
+| `heroImage` | `string \| undefined` | 否 | Illustrated account panel and optional dark variant. |
+| `heroImageDark` | `string \| undefined` | 否 |  |
 | `heroTitle` | `string \| undefined` | 否 | The headline beside the form, on every account page. |
 | `links` | `{ label: string; href: string; }[] \| undefined` | 否 | Links under the card, such as help, privacy or terms. |
+| `locales` | `{ value: string; label: string; }[] \| undefined` | 否 | Languages available before a protected manifest has loaded. |
 | `logo` | `string \| undefined` | 否 | The mark's image; defaults to the manifest's app logo, then the title's first letter. |
+| `page` | `{ src: string; } \| { module: string; } \| undefined` | 否 | Trusted JSON or JS layout hosting the built-in AuthForm. |
 | `register` | `false \| undefined` | 否 | `false` hides "Create an account" even when the auth provider can register. |
+| `registerPage` | `{ src: string; } \| { module: string; } \| undefined` | 否 |  |
 | `remember` | `boolean \| undefined` | 否 | Offer "Remember me" (default true); the choice reaches the auth provider's `login` as `remember`. |
 | `subtitle` | `string \| undefined` | 否 | Line under the "Welcome back" heading. |
 | `title` | `string \| undefined` | 否 | Product name beside the mark; defaults to the manifest's app title. |
+| `variant` | `"signal" \| undefined` | 否 | Signal uses a brand-colored layered mark when no custom artwork is set. |
 
 ### AdminManifest
 
 导入路径：`@duxweb/lumi-admin/catalog`
 
 ```typescript
-type AdminManifest = { app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 11 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }
+type AdminManifest = { app: { id: string; title?: string | undefined; titleKey?: string | undefined; subtitle?: string | undefined; subtitleKey?: string | undefined; documentTitle?: string | false | undefined; ... 12 more ...; header?: { ...; } | undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] | undefined; }
 ```
 
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `app` | `{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }` | 是 |  |
+| `app` | `{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 12 more ...; header?: { ...; } \| undefined; }` | 是 |  |
 | `menu` | `AdminMenuEntry[] \| undefined` | 否 | A recursive navigation tree. Older manifests can continue deriving a flat menu from route metadata. |
 | `routes` | `AdminRoute[]` | 是 |  |
 
@@ -8219,10 +8288,11 @@ type AdminPanelConfig = AdminPanelConfig
 | `access` | `string \| undefined` | 否 | The `access` rule its menus and checks follow. |
 | `auditLog` | `string \| undefined` | 否 | The resource of the audit log, e.g. `audit-logs`. With it each accepted write is recorded there, and AuditLog elements list it, filtered by `resource` and `id`. |
 | `auth` | `string \| undefined` | 否 | The `auth` it signs in with. Panels naming the same one share a session. |
+| `brand` | `string \| undefined` | 否 | Shared brand override for this panel and its public account pages. |
 | `data` | `string \| undefined` | 否 | The `data` its pages use by default; other backends stay reachable by name. |
 | `dictionaries` | `{ resource: string; } \| undefined` | 否 | Where dictionaries are read: the resource that lists one dictionary's entries, with `{code}` in place of its code; `dictionaries/{code}` by default. |
-| `login` | `{ title?: string \| undefined; logo?: string \| undefined; subtitle?: string \| undefined; badge?: string \| undefined; heroTitle?: string \| undefined; heroHighlight?: string \| undefined; ... 9 more ...; copyright?: string \| undefined; } \| undefined` | 否 |  |
-| `manifest` | `string \| { app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }` | 是 | The Admin manifest, or the URL that serves it. |
+| `login` | `{ variant?: "signal" \| undefined; locales?: { value: string; label: string; }[] \| undefined; page?: { src: string; } \| { module: string; } \| undefined; registerPage?: { src: string; } \| { module: string; } \| undefined; ... 18 more ...; copyright?: string \| undefined; } \| undefined` | 否 |  |
+| `manifest` | `string \| { app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 12 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }` | 是 | The Admin manifest, or the URL that serves it. |
 | `manifestAuth` | `"public" \| "protected" \| undefined` | 否 | Whether the manifest needs a signed-in reader before it loads. |
 | `menuBadges` | `Record<string, { label: string \| number; tone?: "warning" \| "neutral" \| undefined; }> \| undefined` | 否 | Counts beside menu items, keyed by route name. |
 | `name` | `string` | 是 |  |
@@ -8421,7 +8491,7 @@ type LumiShellIconComponent = OutlineIconComponent
 ### LumiShellIconName
 
 ```typescript
-type LumiShellIconName = "check" | "home" | "search" | "menu" | "bell" | "chevron-down" | "chevron-right" | "chevrons-up-down" | "circle-dot" | "ellipsis" | "eye" | "eye-off" | "folder" | "languages" | ... 8 more ... | "x"
+type LumiShellIconName = "check" | "home" | "search" | "user" | "menu" | "bell" | "chevron-down" | "chevron-right" | "chevrons-up-down" | "circle-dot" | "ellipsis" | "eye" | "eye-off" | "folder" | "languages" | ... 11 more ... | "x"
 ```
 
 ### LumiTranslations
@@ -8466,7 +8536,7 @@ type MountAdminExtensions = MountAdminExtensions
 | `i18nProvider` | `I18nProvider \| undefined` | 否 | 翻译、切换语言和格式化。 |
 | `liveProvider` | `LiveProvider \| undefined` | 否 | Pushes backend changes; with it, queries refetch what an event touches. |
 | `loadPageModule` | `AdminPageModuleLoader \| undefined` | 否 | Loads a `page.module` route's component; defaults to `import()` and the module's default export. Each URL loads once. |
-| `manifestLoader` | `LumiJsonLoader<{ app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }> ...` | 否 |  |
+| `manifestLoader` | `LumiJsonLoader<{ app: { id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 12 more ...; header?: { ...; } \| undefined; }; routes: AdminRoute[]; menu?: AdminMenuEntry[] \| undefined; }> ...` | 否 |  |
 | `menuBadges` | `Readonly<Record<string, ShellMenuBadge>> \| undefined` | 否 | Live counts beside menu items, keyed by route name. |
 | `notificationProvider` | `NotificationProvider \| undefined` | 否 | Draws `notify` notices; without one the action is a no-op. |
 | `onEvent` | `AdminEventHandler \| undefined` | 否 |  |
@@ -8501,7 +8571,7 @@ type ShellChromeContextValue = ShellChromeContextValue
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `active` | `{ pathname: string; item?: LumiAdminMenuItem; group?: LumiAdminMenuGroup; module?: LumiAdminModule; breadcrumbs: readonly ShellBreadcrumb[]; }` | 是 |  |
-| `app` | `Pick<{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 11 more ...; header?: { ...; } \| undefined; }, "id" \| ... 6 more ... \| "header"> & { ...; }` | 是 |  |
+| `app` | `Pick<{ id: string; title?: string \| undefined; titleKey?: string \| undefined; subtitle?: string \| undefined; subtitleKey?: string \| undefined; documentTitle?: string \| false \| undefined; ... 12 more ...; header?: { ...; } \| undefined; }, "id" \| ... 7 more ... \| "header"> & { ...; }` | 是 |  |
 | `assistant` | `{ available: boolean; open: boolean; toggle: () => void; }` | 是 | The host-provided assistant panel beside the page; `available` is false when the host supplies none. |
 | `auth` | `{ available: boolean; pending: boolean; error?: unknown; logout: () => Promise<void>; }` | 是 |  |
 | `colorMode` | `{ preference: ShellColorModePreference; resolved: Exclude<ShellColorModePreference, "system">; set: (value: ShellColorModePreference) => void; toggle: () => void; }` | 是 |  |
@@ -8511,7 +8581,7 @@ type ShellChromeContextValue = ShellChromeContextValue
 | `menu` | `readonly AdminMenuItem[]` | 是 |  |
 | `modules` | `readonly LumiAdminModule[]` | 是 |  |
 | `navigation` | `Omit<{ query: string; collapsed: boolean; mobileOpen: boolean; setQuery: (value: string) => void; toggleCollapsed: () => void; openMobile: () => void; closeMobile: () => void; navigate: (path: string) => void; }, "query" \| "setQuery">` | 是 |  |
-| `tabs` | `{ enabled: boolean; items: readonly ShellTab[]; activeKey?: string; activate: (key: string) => void; close: (key: string) => void; closeOthers: (key: string) => void; closeAll: () => void; reload: (key: string) => void; }` | 是 |  |
+| `tabs` | `{ enabled: boolean; items: readonly ShellTab[]; activeKey?: string; activate: (key: string) => void; close: (key: string) => void; setLocked: (key: string, locked: boolean) => void; ... 4 more ...; reload: (key: string) => void; }` | 是 |  |
 | `workspace` | `{ options: readonly AdminWorkspace[]; current?: AdminWorkspace; select: (value: string) => void; }` | 是 | The workspaces the sidebar head switches between; a switcher from two up. |
 
 ### ShellColorModePreference

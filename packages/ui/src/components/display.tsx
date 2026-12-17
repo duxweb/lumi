@@ -121,12 +121,13 @@ export function LumiText(props: TextProps & HostProps): ReactElement {
 export function LumiAlert(props: AlertProps & HostProps): ReactElement {
   const { t } = useUiText()
   const { tone = 'neutral', title, message, closable, onClose, children, role, ...rest } = props
+  const content = message ?? children
   const Icon = tone === 'success' ? CheckCircleIcon : tone === 'info' ? InfoIcon : AlertCircleIcon
   return (
     <Alert {...rest} role={role ?? (tone === 'danger' ? 'alert' : 'status')} variant={tone === 'danger' ? 'destructive' : 'default'} data-tone={tone}>
       <Icon />
       {title && <AlertTitle>{title}</AlertTitle>}
-      <AlertDescription>{message ?? children}</AlertDescription>
+      {content != null && content !== false && content !== '' && <AlertDescription>{content}</AlertDescription>}
       {closable && <AlertAction><Button type="button" variant="ghost" size="icon-sm" aria-label={t('lumi.common.close', 'Close')} onClick={onClose}><XIcon /></Button></AlertAction>}
     </Alert>
   )
@@ -320,7 +321,7 @@ function EntityCell({ column, row }: { column: TableColumn, row: Record<string, 
           : column.imageField && <EntityImage src={image} fit={column.imageFit} ratio={column.imageRatio} />}
       <span className="min-w-0 flex-1">
         <OverflowText slot="table-entity-name" className="block truncate font-medium" enabled={column.truncate} text={typeof name === 'string' ? name : undefined}>{name}</OverflowText>
-        {description && <OverflowText slot="table-entity-description" className="block truncate text-xs text-muted-foreground" enabled={column.truncate} text={description}>{description}</OverflowText>}
+        {description && <OverflowText slot="table-entity-description" className="block truncate text-[length:var(--lumi-fs-caption)] font-normal text-muted-foreground" enabled={column.truncate} text={description}>{description}</OverflowText>}
       </span>
     </span>
   )

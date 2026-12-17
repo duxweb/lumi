@@ -10,6 +10,8 @@ import { createAdminI18nProvider } from '../src/catalog.js'
 import { AdminColorModeProvider } from '../src/react/colorMode.js'
 import { LumiAdminLogin } from '../src/react/components/LumiAdminLogin.js'
 
+import { LumiAuthForm } from '../src/react/components/LumiAuthLayout.js'
+
 (
   globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT: boolean }
 ).IS_REACT_ACT_ENVIRONMENT = true
@@ -82,6 +84,37 @@ async function signIn(username: string, password: string): Promise<void> {
 }
 
 describe('admin sign-in page', () => {
+  it('uses a brand-driven mark until a custom illustration is supplied', async () => {
+    const { element } = setup({ props: { variant: 'signal', heroImageDark: '/night.webp' } })
+    await act(async () => root.render(element))
+    expect(container.querySelector('.lumi-signal__art stop[stop-color="var(--brand)"]')).toBeTruthy()
+    await click(container.querySelector<HTMLButtonElement>('.lumi-signal__motion button')!)
+    expect(localStorage.getItem(`${STORAGE}:art-paused`)).toBe('true')
+    await click($('admin-login-theme-dark')!)
+    expect(container.querySelector('.lumi-auth__art')?.getAttribute('src')).toBe('/night.webp')
+    expect(container.querySelector('.lumi-signal__motion')).toBeNull()
+    await click($('admin-login-theme-light')!)
+    expect(container.querySelector('.lumi-signal__motion')?.getAttribute('data-paused')).toBe('true')
+  })
+
+  it('changes artwork with the selected theme and accepts a form title', async () => {
+    const { element } = setup({ props: { heroImage: '/day.webp', heroImageDark: '/night.webp', formTitle: 'Hello' } })
+    await act(async () => root.render(element))
+    expect(container.querySelector('h1')?.textContent).toBe('Hello')
+    expect(container.querySelector('.lumi-auth__art')?.getAttribute('src')).toBe('/day.webp')
+    await click($('admin-login-theme-dark')!)
+    expect(container.querySelector('.lumi-auth__art')?.getAttribute('src')).toBe('/night.webp')
+  })
+
+  it('uses the same submit handler inside a custom layout', async () => {
+    const { element, login, onSuccess } = setup({ props: { layout: <section><LumiAuthForm /></section> } })
+    await act(async () => root.render(element))
+    expect(container.querySelector('section form')).toBeTruthy()
+    await signIn('operator', 'example')
+    expect(login).toHaveBeenCalledTimes(1)
+    expect(onSuccess).toHaveBeenCalledTimes(1)
+  })
+
   it('labels its fields for autofill and assistive technology', async () => {
     const { element } = setup()
     await act(async () => root.render(element))

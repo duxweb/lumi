@@ -42,10 +42,10 @@ export function LumiAdminDualShell({ children }: LumiAdminDualShellProps): React
     // Shell wrappers clip instead of hiding overflow: a hidden box is still a scroll container, so
     // scrollIntoView and fragment navigation would scroll it and offset the whole shell. Only main scrolls.
     <div data-lumi-shell data-layout="dual" className="lumi-page lumi-shell-frame fixed inset-0 flex overflow-clip text-foreground">
-      <aside aria-label={translate('lumi.admin.modules', undefined, 'Modules')} className="lumi-shell-column lumi-shell-dual-rail w-14 shrink-0 flex-col items-center gap-1 py-1">
+      <aside aria-label={translate('lumi.admin.modules', undefined, 'Modules')} className="lumi-shell-column lumi-shell-dual-rail w-15 shrink-0 flex-col items-center gap-1 py-1">
         <LumiTooltipProvider delayDuration={180} skipDelayDuration={300}>
           <ShellBrand className="mb-3 size-8 rounded-lg text-label" />
-          <LumiScrollArea className="w-full flex-1" contentClassName="flex flex-col items-center gap-1">{shell.modules.map(module => <ShellModuleEntry key={module.name} module={module} />)}</LumiScrollArea>
+          <LumiScrollArea className="w-full flex-1" contentClassName="flex flex-col items-center gap-2">{shell.modules.map(module => <ShellModuleEntry key={module.name} module={module} />)}</LumiScrollArea>
           {/* Personal controls sit at the rail's foot; the header keeps page tools. */}
           <div className="flex shrink-0 flex-col items-center gap-2 pt-2">
             <ShellThemeToggle testId="admin-header-theme" tooltipSide="right" />
@@ -55,7 +55,7 @@ export function LumiAdminDualShell({ children }: LumiAdminDualShellProps): React
       </aside>
       {!shell.navigation.collapsed
         ? (
-            <aside aria-label={translate('lumi.admin.navigation', undefined, 'Navigation')} className="lumi-shell-column lumi-shell-surface lumi-shell-panel lumi-shell-dual-context w-60 shrink-0 flex-col overflow-clip">
+            <aside aria-label={translate('lumi.admin.navigation', undefined, 'Navigation')} className="lumi-shell-column lumi-shell-surface lumi-shell-panel lumi-shell-dual-context w-[clamp(200px,14.5vw,238px)] shrink-0 flex-col overflow-clip">
               {/* The head is the search or the workspace, as `app.search` picks. */}
               {contextPanel.claimed
                 ? (
@@ -64,10 +64,10 @@ export function LumiAdminDualShell({ children }: LumiAdminDualShellProps): React
                   )
                 : (
                     <>
-                      <div className="flex h-12 shrink-0 items-center px-2">
+                      <div className="flex h-15 shrink-0 items-center px-3">
                         {shell.app.search === 'sidebar' ? <ShellSidebarSearch minWidth={1200} /> : <ShellWorkspace />}
                       </div>
-                      <LumiScrollArea className="flex-1 px-2 pb-3" viewportAs="nav" viewportProps={{ 'data-testid': 'admin-sidebar' }} contentClassName="flex flex-col gap-1">
+                      <LumiScrollArea className="flex-1 px-3 pb-3" viewportAs="nav" viewportProps={{ 'data-testid': 'admin-sidebar' }} contentClassName="flex flex-col gap-1">
                         <ShellFilteredMenuGroups groups={menuGroups} panel collapsible />
                       </LumiScrollArea>
                       {sidebarFooter ? <div data-slot="sidebar-footer" className="shrink-0 p-2">{sidebarFooter}</div> : null}
@@ -77,31 +77,35 @@ export function LumiAdminDualShell({ children }: LumiAdminDualShellProps): React
           )
         : null}
       <div className="lumi-shell-surface lumi-shell-workspace flex min-w-0 flex-1 flex-col overflow-clip">
-        <header className="lumi-shell-header flex h-12 shrink-0 items-center gap-2 px-3">
+        <header className="lumi-shell-header flex h-[54px] shrink-0 items-center gap-2 px-3">
           <ShellMobileButton layout="dual" />
           <ShellSidebarToggle />
-          <div className="hidden min-w-0 items-center gap-1.5 text-label md:flex">
-            {moduleBreadcrumbPath
-              ? (
-                  <Link
-                    to={moduleBreadcrumbPath}
-                    className="truncate rounded-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    onClick={(event) => {
-                      event.preventDefault()
-                      shell.navigation.navigate(moduleBreadcrumbPath)
-                    }}
-                  >
-                    {activeModuleLabel}
-                  </Link>
-                )
-              : <span className="truncate text-muted-foreground">{activeModuleLabel}</span>}
-            <span className="text-muted-foreground/50" aria-hidden>/</span>
-            <span className="truncate font-normal text-foreground">{shell.active.item ? text(shell.active.item.label) : translate('lumi.admin.dashboard', undefined, 'Dashboard')}</span>
-          </div>
+          {shell.tabs.enabled
+            ? <ShellTabs />
+            : (
+                <div className="hidden min-w-0 items-center gap-1.5 text-label md:flex">
+                  {moduleBreadcrumbPath
+                    ? (
+                        <Link
+                          to={moduleBreadcrumbPath}
+                          className="truncate rounded-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          onClick={(event) => {
+                            event.preventDefault()
+                            shell.navigation.navigate(moduleBreadcrumbPath)
+                          }}
+                        >
+                          {activeModuleLabel}
+                        </Link>
+                      )
+                    : <span className="truncate text-muted-foreground">{activeModuleLabel}</span>}
+                  <span className="text-muted-foreground/50" aria-hidden>/</span>
+                  <span className="truncate font-normal text-foreground">{shell.active.item ? text(shell.active.item.label) : translate('lumi.admin.dashboard', undefined, 'Dashboard')}</span>
+                </div>
+              )}
           <span data-testid="admin-breadcrumb" className="sr-only">{shell.active.breadcrumbs.map(item => item.label).join(' / ')}</span>
           {/* The query filters the context sidebar, so it leaves with it. */}
           {!shell.navigation.collapsed && shell.app.search === 'header' ? <ShellSearch className="lumi-shell-header-search lumi-shell-dual-search ml-4" shortcut minWidth={1200} /> : null}
-          <div className="flex-1" />
+          {!shell.tabs.enabled && <div className="flex-1" />}
           <div className="flex shrink-0 items-center gap-0.5">
             <ShellHeaderEnd theme={false} />
             <ShellAssistantDivider />
@@ -109,7 +113,6 @@ export function LumiAdminDualShell({ children }: LumiAdminDualShellProps): React
           </div>
         </header>
         {shell.auth.error ? <span role="alert" className="sr-only">{translate('lumi.admin.authError', undefined, 'Session unavailable')}</span> : null}
-        {shell.tabs.enabled ? <div className="lumi-shell-tab-strip flex h-10 shrink-0 items-center px-3"><ShellTabs /></div> : null}
         <ShellMain>{children}</ShellMain>
       </div>
       <ShellAssistantPanel />

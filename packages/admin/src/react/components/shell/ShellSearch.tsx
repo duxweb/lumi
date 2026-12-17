@@ -59,6 +59,7 @@ export function ShellSearch({
       />
       <input
         ref={input}
+        data-slot="menu-search-input"
         data-testid="admin-menu-search"
         value={query}
         // The field's own surface is the label's; an inline transparent

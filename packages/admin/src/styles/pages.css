@@ -956,7 +956,7 @@
 .lumi-list-page__columns > .lumi-columns-menu__trigger[data-icon-only] {
   width: var(--lumi-control-md);
   height: var(--lumi-control-md);
-  border-color: var(--border);
+  border-color: var(--input);
 }
 
 .lumi-list-page__search {

@@ -386,6 +386,11 @@
   color: var(--lumi-text-info);
 }
 
+.lumi-auth__switch .lumi-auth__link {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* A link that leads on from a finished step, drawn as the page's main button. */
 .lumi-auth__button {
   display: inline-flex;

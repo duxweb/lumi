@@ -149,7 +149,8 @@ test('theme tokens reach UI controls and Admin surfaces together', async ({ page
     await expect(section).toHaveCSS('border-top-left-radius', '15px')
     await expect(section).toHaveCSS('padding-left', '28px')
     await expect(section.locator('h3')).toHaveCSS('font-size', '20px')
-    await expect(section.locator('h3')).toHaveCSS('font-weight', '700')
+    // Section headings stay regular even when the page-title weight changes.
+    await expect(section.locator('h3')).toHaveCSS('font-weight', '400')
   }
 })
 
@@ -1652,7 +1653,7 @@ test.describe('React Admin Shell regressions', () => {
     await openAccountMenu(page)
     await page.getByTestId('admin-theme-dark').click()
     await expect(page.locator('html')).toHaveClass(/dark/)
-    await expect.poll(() => page.evaluate(() => localStorage.getItem('lumi:lumi-admin:shell:preferences'))).toBe(JSON.stringify({ collapsed: false, colorMode: 'dark', assistant: false }))
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('lumi:lumi-admin:shell:preferences'))).toBe(JSON.stringify({ collapsed: false, colorMode: 'dark', fullWidth: true, assistant: false }))
     await openAccountMenu(page)
     await page.getByTestId('admin-logout').click()
     await expect(page.getByTestId('admin-login-form')).toBeVisible()

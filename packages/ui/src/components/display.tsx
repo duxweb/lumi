@@ -1340,7 +1340,7 @@ export function LumiTable(props: TableProps & TableSlots & HostProps): ReactElem
                         // The arrow marks the column that is sorting, not every
                         // column that could: a header full of arrows reads as
                         // decoration and steals the width the labels need.
-                        <Button data-table-sort className={cn('group/sort font-normal', trailing ? '-mr-2.5' : '-ml-2.5')} type="button" variant="ghost" size="sm" disabled={loading || !onSort} aria-label={activeOrder === 'asc' ? t('lumi.table.sortDescending', 'Sort {name} descending', { name: column.label ?? column.field }) : t('lumi.table.sortAscending', 'Sort {name} ascending', { name: column.label ?? column.field })} onClick={header.column.getToggleSortingHandler()}>
+                        <Button data-table-sort className="group/sort font-normal" type="button" variant="ghost" size="sm" disabled={loading || !onSort} aria-label={activeOrder === 'asc' ? t('lumi.table.sortDescending', 'Sort {name} descending', { name: column.label ?? column.field }) : t('lumi.table.sortAscending', 'Sort {name} ascending', { name: column.label ?? column.field })} onClick={header.column.getToggleSortingHandler()}>
                           {trailing && <SortIcon className={activeOrder ? undefined : 'opacity-0 group-hover/sort:opacity-60 group-focus-visible/sort:opacity-60'} aria-hidden data-icon="inline-start" />}
                           {column.label ?? column.field}
                           {!trailing && <SortIcon className={activeOrder ? undefined : 'opacity-0 group-hover/sort:opacity-60 group-focus-visible/sort:opacity-60'} aria-hidden data-icon="inline-end" />}

@@ -1576,10 +1576,12 @@ textarea[data-slot="textarea"]:not([data-auto-resize="true"]) { field-sizing: fi
 /* An open row's own line drops from under its box to the row's foot. */
 .lumi-table-tree__guide[data-guide="stem"]::before { top: calc(50% + var(--lumi-table-tree-toggle) / 2); bottom: 0; width: 1px; background-position: bottom; }
 
-[data-slot="table-head"] [data-table-sort] { position: relative; margin-inline: -0.625rem; padding-inline: 0.625rem; }
+/* Keep the label aligned with its cells and the arrow inside the hit area. */
+[data-slot="table-head"] [data-table-sort] { position: relative; margin-inline: -0.125rem -1.125rem; padding-inline: 0.125rem 1.125rem; }
+[data-slot="table-head"] [data-table-sort]:has([data-icon="inline-start"]) { margin-inline: -1.125rem -0.125rem; padding-inline: 1.125rem 0.125rem; }
 [data-slot="table-head"] [data-table-sort] svg { position: absolute; top: 50%; width: 0.875rem; height: 0.875rem; translate: 0 -50%; }
-[data-slot="table-head"] [data-table-sort] svg[data-icon="inline-end"] { inset-inline-end: -0.5rem; }
-[data-slot="table-head"] [data-table-sort] svg[data-icon="inline-start"] { inset-inline-start: -0.5rem; }
+[data-slot="table-head"] [data-table-sort] svg[data-icon="inline-end"] { inset-inline-end: 0; }
+[data-slot="table-head"] [data-table-sort] svg[data-icon="inline-start"] { inset-inline-start: 0; }
 
 /* Pinned columns (`columns[].fixed`) stick to their side and paint an opaque
    surface with the row's own tint laid over it, so cells scrolling beneath

@@ -24,8 +24,7 @@
  * The Shell consumes the shadcn sidebar/border tokens only; it never defines a
  * second palette. The module rail rests on the canvas; navigation, workspace
  * and assistant are separate panels, so columns are divided by the canvas
- * gap rather than a shared rule. There are no bevels, double rules or
- * brand-tinted states.
+ * gap rather than a shared rule.
  */
 .lumi-shell-frame {
   --lumi-surface-workspace: var(--sidebar);
@@ -79,6 +78,62 @@
 
 .lumi-shell-dual-rail {
   color: var(--sidebar-foreground);
+}
+
+.lumi-shell-dual-rail[data-labels] {
+  width: 5.5rem;
+}
+
+.lumi-shell-dual-rail[data-labels]:lang(zh) {
+  width: 4.5rem;
+}
+
+.lumi-shell-dual-rail[data-labels] .lumi-shell-module {
+  width: 4.5rem;
+  height: auto;
+  padding-block: var(--lumi-space-2);
+  gap: var(--lumi-space-1);
+}
+
+.lumi-shell-dual-rail[data-labels]:lang(zh) .lumi-shell-module {
+  width: 3.5rem;
+}
+
+.lumi-shell-width.lumi-segmented {
+  width: calc(6rem + 6px);
+  height: var(--lumi-control-sm);
+  border: 0;
+  gap: 0;
+  border-radius: var(--lumi-radius-control);
+}
+
+.lumi-shell-width .lumi-segmented__option {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  padding: 0;
+}
+
+/* A miniature viewport with either a centered or a full-width content area. */
+.lumi-shell-width__preview {
+  display: grid;
+  place-items: center;
+  width: 1.125rem;
+  height: 0.8125rem;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+}
+
+.lumi-shell-width__preview::before {
+  content: '';
+  width: 50%;
+  height: calc(100% - 4px);
+  border-radius: 1px;
+  background: currentColor;
+}
+
+.lumi-shell-width__preview[data-wide]::before {
+  width: calc(100% - 4px);
 }
 
 .lumi-shell-module {
@@ -154,6 +209,7 @@ details[open] > summary.lumi-shell-workspace-head {
 
 .lumi-shell-dual-context :is(.lumi-shell-nav-folder, .lumi-shell-nav-link) {
   height: 37px;
+  font-size: var(--lumi-fs-body);
 }
 
 .lumi-shell-header {
@@ -191,8 +247,7 @@ details[open] > summary.lumi-shell-workspace-head {
   padding-top: 0;
 }
 
-/* Three steps in the sidebar: a small faint group label, entries in near-full
-   text, and the open page lifted by a stronger fill, subtle leading bar, and full text (never bolded). */
+/* Group labels remain quieter than the navigation entries. */
 .lumi-shell-menu-group > :first-child {
   height: 1.75rem;
   margin-block-end: var(--lumi-space-1);
@@ -200,6 +255,11 @@ details[open] > summary.lumi-shell-workspace-head {
   font-size: var(--lumi-fs-caption);
   font-weight: var(--lumi-font-weight-normal);
   letter-spacing: 0.015em;
+}
+
+.lumi-shell-dual-context .lumi-shell-menu-group > :first-child {
+  font-size: var(--lumi-fs-body);
+  letter-spacing: normal;
 }
 
 .lumi-shell-menu-group[data-collapsed] > :first-child {
@@ -215,10 +275,13 @@ details[open] > summary.lumi-shell-workspace-head {
   color: var(--foreground);
 }
 
-.lumi-shell-menu-group .lumi-shell-nav-link[aria-current='page'] {
-  background-color: var(--sidebar-accent);
-  color: var(--sidebar-accent-foreground);
-  font-weight: var(--lumi-font-weight-normal);
+.lumi-shell-dual-context .lumi-shell-nav-link[aria-current='page'] {
+  background-color: var(--lumi-brand-tint);
+  color: oklch(from var(--brand) var(--lumi-tone-brand-text-l) min(c, 0.18) h);
+}
+
+.lumi-shell-dual-context .lumi-shell-nav-link[aria-current='page'] > svg {
+  color: inherit;
 }
 
 .lumi-shell-single-sidebar,

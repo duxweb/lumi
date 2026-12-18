@@ -4310,6 +4310,7 @@ LumiEmpty(props: LumiEmptyProps): ReactElement
 | `headingLevel` | `2 \| 4 \| 3 \| undefined` | 否 | Speaks the title as a heading of this level, for a state that stands in for a whole page or region. |
 | `icon` | `string \| ReactElement<unknown, string \| JSXElementConstructor<any>> \| null \| undefined` | 否 | A HugeIcons name, or an icon element the host already holds. |
 | `id` | `string \| undefined` | 否 | 记录主键。 |
+| `illustration` | `ReactElement<unknown, string \| JSXElementConstructor<any>> \| undefined` | 否 | Decorative artwork at its own size, in place of the tinted icon tile. |
 | `role` | `"status" \| "alert" \| undefined` | 否 | `status` makes the message a polite live region, `alert` an assertive one; omitted, it is plain content. |
 | `size` | `"sm" \| "md" \| "xs" \| null \| undefined` | 否 | `sm` inside a table, card or panel; `md` for a whole page or region; `xs` one quiet line for dropdowns and narrow columns. |
 | `surface` | `"plain" \| "dashed" \| "card" \| null \| undefined` | 否 | `plain` inside an existing table, card or panel; `dashed` for an empty slot awaiting creation; `card` for a standalone page or section status. |
@@ -4347,6 +4348,7 @@ LumiEmpty(props: LumiEmptyProps): ReactElement
 | `headingLevel` | `2 \| 4 \| 3 \| undefined` | 否 | Speaks the title as a heading of this level, for a state that stands in for a whole page or region. |
 | `icon` | `string \| ReactElement<unknown, string \| JSXElementConstructor<any>> \| null \| undefined` | 否 | A HugeIcons name, or an icon element the host already holds. |
 | `id` | `string \| undefined` | 否 | 记录主键。 |
+| `illustration` | `ReactElement<unknown, string \| JSXElementConstructor<any>> \| undefined` | 否 | Decorative artwork at its own size, in place of the tinted icon tile. |
 | `role` | `"status" \| "alert" \| undefined` | 否 | `status` makes the message a polite live region, `alert` an assertive one; omitted, it is plain content. |
 | `size` | `"sm" \| "md" \| "xs" \| null \| undefined` | 否 | `sm` inside a table, card or panel; `md` for a whole page or region; `xs` one quiet line for dropdowns and narrow columns. |
 | `surface` | `"plain" \| "dashed" \| "card" \| null \| undefined` | 否 | `plain` inside an existing table, card or panel; `dashed` for an empty slot awaiting creation; `card` for a standalone page or section status. |
@@ -7580,6 +7582,7 @@ LumiPagination(props: PaginationProps & HostProps): ReactElement
 | `className` | `string \| undefined` | 否 |  |
 | `data-testid` | `string \| undefined` | 否 |  |
 | `disabled` | `boolean \| undefined` | 否 |  |
+| `hasNextPage` | `boolean \| undefined` | 否 | Cursor-backed React lists: show the current page without a speculative total. |
 | `onPageChange` | `((page: number) => void) \| undefined` | 否 |  |
 | `onPageSizeChange` | `((pageSize: number) => void) \| undefined` | 否 |  |
 | `page` | `number` | 是 |  |
@@ -7619,6 +7622,7 @@ LumiPagination(props: PaginationProps & HostProps): ReactElement
 | `className` | `string \| undefined` | 否 |  |
 | `data-testid` | `string \| undefined` | 否 |  |
 | `disabled` | `boolean \| undefined` | 否 |  |
+| `hasNextPage` | `boolean \| undefined` | 否 | Cursor-backed React lists: show the current page without a speculative total. |
 | `onPageChange` | `((page: number) => void) \| undefined` | 否 |  |
 | `onPageSizeChange` | `((pageSize: number) => void) \| undefined` | 否 |  |
 | `page` | `number` | 是 |  |
@@ -23810,6 +23814,7 @@ type LumiEmptyProps = LumiEmptyProps
 | `headingLevel` | `2 \| 4 \| 3 \| undefined` | 否 | Speaks the title as a heading of this level, for a state that stands in for a whole page or region. |
 | `icon` | `string \| ReactElement<unknown, string \| JSXElementConstructor<any>> \| null \| undefined` | 否 | A HugeIcons name, or an icon element the host already holds. |
 | `id` | `string \| undefined` | 否 | 记录主键。 |
+| `illustration` | `ReactElement<unknown, string \| JSXElementConstructor<any>> \| undefined` | 否 | Decorative artwork at its own size, in place of the tinted icon tile. |
 | `role` | `"status" \| "alert" \| undefined` | 否 | `status` makes the message a polite live region, `alert` an assertive one; omitted, it is plain content. |
 | `size` | `"sm" \| "md" \| "xs" \| null \| undefined` | 否 | `sm` inside a table, card or panel; `md` for a whole page or region; `xs` one quiet line for dropdowns and narrow columns. |
 | `surface` | `"plain" \| "dashed" \| "card" \| null \| undefined` | 否 | `plain` inside an existing table, card or panel; `dashed` for an empty slot awaiting creation; `card` for a standalone page or section status. |
@@ -23834,6 +23839,7 @@ type LumiEmptyProps = LumiEmptyProps
 | `headingLevel` | `2 \| 4 \| 3 \| undefined` | 否 | Speaks the title as a heading of this level, for a state that stands in for a whole page or region. |
 | `icon` | `string \| ReactElement<unknown, string \| JSXElementConstructor<any>> \| null \| undefined` | 否 | A HugeIcons name, or an icon element the host already holds. |
 | `id` | `string \| undefined` | 否 | 记录主键。 |
+| `illustration` | `ReactElement<unknown, string \| JSXElementConstructor<any>> \| undefined` | 否 | Decorative artwork at its own size, in place of the tinted icon tile. |
 | `role` | `"status" \| "alert" \| undefined` | 否 | `status` makes the message a polite live region, `alert` an assertive one; omitted, it is plain content. |
 | `size` | `"sm" \| "md" \| "xs" \| null \| undefined` | 否 | `sm` inside a table, card or panel; `md` for a whole page or region; `xs` one quiet line for dropdowns and narrow columns. |
 | `surface` | `"plain" \| "dashed" \| "card" \| null \| undefined` | 否 | `plain` inside an existing table, card or panel; `dashed` for an empty slot awaiting creation; `card` for a standalone page or section status. |
@@ -25436,6 +25442,7 @@ type PaginationProps = PaginationProps
 | `className` | `string \| undefined` | 否 |  |
 | `data-testid` | `string \| undefined` | 否 |  |
 | `disabled` | `boolean \| undefined` | 否 |  |
+| `hasNextPage` | `boolean \| undefined` | 否 | Cursor-backed React lists: show the current page without a speculative total. |
 | `onPageChange` | `((page: number) => void) \| undefined` | 否 |  |
 | `onPageSizeChange` | `((pageSize: number) => void) \| undefined` | 否 |  |
 | `page` | `number` | 是 |  |
@@ -25460,6 +25467,7 @@ type PaginationProps = PaginationProps
 | `className` | `string \| undefined` | 否 |  |
 | `data-testid` | `string \| undefined` | 否 |  |
 | `disabled` | `boolean \| undefined` | 否 |  |
+| `hasNextPage` | `boolean \| undefined` | 否 | Cursor-backed React lists: show the current page without a speculative total. |
 | `onPageChange` | `((page: number) => void) \| undefined` | 否 |  |
 | `onPageSizeChange` | `((pageSize: number) => void) \| undefined` | 否 |  |
 | `page` | `number` | 是 |  |

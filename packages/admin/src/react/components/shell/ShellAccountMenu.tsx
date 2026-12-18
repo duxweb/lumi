@@ -1,18 +1,21 @@
 import type { ReactElement, KeyboardEvent as ReactKeyboardEvent, ReactNode, RefObject } from 'react'
 import type { ShellColorModePreference } from '../../types.js'
 import { useTranslate } from '@duxweb/lumi'
-import { useEffect, useId, useRef } from 'react'
+import { LumiColorSwatches, LumiSwitch } from '@duxweb/lumi-ui'
+import { useContext, useEffect, useId, useRef } from 'react'
+import { AdminBrandContext } from '../../colorMode.js'
+import { LumiSegmented } from '../../pages/LumiSegmented.js'
 import { useShellChrome } from '../ShellContext.js'
 import { ShellChrome } from '../ShellIcon.js'
 import { cx, ShellAvatar, ShellIconButton } from './primitives.js'
 
 /** Roving focus for the `<details>` menus the shell opens from its own chrome. */
 export function moveMenuFocus(event: ReactKeyboardEvent<HTMLElement>): void {
-  if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key))
+  if (event.defaultPrevented || !['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key))
     return
   const items = Array.from(
     event.currentTarget.querySelectorAll<HTMLButtonElement>(
-      '[role="menuitem"], [role="menuitemradio"]',
+      '[role="menuitem"], [role="menuitemradio"], button[aria-pressed], [role="switch"], [role="radio"][tabindex="0"]',
     ),
   )
   if (items.length === 0)
@@ -292,6 +295,10 @@ export function ShellAccountMenu({
     = shell.identity.value?.name
       ?? translate('lumi.admin.user', undefined, 'User')
   const themeLabelId = useId()
+  const labelsId = useId()
+  const brand = useContext(AdminBrandContext)
+  const brandLabel = translate('lumi.admin.brand', undefined, 'Brand color')
+  const layoutLabel = translate('lumi.admin.layout', undefined, 'Layout')
   return (
     <details
       ref={menu}
@@ -310,7 +317,7 @@ export function ShellAccountMenu({
       <div
         role="menu"
         className={cx(
-          'lumi-glass-panel absolute z-(--lumi-z-popover) w-60 rounded-md p-1 text-popover-foreground',
+          'lumi-glass-panel absolute z-(--lumi-z-popover) max-h-[calc(100dvh-6rem)] w-[17rem] overflow-y-auto rounded-md p-1 text-popover-foreground',
           placement === 'rail' ? 'bottom-0 left-full ml-2' : 'right-0 top-full mt-1',
         )}
         onKeyDown={moveMenuFocus}
@@ -345,6 +352,44 @@ export function ShellAccountMenu({
             onSelect={() => close(true)}
           />
         </div>
+        {brand && (
+          <div className="flex min-h-9 items-center justify-between gap-2 px-2 text-label">
+            <span className="shrink-0">{brandLabel}</span>
+            <LumiColorSwatches
+              ariaLabel={brandLabel}
+              size="sm"
+              value={brand.value}
+              onChange={brand.set}
+              swatches={[
+                { value: brand.site, label: translate('lumi.admin.siteBrand', undefined, 'Site default') },
+                { value: '#2d5bff', label: translate('lumi.admin.blue', undefined, 'Blue') },
+                { value: '#7652e8', label: translate('lumi.admin.violet', undefined, 'Violet') },
+                { value: '#e85088', label: translate('lumi.admin.rose', undefined, 'Rose') },
+                { value: '#f97316', label: translate('lumi.admin.orange', undefined, 'Orange') },
+                { value: '#109968', label: translate('lumi.admin.green', undefined, 'Green') },
+              ]}
+            />
+          </div>
+        )}
+        <div className="flex items-center justify-between gap-2 px-2 py-1 text-label">
+          <span>{layoutLabel}</span>
+          <LumiSegmented
+            className="lumi-shell-width"
+            ariaLabel={layoutLabel}
+            options={[
+              { value: 'bounded', label: translate('lumi.admin.maxWidth', undefined, 'Max width'), icon: <span aria-hidden className="lumi-shell-width__preview" /> },
+              { value: 'full', label: translate('lumi.admin.fullWidth', undefined, 'Full width'), icon: <span aria-hidden className="lumi-shell-width__preview" data-wide /> },
+            ]}
+            value={shell.display.fullWidth ? 'full' : 'bounded'}
+            onChange={value => shell.display.set({ fullWidth: value === 'full' })}
+          />
+        </div>
+        {shell.app.layout === 'dual' && (
+          <div className="flex min-h-9 items-center justify-between gap-2 px-2 text-label">
+            <label htmlFor={labelsId} className="cursor-pointer">{translate('lumi.admin.moduleLabels', undefined, 'Show module names')}</label>
+            <LumiSwitch id={labelsId} value={shell.display.moduleLabels} onChange={value => shell.display.set({ moduleLabels: Boolean(value) })} />
+          </div>
+        )}
         {shell.locale.options.length > 1
           ? (
               <>

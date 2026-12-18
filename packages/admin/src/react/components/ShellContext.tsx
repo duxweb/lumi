@@ -9,6 +9,7 @@ import type {
   LumiAdminMenuItem,
   ShellColorModePreference,
   ShellContextValue,
+  ShellDisplay,
 } from '../types.js'
 import { executeAuthAction, useChangeLocale, useClient, useIdentity, useLocale, useLumi, useTranslate } from '@duxweb/lumi'
 import { LumiSelectionExtras } from '@duxweb/lumi-ui'
@@ -34,13 +35,13 @@ interface PersistedTab {
   path: string
 }
 
-interface ShellPreferences {
+interface ShellPreferences extends Partial<ShellDisplay> {
   collapsed: boolean
   colorMode: ShellColorModePreference
   assistant?: boolean
 }
 
-interface ShellState {
+interface ShellState extends ShellDisplay {
   collapsed: boolean
   assistantOpen: boolean
   mobileOpen: boolean
@@ -52,6 +53,7 @@ interface ShellState {
 
 type ShellAction
   = | { type: 'toggle-collapsed' }
+    | { type: 'display', patch: Partial<ShellDisplay> }
     | { type: 'toggle-assistant' }
     | { type: 'open-mobile' }
     | { type: 'close-mobile' }
@@ -198,10 +200,10 @@ function isPersistedTabs(value: unknown): value is PersistedTab[] {
 function isPreferences(value: unknown): value is ShellPreferences {
   return typeof value === 'object'
     && value !== null
-    && Object.keys(value).every(key => key === 'collapsed' || key === 'colorMode' || key === 'assistant')
+    && Object.keys(value).every(key => ['collapsed', 'colorMode', 'assistant', 'fullWidth', 'moduleLabels'].includes(key))
     && typeof (value as ShellPreferences).collapsed === 'boolean'
     && isColorMode((value as ShellPreferences).colorMode)
-    && ['boolean', 'undefined'].includes(typeof (value as ShellPreferences).assistant)
+    && (['assistant', 'fullWidth', 'moduleLabels'] as const).every(key => !Object.hasOwn(value, key) || typeof (value as ShellPreferences)[key] === 'boolean')
 }
 
 function initialState(options: { tabsKey: string, preferencesKey: string, assistantDefaultOpen: boolean }): ShellState {
@@ -213,6 +215,8 @@ function initialState(options: { tabsKey: string, preferencesKey: string, assist
     : readJson('sessionStorage', options.tabsKey, isPersistedTabs)
   return {
     collapsed: preferences?.collapsed ?? false,
+    fullWidth: preferences?.fullWidth ?? true,
+    moduleLabels: preferences?.moduleLabels ?? false,
     assistantOpen: preferences?.assistant ?? options.assistantDefaultOpen,
     mobileOpen: false,
     tabs: tabs ?? [],
@@ -223,6 +227,8 @@ function initialState(options: { tabsKey: string, preferencesKey: string, assist
 
 function reducer(state: ShellState, action: ShellAction): ShellState {
   switch (action.type) {
+    case 'display':
+      return { ...state, ...action.patch }
     case 'toggle-collapsed':
       return { ...state, collapsed: !state.collapsed }
     case 'toggle-assistant':
@@ -552,10 +558,12 @@ function LumiAdminShellProviderContent(props: LumiAdminShellProviderProps & { co
       writeJson('localStorage', preferencesKey, {
         collapsed: state.collapsed,
         colorMode: colorMode.preference,
+        fullWidth: state.fullWidth,
+        ...(state.moduleLabels && { moduleLabels: true }),
         ...(assistantConfigured ? { assistant: state.assistantOpen } : {}),
       } satisfies ShellPreferences)
     }
-  }, [assistantConfigured, colorMode.preference, preferencesKey, state.assistantOpen, state.collapsed])
+  }, [assistantConfigured, colorMode.preference, preferencesKey, state.assistantOpen, state.collapsed, state.fullWidth, state.moduleLabels])
 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function')
@@ -835,6 +843,11 @@ function LumiAdminShellProviderContent(props: LumiAdminShellProviderProps & { co
     },
     identity: { value: identity.data ?? undefined, pending: identity.isPending, error: identity.error ?? undefined },
     colorMode,
+    display: {
+      fullWidth: state.fullWidth,
+      moduleLabels: state.moduleLabels,
+      set: patch => dispatch({ type: 'display', patch }),
+    },
     locale: {
       value: locale,
       options: props.app.locales ?? [],
@@ -888,6 +901,8 @@ function LumiAdminShellProviderContent(props: LumiAdminShellProviderProps & { co
     sanitizedTabs,
     state.assistantOpen,
     state.collapsed,
+    state.fullWidth,
+    state.moduleLabels,
     state.logoutError,
     state.logoutPending,
     state.mobileOpen,

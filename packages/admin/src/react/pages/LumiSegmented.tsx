@@ -1,8 +1,10 @@
-import type { ReactElement } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 
 export interface LumiSegmentedOption {
   value: string
   label: string
+  /** Show an icon in place of the visible label, retaining its accessible name. */
+  icon?: ReactNode
 }
 
 export interface LumiSegmentedProps {
@@ -32,11 +34,13 @@ export function LumiSegmented({ options, value, onChange, ariaLabel, fullWidth, 
           key={option.value}
           type="button"
           className="lumi-segmented__option"
+          aria-label={option.icon ? option.label : undefined}
+          title={option.icon ? option.label : undefined}
           aria-pressed={option.value === value}
           data-active={option.value === value || undefined}
           onClick={() => onChange(option.value)}
         >
-          {option.label}
+          {option.icon ?? option.label}
         </button>
       ))}
     </div>

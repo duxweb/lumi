@@ -4,6 +4,10 @@
   background: var(--lumi-surface-workspace);
 }
 
+[data-lumi-shell-main][data-full-width] {
+  --lumi-admin-content-max-width: none;
+}
+
 .lumi-admin-page {
   width: 100%;
   max-width: var(--lumi-admin-content-max-width, 1280px);
@@ -610,8 +614,19 @@
   background: color-mix(in oklab, var(--muted) 50%, var(--card));
 }
 
-.lumi-data-grid tr[data-state="selected"] > td[data-kind="actions"] {
-  background: color-mix(in oklab, var(--color-selected) 100%, var(--card));
+/* Mix once against the actual table surface. Sticky cells must be opaque,
+   otherwise the selected row shows through and doubles the tint. */
+[data-slot="table"] tbody [data-slot="table-row"][data-state="selected"] {
+  --lumi-table-selection: color-mix(in srgb, var(--brand) 4%, var(--lumi-table-fixed-surface, var(--card)));
+  background-color: var(--lumi-table-selection);
+}
+
+[data-slot="table"] tbody [data-slot="table-row"][data-state="selected"]:is(:hover, :has([aria-haspopup][aria-expanded="true"])) {
+  --lumi-table-selection: color-mix(in srgb, var(--brand) 7%, var(--lumi-table-fixed-surface, var(--card)));
+}
+
+[data-slot="table"] tbody [data-slot="table-row"][data-state="selected"] > td:is([data-fixed], [data-kind="actions"]) {
+  background: var(--lumi-table-selection);
 }
 
 /* The grid's own wrapper scrolls; the inner table container must not, or the
@@ -674,8 +689,7 @@
   margin: 0;
 }
 
-/* Column visibility: a named control, because three stacked bars read as
-   "menu" or "sort" just as easily as "columns". */
+/* Column visibility */
 .lumi-columns-menu {
   position: relative;
   flex: none;
@@ -707,12 +721,6 @@
 .lumi-columns-menu__trigger:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 1px;
-}
-
-.lumi-columns-menu__trigger svg {
-  width: 14px;
-  height: 14px;
-  fill: currentcolor;
 }
 
 /* A footer trigger is a quiet icon: no frame until it is hovered or open. */

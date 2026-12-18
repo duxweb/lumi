@@ -155,7 +155,7 @@ Admin 是“画布 + 浮动面板”结构：`--lumi-surface-canvas` 是面板�
 | 控件字号 | `--lumi-fs-control`（默认 = label 13px，可由 `--lumi-theme-font-control` 覆盖） | `text-control` | 输入值、按钮文字、选项、Tab 一致；表格单元格仍用 body |
 | 圆角 | `--lumi-radius-control / -item / -panel / -overlay / -full` | `rounded-control/item/panel/overlay` | 控件各尺寸同一圆角；嵌在有内距容器里的东西（选项、日历格、Tab、Chip）用 item |
 | 悬停 | `--lumi-hover-bg/-fg` | `bg-hover` | 选项、行、ghost 控件 |
-| 选中（行） | `--lumi-selected-bg/-fg`、`--lumi-selected-range-bg` | `bg-selected` `text-selected-foreground` | 列表里的一行被选中：下拉/级联/时间选项、菜单项、日期、区间端点、表格选中行。只有品牌淡底 + 品牌色文字 + `font-medium`，**不加边框** |
+| 选中（行） | `--lumi-selected-bg/-fg`、`--lumi-selected-range-bg` | `bg-selected` `text-selected-foreground` | 用于下拉、级联、时间选项、菜单项、日期、区间端点。后台文字保持 400，不加边框。表格使用下方独立选中规范 |
 | 选中（选择项） | `--lumi-choice-bg/-fg/-border` | `bg-choice` `border-choice-border`（`CHOICE_CLASS`） | 没有轨道的独立选择：日期预设、筛选 Chip、选择卡片。反色实底：主色填充 + 主色前景（浅色黑底白字、深色白底黑字）；选择卡片面积大，只用主色边框。不用品牌强调色。品牌色只留给聚焦和列表行选中。勾选框、单选、开关本体仍是实心 |
 | 选中（轨道项） | `--lumi-segment-bg/-shadow` | — | Tab、分段控件、列表预设：灰色圆角轨道（`muted` + 1px 边 + 3px 内边距），选中项浅色是白色圆角胶囊 + 柔和投影（无边框），深色是亮色反色胶囊（前景色底 + 背景色字），同设计稿 `.seg`；不用品牌色或黑边 |
 | 圆角（同心） | `--lumi-radius-item` | `rounded-item` | 有内边距的容器（弹层、下拉、Tab 轨道、分段控件、标签输入、列菜单）重新声明 `--lumi-radius-item = max(radius-sm, 外圆角 − 内边距)`，内部项继承，内外圆角同心 |
@@ -249,7 +249,7 @@ shadcn 的 sidebar 没有这些东西；workspace selector 就是一个普通的
 
 ### 5.3 Header 与 Tabs
 
-- Header 次序：侧栏开关 → 面包屑 → 菜单搜索（紧跟面包屑，muted 底、⌘K）→ 弹性空白 → 宿主动作 → 竖分隔 → Agent 开关。Dual 的主题与账户在 rail 底部；Single 没有 rail，二者留在 Header 右端。图标按钮采用统一的 32px ghost 样式。
+- Header 次序：侧栏开关 → 已打开的标签页（如启用）→ 菜单搜索（如配置在顶部）→ 弹性空白 → 宿主动作 → 竖分隔 → Agent 开关。关闭标签页时也不显示面包屑。Dual 的主题与账户在 rail 底部；Single 没有 rail，二者留在 Header 右端。图标按钮采用统一的 32px ghost 样式。
 - 菜单搜索过滤的是侧栏菜单，侧栏收起时随之隐藏。
 - Tab strip 是路由工作区，不与页面内 Tabs 混用语义。
 - Tab strip 使用 line 变体：40px 高，与 strip 底线共用一条 `border-b`（页签 `-mb-px` 压上去），激活项是 `border-foreground` 的 2px 指示条 + `font-medium`，非激活项 `muted-foreground`。不使用 `bg-muted` 分段药丸——路由页签是"我开着哪些页面"，不是一组互斥选项；也不使用主色指示条。
@@ -328,7 +328,7 @@ outer well：bg-muted/50 + 1px border + rounded-xl + 3px padding
 - 时间线（两种 marker 同一几何）：16px 标记栏、10px 标记居中于标题行、事件间距 12px；1px 连线从一个标记的中心连到下一个，穿过标记不断开（标记用表面色填充压在线上）。状态只用标记颜色：完成为成功色实心点（其后的连线也染成功色），当前为品牌色圆环加光晕（同步骤条当前态），未开始为空心弱色环，错误红；文字留在无障碍名称里。时间默认在标题行最右（`datePlacement="end"`，弱色、tabular-nums），标题在自己的列内换行，时间不掉行；说明在标题下一行。
 - 动态流（ActivityFeed，"谁做了什么"）：左侧 28px 头像，首行一句「**操作者** 动作 **对象**」（名称加粗、动作次级色），时间弱色靠首行右侧；第二行是所属项目等上下文与可选的状态小徽标。行不可点击时没有 hover；状态序列用 Timeline，不用动态流。步骤条：数字圆，当前实心黑，完成为品牌淡底 + 对勾，未开始空心灰数字；已完成段的连线为品牌色。表格加载骨架行与数据行同高（`--lumi-row-height`）。
 - 卡片正文只有一个列表（LumiRecordList）时，列表行贯通卡片左右边缘：每行（含首行）一条通栏分隔线，行内边距取卡片内边距，行高 12px 上下留白（同设计稿 `.task`/`.prg`）。
-- 数据行 46px 高（容纳 32px 行操作按钮和实体两行文字；`padding-block: 4px`），主要靠横向单线分隔；hover 用 `bg-muted/50`；选中行只用 `primary` 6% 浅底，不加左侧强调线。
+- 数据行 46px 高（容纳 32px 行操作按钮和实体两行文字；`padding-block: 4px`），主要靠横向单线分隔；普通 hover 用 `bg-muted/50`。选中行在表格底色上混入 4% 品牌色，选中且悬停时为 7%。固定列、操作列与整行同色，不重复叠加透明背景；保留复选框和分隔线，不加粗文字或添加左侧强调线。
 - 有选中行时，批量操作行占据 views 行的位置（不叠加底色），表格不发生位移：左侧「N selected」+ outline 批量按钮，右侧 `tone: 'primary'` 的那一个用 brand 蓝，最后是「Clear selection」。批量动作由 `bulkActions` 声明；JSON 里通过 `bulkAction` 事件触发，按下的动作写入绑定的 `activeAction`，选择留在 `selectedKeys`，不在 JSON 里放代码。
 - 表格必须放得进 Assistant 面板打开时的主区宽度，不出现横向滚动；长文本列（客户、商品）单行省略并以 `title` 给出全文，金额、时间与行操作列不截断。
 - 状态使用 Badge；行操作默认收敛到 DropdownMenu。
@@ -386,7 +386,7 @@ advanced  展开后的一整行/多行次要字段 + 重置
 
 页面骨架只有五种。新页面必须落到其中一种，不允许每个页面自己排一遍布局。
 
-每页只显示一组必要的标题和主操作，与内容轴对齐，具体容器按页面类型选择。**回到上级的路径由 Shell Header 面包屑承担**，页面不重复绘制；无 Shell 的宿主才自行提供导航。
+每页只显示一组必要的标题和主操作，与内容轴对齐，具体容器按页面类型选择。后台 Shell、页面标题区及正文均禁止面包屑导航，不用手写路径、分隔符或多余的返回按钮替代。通过侧栏及已打开的标签页导航，业务筛选由筛选区独立管理。
 
 列表、表单与详情按实际内容决定高度，避免为了对齐屏幕底边而产生大片空白。分页跟随结果面，步骤操作位于独立底栏。`LumiPage stretch` 只供宿主明确需要的自定义画布使用，默认详情不拉伸。
 

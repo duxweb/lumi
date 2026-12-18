@@ -1608,7 +1608,8 @@ function PaginationJump({ page, count, disabled, position, onJump }: { page: num
 export function LumiPagination(props: PaginationProps & HostProps): ReactElement {
   const { t } = useUiText()
   const { page, pageSize, total, disabled, ariaLabel = t('lumi.pagination.name', 'Pagination'), pageSizeOptions, showTotal = true, variant = 'pages', onPageChange, onPageSizeChange, className } = props
-  const count = pageSize > 0 && Number.isFinite(total) ? Math.max(1, Math.ceil(total / pageSize)) : 1
+  const cursor = props.hasNextPage !== undefined
+  const count = cursor ? page + (props.hasNextPage ? 1 : 0) : pageSize > 0 && Number.isFinite(total) ? Math.max(1, Math.ceil(total / pageSize)) : 1
   const navigate = (next: number) => (event: React.MouseEvent): void => {
     event.preventDefault()
     // A page past the end (rows were deleted or filtered away) steps back to the last one.
@@ -1617,8 +1618,8 @@ export function LumiPagination(props: PaginationProps & HostProps): ReactElement
       onPageChange?.(target)
   }
   return (
-    <div className={className} data-slot="pagination-controls" data-variant={variant}>
-      {showTotal && (
+    <div className={className} data-slot="pagination-controls" data-variant={cursor ? 'simple' : variant}>
+      {!cursor && showTotal && (
         <span data-slot="pagination-total">
           {t('lumi.pagination.totalCount', '{total} total', { total })}
         </span>
@@ -1639,11 +1640,11 @@ export function LumiPagination(props: PaginationProps & HostProps): ReactElement
       <Pagination aria-label={ariaLabel}>
         <PaginationContent>
           <PaginationItem><PaginationPrevious text={t('lumi.pagination.previous', 'Previous')} aria-label={t('lumi.pagination.previousPage', 'Go to previous page')} href="#" aria-disabled={disabled || page <= 1} tabIndex={disabled || page <= 1 ? -1 : undefined} onClick={navigate(page - 1)} /></PaginationItem>
-          {variant === 'simple'
+          {cursor || variant === 'simple'
             ? (
                 <PaginationItem>
                   <span className="px-1 tabular-nums text-foreground" aria-current="page" data-slot="pagination-position">
-                    {`${page} / ${count}`}
+                    {cursor ? t('lumi.pagination.page', 'Page {page}', { page }) : `${page} / ${count}`}
                   </span>
                 </PaginationItem>
               )

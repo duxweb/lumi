@@ -61,6 +61,7 @@ import {
   DashboardSquare01Icon as LayoutDashboardData,
   LayoutGridIcon as LayoutGridData,
   LayoutListIcon as LayoutListData,
+  LayoutThreeColumnIcon as LayoutThreeColumnData,
   LockIcon as LockData,
   LogOutIcon as LogOutData,
   MailIcon as MailData,
@@ -171,6 +172,7 @@ export const LayersIcon = outlineIcon(LayersData, 'LayersIcon')
 export const LayoutDashboardIcon = outlineIcon(LayoutDashboardData, 'LayoutDashboardIcon')
 export const LayoutGridIcon = outlineIcon(LayoutGridData, 'LayoutGridIcon')
 export const LayoutListIcon = outlineIcon(LayoutListData, 'LayoutListIcon')
+export const LayoutThreeColumnIcon = outlineIcon(LayoutThreeColumnData, 'LayoutThreeColumnIcon')
 export const LockIcon = outlineIcon(LockData, 'LockIcon')
 export const LogOutIcon = outlineIcon(LogOutData, 'LogOutIcon')
 export const MailIcon = outlineIcon(MailData, 'MailIcon')

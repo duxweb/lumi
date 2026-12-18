@@ -3,6 +3,7 @@ import type { ReactElement, ReactNode } from 'react'
 import type { OutlineIconComponent } from '../icons.js'
 import { LumiButton as Button, LumiEmpty, LumiSkeletonShape, useUiText } from '@duxweb/lumi-ui'
 import { CheckCircleIcon, ClockIcon, CloudOffIcon, InboxIcon, ShieldXIcon, TriangleAlertIcon } from '../icons.js'
+import { SearchIllustration } from './SearchIllustration.js'
 
 export type LumiRecoverableStateKind = 'empty' | 'error' | 'permission' | 'offline' | 'timeout'
 
@@ -37,6 +38,10 @@ export interface LumiRecoverablePageState {
 export type LumiPageState = LumiIdlePageState | LumiLoadingPageState | LumiSuccessPageState | LumiRecoverablePageState
 
 export type LumiEmptyStateProps = LumiRecoverablePageState & {
+  /** Optional bundled icon for an empty collection; failures keep their state glyph. */
+  icon?: string
+  /** Replaces the glyph only for empty collections. */
+  illustration?: 'search'
   compact?: boolean
   surface?: EmptyProps['surface']
   /** The way forward as composed content, e.g. the Spec's `actions` slot; replaces `actionLabel`/`onAction`. */
@@ -57,7 +62,9 @@ const FIGURE_BY_KIND = {
  * page-level state and an empty table read as one family. `compact` is the
  * size a state takes inside a grid or card; otherwise it stands for the page.
  */
-function LumiStateFigure({ kind, title, detail, action, compact, surface }: {
+function LumiStateFigure({ kind, title, detail, action, compact, surface, icon, illustration }: {
+  icon?: string
+  illustration?: LumiEmptyStateProps['illustration']
   kind: LumiRecoverableStateKind | 'success'
   title: string
   detail: readonly string[]
@@ -72,7 +79,8 @@ function LumiStateFigure({ kind, title, detail, action, compact, surface }: {
       size={compact ? 'sm' : 'md'}
       surface={resolvedSurface}
       tone={tone}
-      icon={<Icon />}
+      icon={kind === 'empty' && icon ? icon : <Icon />}
+      illustration={kind === 'empty' && illustration === 'search' ? <SearchIllustration /> : undefined}
       title={title}
       headingLevel={2}
       role={kind === 'empty' || kind === 'success' ? 'status' : 'alert'}
@@ -90,6 +98,8 @@ export function LumiEmptyState(props: LumiEmptyStateProps): ReactElement {
   return (
     <LumiStateFigure
       kind={props.kind}
+      icon={props.icon}
+      illustration={props.illustration}
       title={props.title}
       // An empty view keeps to one line under the title: what to do next. A
       // failure keeps both why it happened and how to recover.

@@ -254,6 +254,7 @@ export function ShellModuleEntry({
           className="size-4.5"
           fallback={<ShellChrome name="folder" className="size-4.5" />}
         />
+        {shell.display.moduleLabels && <span className="w-full min-w-0 truncate text-center text-caption leading-4">{label}</span>}
       </Link>
     </LumiTooltip>
   )
@@ -392,6 +393,7 @@ function useHashTarget(main: RefObject<HTMLElement | null>): void {
 }
 
 export function ShellMain({ children }: { children: ReactNode }): ReactElement {
+  const { display } = useShellChrome()
   const main = useRef<HTMLElement>(null)
   useHashTarget(main)
   return (
@@ -400,7 +402,7 @@ export function ShellMain({ children }: { children: ReactNode }): ReactElement {
       className="min-h-0 min-w-0 flex-1 bg-background"
       viewportAs="main"
       viewportRef={main as Ref<HTMLDivElement>}
-      viewportProps={{ 'tabIndex': 0, 'data-lumi-shell-main': '' }}
+      viewportProps={{ 'tabIndex': 0, 'data-lumi-shell-main': '', 'data-full-width': display.fullWidth ? '' : undefined }}
       contentClassName="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
     >
       {children}

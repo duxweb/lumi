@@ -171,7 +171,7 @@ export function ShellMenuGroup({
               aria-controls={contentId}
               aria-expanded={expanded}
               className={cx(
-                'group/menu-group flex h-7 w-full items-center gap-2 rounded-md px-2.5 text-left text-caption text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                'flex h-7 w-full items-center gap-2 rounded-md px-2.5 text-left text-caption text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                 surface === 'main' ? 'hover:bg-accent' : 'hover:bg-[color-mix(in_oklch,var(--sidebar-accent)_55%,transparent)]',
               )}
               onClick={() => setExpanded(value => !value)}
@@ -180,8 +180,8 @@ export function ShellMenuGroup({
               <ShellChrome
                 name="chevron-right"
                 className={cx(
-                  'size-3.5 shrink-0 opacity-0 transition group-hover/menu-group:opacity-100 group-focus-visible/menu-group:opacity-100',
-                  expanded ? 'rotate-90' : 'opacity-100',
+                  'size-3.5 shrink-0 transition-transform motion-reduce:transition-none',
+                  expanded && 'rotate-90',
                 )}
               />
             </button>

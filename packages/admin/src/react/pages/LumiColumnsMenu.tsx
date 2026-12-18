@@ -2,6 +2,7 @@ import type { TableColumn } from '@duxweb/lumi-ui'
 import type { ReactElement } from 'react'
 import { useUiText } from '@duxweb/lumi-ui'
 import { useEffect, useRef, useState } from 'react'
+import { LayoutThreeColumnIcon } from '../icons.js'
 
 export interface LumiColumnsMenuProps {
   columns: readonly TableColumn[]
@@ -87,12 +88,8 @@ export function LumiColumnsMenu(props: LumiColumnsMenuProps): ReactElement {
         close()
       }}
     >
-      <summary className="lumi-columns-menu__trigger" data-icon-only={iconOnly || undefined} data-testid="admin-columns-menu" aria-haspopup="menu" aria-label={iconOnly ? label : undefined} title={iconOnly ? label : undefined}>
-        <svg viewBox="0 0 24 24" aria-hidden focusable="false">
-          <rect x="3" y="4" width="6" height="16" rx="1" />
-          <rect x="11" y="4" width="4" height="16" rx="1" />
-          <rect x="17" y="4" width="4" height="16" rx="1" />
-        </svg>
+      <summary className="lumi-columns-menu__trigger dark:bg-input/30" data-icon-only={iconOnly || undefined} data-testid="admin-columns-menu" aria-haspopup="menu" aria-label={iconOnly ? label : undefined} title={iconOnly ? label : undefined}>
+        <LayoutThreeColumnIcon className="size-4" aria-hidden focusable="false" />
         {iconOnly ? null : label}
       </summary>
       <div ref={panel} className="lumi-columns-menu__panel lumi-glass-panel" role="menu" aria-label={label} style={position ?? { visibility: 'hidden' }}>

@@ -442,6 +442,8 @@ export type DescriptionListProps = z.input<typeof uiComponentDefinitions.Descrip
 }
 
 export type PaginationProps = z.input<typeof uiComponentDefinitions.Pagination.props> & {
+  /** Cursor-backed React lists: show the current page without a speculative total. */
+  hasNextPage?: boolean
   onPageChange?: ((page: number) => void) | undefined
   onPageSizeChange?: ((pageSize: number) => void) | undefined
 }

@@ -1,0 +1,24 @@
+.lumi-collection-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+
+.lumi-collection-status::before {
+  content: '';
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.lumi-collection-status[data-active] {
+  color: var(--lumi-success);
+}
+
+.lumi-collection-menu {
+  flex: none;
+}

@@ -25,6 +25,8 @@ export type LumiEmptyProps = Omit<EmptyProps, 'description' | 'icon'> & HostProp
   description?: ReactNode
   /** A HugeIcons name, or an icon element the host already holds. */
   icon?: string | ReactElement | null
+  /** Decorative artwork at its own size, in place of the tinted icon tile. */
+  illustration?: ReactElement
   /** Speaks the title as a heading of this level, for a state that stands in for a whole page or region. */
   headingLevel?: 2 | 3 | 4
 }
@@ -74,7 +76,7 @@ const GLYPH: Record<EmptyTone, string> = {
  */
 export function LumiEmpty(props: LumiEmptyProps): ReactElement {
   const { t } = useUiText()
-  const { title, description, icon, tone: toneProp, size: sizeProp, surface: surfaceProp, headingLevel, className, children, ...rest } = props
+  const { title, description, icon, illustration, tone: toneProp, size: sizeProp, surface: surfaceProp, headingLevel, className, children, ...rest } = props
   const size = sizeProp ?? 'sm'
   const surface: EmptySurface = surfaceProp ?? 'plain'
   const tone = toneProp ?? 'neutral'
@@ -84,9 +86,13 @@ export function LumiEmpty(props: LumiEmptyProps): ReactElement {
   return (
     <Empty {...rest} data-size={size} data-surface={surface} data-tone={tone} className={cn(ROOT[size], className)}>
       <EmptyHeader className={HEADER[size]}>
-        <EmptyMedia aria-hidden variant={size === 'xs' ? 'default' : 'icon'} className={cn(MEDIA[size], size === 'xs' ? GLYPH[tone] : TINT[tone])}>
-          {glyph}
-        </EmptyMedia>
+        {illustration
+          ? <EmptyMedia aria-hidden>{illustration}</EmptyMedia>
+          : (
+              <EmptyMedia aria-hidden variant={size === 'xs' ? 'default' : 'icon'} className={cn(MEDIA[size], size === 'xs' ? GLYPH[tone] : TINT[tone])}>
+                {glyph}
+              </EmptyMedia>
+            )}
         <EmptyTitle
           role={headingLevel ? 'heading' : undefined}
           aria-level={headingLevel}

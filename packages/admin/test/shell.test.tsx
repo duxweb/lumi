@@ -341,6 +341,7 @@ describe('lumi Admin Shell M2', () => {
       'tabs',
       'identity',
       'colorMode',
+      'display',
       'locale',
       'auth',
     ])
@@ -550,6 +551,7 @@ describe('lumi Admin Shell M2', () => {
     })
     const dualShell = dual.container.querySelector('[data-lumi-shell]')
     expect(dualShell?.getAttribute('data-layout')).toBe('dual')
+    expect(dualShell?.querySelector('[data-lumi-shell-main][data-full-width]')).toBeTruthy()
     expect(dualShell?.classList.contains('lumi-page')).toBe(true)
     expect(dualShell?.classList.contains('lumi-admin-page')).toBe(false)
     expect(
@@ -575,6 +577,7 @@ describe('lumi Admin Shell M2', () => {
     })
     const singleShell = single.container.querySelector('[data-lumi-shell]')
     expect(singleShell?.getAttribute('data-layout')).toBe('single')
+    expect(singleShell?.querySelector('[data-lumi-shell-main][data-full-width]')).toBeTruthy()
     expect(singleShell?.classList.contains('lumi-page')).toBe(true)
     expect(singleShell?.classList.contains('lumi-admin-page')).toBe(false)
     expect(
@@ -585,6 +588,33 @@ describe('lumi Admin Shell M2', () => {
       single.container.querySelector('[data-testid="admin-logout"]'),
     ).toBeNull()
     await single.cleanup()
+  })
+
+  it('defaults legacy preferences to full width and keeps both width choices across theme changes and reloads', async () => {
+    const key = 'lumi:width:shell:preferences'
+    localStorage.setItem(key, JSON.stringify({ collapsed: false, colorMode: 'system' }))
+    const mount = () => renderAdmin({
+      context: createLumi({ dataProvider }),
+      registry,
+      manifest: shellManifest('width'),
+      createRouter: memoryRouter(),
+    })
+    let mounted = await mount()
+    const isFullWidth = () => mounted.container.querySelector('[data-lumi-shell-main]')?.hasAttribute('data-full-width')
+    expect(isFullWidth()).toBe(true)
+    for (const fullWidth of [false, true]) {
+      const label = fullWidth ? 'Full width' : 'Max width'
+      const button = mounted.container.querySelector<HTMLButtonElement>(`.lumi-shell-width button[aria-label="${label}"]`)!
+      await act(async () => button.click())
+      expect(isFullWidth()).toBe(fullWidth)
+      const colorMode = fullWidth ? 'light' : 'dark'
+      await act(async () => mounted.container.querySelector<HTMLButtonElement>(`[data-testid="admin-theme-${colorMode}"]`)!.click())
+      expect(JSON.parse(localStorage.getItem(key)!)).toMatchObject({ fullWidth, colorMode })
+      await mounted.cleanup()
+      mounted = await mount()
+      expect(isFullWidth()).toBe(fullWidth)
+    }
+    await mounted.cleanup()
   })
 
   it('links to a registered profile even when the sidebar omits it', async () => {
@@ -974,6 +1004,21 @@ describe('lumi Admin Shell M2', () => {
     await mounted.cleanup()
   })
 
+  it.each(['single', 'dual'] as const)('omits the breadcrumb fallback in the %s header when tabs are disabled', async (layout) => {
+    const manifest = shellManifest(`no-trail-${layout}`, layout)
+    const mounted = await renderAdmin({
+      context: createLumi({ dataProvider }),
+      registry,
+      manifest: { ...manifest, app: { ...manifest.app, tabs: false } },
+      createRouter: memoryRouter(['/settings/profile']),
+    })
+    const header = mounted.container.querySelector('.lumi-shell-header')!
+    expect(header.textContent).not.toContain('Profile')
+    expect(header.querySelector('[data-testid="admin-breadcrumb"]')).toBeNull()
+    expect(mounted.container.querySelector('[data-testid="admin-sidebar"]')).not.toBeNull()
+    await mounted.cleanup()
+  })
+
   it('uses longest-path active state and derives tabs and breadcrumbs from the child route', async () => {
     let facade!: ShellContextValue
     function ProbeShell({ children }: PropsWithChildren): ReactElement {
@@ -1322,7 +1367,7 @@ describe('lumi Admin Shell M2', () => {
     expect(tabs.some(tab => 'label' in tab)).toBe(false)
     expect(
       JSON.parse(localStorage.getItem('lumi:alpha:shell:preferences')!),
-    ).toEqual({ collapsed: true, colorMode: 'dark' })
+    ).toEqual({ collapsed: true, colorMode: 'dark', fullWidth: true })
     await first.cleanup()
 
     const second = await renderAdmin({
@@ -1692,7 +1737,7 @@ describe('lumi Admin Shell M2', () => {
     expect(document.documentElement.dataset.theme).toBe('dark')
     expect(
       JSON.parse(localStorage.getItem('lumi:color:shell:preferences')!),
-    ).toEqual({ collapsed: false, colorMode: 'dark' })
+    ).toEqual({ collapsed: false, colorMode: 'dark', fullWidth: true })
 
     await mounted.cleanup()
     expect(media.removeEventListener).toHaveBeenCalled()
@@ -2007,8 +2052,7 @@ describe('lumi Admin Shell M2', () => {
     expect(packageCss).toContain('.lumi-admin-page {')
     // The Shell consumes adapter tokens; it never declares a palette of its own.
     expect(packageCss).toContain('var(--sidebar-border)')
-    // No invented ornaments: shadcn's sidebar has no bevel, no double rule and
-    // no brand-tinted state.
+    // Active links use the brand tint without an extra bar or bevel.
     expect(packageCss).not.toContain('.lumi-shell-bevel')
     expect(packageCss).not.toMatch(
       /\.lumi-shell-menu-group[^{]*::(?:before|after)/,

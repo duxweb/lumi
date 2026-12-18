@@ -1,0 +1,183 @@
+.lumi-bookshelf {
+  display: flex;
+  flex-direction: column;
+  container: lumi-bookshelf / inline-size;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 19rem;
+  min-width: 0;
+  margin-inline: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px 8px 10px 10px;
+  background: var(--card);
+  box-shadow: var(--lumi-shadow-panel);
+  font-size: var(--lumi-fs-body);
+  font-weight: 400;
+  color: var(--foreground);
+}
+
+.lumi-bookshelf__open {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 7px 7px 0 0;
+}
+
+.lumi-bookshelf__open:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+.lumi-bookshelf__cover {
+  --lumi-book-dye: color-mix(in oklab, var(--lumi-book-accent, var(--brand)) 64%, var(--brand));
+  --lumi-book-paper: color-mix(in oklab, var(--lumi-book-dye) 16%, var(--card));
+  --lumi-book-ink: color-mix(in oklab, var(--foreground) 78%, var(--lumi-book-dye));
+  --lumi-book-foil: var(--lumi-book-dye);
+
+  position: relative;
+  display: block;
+  isolation: isolate;
+  overflow: hidden;
+  box-sizing: border-box;
+  width: 100%;
+  aspect-ratio: 1 / 1.19;
+  border-radius: 7px 7px 0 0;
+  background: var(--lumi-book-paper);
+  color: var(--lumi-book-ink);
+}
+
+.lumi-bookshelf__cover:is([data-jacket='1'], [data-jacket='3']) {
+  --lumi-book-paper: color-mix(in oklab, var(--foreground) 68%, var(--lumi-book-dye));
+  --lumi-book-ink: var(--card);
+  --lumi-book-foil: color-mix(in oklab, var(--lumi-book-dye) 64%, var(--card));
+}
+
+/* Printed stock, edge highlights and the recessed hinge of the binding. */
+.lumi-bookshelf__cover::before,
+.lumi-bookshelf__cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.lumi-bookshelf__cover::before {
+  background: repeating-linear-gradient(115deg, transparent 0 2px, rgb(255 255 255 / 4%) 2px 3px);
+  box-shadow: inset 0 1px 1px rgb(255 255 255 / 28%), inset -1px -1px 1px rgb(0 0 0 / 15%);
+}
+
+.lumi-bookshelf__cover::after {
+  width: 5.5%;
+  background: linear-gradient(90deg, rgb(0 0 0 / 24%), rgb(255 255 255 / 14%) 24%, transparent 60%, rgb(0 0 0 / 14%));
+  box-shadow: 1px 0 1px rgb(255 255 255 / 34%), 3px 0 3px -2px rgb(0 0 0 / 25%);
+}
+
+.lumi-bookshelf__print {
+  position: absolute;
+  inset: 0 8% 46% 12%;
+  padding-top: 6cqi;
+  overflow: hidden;
+  text-align: left;
+}
+
+.lumi-bookshelf__imprint {
+  display: flex;
+  align-items: center;
+  gap: var(--lumi-space-2);
+  margin-bottom: 4cqi;
+  padding-bottom: 2.5cqi;
+  border-bottom: 1px solid color-mix(in oklab, currentColor 35%, transparent);
+  line-height: 1.3;
+}
+
+.lumi-bookshelf__imprint > [aria-hidden] {
+  display: flex;
+  flex: none;
+}
+
+.lumi-bookshelf__imprint > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lumi-bookshelf__title {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  font-family: 'Songti SC', 'Noto Serif CJK SC', SimSun, Georgia, serif;
+  font-size: clamp(var(--lumi-fs-body), 9.2cqi, 1.75rem);
+  text-wrap: balance;
+  font-weight: 400;
+  line-height: 1.3;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.lumi-bookshelf__art {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 46%;
+  pointer-events: none;
+}
+
+.lumi-bookshelf__footer {
+  display: flex;
+  align-items: center;
+  gap: var(--lumi-space-2);
+  box-sizing: border-box;
+  height: 49px;
+  min-width: 0;
+  padding-inline: var(--lumi-space-3) var(--lumi-space-2);
+  white-space: nowrap;
+}
+
+.lumi-bookshelf__count {
+  min-width: 0;
+  margin-inline-end: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+@container lumi-bookshelf (width < 189px) {
+  .lumi-bookshelf__footer .lumi-collection-status > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* Use two jackets on phones instead of stretching one across the row. */
+@media (max-width: 660px) {
+  .lumi-card-list__items:has(> .lumi-card-list__item > .lumi-bookshelf) {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 148px), 1fr));
+    gap: var(--lumi-space-3);
+  }
+
+  .lumi-bookshelf__footer {
+    height: 44px;
+    gap: var(--lumi-space-1);
+    padding-inline: var(--lumi-space-2) var(--lumi-space-1);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .lumi-bookshelf {
+    transition: transform 150ms ease;
+  }
+
+  .lumi-bookshelf:has(.lumi-bookshelf__open:hover) {
+    transform: translateY(-2px);
+  }
+}

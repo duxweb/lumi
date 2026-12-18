@@ -1,0 +1,23 @@
+/* Keep the normal UI scale local to Admin. Portals render outside the shell.
+   Both component styles and Tailwind weight utilities consume these tokens. */
+:is([data-lumi-shell], .lumi-admin-page, .lumi-auth, [data-slot='dialog-content'],
+    [data-slot='drawer-content'], [data-radix-popper-content-wrapper],
+    [data-slot='popover-content'], [data-slot='select-content'],
+    [data-slot='toast'], [data-slot='notice']) {
+  --lumi-font-weight-medium: var(--lumi-font-weight-normal);
+  --lumi-font-weight-semibold: var(--lumi-font-weight-normal);
+  --lumi-font-weight-bold: var(--lumi-font-weight-normal);
+  font-weight: var(--lumi-font-weight-normal);
+
+  /* Browsers apply bolder to semantic emphasis even without a utility class. */
+  & :is(b, strong):not(:where([contenteditable], .lumi-rt-prosemirror, [data-slot='markdown'], .lumi-article__body) *) {
+    font-weight: var(--lumi-font-weight-normal);
+  }
+}
+
+/* Only the primary heading carries weight, not its adjacent count or actions. */
+:is(.lumi-page-header__title-row, .lumi-notices-page__cover, .lumi-auth__heading) > h1 {
+  font-weight: 600;
+}
+
+.lumi-admin-page h1.lumi-article__title { font-weight: 700; }

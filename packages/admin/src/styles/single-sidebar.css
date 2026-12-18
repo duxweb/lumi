@@ -23,7 +23,7 @@
 .lumi-shell-single-brand strong {
   color: var(--sidebar-foreground);
   font-size: 18px;
-  font-weight: 650;
+  font-weight: var(--lumi-font-weight-normal);
   line-height: 1.35;
   letter-spacing: -0.035em;
 }
@@ -44,7 +44,7 @@
 .lumi-shell-single-sidebar .lumi-shell-menu-group > :first-child {
   padding-inline: 13px;
   font-size: 12px;
-  font-weight: 500;
+  font-weight: var(--lumi-font-weight-normal);
   letter-spacing: 0.05em;
 }
 
@@ -70,7 +70,7 @@
 :is(.lumi-shell-single-sidebar, .lumi-shell-single-menu) .lumi-shell-nav-link:is([aria-current='page'], [data-active]) {
   background-color: var(--lumi-brand-tint-strong);
   color: color-mix(in oklab, var(--brand) 85%, var(--foreground));
-  font-weight: 600;
+  font-weight: var(--lumi-font-weight-normal);
 }
 
 .lumi-shell-single-sidebar[data-collapsed] {

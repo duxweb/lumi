@@ -2,8 +2,50 @@ import type { ThemeMode } from '@duxweb/lumi-ui'
 import type { PropsWithChildren, ReactElement } from 'react'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 
+const BRAND_HEX = /^#[0-9a-f]{6}$/i
 const DARK_MEDIA_QUERY = '(prefers-color-scheme: dark)'
 const STORAGE_WARNING_PREFIX = '[lumi-admin] shell storage:'
+
+// A personal accent never changes the site configuration. Selecting the first
+// swatch removes the override so future site colours apply automatically.
+interface BrandPreference {
+  site: string
+  value: string
+  set: (value: string) => void
+}
+
+export const AdminBrandContext = createContext<BrandPreference | null>(null)
+
+export function useBrandPreference(storageBase: string, brand?: string): BrandPreference {
+  const site = brand && BRAND_HEX.test(brand) ? brand.toLowerCase() : '#2d5bff'
+  const key = `${storageBase}:brand`
+  const [choice, setChoice] = useState(() => {
+    try {
+      const stored = localStorage.getItem(key)
+      if (stored && BRAND_HEX.test(stored))
+        return stored.toLowerCase()
+    }
+    catch {}
+    return ''
+  })
+  return useMemo(() => ({
+    site,
+    value: choice || site,
+    set(value: string) {
+      const next = value === site ? '' : value
+      setChoice(next)
+      try {
+        if (next)
+          localStorage.setItem(key, next)
+        else
+          localStorage.removeItem(key)
+      }
+      catch (error) {
+        console.warn(STORAGE_WARNING_PREFIX, error)
+      }
+    },
+  }), [choice, key, site])
+}
 
 export interface AdminColorModeValue {
   preference: ThemeMode

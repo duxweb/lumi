@@ -8551,7 +8551,7 @@
         "importPath": "@duxweb/lumi",
         "kind": "variable",
         "description": "",
-        "type": "{ readonly 'lumi.common.all': \"All\"; readonly 'lumi.common.cancel': \"Cancel\"; readonly 'lumi.common.save': \"Save\"; readonly 'lumi.common.delete': \"Delete\"; readonly 'lumi.common.confirm': \"Confirm\"; ... 694 more ...; readonly 'lumi.agent.conversation': \"Conversation\"; }",
+        "type": "{ readonly 'lumi.common.all': \"All\"; readonly 'lumi.common.cancel': \"Cancel\"; readonly 'lumi.common.save': \"Save\"; readonly 'lumi.common.delete': \"Delete\"; readonly 'lumi.common.confirm': \"Confirm\"; ... 707 more ...; readonly 'lumi.agent.conversation': \"Conversation\"; }",
         "signatures": [],
         "parameters": [],
         "returns": [],
@@ -27815,7 +27815,7 @@
         "importPath": "@duxweb/lumi",
         "kind": "variable",
         "description": "",
-        "type": "Record<\"lumi.common.all\" | \"lumi.common.cancel\" | \"lumi.common.save\" | \"lumi.common.delete\" | \"lumi.common.confirm\" | \"lumi.common.loading\" | \"lumi.common.noData\" | \"lumi.common.yes\" | ... 691 more ... | \"lumi.agent.conversation\", string>",
+        "type": "Record<\"lumi.common.all\" | \"lumi.common.cancel\" | \"lumi.common.save\" | \"lumi.common.delete\" | \"lumi.common.confirm\" | \"lumi.common.loading\" | \"lumi.common.noData\" | \"lumi.common.yes\" | ... 704 more ... | \"lumi.agent.conversation\", string>",
         "signatures": [],
         "parameters": [],
         "returns": [],
@@ -31508,6 +31508,55 @@
         "returns": [],
         "returnFields": [],
         "members": []
+      },
+      {
+        "name": "CollectionAction",
+        "importPath": "@duxweb/lumi-admin",
+        "kind": "interface",
+        "description": "Hosts provide permitted commands only. The collection owns their presentation.",
+        "type": "CollectionAction",
+        "signatures": [],
+        "parameters": [],
+        "returns": [],
+        "returnFields": [],
+        "members": [
+          {
+            "name": "danger",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "disabled",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "icon",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "key",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "onSelect",
+            "type": "() => void",
+            "required": true,
+            "description": ""
+          }
+        ]
       },
       {
         "name": "compactListRows",
@@ -36703,6 +36752,224 @@
         ]
       },
       {
+        "name": "LumiBookshelf",
+        "importPath": "@duxweb/lumi-admin",
+        "kind": "function",
+        "description": "A presentational collection. The host owns navigation, permissions and actions.",
+        "type": "<T>({ getTitle, getCoverTitle, getImprint, getAccent, getIcon, getCountLabel, getStatus, getActions, onOpen, minItemWidth, ...list }: LumiBookshelfProps<T>) => ReactElement",
+        "signatures": [
+          "LumiBookshelf<T>({ getTitle, getCoverTitle, getImprint, getAccent, getIcon, getCountLabel, getStatus, getActions, onOpen, minItemWidth, ...list }: LumiBookshelfProps<T>): ReactElement"
+        ],
+        "parameters": [
+          {
+            "name": "__0",
+            "type": "LumiBookshelfProps<T>",
+            "required": true,
+            "description": "",
+            "fields": [
+              {
+                "name": "ariaLabel",
+                "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "empty",
+                "type": "Omit<LumiRecoverablePageState, \"kind\"> | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "getAccent",
+                "type": "((item: T) => string | undefined) | undefined",
+                "required": false,
+                "description": "Optional six-digit hex accent. Other values fall back to the brand."
+              },
+              {
+                "name": "getActions",
+                "type": "((item: T) => CollectionAction[]) | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "getCountLabel",
+                "type": "(item: T) => string",
+                "required": true,
+                "description": ""
+              },
+              {
+                "name": "getCoverTitle",
+                "type": "((item: T) => string) | undefined",
+                "required": false,
+                "description": "Printed name when the series is already included in the imprint."
+              },
+              {
+                "name": "getIcon",
+                "type": "((item: T) => string) | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "getImprint",
+                "type": "((item: T) => string) | undefined",
+                "required": false,
+                "description": "Short series or collection name printed above the title."
+              },
+              {
+                "name": "getKey",
+                "type": "(item: T) => Key",
+                "required": true,
+                "description": ""
+              },
+              {
+                "name": "getStatus",
+                "type": "(item: T) => { label: string; active: boolean; }",
+                "required": true,
+                "description": ""
+              },
+              {
+                "name": "getTitle",
+                "type": "(item: T) => string",
+                "required": true,
+                "description": "Full name used by assistive technology, tooltips and the menu."
+              },
+              {
+                "name": "items",
+                "type": "readonly T[]",
+                "required": true,
+                "description": ""
+              },
+              {
+                "name": "minItemWidth",
+                "type": "number | undefined",
+                "required": false,
+                "description": "Narrowest grid column in px (default 280); the grid fits as many columns as the width allows."
+              },
+              {
+                "name": "onOpen",
+                "type": "((item: T) => void) | undefined",
+                "required": false,
+                "description": "Omit for a non-interactive shelf."
+              },
+              {
+                "name": "state",
+                "type": "LumiRecoverablePageState | LumiIdlePageState | LumiLoadingPageState | undefined",
+                "required": false,
+                "description": ""
+              }
+            ]
+          }
+        ],
+        "returns": [
+          "ReactElement<unknown, string | JSXElementConstructor<any>>"
+        ],
+        "returnFields": [],
+        "members": []
+      },
+      {
+        "name": "LumiBookshelfProps",
+        "importPath": "@duxweb/lumi-admin",
+        "kind": "interface",
+        "description": "",
+        "type": "LumiBookshelfProps<T>",
+        "signatures": [],
+        "parameters": [],
+        "returns": [],
+        "returnFields": [],
+        "members": [
+          {
+            "name": "ariaLabel",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "empty",
+            "type": "Omit<LumiRecoverablePageState, \"kind\"> | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "getAccent",
+            "type": "((item: T) => string | undefined) | undefined",
+            "required": false,
+            "description": "Optional six-digit hex accent. Other values fall back to the brand."
+          },
+          {
+            "name": "getActions",
+            "type": "((item: T) => CollectionAction[]) | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "getCountLabel",
+            "type": "(item: T) => string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "getCoverTitle",
+            "type": "((item: T) => string) | undefined",
+            "required": false,
+            "description": "Printed name when the series is already included in the imprint."
+          },
+          {
+            "name": "getIcon",
+            "type": "((item: T) => string) | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "getImprint",
+            "type": "((item: T) => string) | undefined",
+            "required": false,
+            "description": "Short series or collection name printed above the title."
+          },
+          {
+            "name": "getKey",
+            "type": "(item: T) => Key",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "getStatus",
+            "type": "(item: T) => { label: string; active: boolean; }",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "getTitle",
+            "type": "(item: T) => string",
+            "required": true,
+            "description": "Full name used by assistive technology, tooltips and the menu."
+          },
+          {
+            "name": "items",
+            "type": "readonly T[]",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "minItemWidth",
+            "type": "number | undefined",
+            "required": false,
+            "description": "Narrowest grid column in px (default 280); the grid fits as many columns as the width allows."
+          },
+          {
+            "name": "onOpen",
+            "type": "((item: T) => void) | undefined",
+            "required": false,
+            "description": "Omit for a non-interactive shelf."
+          },
+          {
+            "name": "state",
+            "type": "LumiRecoverablePageState | LumiIdlePageState | LumiLoadingPageState | undefined",
+            "required": false,
+            "description": ""
+          }
+        ]
+      },
+      {
         "name": "LumiCardList",
         "importPath": "@duxweb/lumi-admin",
         "kind": "function",
@@ -36762,7 +37029,7 @@
               },
               {
                 "name": "state",
-                "type": "LumiIdlePageState | LumiLoadingPageState | LumiRecoverablePageState | undefined",
+                "type": "LumiRecoverablePageState | LumiIdlePageState | LumiLoadingPageState | undefined",
                 "required": false,
                 "description": ""
               }
@@ -36830,7 +37097,7 @@
           },
           {
             "name": "state",
-            "type": "LumiIdlePageState | LumiLoadingPageState | LumiRecoverablePageState | undefined",
+            "type": "LumiRecoverablePageState | LumiIdlePageState | LumiLoadingPageState | undefined",
             "required": false,
             "description": ""
           }
@@ -37475,6 +37742,272 @@
             "type": "readonly string[]",
             "required": true,
             "description": "Fields currently shown. Everything outside this list is hidden."
+          }
+        ]
+      },
+      {
+        "name": "LumiContentList",
+        "importPath": "@duxweb/lumi-admin",
+        "kind": "function",
+        "description": "A single page of summaries and a reading pane. Only a page boundary asks the host for data.",
+        "type": "<Row extends ContentRow>(props: LumiContentListProps<Row>) => ReactElement",
+        "signatures": [
+          "LumiContentList<Row extends ContentRow>(props: LumiContentListProps<Row>): ReactElement"
+        ],
+        "parameters": [
+          {
+            "name": "props",
+            "type": "LumiContentListProps<Row>",
+            "required": true,
+            "description": "",
+            "fields": [
+              {
+                "name": "activeRow",
+                "type": "Row | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "descriptionField",
+                "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "getActions",
+                "type": "((row: Row) => CollectionAction[]) | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "getAvailability",
+                "type": "((row: Row) => { label: string; active: boolean; }) | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "getStatus",
+                "type": "((row: Row) => { label: string; tone?: ComponentProps<typeof LumiBadge>[\"tone\"]; }) | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "iconField",
+                "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "metaField",
+                "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "onActiveRowChange",
+                "type": "((row: Row | undefined) => void) | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "onRowClick",
+                "type": "((row: Row) => void) | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "pager",
+                "type": "LumiListPagePager | undefined",
+                "required": false,
+                "description": "Omit for a local list. Pass the pager here instead of to the surrounding ListPage."
+              },
+              {
+                "name": "renderBody",
+                "type": "((row: Row, index: number) => ReactNode) | undefined",
+                "required": false,
+                "description": "Only the article body; the title, metadata and menu belong to the reader."
+              },
+              {
+                "name": "rowKey",
+                "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "rows",
+                "type": "readonly Row[]",
+                "required": true,
+                "description": ""
+              },
+              {
+                "name": "search",
+                "type": "{ value: string; placeholder: string; onChange: (value: string) => void; } | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "sizeField",
+                "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "sourceField",
+                "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "state",
+                "type": "LumiRecoverablePageState | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "timeField",
+                "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "titleField",
+                "type": "string",
+                "required": true,
+                "description": ""
+              }
+            ]
+          }
+        ],
+        "returns": [
+          "ReactElement<unknown, string | JSXElementConstructor<any>>"
+        ],
+        "returnFields": [],
+        "members": []
+      },
+      {
+        "name": "LumiContentListProps",
+        "importPath": "@duxweb/lumi-admin",
+        "kind": "interface",
+        "description": "",
+        "type": "LumiContentListProps<Row>",
+        "signatures": [],
+        "parameters": [],
+        "returns": [],
+        "returnFields": [],
+        "members": [
+          {
+            "name": "activeRow",
+            "type": "Row | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "descriptionField",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "getActions",
+            "type": "((row: Row) => CollectionAction[]) | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "getAvailability",
+            "type": "((row: Row) => { label: string; active: boolean; }) | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "getStatus",
+            "type": "((row: Row) => { label: string; tone?: ComponentProps<typeof LumiBadge>[\"tone\"]; }) | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "iconField",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "metaField",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "onActiveRowChange",
+            "type": "((row: Row | undefined) => void) | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "onRowClick",
+            "type": "((row: Row) => void) | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "pager",
+            "type": "LumiListPagePager | undefined",
+            "required": false,
+            "description": "Omit for a local list. Pass the pager here instead of to the surrounding ListPage."
+          },
+          {
+            "name": "renderBody",
+            "type": "((row: Row, index: number) => ReactNode) | undefined",
+            "required": false,
+            "description": "Only the article body; the title, metadata and menu belong to the reader."
+          },
+          {
+            "name": "rowKey",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "rows",
+            "type": "readonly Row[]",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "search",
+            "type": "{ value: string; placeholder: string; onChange: (value: string) => void; } | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "sizeField",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "sourceField",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "state",
+            "type": "LumiRecoverablePageState | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "timeField",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "titleField",
+            "type": "string",
+            "required": true,
+            "description": ""
           }
         ]
       },
@@ -38809,6 +39342,18 @@
                 "description": ""
               },
               {
+                "name": "icon",
+                "type": "string | undefined",
+                "required": false,
+                "description": "Optional bundled icon for an empty collection; failures keep their state glyph."
+              },
+              {
+                "name": "illustration",
+                "type": "\"search\" | undefined",
+                "required": false,
+                "description": "Replaces the glyph only for empty collections."
+              },
+              {
                 "name": "kind",
                 "type": "LumiRecoverableStateKind",
                 "required": true,
@@ -38887,6 +39432,18 @@
             "type": "boolean | undefined",
             "required": false,
             "description": ""
+          },
+          {
+            "name": "icon",
+            "type": "string | undefined",
+            "required": false,
+            "description": "Optional bundled icon for an empty collection; failures keep their state glyph."
+          },
+          {
+            "name": "illustration",
+            "type": "\"search\" | undefined",
+            "required": false,
+            "description": "Replaces the glyph only for empty collections."
           },
           {
             "name": "kind",
@@ -45255,6 +45812,413 @@
         ]
       },
       {
+        "name": "LumiSearchBar",
+        "importPath": "@duxweb/lumi-admin",
+        "kind": "function",
+        "description": "A controlled, explicit search. Scope and filter changes belong to the host.",
+        "type": "({ value, onChange, onSearch, landing, minimumScore, placeholder, submitLabel, loading, disabled, scope, onFilter, filterLabel, filters, onReset, resetLabel }: LumiSearchBarProps) => ReactElement",
+        "signatures": [
+          "LumiSearchBar({ value, onChange, onSearch, landing, minimumScore, placeholder, submitLabel, loading, disabled, scope, onFilter, filterLabel, filters, onReset, resetLabel }: LumiSearchBarProps): ReactElement"
+        ],
+        "parameters": [
+          {
+            "name": "__0",
+            "type": "LumiSearchBarProps",
+            "required": true,
+            "description": "",
+            "fields": [
+              {
+                "name": "disabled",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "filterLabel",
+                "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "filters",
+                "type": "readonly { key: string; label: string; onRemove: () => void; }[] | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "landing",
+                "type": "{ title: string; suggestionLabel: string; suggestions: readonly string[]; } | undefined",
+                "required": false,
+                "description": "Pass only before first submission. Keeps the same input mounted when docking."
+              },
+              {
+                "name": "loading",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "minimumScore",
+                "type": "{ label: string; value: number | null; onChange: (score: number | null) => void; } | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "onChange",
+                "type": "(value: string) => void",
+                "required": true,
+                "description": ""
+              },
+              {
+                "name": "onFilter",
+                "type": "(() => void) | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "onReset",
+                "type": "(() => void) | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "onSearch",
+                "type": "(value: string) => void",
+                "required": true,
+                "description": ""
+              },
+              {
+                "name": "placeholder",
+                "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "resetLabel",
+                "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "scope",
+                "type": "{ icon?: string; label: string; placeholder: string; value: string; options: { value: string; label: string; }[]; onChange: (value: string) => void; } | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "submitLabel",
+                "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "value",
+                "type": "string",
+                "required": true,
+                "description": ""
+              }
+            ]
+          }
+        ],
+        "returns": [
+          "ReactElement<unknown, string | JSXElementConstructor<any>>"
+        ],
+        "returnFields": [],
+        "members": []
+      },
+      {
+        "name": "LumiSearchBarProps",
+        "importPath": "@duxweb/lumi-admin",
+        "kind": "interface",
+        "description": "",
+        "type": "LumiSearchBarProps",
+        "signatures": [],
+        "parameters": [],
+        "returns": [],
+        "returnFields": [],
+        "members": [
+          {
+            "name": "disabled",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "filterLabel",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "filters",
+            "type": "readonly { key: string; label: string; onRemove: () => void; }[] | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "landing",
+            "type": "{ title: string; suggestionLabel: string; suggestions: readonly string[]; } | undefined",
+            "required": false,
+            "description": "Pass only before first submission. Keeps the same input mounted when docking."
+          },
+          {
+            "name": "loading",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "minimumScore",
+            "type": "{ label: string; value: number | null; onChange: (score: number | null) => void; } | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "onChange",
+            "type": "(value: string) => void",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "onFilter",
+            "type": "(() => void) | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "onReset",
+            "type": "(() => void) | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "onSearch",
+            "type": "(value: string) => void",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "placeholder",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "resetLabel",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "scope",
+            "type": "{ icon?: string; label: string; placeholder: string; value: string; options: { value: string; label: string; }[]; onChange: (value: string) => void; } | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "submitLabel",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "required": true,
+            "description": ""
+          }
+        ]
+      },
+      {
+        "name": "LumiSearchHit",
+        "importPath": "@duxweb/lumi-admin",
+        "kind": "interface",
+        "description": "",
+        "type": "LumiSearchHit",
+        "signatures": [],
+        "parameters": [],
+        "returns": [],
+        "returnFields": [],
+        "members": [
+          {
+            "name": "answer",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "content",
+            "type": "string",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "heading",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "highlight",
+            "type": "string | undefined",
+            "required": false,
+            "description": "Bleve excerpt, not the full content."
+          },
+          {
+            "name": "id",
+            "type": "string | number",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "position",
+            "type": "string | undefined",
+            "required": false,
+            "description": "Localized by the host."
+          },
+          {
+            "name": "score",
+            "type": "number | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "source",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "sourceColor",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "tags",
+            "type": "readonly string[] | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "title",
+            "type": "string",
+            "required": true,
+            "description": ""
+          }
+        ]
+      },
+      {
+        "name": "LumiSearchResults",
+        "importPath": "@duxweb/lumi-admin",
+        "kind": "function",
+        "description": "Display the server's ordering. The host owns request states and keys each new search.",
+        "type": "({ items, total, firstRank, topScore, documentCount, durationMs }: LumiSearchResultsProps) => ReactElement | null",
+        "signatures": [
+          "LumiSearchResults({ items, total, firstRank, topScore, documentCount, durationMs }: LumiSearchResultsProps): ReactElement | null"
+        ],
+        "parameters": [
+          {
+            "name": "__0",
+            "type": "LumiSearchResultsProps",
+            "required": true,
+            "description": "",
+            "fields": [
+              {
+                "name": "documentCount",
+                "type": "number | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "durationMs",
+                "type": "number | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "firstRank",
+                "type": "number | undefined",
+                "required": false,
+                "description": "The first one-based rank when the server only knows this page."
+              },
+              {
+                "name": "items",
+                "type": "readonly LumiSearchHit[]",
+                "required": true,
+                "description": ""
+              },
+              {
+                "name": "topScore",
+                "type": "number | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "total",
+                "type": "number | undefined",
+                "required": false,
+                "description": ""
+              }
+            ]
+          }
+        ],
+        "returns": [
+          "ReactElement<unknown, string | JSXElementConstructor<any>> | null"
+        ],
+        "returnFields": [],
+        "members": []
+      },
+      {
+        "name": "LumiSearchResultsProps",
+        "importPath": "@duxweb/lumi-admin",
+        "kind": "interface",
+        "description": "",
+        "type": "LumiSearchResultsProps",
+        "signatures": [],
+        "parameters": [],
+        "returns": [],
+        "returnFields": [],
+        "members": [
+          {
+            "name": "documentCount",
+            "type": "number | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "durationMs",
+            "type": "number | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "firstRank",
+            "type": "number | undefined",
+            "required": false,
+            "description": "The first one-based rank when the server only knows this page."
+          },
+          {
+            "name": "items",
+            "type": "readonly LumiSearchHit[]",
+            "required": true,
+            "description": ""
+          },
+          {
+            "name": "topScore",
+            "type": "number | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "total",
+            "type": "number | undefined",
+            "required": false,
+            "description": ""
+          }
+        ]
+      },
+      {
         "name": "LumiSegmented",
         "importPath": "@duxweb/lumi-admin",
         "kind": "function",
@@ -45326,6 +46290,12 @@
         "returns": [],
         "returnFields": [],
         "members": [
+          {
+            "name": "icon",
+            "type": "ReactNode",
+            "required": false,
+            "description": "Show an icon in place of the visible label, retaining its accessible name."
+          },
           {
             "name": "label",
             "type": "string",
@@ -54949,6 +55919,12 @@
             "description": ""
           },
           {
+            "name": "display",
+            "type": "ShellDisplay & { set: (patch: Partial<ShellDisplay>) => void; }",
+            "required": true,
+            "description": "Browser preferences for the page width and dual-layout module rail."
+          },
+          {
             "name": "groups",
             "type": "readonly LumiAdminMenuGroup[]",
             "required": true,
@@ -55089,6 +56065,12 @@
             "description": ""
           },
           {
+            "name": "display",
+            "type": "ShellDisplay & { set: (patch: Partial<ShellDisplay>) => void; }",
+            "required": true,
+            "description": "Browser preferences for the page width and dual-layout module rail."
+          },
+          {
             "name": "groups",
             "type": "readonly LumiAdminMenuGroup[]",
             "required": true,
@@ -55135,6 +56117,31 @@
             "type": "{ options: readonly AdminWorkspace[]; current?: AdminWorkspace; select: (value: string) => void; }",
             "required": true,
             "description": "The workspaces the sidebar head switches between; a switcher from two up."
+          }
+        ]
+      },
+      {
+        "name": "ShellDisplay",
+        "importPath": "@duxweb/lumi-admin",
+        "kind": "interface",
+        "description": "Display preferences stored locally for each app.",
+        "type": "ShellDisplay",
+        "signatures": [],
+        "parameters": [],
+        "returns": [],
+        "returnFields": [],
+        "members": [
+          {
+            "name": "fullWidth",
+            "type": "boolean",
+            "required": true,
+            "description": "Let default pages fill the workspace, keeping their normal gutters."
+          },
+          {
+            "name": "moduleLabels",
+            "type": "boolean",
+            "required": true,
+            "description": "Show names below the icons in the dual layout's module rail."
           }
         ]
       },
@@ -56321,6 +57328,12 @@
             "description": ""
           },
           {
+            "name": "display",
+            "type": "ShellDisplay & { set: (patch: Partial<ShellDisplay>) => void; }",
+            "required": true,
+            "description": "Browser preferences for the page width and dual-layout module rail."
+          },
+          {
             "name": "groups",
             "type": "readonly LumiAdminMenuGroup[]",
             "required": true,
@@ -56414,6 +57427,12 @@
             "type": "{ preference: ShellColorModePreference; resolved: Exclude<ShellColorModePreference, \"system\">; set: (value: ShellColorModePreference) => void; toggle: () => void; }",
             "required": true,
             "description": ""
+          },
+          {
+            "name": "display",
+            "type": "ShellDisplay & { set: (patch: Partial<ShellDisplay>) => void; }",
+            "required": true,
+            "description": "Browser preferences for the page width and dual-layout module rail."
           },
           {
             "name": "groups",
@@ -94999,6 +96018,12 @@
                 "description": ""
               },
               {
+                "name": "illustration",
+                "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | undefined",
+                "required": false,
+                "description": "Decorative artwork at its own size, in place of the tinted icon tile."
+              },
+              {
                 "name": "role",
                 "type": "\"status\" | \"alert\" | undefined",
                 "required": false,
@@ -95102,6 +96127,12 @@
                 "description": ""
               },
               {
+                "name": "illustration",
+                "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | undefined",
+                "required": false,
+                "description": "Decorative artwork at its own size, in place of the tinted icon tile."
+              },
+              {
                 "name": "role",
                 "type": "\"status\" | \"alert\" | undefined",
                 "required": false,
@@ -95200,6 +96231,12 @@
             "description": ""
           },
           {
+            "name": "illustration",
+            "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | undefined",
+            "required": false,
+            "description": "Decorative artwork at its own size, in place of the tinted icon tile."
+          },
+          {
             "name": "role",
             "type": "\"status\" | \"alert\" | undefined",
             "required": false,
@@ -95289,6 +96326,12 @@
             "type": "string | undefined",
             "required": false,
             "description": ""
+          },
+          {
+            "name": "illustration",
+            "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | undefined",
+            "required": false,
+            "description": "Decorative artwork at its own size, in place of the tinted icon tile."
           },
           {
             "name": "role",
@@ -116614,6 +117657,12 @@
                 "description": ""
               },
               {
+                "name": "hasNextPage",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": "Cursor-backed React lists: show the current page without a speculative total."
+              },
+              {
                 "name": "onPageChange",
                 "type": "((page: number) => void) | undefined",
                 "required": false,
@@ -116727,6 +117776,12 @@
                 "type": "boolean | undefined",
                 "required": false,
                 "description": ""
+              },
+              {
+                "name": "hasNextPage",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": "Cursor-backed React lists: show the current page without a speculative total."
               },
               {
                 "name": "onPageChange",
@@ -137604,6 +138659,12 @@
             "description": ""
           },
           {
+            "name": "hasNextPage",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": "Cursor-backed React lists: show the current page without a speculative total."
+          },
+          {
             "name": "onPageChange",
             "type": "((page: number) => void) | undefined",
             "required": false,
@@ -137693,6 +138754,12 @@
             "type": "boolean | undefined",
             "required": false,
             "description": ""
+          },
+          {
+            "name": "hasNextPage",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": "Cursor-backed React lists: show the current page without a speculative total."
           },
           {
             "name": "onPageChange",

@@ -45,7 +45,7 @@
   padding: 0;
   border: 0;
   gap: 10px;
-  font: 500 11px/1.2 ui-monospace, Menlo, monospace;
+  font: var(--lumi-font-weight-normal) 11px/1.2 ui-monospace, Menlo, monospace;
   letter-spacing: 2px;
   word-spacing: 7px;
   margin-bottom: 17px;
@@ -79,7 +79,7 @@
   border-radius: 7px;
   justify-content: space-between;
   font-size: 15px;
-  font-weight: 600;
+  font-weight: var(--lumi-font-weight-normal);
   color: var(--brand-foreground);
   background: var(--brand);
 }

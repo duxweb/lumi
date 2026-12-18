@@ -18,8 +18,11 @@ const TEXT_PROPS = new Set(['label', 'title', 'description', 'placeholder', 'tex
 
 /** Thumbnails are authored in English for any host; this one reads them through its own messages. */
 function localize(value: unknown, t: Translate, key?: string): unknown {
-  if (typeof value === 'string')
+  if (typeof value === 'string') {
+    if ((key === 'src' || key === 'url') && value.startsWith('/media/'))
+      return import.meta.env.BASE_URL + value.slice(1)
     return key && TEXT_PROPS.has(key) ? t(value, undefined, value) : value
+  }
   if (Array.isArray(value))
     return value.map(item => localize(item, t, key))
   if (value && typeof value === 'object')
@@ -89,7 +92,7 @@ export function AdminComponentOverviewRoute(): ReactElement {
             title={entry.name}
             description={t(entry.description)}
             badge={label(entry.category)}
-            href={entry.href}
+            href={import.meta.env.BASE_URL + entry.href.slice(1)}
             previewScale={entry.scale}
             preview={<Thumbnail entry={entry} />}
           />

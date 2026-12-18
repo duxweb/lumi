@@ -10,7 +10,7 @@ import { LumiOverlayProvider, LumiProvider, useLocale, useTranslate } from '@dux
 import { applyLumiTheme, LumiEmbedProvider, LumiNotifierViewport, LumiToasterViewport, LumiUiTextProvider } from '@duxweb/lumi-ui'
 import { useEffect, useMemo, useState } from 'react'
 import { RouterProvider as ReactRouterProvider } from 'react-router'
-import { AdminColorModeProvider, readStoredColorMode, readStoredLocale, useAdminColorMode } from '../colorMode.js'
+import { AdminBrandContext, AdminColorModeProvider, readStoredColorMode, readStoredLocale, useAdminColorMode, useBrandPreference } from '../colorMode.js'
 import { createReactRouterProvider } from '../router.js'
 import { AdminLoginContext } from './authRoutes.js'
 
@@ -152,11 +152,15 @@ export function AdminThemeRoot({
   const [initialPreference] = useState(() =>
     readStoredColorMode(storageBase, theme?.mode ?? 'system'),
   )
+  const brand = useBrandPreference(storageBase, theme?.brand)
+  const effectiveTheme = useMemo(() => brand.value === brand.site ? theme : { ...theme, brand: brand.value }, [brand, theme])
   const login = useMemo(() => ({ app, storageBase }), [app, storageBase])
   return (
     <AdminColorModeProvider initialPreference={initialPreference} storageBase={storageBase}>
       <AdminLoginContext value={login}>
-        <AdminProviders router={router} themeConfig={theme} env={env} />
+        <AdminBrandContext value={brand}>
+          <AdminProviders router={router} themeConfig={effectiveTheme} env={env} />
+        </AdminBrandContext>
       </AdminLoginContext>
     </AdminColorModeProvider>
   )

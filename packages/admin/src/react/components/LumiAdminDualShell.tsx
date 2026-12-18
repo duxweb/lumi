@@ -1,7 +1,6 @@
 import type { PropsWithChildren, ReactElement } from 'react'
 import { useTranslate } from '@duxweb/lumi'
 import { LumiScrollArea, LumiTooltipProvider } from '@duxweb/lumi-ui'
-import { Link } from 'react-router'
 import { useShellChrome, useShellSidebarFooter } from './ShellContext.js'
 import { useShellContextPanelHost } from './ShellContextPanel.js'
 import {
@@ -22,7 +21,6 @@ import {
   ShellTabs,
   ShellThemeToggle,
   ShellWorkspace,
-  useShellText,
 } from './ShellParts.js'
 
 export interface LumiAdminDualShellProps extends PropsWithChildren {}
@@ -31,18 +29,15 @@ export interface LumiAdminDualShellProps extends PropsWithChildren {}
 export function LumiAdminDualShell({ children }: LumiAdminDualShellProps): ReactElement {
   const shell = useShellChrome()
   const translate = useTranslate()
-  const text = useShellText()
   const sidebarFooter = useShellSidebarFooter()
   const contextPanel = useShellContextPanelHost()
   const menuGroups = shell.active.module?.groups ?? shell.groups
-  const activeModuleLabel = shell.active.module ? text(shell.active.module.label) : shell.app.title
-  const moduleBreadcrumbPath = shell.active.breadcrumbs[0]?.path
 
   return (
     // Shell wrappers clip instead of hiding overflow: a hidden box is still a scroll container, so
     // scrollIntoView and fragment navigation would scroll it and offset the whole shell. Only main scrolls.
     <div data-lumi-shell data-layout="dual" className="lumi-page lumi-shell-frame fixed inset-0 flex overflow-clip text-foreground">
-      <aside aria-label={translate('lumi.admin.modules', undefined, 'Modules')} className="lumi-shell-column lumi-shell-dual-rail w-15 shrink-0 flex-col items-center gap-1 py-1">
+      <aside aria-label={translate('lumi.admin.modules', undefined, 'Modules')} data-labels={shell.display.moduleLabels || undefined} className="lumi-shell-column lumi-shell-dual-rail w-15 shrink-0 flex-col items-center gap-1 py-1">
         <LumiTooltipProvider delayDuration={180} skipDelayDuration={300}>
           <ShellBrand className="mb-3 size-8 rounded-lg text-label" />
           <LumiScrollArea className="w-full flex-1" contentClassName="flex flex-col items-center gap-2">{shell.modules.map(module => <ShellModuleEntry key={module.name} module={module} />)}</LumiScrollArea>
@@ -80,29 +75,7 @@ export function LumiAdminDualShell({ children }: LumiAdminDualShellProps): React
         <header className="lumi-shell-header flex h-[54px] shrink-0 items-center gap-2 px-3">
           <ShellMobileButton layout="dual" />
           <ShellSidebarToggle />
-          {shell.tabs.enabled
-            ? <ShellTabs />
-            : (
-                <div className="hidden min-w-0 items-center gap-1.5 text-label md:flex">
-                  {moduleBreadcrumbPath
-                    ? (
-                        <Link
-                          to={moduleBreadcrumbPath}
-                          className="truncate rounded-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                          onClick={(event) => {
-                            event.preventDefault()
-                            shell.navigation.navigate(moduleBreadcrumbPath)
-                          }}
-                        >
-                          {activeModuleLabel}
-                        </Link>
-                      )
-                    : <span className="truncate text-muted-foreground">{activeModuleLabel}</span>}
-                  <span className="text-muted-foreground/50" aria-hidden>/</span>
-                  <span className="truncate font-normal text-foreground">{shell.active.item ? text(shell.active.item.label) : translate('lumi.admin.dashboard', undefined, 'Dashboard')}</span>
-                </div>
-              )}
-          <span data-testid="admin-breadcrumb" className="sr-only">{shell.active.breadcrumbs.map(item => item.label).join(' / ')}</span>
+          {shell.tabs.enabled && <ShellTabs />}
           {/* The query filters the context sidebar, so it leaves with it. */}
           {!shell.navigation.collapsed && shell.app.search === 'header' ? <ShellSearch className="lumi-shell-header-search lumi-shell-dual-search ml-4" shortcut minWidth={1200} /> : null}
           {!shell.tabs.enabled && <div className="flex-1" />}

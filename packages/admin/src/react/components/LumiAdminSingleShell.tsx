@@ -1,7 +1,6 @@
 import type { PropsWithChildren, ReactElement } from 'react'
 import { useTranslate } from '@duxweb/lumi'
 import { LumiScrollArea } from '@duxweb/lumi-ui'
-import { Link } from 'react-router'
 import { useShellChrome, useShellSidebarFooter } from './ShellContext.js'
 import {
   ShellAccountMenu,
@@ -27,7 +26,6 @@ export function LumiAdminSingleShell({ children }: LumiAdminSingleShellProps): R
   const shell = useShellChrome()
   const translate = useTranslate()
   const sidebarFooter = useShellSidebarFooter()
-  const breadcrumbs = shell.active.breadcrumbs
   const { collapsed } = shell.navigation
 
   return (
@@ -47,34 +45,7 @@ export function LumiAdminSingleShell({ children }: LumiAdminSingleShellProps): R
         <header className="lumi-shell-header flex h-[54px] shrink-0 items-center gap-3 px-3">
           <ShellMobileButton layout="single" />
           {shell.app.sidebar?.collapsible !== false ? <ShellSidebarToggle /> : null}
-          {shell.tabs.enabled
-            ? <ShellTabs />
-            : (
-                <div className="flex min-w-0 items-center gap-1.5 text-label">
-                  {breadcrumbs.slice(-2).map((breadcrumb, index, list) => {
-                    const isLast = index === list.length - 1
-                    return (
-                      <span key={breadcrumb.key} className={isLast ? 'flex min-w-0 items-center gap-1.5' : 'hidden min-w-0 items-center gap-1.5 sm:flex'}>
-                        {index > 0 ? <span className="text-muted-foreground/50" aria-hidden>/</span> : null}
-                        {!isLast && breadcrumb.path
-                          ? (
-                              <Link
-                                to={breadcrumb.path}
-                                className="truncate rounded-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                                onClick={(event) => {
-                                  event.preventDefault()
-                                  shell.navigation.navigate(breadcrumb.path!)
-                                }}
-                              >
-                                {breadcrumb.label}
-                              </Link>
-                            )
-                          : <span className={isLast ? 'truncate text-foreground' : 'truncate text-muted-foreground'}>{breadcrumb.label}</span>}
-                      </span>
-                    )
-                  })}
-                </div>
-              )}
+          {shell.tabs.enabled && <ShellTabs />}
           {!collapsed && shell.app.search === 'header' ? <ShellSearch className="lumi-shell-header-search lumi-shell-single-search ml-4" shortcut minWidth={768} /> : null}
           {!shell.tabs.enabled && <div className="flex-1" />}
           {/* One account entry: theme and sign-out sit inside it. Host chrome

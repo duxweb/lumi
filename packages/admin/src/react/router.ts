@@ -28,11 +28,13 @@ function queryObject(search: string): Record<string, unknown> {
 export function createReactRouterProvider(router: DataRouter): RouterProvider {
   return {
     go(config) {
-      const target = splitPath(config.to ?? router.state.location.pathname)
+      // React Router resolves a missing pathname against the current route.
+      // Its location already includes the basename, which navigate adds itself.
+      const target = config.to === undefined ? undefined : splitPath(config.to)
       void router.navigate({
-        pathname: target.pathname,
-        search: config.query ? querySearch(config.query) : target.search,
-        hash: config.hash ?? target.hash,
+        pathname: target?.pathname || undefined,
+        search: config.query ? querySearch(config.query) : target?.search,
+        hash: config.hash ?? target?.hash ?? (target ? undefined : router.state.location.hash),
       }, { replace: config.replace })
     },
     back() {

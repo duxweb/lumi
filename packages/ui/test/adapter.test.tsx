@@ -839,6 +839,23 @@ describe('shadcn renderer adapter', () => {
     container.remove()
   })
 
+  it('navigates cursor pages without presenting a fabricated total', async () => {
+    const onPageChange = vi.fn()
+    const props = { pageSize: 10, total: 0, onPageChange }
+    const { container, root } = await mount(<LumiPagination {...props} page={1} hasNextPage />)
+    expect(container.querySelector('[data-slot="pagination-total"]')).toBeNull()
+    expect(container.querySelector('[aria-current]')?.textContent).not.toContain('/')
+    await act(async () => container.querySelectorAll('a')[1]!.click())
+    expect(onPageChange).toHaveBeenCalledWith(2)
+    await act(async () => root.render(<LumiPagination {...props} page={2} hasNextPage={false} />))
+    const links = container.querySelectorAll('a')
+    expect(links[1]!.getAttribute('aria-disabled')).toBe('true')
+    await act(async () => links[0]!.click())
+    expect(onPageChange).toHaveBeenLastCalledWith(1)
+    await act(async () => root.unmount())
+    container.remove()
+  })
+
   it('removes disabled pagination links from the tab order', async () => {
     // Numbered by default: previous, pages 1 to 3 and next, all out of the tab order while disabled.
     const { container, root } = await mount(<LumiPagination page={1} pageSize={10} total={30} disabled onPageChange={() => {}} />)

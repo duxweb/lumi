@@ -16,4 +16,10 @@
 @import "./styles/charts.css";
 @import "./styles/agent.css";
 @import "./styles/dialogs.css";
+@import "./styles/collection-controls.css";
+@import "./styles/search-bar.css";
+@import "./styles/search-results.css";
+@import "./styles/bookshelf.css";
+@import "./styles/content-list.css";
 @import "./styles/responsive.css";
+@import "./styles/typography.css";

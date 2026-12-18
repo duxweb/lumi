@@ -167,7 +167,7 @@ description: "Lumi 5 个包的公开入口和符号，由 TypeScript 源码自�
 | --- | --- | --- |
 | [`@duxweb/create-lumi`](/api/packages/create/) | `@duxweb/create-lumi` | 4 |
 | [`@duxweb/lumi`](/api/packages/lumi/) | `@duxweb/lumi`、`@duxweb/lumi/catalog`、`@duxweb/lumi/validation-json-schema` | 573 |
-| [`@duxweb/lumi-admin`](/api/packages/admin/) | `@duxweb/lumi-admin`、`@duxweb/lumi-admin/catalog` | 367 |
+| [`@duxweb/lumi-admin`](/api/packages/admin/) | `@duxweb/lumi-admin`、`@duxweb/lumi-admin/catalog` | 378 |
 | [`@duxweb/lumi-check`](/api/packages/check/) | `@duxweb/lumi-check` | 11 |
 | [`@duxweb/lumi-ui`](/api/packages/ui/) | `@duxweb/lumi-ui`、`@duxweb/lumi-ui/base-ui`、`@duxweb/lumi-ui/designer`、`@duxweb/lumi-ui/catalog`、`@duxweb/lumi-ui/charts`、`@duxweb/lumi-ui/agent` | 1227 |
 
@@ -177,7 +177,7 @@ title: "@duxweb/lumi-admin API"
 description: "@duxweb/lumi-admin 的全部公开方法、类型、参数和返回值。"
 ---
 
-Native json-render Admin configuration and React application shell. 入口：`@duxweb/lumi-admin`、`@duxweb/lumi-admin/catalog`。共 367 个公开符号，由 TypeScript 入口自动生成。
+Native json-render Admin configuration and React application shell. 入口：`@duxweb/lumi-admin`、`@duxweb/lumi-admin/catalog`。共 378 个公开符号，由 TypeScript 入口自动生成。
 
 ## 函数
 
@@ -1690,6 +1690,40 @@ LumiBarChart({ points, ariaLabel, tone, highlight, caption, showValues, axis, ma
 
 返回 `ReactElement<unknown, string | JSXElementConstructor<any>>`。
 
+### LumiBookshelf
+
+A presentational collection. The host owns navigation, permissions and actions.
+
+```typescript
+LumiBookshelf<T>({ getTitle, getCoverTitle, getImprint, getAccent, getIcon, getCountLabel, getStatus, getActions, onOpen, minItemWidth, ...list }: LumiBookshelfProps<T>): ReactElement
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `__0` | `LumiBookshelfProps<T>` | 是 |  |
+
+`__0` 的字段：
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `ariaLabel` | `string \| undefined` | 否 |  |
+| `empty` | `Omit<LumiRecoverablePageState, "kind"> \| undefined` | 否 |  |
+| `getAccent` | `((item: T) => string \| undefined) \| undefined` | 否 | Optional six-digit hex accent. Other values fall back to the brand. |
+| `getActions` | `((item: T) => CollectionAction[]) \| undefined` | 否 |  |
+| `getCountLabel` | `(item: T) => string` | 是 |  |
+| `getCoverTitle` | `((item: T) => string) \| undefined` | 否 | Printed name when the series is already included in the imprint. |
+| `getIcon` | `((item: T) => string) \| undefined` | 否 |  |
+| `getImprint` | `((item: T) => string) \| undefined` | 否 | Short series or collection name printed above the title. |
+| `getKey` | `(item: T) => Key` | 是 |  |
+| `getStatus` | `(item: T) => { label: string; active: boolean; }` | 是 |  |
+| `getTitle` | `(item: T) => string` | 是 | Full name used by assistive technology, tooltips and the menu. |
+| `items` | `readonly T[]` | 是 |  |
+| `minItemWidth` | `number \| undefined` | 否 | Narrowest grid column in px (default 280); the grid fits as many columns as the width allows. |
+| `onOpen` | `((item: T) => void) \| undefined` | 否 | Omit for a non-interactive shelf. |
+| `state` | `LumiRecoverablePageState \| LumiIdlePageState \| LumiLoadingPageState \| undefined` | 否 |  |
+
+返回 `ReactElement<unknown, string | JSXElementConstructor<any>>`。
+
 ### LumiCardList
 
 Results only: fetching, filters, and pagination stay with the list owner.
@@ -1713,7 +1747,7 @@ LumiCardList<T>(props: LumiCardListProps<T>): ReactElement
 | `layout` | `"grid" \| "list" \| undefined` | 否 |  |
 | `minItemWidth` | `number \| undefined` | 否 | Narrowest grid column in px (default 280); the grid fits as many columns as the width allows. |
 | `renderItem` | `(item: T) => ReactNode` | 是 |  |
-| `state` | `LumiIdlePageState \| LumiLoadingPageState \| LumiRecoverablePageState \| undefined` | 否 |  |
+| `state` | `LumiRecoverablePageState \| LumiIdlePageState \| LumiLoadingPageState \| undefined` | 否 |  |
 
 返回 `ReactElement<unknown, string | JSXElementConstructor<any>>`。
 
@@ -1820,6 +1854,44 @@ LumiColumnsMenu(props: LumiColumnsMenuProps): ReactElement
 | `label` | `string \| undefined` | 否 |  |
 | `onChange` | `(visible: string[]) => void` | 是 |  |
 | `value` | `readonly string[]` | 是 | Fields currently shown. Everything outside this list is hidden. |
+
+返回 `ReactElement<unknown, string | JSXElementConstructor<any>>`。
+
+### LumiContentList
+
+A single page of summaries and a reading pane. Only a page boundary asks the host for data.
+
+```typescript
+LumiContentList<Row extends ContentRow>(props: LumiContentListProps<Row>): ReactElement
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `props` | `LumiContentListProps<Row>` | 是 |  |
+
+`props` 的字段：
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `activeRow` | `Row \| undefined` | 否 |  |
+| `descriptionField` | `string \| undefined` | 否 |  |
+| `getActions` | `((row: Row) => CollectionAction[]) \| undefined` | 否 |  |
+| `getAvailability` | `((row: Row) => { label: string; active: boolean; }) \| undefined` | 否 |  |
+| `getStatus` | `((row: Row) => { label: string; tone?: ComponentProps<typeof LumiBadge>["tone"]; }) \| undefined` | 否 |  |
+| `iconField` | `string \| undefined` | 否 |  |
+| `metaField` | `string \| undefined` | 否 |  |
+| `onActiveRowChange` | `((row: Row \| undefined) => void) \| undefined` | 否 |  |
+| `onRowClick` | `((row: Row) => void) \| undefined` | 否 |  |
+| `pager` | `LumiListPagePager \| undefined` | 否 | Omit for a local list. Pass the pager here instead of to the surrounding ListPage. |
+| `renderBody` | `((row: Row, index: number) => ReactNode) \| undefined` | 否 | Only the article body; the title, metadata and menu belong to the reader. |
+| `rowKey` | `string \| undefined` | 否 |  |
+| `rows` | `readonly Row[]` | 是 |  |
+| `search` | `{ value: string; placeholder: string; onChange: (value: string) => void; } \| undefined` | 否 |  |
+| `sizeField` | `string \| undefined` | 否 |  |
+| `sourceField` | `string \| undefined` | 否 |  |
+| `state` | `LumiRecoverablePageState \| undefined` | 否 |  |
+| `timeField` | `string \| undefined` | 否 |  |
+| `titleField` | `string` | 是 |  |
 
 返回 `ReactElement<unknown, string | JSXElementConstructor<any>>`。
 
@@ -1999,6 +2071,8 @@ LumiEmptyState(props: LumiEmptyStateProps): ReactElement
 | `actions` | `ReactNode` | 否 | The way forward as composed content, e.g. the Spec's `actions` slot; replaces `actionLabel`/`onAction`. |
 | `compact` | `boolean \| undefined` | 否 |  |
 | `disabled` | `boolean \| undefined` | 否 |  |
+| `icon` | `string \| undefined` | 否 | Optional bundled icon for an empty collection; failures keep their state glyph. |
+| `illustration` | `"search" \| undefined` | 否 | Replaces the glyph only for empty collections. |
 | `kind` | `LumiRecoverableStateKind` | 是 |  |
 | `nextStep` | `string` | 是 |  |
 | `onAction` | `(() => void) \| undefined` | 否 |  |
@@ -2954,6 +3028,65 @@ LumiSchemaFields(props: LumiSchemaFieldsProps): ReactElement | null
 | `title` | `string \| undefined` | 否 |  |
 | `value` | `string \| Record<string, unknown> \| null \| undefined` | 否 |  |
 | `valueFormat` | `"object" \| "json" \| undefined` | 否 |  |
+
+返回 `ReactElement<unknown, string | JSXElementConstructor<any>> | null`。
+
+### LumiSearchBar
+
+A controlled, explicit search. Scope and filter changes belong to the host.
+
+```typescript
+LumiSearchBar({ value, onChange, onSearch, landing, minimumScore, placeholder, submitLabel, loading, disabled, scope, onFilter, filterLabel, filters, onReset, resetLabel }: LumiSearchBarProps): ReactElement
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `__0` | `LumiSearchBarProps` | 是 |  |
+
+`__0` 的字段：
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `disabled` | `boolean \| undefined` | 否 |  |
+| `filterLabel` | `string \| undefined` | 否 |  |
+| `filters` | `readonly { key: string; label: string; onRemove: () => void; }[] \| undefined` | 否 | 筛选条件数组。 |
+| `landing` | `{ title: string; suggestionLabel: string; suggestions: readonly string[]; } \| undefined` | 否 | Pass only before first submission. Keeps the same input mounted when docking. |
+| `loading` | `boolean \| undefined` | 否 |  |
+| `minimumScore` | `{ label: string; value: number \| null; onChange: (score: number \| null) => void; } \| undefined` | 否 |  |
+| `onChange` | `(value: string) => void` | 是 |  |
+| `onFilter` | `(() => void) \| undefined` | 否 |  |
+| `onReset` | `(() => void) \| undefined` | 否 |  |
+| `onSearch` | `(value: string) => void` | 是 |  |
+| `placeholder` | `string \| undefined` | 否 |  |
+| `resetLabel` | `string \| undefined` | 否 |  |
+| `scope` | `{ icon?: string; label: string; placeholder: string; value: string; options: { value: string; label: string; }[]; onChange: (value: string) => void; } \| undefined` | 否 |  |
+| `submitLabel` | `string \| undefined` | 否 |  |
+| `value` | `string` | 是 |  |
+
+返回 `ReactElement<unknown, string | JSXElementConstructor<any>>`。
+
+### LumiSearchResults
+
+Display the server's ordering. The host owns request states and keys each new search.
+
+```typescript
+LumiSearchResults({ items, total, firstRank, topScore, documentCount, durationMs }: LumiSearchResultsProps): ReactElement | null
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `__0` | `LumiSearchResultsProps` | 是 |  |
+
+`__0` 的字段：
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `documentCount` | `number \| undefined` | 否 |  |
+| `durationMs` | `number \| undefined` | 否 |  |
+| `firstRank` | `number \| undefined` | 否 | The first one-based rank when the server only knows this page. |
+| `items` | `readonly LumiSearchHit[]` | 是 |  |
+| `topScore` | `number \| undefined` | 否 |  |
+| `total` | `number \| undefined` | 否 |  |
 
 返回 `ReactElement<unknown, string | JSXElementConstructor<any>> | null`。
 
@@ -4436,6 +4569,7 @@ useShell(): ShellContextValue
 | `assistant` | `{ available: boolean; open: boolean; toggle: () => void; }` | 是 | The host-provided assistant panel beside the page; `available` is false when the host supplies none. |
 | `auth` | `{ available: boolean; pending: boolean; error?: unknown; logout: () => Promise<void>; }` | 是 |  |
 | `colorMode` | `{ preference: ShellColorModePreference; resolved: Exclude<ShellColorModePreference, "system">; set: (value: ShellColorModePreference) => void; toggle: () => void; }` | 是 |  |
+| `display` | `ShellDisplay & { set: (patch: Partial<ShellDisplay>) => void; }` | 是 | Browser preferences for the page width and dual-layout module rail. |
 | `groups` | `readonly LumiAdminMenuGroup[]` | 是 |  |
 | `identity` | `{ value?: AdminIdentity; pending: boolean; error?: unknown; }` | 是 |  |
 | `locale` | `{ value: string; options: readonly { value: string; label: string; }[]; set: (locale: string) => void; }` | 是 | The active language and those the app offers; `set` persists the choice. |
@@ -4464,6 +4598,7 @@ useShellChrome(): ShellChromeContextValue
 | `assistant` | `{ available: boolean; open: boolean; toggle: () => void; }` | 是 | The host-provided assistant panel beside the page; `available` is false when the host supplies none. |
 | `auth` | `{ available: boolean; pending: boolean; error?: unknown; logout: () => Promise<void>; }` | 是 |  |
 | `colorMode` | `{ preference: ShellColorModePreference; resolved: Exclude<ShellColorModePreference, "system">; set: (value: ShellColorModePreference) => void; toggle: () => void; }` | 是 |  |
+| `display` | `ShellDisplay & { set: (patch: Partial<ShellDisplay>) => void; }` | 是 | Browser preferences for the page width and dual-layout module rail. |
 | `groups` | `readonly LumiAdminMenuGroup[]` | 是 |  |
 | `identity` | `{ value?: AdminIdentity; pending: boolean; error?: unknown; }` | 是 |  |
 | `locale` | `{ value: string; options: readonly { value: string; label: string; }[]; set: (locale: string) => void; }` | 是 | The active language and those the app offers; `set` persists the choice. |
@@ -5346,6 +5481,23 @@ interface ChoiceMatrixSource
 | `pageSize` | `number \| undefined` | 否 | 每页条数。 |
 | `resource` | `string` | 是 | 交给 DataProvider 解释的数据目标，如 `orders`。 |
 
+### CollectionAction
+
+Hosts provide permitted commands only. The collection owns their presentation.
+
+```typescript
+interface CollectionAction
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `danger` | `boolean \| undefined` | 否 |  |
+| `disabled` | `boolean \| undefined` | 否 |  |
+| `icon` | `string` | 是 |  |
+| `key` | `string` | 是 |  |
+| `label` | `string` | 是 |  |
+| `onSelect` | `() => void` | 是 |  |
+
 ### CreateAdminOptions
 
 ```typescript
@@ -5834,6 +5986,30 @@ interface LumiBarChartProps
 | `showValues` | `boolean \| undefined` | 否 | Prints each reading (its `display`, else the value) above its column. |
 | `tone` | `"success" \| "warning" \| "danger" \| "info" \| "neutral" \| "primary" \| undefined` | 否 | Colour of the emphasised column; the other columns are a soft tint of it. |
 
+### LumiBookshelfProps
+
+```typescript
+interface LumiBookshelfProps
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `ariaLabel` | `string \| undefined` | 否 |  |
+| `empty` | `Omit<LumiRecoverablePageState, "kind"> \| undefined` | 否 |  |
+| `getAccent` | `((item: T) => string \| undefined) \| undefined` | 否 | Optional six-digit hex accent. Other values fall back to the brand. |
+| `getActions` | `((item: T) => CollectionAction[]) \| undefined` | 否 |  |
+| `getCountLabel` | `(item: T) => string` | 是 |  |
+| `getCoverTitle` | `((item: T) => string) \| undefined` | 否 | Printed name when the series is already included in the imprint. |
+| `getIcon` | `((item: T) => string) \| undefined` | 否 |  |
+| `getImprint` | `((item: T) => string) \| undefined` | 否 | Short series or collection name printed above the title. |
+| `getKey` | `(item: T) => Key` | 是 |  |
+| `getStatus` | `(item: T) => { label: string; active: boolean; }` | 是 |  |
+| `getTitle` | `(item: T) => string` | 是 | Full name used by assistive technology, tooltips and the menu. |
+| `items` | `readonly T[]` | 是 |  |
+| `minItemWidth` | `number \| undefined` | 否 | Narrowest grid column in px (default 280); the grid fits as many columns as the width allows. |
+| `onOpen` | `((item: T) => void) \| undefined` | 否 | Omit for a non-interactive shelf. |
+| `state` | `LumiRecoverablePageState \| LumiIdlePageState \| LumiLoadingPageState \| undefined` | 否 |  |
+
 ### LumiCardListProps
 
 ```typescript
@@ -5849,7 +6025,7 @@ interface LumiCardListProps
 | `layout` | `"grid" \| "list" \| undefined` | 否 |  |
 | `minItemWidth` | `number \| undefined` | 否 | Narrowest grid column in px (default 280); the grid fits as many columns as the width allows. |
 | `renderItem` | `(item: T) => ReactNode` | 是 |  |
-| `state` | `LumiIdlePageState \| LumiLoadingPageState \| LumiRecoverablePageState \| undefined` | 否 |  |
+| `state` | `LumiRecoverablePageState \| LumiIdlePageState \| LumiLoadingPageState \| undefined` | 否 |  |
 
 ### LumiChoiceMatrixProps
 
@@ -5921,6 +6097,34 @@ interface LumiColumnsMenuProps
 | `label` | `string \| undefined` | 否 |  |
 | `onChange` | `(visible: string[]) => void` | 是 |  |
 | `value` | `readonly string[]` | 是 | Fields currently shown. Everything outside this list is hidden. |
+
+### LumiContentListProps
+
+```typescript
+interface LumiContentListProps
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `activeRow` | `Row \| undefined` | 否 |  |
+| `descriptionField` | `string \| undefined` | 否 |  |
+| `getActions` | `((row: Row) => CollectionAction[]) \| undefined` | 否 |  |
+| `getAvailability` | `((row: Row) => { label: string; active: boolean; }) \| undefined` | 否 |  |
+| `getStatus` | `((row: Row) => { label: string; tone?: ComponentProps<typeof LumiBadge>["tone"]; }) \| undefined` | 否 |  |
+| `iconField` | `string \| undefined` | 否 |  |
+| `metaField` | `string \| undefined` | 否 |  |
+| `onActiveRowChange` | `((row: Row \| undefined) => void) \| undefined` | 否 |  |
+| `onRowClick` | `((row: Row) => void) \| undefined` | 否 |  |
+| `pager` | `LumiListPagePager \| undefined` | 否 | Omit for a local list. Pass the pager here instead of to the surrounding ListPage. |
+| `renderBody` | `((row: Row, index: number) => ReactNode) \| undefined` | 否 | Only the article body; the title, metadata and menu belong to the reader. |
+| `rowKey` | `string \| undefined` | 否 |  |
+| `rows` | `readonly Row[]` | 是 |  |
+| `search` | `{ value: string; placeholder: string; onChange: (value: string) => void; } \| undefined` | 否 |  |
+| `sizeField` | `string \| undefined` | 否 |  |
+| `sourceField` | `string \| undefined` | 否 |  |
+| `state` | `LumiRecoverablePageState \| undefined` | 否 |  |
+| `timeField` | `string \| undefined` | 否 |  |
+| `titleField` | `string` | 是 |  |
 
 ### LumiDashboardCardProps
 
@@ -7080,6 +7284,65 @@ interface LumiSchemaFieldsSource
 | `pageSize` | `number \| undefined` | 否 | 每页条数。 |
 | `resource` | `string` | 是 | 交给 DataProvider 解释的数据目标，如 `orders`。 |
 
+### LumiSearchBarProps
+
+```typescript
+interface LumiSearchBarProps
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `disabled` | `boolean \| undefined` | 否 |  |
+| `filterLabel` | `string \| undefined` | 否 |  |
+| `filters` | `readonly { key: string; label: string; onRemove: () => void; }[] \| undefined` | 否 | 筛选条件数组。 |
+| `landing` | `{ title: string; suggestionLabel: string; suggestions: readonly string[]; } \| undefined` | 否 | Pass only before first submission. Keeps the same input mounted when docking. |
+| `loading` | `boolean \| undefined` | 否 |  |
+| `minimumScore` | `{ label: string; value: number \| null; onChange: (score: number \| null) => void; } \| undefined` | 否 |  |
+| `onChange` | `(value: string) => void` | 是 |  |
+| `onFilter` | `(() => void) \| undefined` | 否 |  |
+| `onReset` | `(() => void) \| undefined` | 否 |  |
+| `onSearch` | `(value: string) => void` | 是 |  |
+| `placeholder` | `string \| undefined` | 否 |  |
+| `resetLabel` | `string \| undefined` | 否 |  |
+| `scope` | `{ icon?: string; label: string; placeholder: string; value: string; options: { value: string; label: string; }[]; onChange: (value: string) => void; } \| undefined` | 否 |  |
+| `submitLabel` | `string \| undefined` | 否 |  |
+| `value` | `string` | 是 |  |
+
+### LumiSearchHit
+
+```typescript
+interface LumiSearchHit
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `answer` | `string \| undefined` | 否 |  |
+| `content` | `string` | 是 |  |
+| `heading` | `string \| undefined` | 否 |  |
+| `highlight` | `string \| undefined` | 否 | Bleve excerpt, not the full content. |
+| `id` | `string \| number` | 是 | 记录主键。 |
+| `position` | `string \| undefined` | 否 | Localized by the host. |
+| `score` | `number \| undefined` | 否 |  |
+| `source` | `string \| undefined` | 否 |  |
+| `sourceColor` | `string \| undefined` | 否 |  |
+| `tags` | `readonly string[] \| undefined` | 否 |  |
+| `title` | `string` | 是 |  |
+
+### LumiSearchResultsProps
+
+```typescript
+interface LumiSearchResultsProps
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `documentCount` | `number \| undefined` | 否 |  |
+| `durationMs` | `number \| undefined` | 否 |  |
+| `firstRank` | `number \| undefined` | 否 | The first one-based rank when the server only knows this page. |
+| `items` | `readonly LumiSearchHit[]` | 是 |  |
+| `topScore` | `number \| undefined` | 否 |  |
+| `total` | `number \| undefined` | 否 |  |
+
 ### LumiSegmentedOption
 
 ```typescript
@@ -7088,6 +7351,7 @@ interface LumiSegmentedOption
 
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
+| `icon` | `ReactNode` | 否 | Show an icon in place of the visible label, retaining its accessible name. |
 | `label` | `string` | 是 |  |
 | `value` | `string` | 是 |  |
 
@@ -7941,6 +8205,7 @@ interface ShellContextValue
 | `assistant` | `{ available: boolean; open: boolean; toggle: () => void; }` | 是 | The host-provided assistant panel beside the page; `available` is false when the host supplies none. |
 | `auth` | `{ available: boolean; pending: boolean; error?: unknown; logout: () => Promise<void>; }` | 是 |  |
 | `colorMode` | `{ preference: ShellColorModePreference; resolved: Exclude<ShellColorModePreference, "system">; set: (value: ShellColorModePreference) => void; toggle: () => void; }` | 是 |  |
+| `display` | `ShellDisplay & { set: (patch: Partial<ShellDisplay>) => void; }` | 是 | Browser preferences for the page width and dual-layout module rail. |
 | `groups` | `readonly LumiAdminMenuGroup[]` | 是 |  |
 | `identity` | `{ value?: AdminIdentity; pending: boolean; error?: unknown; }` | 是 |  |
 | `locale` | `{ value: string; options: readonly { value: string; label: string; }[]; set: (locale: string) => void; }` | 是 | The active language and those the app offers; `set` persists the choice. |
@@ -7949,6 +8214,19 @@ interface ShellContextValue
 | `navigation` | `{ query: string; collapsed: boolean; mobileOpen: boolean; setQuery: (value: string) => void; toggleCollapsed: () => void; openMobile: () => void; closeMobile: () => void; navigate: (path: string) => void; }` | 是 |  |
 | `tabs` | `{ enabled: boolean; items: readonly ShellTab[]; activeKey?: string; activate: (key: string) => void; close: (key: string) => void; setLocked: (key: string, locked: boolean) => void; ... 4 more ...; reload: (key: string) => void; }` | 是 |  |
 | `workspace` | `{ options: readonly AdminWorkspace[]; current?: AdminWorkspace; select: (value: string) => void; }` | 是 | The workspaces the sidebar head switches between; a switcher from two up. |
+
+### ShellDisplay
+
+Display preferences stored locally for each app.
+
+```typescript
+interface ShellDisplay
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `fullWidth` | `boolean` | 是 | Let default pages fill the workspace, keeping their normal gutters. |
+| `moduleLabels` | `boolean` | 是 | Show names below the icons in the dual layout's module rail. |
 
 ### ShellMenuBadge
 
@@ -8563,6 +8841,8 @@ type LumiEmptyStateProps = LumiEmptyStateProps
 | `actions` | `ReactNode` | 否 | The way forward as composed content, e.g. the Spec's `actions` slot; replaces `actionLabel`/`onAction`. |
 | `compact` | `boolean \| undefined` | 否 |  |
 | `disabled` | `boolean \| undefined` | 否 |  |
+| `icon` | `string \| undefined` | 否 | Optional bundled icon for an empty collection; failures keep their state glyph. |
+| `illustration` | `"search" \| undefined` | 否 | Replaces the glyph only for empty collections. |
 | `kind` | `LumiRecoverableStateKind` | 是 |  |
 | `nextStep` | `string` | 是 |  |
 | `onAction` | `(() => void) \| undefined` | 否 |  |
@@ -8749,6 +9029,7 @@ type ShellChromeContextValue = ShellChromeContextValue
 | `assistant` | `{ available: boolean; open: boolean; toggle: () => void; }` | 是 | The host-provided assistant panel beside the page; `available` is false when the host supplies none. |
 | `auth` | `{ available: boolean; pending: boolean; error?: unknown; logout: () => Promise<void>; }` | 是 |  |
 | `colorMode` | `{ preference: ShellColorModePreference; resolved: Exclude<ShellColorModePreference, "system">; set: (value: ShellColorModePreference) => void; toggle: () => void; }` | 是 |  |
+| `display` | `ShellDisplay & { set: (patch: Partial<ShellDisplay>) => void; }` | 是 | Browser preferences for the page width and dual-layout module rail. |
 | `groups` | `readonly LumiAdminMenuGroup[]` | 是 |  |
 | `identity` | `{ value?: AdminIdentity; pending: boolean; error?: unknown; }` | 是 |  |
 | `locale` | `{ value: string; options: readonly { value: string; label: string; }[]; set: (locale: string) => void; }` | 是 | The active language and those the app offers; `set` persists the choice. |
@@ -15382,7 +15663,7 @@ const dictionarySourceSchema: z.ZodObject<{ dictionary: z.ZodString; dataProvide
 ### enUS
 
 ```typescript
-const enUS: { readonly 'lumi.common.all': "All"; readonly 'lumi.common.cancel': "Cancel"; readonly 'lumi.common.save': "Save"; readonly 'lumi.common.delete': "Delete"; readonly 'lumi.common.confirm': "Confirm"; ... 694 more ...; readonly 'lumi.agent.conversation': "Conversation"; }
+const enUS: { readonly 'lumi.common.all': "All"; readonly 'lumi.common.cancel': "Cancel"; readonly 'lumi.common.save': "Save"; readonly 'lumi.common.delete': "Delete"; readonly 'lumi.common.confirm': "Confirm"; ... 707 more ...; readonly 'lumi.agent.conversation': "Conversation"; }
 ```
 
 ### exportListParamsSchema
@@ -15642,7 +15923,7 @@ const writeParamsSchema: z.ZodObject<{ resource: z.ZodString; dataProviderName: 
 ### zhCN
 
 ```typescript
-const zhCN: Record<"lumi.common.all" | "lumi.common.cancel" | "lumi.common.save" | "lumi.common.delete" | "lumi.common.confirm" | "lumi.common.loading" | "lumi.common.noData" | "lumi.common.yes" | ... 691 more ... | "lumi.agent.conversation", string>
+const zhCN: Record<"lumi.common.all" | "lumi.common.cancel" | "lumi.common.save" | "lumi.common.delete" | "lumi.common.confirm" | "lumi.common.loading" | "lumi.common.noData" | "lumi.common.yes" | ... 704 more ... | "lumi.agent.conversation", string>
 ```
 
 ## 接口
@@ -23883,6 +24164,7 @@ LumiEmpty(props: LumiEmptyProps): ReactElement
 | `headingLevel` | `2 \| 4 \| 3 \| undefined` | 否 | Speaks the title as a heading of this level, for a state that stands in for a whole page or region. |
 | `icon` | `string \| ReactElement<unknown, string \| JSXElementConstructor<any>> \| null \| undefined` | 否 | A HugeIcons name, or an icon element the host already holds. |
 | `id` | `string \| undefined` | 否 | 记录主键。 |
+| `illustration` | `ReactElement<unknown, string \| JSXElementConstructor<any>> \| undefined` | 否 | Decorative artwork at its own size, in place of the tinted icon tile. |
 | `role` | `"status" \| "alert" \| undefined` | 否 | `status` makes the message a polite live region, `alert` an assertive one; omitted, it is plain content. |
 | `size` | `"sm" \| "md" \| "xs" \| null \| undefined` | 否 | `sm` inside a table, card or panel; `md` for a whole page or region; `xs` one quiet line for dropdowns and narrow columns. |
 | `surface` | `"plain" \| "dashed" \| "card" \| null \| undefined` | 否 | `plain` inside an existing table, card or panel; `dashed` for an empty slot awaiting creation; `card` for a standalone page or section status. |
@@ -23920,6 +24202,7 @@ LumiEmpty(props: LumiEmptyProps): ReactElement
 | `headingLevel` | `2 \| 4 \| 3 \| undefined` | 否 | Speaks the title as a heading of this level, for a state that stands in for a whole page or region. |
 | `icon` | `string \| ReactElement<unknown, string \| JSXElementConstructor<any>> \| null \| undefined` | 否 | A HugeIcons name, or an icon element the host already holds. |
 | `id` | `string \| undefined` | 否 | 记录主键。 |
+| `illustration` | `ReactElement<unknown, string \| JSXElementConstructor<any>> \| undefined` | 否 | Decorative artwork at its own size, in place of the tinted icon tile. |
 | `role` | `"status" \| "alert" \| undefined` | 否 | `status` makes the message a polite live region, `alert` an assertive one; omitted, it is plain content. |
 | `size` | `"sm" \| "md" \| "xs" \| null \| undefined` | 否 | `sm` inside a table, card or panel; `md` for a whole page or region; `xs` one quiet line for dropdowns and narrow columns. |
 | `surface` | `"plain" \| "dashed" \| "card" \| null \| undefined` | 否 | `plain` inside an existing table, card or panel; `dashed` for an empty slot awaiting creation; `card` for a standalone page or section status. |
@@ -27153,6 +27436,7 @@ LumiPagination(props: PaginationProps & HostProps): ReactElement
 | `className` | `string \| undefined` | 否 |  |
 | `data-testid` | `string \| undefined` | 否 |  |
 | `disabled` | `boolean \| undefined` | 否 |  |
+| `hasNextPage` | `boolean \| undefined` | 否 | Cursor-backed React lists: show the current page without a speculative total. |
 | `onPageChange` | `((page: number) => void) \| undefined` | 否 |  |
 | `onPageSizeChange` | `((pageSize: number) => void) \| undefined` | 否 |  |
 | `page` | `number` | 是 |  |
@@ -27192,6 +27476,7 @@ LumiPagination(props: PaginationProps & HostProps): ReactElement
 | `className` | `string \| undefined` | 否 |  |
 | `data-testid` | `string \| undefined` | 否 |  |
 | `disabled` | `boolean \| undefined` | 否 |  |
+| `hasNextPage` | `boolean \| undefined` | 否 | Cursor-backed React lists: show the current page without a speculative total. |
 | `onPageChange` | `((page: number) => void) \| undefined` | 否 |  |
 | `onPageSizeChange` | `((pageSize: number) => void) \| undefined` | 否 |  |
 | `page` | `number` | 是 |  |
@@ -43383,6 +43668,7 @@ type LumiEmptyProps = LumiEmptyProps
 | `headingLevel` | `2 \| 4 \| 3 \| undefined` | 否 | Speaks the title as a heading of this level, for a state that stands in for a whole page or region. |
 | `icon` | `string \| ReactElement<unknown, string \| JSXElementConstructor<any>> \| null \| undefined` | 否 | A HugeIcons name, or an icon element the host already holds. |
 | `id` | `string \| undefined` | 否 | 记录主键。 |
+| `illustration` | `ReactElement<unknown, string \| JSXElementConstructor<any>> \| undefined` | 否 | Decorative artwork at its own size, in place of the tinted icon tile. |
 | `role` | `"status" \| "alert" \| undefined` | 否 | `status` makes the message a polite live region, `alert` an assertive one; omitted, it is plain content. |
 | `size` | `"sm" \| "md" \| "xs" \| null \| undefined` | 否 | `sm` inside a table, card or panel; `md` for a whole page or region; `xs` one quiet line for dropdowns and narrow columns. |
 | `surface` | `"plain" \| "dashed" \| "card" \| null \| undefined` | 否 | `plain` inside an existing table, card or panel; `dashed` for an empty slot awaiting creation; `card` for a standalone page or section status. |
@@ -43407,6 +43693,7 @@ type LumiEmptyProps = LumiEmptyProps
 | `headingLevel` | `2 \| 4 \| 3 \| undefined` | 否 | Speaks the title as a heading of this level, for a state that stands in for a whole page or region. |
 | `icon` | `string \| ReactElement<unknown, string \| JSXElementConstructor<any>> \| null \| undefined` | 否 | A HugeIcons name, or an icon element the host already holds. |
 | `id` | `string \| undefined` | 否 | 记录主键。 |
+| `illustration` | `ReactElement<unknown, string \| JSXElementConstructor<any>> \| undefined` | 否 | Decorative artwork at its own size, in place of the tinted icon tile. |
 | `role` | `"status" \| "alert" \| undefined` | 否 | `status` makes the message a polite live region, `alert` an assertive one; omitted, it is plain content. |
 | `size` | `"sm" \| "md" \| "xs" \| null \| undefined` | 否 | `sm` inside a table, card or panel; `md` for a whole page or region; `xs` one quiet line for dropdowns and narrow columns. |
 | `surface` | `"plain" \| "dashed" \| "card" \| null \| undefined` | 否 | `plain` inside an existing table, card or panel; `dashed` for an empty slot awaiting creation; `card` for a standalone page or section status. |
@@ -45009,6 +45296,7 @@ type PaginationProps = PaginationProps
 | `className` | `string \| undefined` | 否 |  |
 | `data-testid` | `string \| undefined` | 否 |  |
 | `disabled` | `boolean \| undefined` | 否 |  |
+| `hasNextPage` | `boolean \| undefined` | 否 | Cursor-backed React lists: show the current page without a speculative total. |
 | `onPageChange` | `((page: number) => void) \| undefined` | 否 |  |
 | `onPageSizeChange` | `((pageSize: number) => void) \| undefined` | 否 |  |
 | `page` | `number` | 是 |  |
@@ -45033,6 +45321,7 @@ type PaginationProps = PaginationProps
 | `className` | `string \| undefined` | 否 |  |
 | `data-testid` | `string \| undefined` | 否 |  |
 | `disabled` | `boolean \| undefined` | 否 |  |
+| `hasNextPage` | `boolean \| undefined` | 否 | Cursor-backed React lists: show the current page without a speculative total. |
 | `onPageChange` | `((page: number) => void) \| undefined` | 否 |  |
 | `onPageSizeChange` | `((pageSize: number) => void) \| undefined` | 否 |  |
 | `page` | `number` | 是 |  |

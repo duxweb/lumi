@@ -1595,7 +1595,7 @@ test('selecting a tab or segment never shifts its neighbours', async ({ page }) 
   await login(page)
   const cases = [
     { path: '/projects/new', options: '.lumi-form-page__tab' },
-    { path: '/', options: '.lumi-segmented__option' },
+    { path: '/', options: 'main .lumi-segmented__option' },
     { path: '/orders', options: '.lumi-preset-tabs button' },
     { path: '/ui/navigation', options: '[data-slot=tabs-list][data-variant=default] > [data-slot=tabs-trigger]:not([disabled])' },
   ]

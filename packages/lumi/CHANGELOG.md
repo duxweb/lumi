@@ -1,5 +1,11 @@
 # @duxweb/lumi
 
+## 0.2.1
+
+### Patch Changes
+
+- Ship bookshelf, content-list and search components, improve workspace navigation, table controls and empty states, and preserve the app basename while sorting and paging.
+
 ## 0.2.0
 
 ### Minor Changes

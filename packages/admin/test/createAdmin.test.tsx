@@ -1614,6 +1614,30 @@ describe('createAdmin React', () => {
     }
   })
 
+  it('keeps query changes on the same route under a nested basename', async () => {
+    const basename = '/lumi/demo'
+    const admin = createAdmin({
+      context: createLumi({ dataProvider }),
+      registry,
+      manifest: manifest(),
+      basename,
+      createRouter: routes => createMemoryRouter(routes, { basename, initialEntries: ['/lumi/demo/landing#list'] }),
+    })
+    await admin.ready()
+    try {
+      const router = admin.context.routerProvider!
+      await router.go({ query: { sort: 'id:asc' }, replace: true })
+      expect(router.getCurrentPath()).toBe('/lumi/demo/landing?sort=id%3Aasc#list')
+      await router.go({ query: { page: 2, tag: ['one', 'two'] }, replace: true })
+      expect(router.getCurrentPath()).toBe('/lumi/demo/landing?page=2&tag=one&tag=two#list')
+      await router.go({ to: '/landing?mode=grid' })
+      expect(router.getCurrentPath()).toBe('/lumi/demo/landing?mode=grid')
+    }
+    finally {
+      admin.dispose()
+    }
+  })
+
   it('navigates to a complete URL supplied to the neutral router provider', async () => {
     const admin = createAdmin({
       context: createLumi({ dataProvider }),
@@ -1983,7 +2007,7 @@ describe('createAdmin React', () => {
     expect(document.documentElement.classList.contains('dark')).toBe(true)
     expect(
       JSON.parse(localStorage.getItem('lumi:test-admin:shell:preferences')!),
-    ).toEqual({ collapsed: false, colorMode: 'dark' })
+    ).toEqual({ collapsed: false, colorMode: 'dark', fullWidth: true })
 
     await click(
       container.querySelector<HTMLElement>('[data-testid="admin-logout"]')!,
@@ -2007,7 +2031,7 @@ describe('createAdmin React', () => {
     expect(document.documentElement.classList.contains('dark')).toBe(false)
     expect(
       JSON.parse(localStorage.getItem('lumi:test-admin:shell:preferences')!),
-    ).toEqual({ collapsed: false, colorMode: 'light' })
+    ).toEqual({ collapsed: false, colorMode: 'light', fullWidth: true })
 
     await act(async () => root.unmount())
     container.remove()

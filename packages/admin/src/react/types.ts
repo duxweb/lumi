@@ -41,6 +41,14 @@ export interface ShellTab {
   locked?: boolean
 }
 
+/** Display preferences stored locally for each app. */
+export interface ShellDisplay {
+  /** Let default pages fill the workspace, keeping their normal gutters. */
+  fullWidth: boolean
+  /** Show names below the icons in the dual layout's module rail. */
+  moduleLabels: boolean
+}
+
 export interface ShellContextValue {
   app: Pick<AdminApp, 'id' | 'title' | 'subtitle' | 'logo' | 'layout' | 'sidebar' | 'tabs' | 'header' | 'profile'> & {
     title: string
@@ -104,6 +112,8 @@ export interface ShellContextValue {
     options: readonly { value: string, label: string }[]
     set: (locale: string) => void
   }
+  /** Browser preferences for the page width and dual-layout module rail. */
+  display: ShellDisplay & { set: (patch: Partial<ShellDisplay>) => void }
   colorMode: {
     preference: ShellColorModePreference
     resolved: Exclude<ShellColorModePreference, 'system'>

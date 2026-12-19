@@ -17,6 +17,15 @@ All JSON Catalog component types omit the `Lumi` prefix (e.g. `DatePicker`, `Tre
 - **Overlays, Navigation & Feedback (15)**: `Button`, `Dialog`, `Drawer`, `Popover`, `Popconfirm`, `Tooltip`, `Menu`, `Alert`, `Empty`, `EmptyState`, `Skeleton`, `Spinner`, `Loading`, `Breadcrumb`, `Stepper`
 - **Data, Permissions & AI Agent (16)**: `Query`, `CanAccess`, `AgentSession`, `ChatThread`, `PromptInput`, `ChatMessage`, `MessageActions`, `Thinking`, `ToolCall`, `Approval`, `AgentQuestion`, `AgentPlan`, `ChangeDiff`, `ContextChips`, `AgentMentionPicker`, `AgentSessionList`, `AssistantContext`
 
+## Table columns and totals
+
+- For `Table`, `DataGrid` and `ListPage`, put `defaultAlign` (`left`, `right`, `center`) beside `columns`; an individual `align` wins. `striped`, `columnDividers` and `headerBold` are independent and off by default. `columns[].bold` gives text or an entity title weight 600, not controls. Pass table props directly to `LumiTable`, `LumiDataGrid` or `LumiListPage` in React. A page prop overrides its `grid` counterpart even if `false`.
+- `hoverHighlight` is an independent boolean beside `headerBold`. Default `false` retains normal hover. With `true`, only the hovered record gets high contrast: white data text on the brand color in light mode, black data text on white in dark mode. Headers and footers are unaffected.
+- Keep raw decimal strings for exact values. `precision` is an integer from 0 to 20. `thousands` defaults to `false` for `number` and `percent`. With `precision: 2`, use `kind: "percent"` on `0.125` or `kind: "number"` with `suffix: "%"` on `12.5` for `12.50%`. Use `prefix` for a literal symbol or `kind: "currency"` with `currency: "CNY"` for localized money.
+- `showSummary` enables the page calculation. Set each column's `summary` to `sum`, `avg`, `count`, `min`, `max` or `none`. Use top-level records only. Invalid numeric inputs are skipped; empty sums and counts are zero, other empty calculations show a dash. Counts are unitless and averages are arithmetic means.
+- `showGrandSummary` displays totals for the entire filtered dataset. Pass a `grandSummary` map keyed by field (number, string or null), or bind it with `{ "$state": "/stats/totals" }`. Alternatively, use `aggregate: { url, method?, totalKey? }` on the JSON `ListPage` or React `useTable` and return raw values in `data`. `totalKey` writes the matching record count to that field. Use the hook's `aggregate` snapshot, not a separate fetch. Do not average page averages.
+- Both rows default off. `summaryLabel` and `grandSummaryLabel` default to localized “Page total” and “Grand total”. `summaryBold` defaults to `true`, `summaryFixed` to `false`. Keep `Table.summary`, `Table.totals` and `ListPage`'s `slots.summary` separate from these rows.
+
 ## Actions (24)
 
 - **Catalog Actions (20)**: `login`, `logout`, `request`, `create`, `update`, `delete`, `invalidate`, `toast`, `notify`, `closeNotice`, `exportList`, `importList`, `submitForm`, `agentSend`, `agentStop`, `agentRetry`, `agentEvent`, `navigate`, `openDrawer`, `closeDrawer`

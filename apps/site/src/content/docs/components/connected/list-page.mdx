@@ -12,11 +12,24 @@ description: "有数据来源的 Admin 列表，分页和排序保存在原生�
 | `resource`（必填） | 数据资源名，如 `orders`。DataProvider 据此拼出接口地址。 | `string` |  |
 | `dataProviderName` | 使用哪个 DataProvider。只有一个时不用填。 | `string` |  |
 | `meta` | 原样传给 DataProvider 的附加参数，如自定义请求头或查询字段。 | `object` |  |
-| `title`（必填） | 页面标题。 | `string` |  |
+| `title` | 页面标题，省略时使用当前语言的“结果”。 | `string` |  |
 | `description` | 标题下方的一行说明。 | `string` |  |
 | `state` | 页面状态：加载中、空、出错、无权限等，`{ kind, title?, reason?, nextStep? }`。不填时正常显示内容。 字段：`kind`、`title`、`reason`、`nextStep`、`actionLabel?`、`disabled?` | `object` |  |
-| `statePath`（必填） | 列表的分页、筛选、勾选状态存放在页面状态里的路径。 | `string` |  |
-| `columns`（必填） | 列定义，同 Table 的 `columns`。 字段：`field`、`label?`、`width?`、`sortable?`、`align?`、`kind?`、`hidden?`、`editable?`、`editor?`、`lockedField?`、`options?`、`dictionary?`、`valueMap?`、`toneMap?`、`descriptionField?`、`imageField?`、`imageFit?`、`imageRatio?`、`iconField?`、`colorField?`、`labelField?`、`avatar?`、`initials?`、`truncate?`、`wrap?`、`copyable?`、`copyField?`、`fixed?`、`currency?`、`metrics?`、`metricLayout?`、`metricAccent?`、`metricPopover?`、`actions?` | `object[]` |  |
+| `statePath` | 列表的分页、筛选、勾选状态在页面状态里的路径。省略时由列表内部管理。 | `string` |  |
+| `columns`（必填） | 每列用 `field` 对应数据字段，`label` 指定表头，`kind` 选择 `badge`、`tags`、`currency`、`date`、`entity`、`actions` 等类型。`bold: true` 将数据文字或实体主标题的字重设为 600，不改变控件。`percent` 将比率乘以 100；已换算的百分数用 `number` 和 `suffix: "%"`。`precision` 为 0 到 20 的整数，`thousands` 控制千分位（这两种类型默认关闭），`prefix`、`suffix` 添加前后缀。`summary` 可选 `sum`、`avg`、`count`、`min`、`max`、`none`。 字段：`field`、`label?`、`width?`、`sortable?`、`align?`、`bold?`、`kind?`、`precision?`、`thousands?`、`prefix?`、`suffix?`、`summary?`、`hidden?`、`editable?`、`editor?`、`lockedField?`、`options?`、`dictionary?`、`valueMap?`、`toneMap?`、`descriptionField?`、`imageField?`、`imageFit?`、`imageRatio?`、`iconField?`、`colorField?`、`labelField?`、`avatar?`、`initials?`、`truncate?`、`wrap?`、`copyable?`、`copyField?`、`fixed?`、`currency?`、`metrics?`、`metricLayout?`、`metricAccent?`、`metricPopover?`、`actions?` | `object[]` |  |
+| `striped` | 按当前可见数据行的顺序为偶数行添加浅色底纹，展开的详情不计入行数。 | `boolean` | `false` |
+| `columnDividers` | 在相邻列之间绘制 1px 竖线，不影响表格外框。 | `boolean` | `false` |
+| `headerBold` | 将表头标题（含可排序列）的字重设为 600，不影响数据行。 | `boolean` | `false` |
+| `hoverHighlight` | 鼠标悬停时高对比度突出当前数据行：浅色模式用品牌色背景和白色文字，深色模式用白色背景和黑色文字。不影响表头和表尾。默认保留普通悬停效果。 | `boolean` | `false` |
+| `defaultAlign` | 未单独设置 `align` 的列采用此对齐方式：`left`、`center` 或 `right`。 | `"left" \| "right" \| "center"` |  |
+| `showSummary` | 根据各列的 `summary` 计算本页合计，只统计顶层记录，不重复计算树形子行。 | `boolean` | `false` |
+| `summaryBold` | 加粗本页合计和总计行的文字，不改变数据行和表头。 | `boolean` | `true` |
+| `summaryFixed` | 纵向滚动时，将合计行固定在表格底部。 | `boolean` | `false` |
+| `summaryLabel` | 本页合计行的标题，省略时跟随界面语言。 | `string` | `"本页合计"` |
+| `showGrandSummary` | 显示所有符合筛选条件的记录的总计，与 `showSummary` 分别控制。 | `boolean` | `false` |
+| `grandSummaryLabel` | 总计行的标题，省略时跟随界面语言。 | `string` | `"全部合计"` |
+| `grandSummary` | 按列的 `field` 提供总计值，值为数字、字符串或 `null`。可用 `{ "$state": "/stats/totals" }` 读取页面状态。 | `object` |  |
+| `aggregate` | 通过 `useTable` 请求总计数据，配置 `{ url, method?, totalKey? }`。请求沿用列表筛选条件，不带分页。返回的 `data` 按列字段名提供原始值；`totalKey` 指定写入匹配记录总数的键。已有数据时可改用 `grandSummary`。 字段：`url`、`method?`、`totalKey?` | `object` |  |
 | `rowKey` | 每行数据里用作唯一键的字段名。 | `string` | `"id"` |
 | `tree` | 按树形展示嵌套行：以每行的子节点数组展开与收起，首列显示层级缩进与展开按钮。 | `boolean` | `false` |
 | `childrenField` | 树形行里存放子节点数组的字段名。 | `string` | `"children"` |

@@ -42,6 +42,47 @@ function guides(host: HTMLElement, name: string): string[] {
 }
 
 describe('table presentation', () => {
+  it.each(Array.from({ length: 16 }, (_, mask) => ({
+    striped: Boolean(mask & 1),
+    columnDividers: Boolean(mask & 2),
+    headerBold: Boolean(mask & 4),
+    hoverHighlight: Boolean(mask & 8),
+  })))('isolates table styles %o from nested tables and detail rows', async (style) => {
+    const host = await mount(
+      <LumiTable
+        {...style}
+        bordered={false}
+        rows={rows}
+        columns={columns}
+        expandedKeys={[1]}
+        renderExpandedRow={() => <LumiTable rows={rows} columns={columns} />}
+      />,
+    )
+    const table = host.querySelector('table')!
+    expect(table.hasAttribute('data-striped')).toBe(style.striped)
+    expect(table.hasAttribute('data-column-dividers')).toBe(style.columnDividers)
+    expect(table.hasAttribute('data-header-bold')).toBe(style.headerBold)
+    expect(table.hasAttribute('data-hover-highlight')).toBe(style.hoverHighlight)
+    expect(table.closest('[data-table-bordered]')).toBeNull()
+    expect(table.querySelector('table')?.matches('[data-striped], [data-column-dividers], [data-header-bold], [data-hover-highlight]')).toBe(false)
+    expect(Array.from(table.tBodies[0]!.rows, row => row.hasAttribute('data-stripe'))).toEqual([false, false, style.striped])
+    expect(host.querySelector('[striped], [columndividers], [headerbold], [hoverhighlight]')).toBeNull()
+  })
+
+  it('stripes visible tree records rather than sibling indexes or placeholder rows', async () => {
+    const host = await mount(
+      <>
+        <LumiTable striped tree defaultExpandDepth={2} rows={rows} columns={columns} />
+        <LumiTable striped loading rows={rows} columns={columns} />
+        <LumiTable striped rows={[]} columns={columns} />
+      </>,
+    )
+    const stripes = (): string[] => Array.from(host.querySelectorAll('tr[data-stripe]'), row => row.querySelector('td')?.textContent?.trim() ?? '')
+    expect(stripes()).toEqual(['Engineering', 'Operations'])
+    await act(async () => host.querySelectorAll<HTMLButtonElement>('.lumi-table-tree__toggle')[1]!.click())
+    expect(stripes()).toEqual(['Engineering', 'Finance'])
+  })
+
   it('uses a frame by default and supports larger cells without leaking props to the DOM', async () => {
     const view = await mount(<LumiTable rows={rows} columns={columns} size="lg" />)
     const frame = view.querySelector('[data-table-bordered]')

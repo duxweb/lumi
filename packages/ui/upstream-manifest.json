@@ -300,7 +300,7 @@
       "upstreamPath": "apps/v4/registry/new-york-v4/ui/table.tsx",
       "destination": "src/internal/shadcn/table.tsx",
       "upstreamSha256": "20e5a7f224959c6b75802995706a97e9da171f693d4b6b1b436388fcd9df96f3",
-      "localSha256": "cc2000ee67bcfd2e8605ee8f0d56e21eda5421f55b3d2c6eaaa2004959ec5774"
+      "localSha256": "afbe9b8d558ba48427b7c1385424ee4231fe05b230baebc117856e4984109f99"
     },
     {
       "repository": "https://github.com/shadcn-ui/ui",

@@ -86,6 +86,8 @@ export {
   useOutlineIcon,
   XIcon,
 } from '../icons.js'
+export type { TableNumberOptions } from '../internal/number-format.js'
+export { formatTableNumber } from '../internal/number-format.js'
 export * from '../theme.js'
 export * from './registry.js'
 export { rowActionsRenderer } from './row-actions.js'

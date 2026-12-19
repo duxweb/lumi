@@ -1802,15 +1802,21 @@ LumiDataGrid(props: LumiDataGridProps): ReactElement
 | `bulkActions` | `{ value: string; label: string; icon?: string \| undefined; tone?: "success" \| "warning" \| "danger" \| "info" \| "neutral" \| "primary" \| undefined; disabled?: boolean \| undefined; }[] \| undefined` | 否 |  |
 | `childrenField` | `string \| undefined` | 否 |  |
 | `className` | `string \| undefined` | 否 |  |
+| `columnDividers` | `boolean \| undefined` | 否 | Separate adjacent columns independently of the outer frame. Defaults to false. |
 | `columnOrder` | `string[] \| undefined` | 否 |  |
-| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; kind?: "date" \| "text" \| "badge" \| ... 8 more ... \| undefined; ... 27 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
+| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; bold?: boolean \| undefined; kind?: "number" \| ... 12 more ... \| undefined; ... 32 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
 | `data-testid` | `string \| undefined` | 否 |  |
+| `defaultAlign` | `"left" \| "right" \| "center" \| undefined` | 否 |  |
 | `defaultExpandDepth` | `number \| undefined` | 否 | Levels open at first sight: 0 shows only top-level rows, 1 also their children. |
 | `disabled` | `boolean \| undefined` | 否 |  |
 | `expandedKeys` | `(string \| number)[] \| undefined` | 否 | Keys of the open rows; bind it to keep them in state. |
 | `footerStart` | `ReactNode` | 否 | Leads the footer, before the row count; a list page puts its column menu here. |
+| `grandSummary` | `Record<string, string \| number \| null> \| undefined` | 否 |  |
+| `grandSummaryLabel` | `string \| undefined` | 否 |  |
+| `headerBold` | `boolean \| undefined` | 否 | Set the weight of column labels to 600. Defaults to false. |
 | `hideSelectionBar` | `boolean \| undefined` | 否 | Suppresses the grid's own selection bar when an enclosing list page renders it. |
 | `highlightField` | `string \| undefined` | 否 |  |
+| `hoverHighlight` | `boolean \| undefined` | 否 |  |
 | `loading` | `boolean \| undefined` | 否 |  |
 | `onBulkAction` | `((value: { action: string; keys: Array<string \| number>; }) => void) \| undefined` | 否 |  |
 | `onCellEdit` | `((edit: TableCellEdit) => void \| Promise<unknown>) \| undefined` | 否 | Saves a value the reader changed in an `editable` cell or a `switch` column. The cell shows the new value while the returned promise is pending and goes back to the row's value if it rejects; the host then updates `rows`. |
@@ -1832,11 +1838,17 @@ LumiDataGrid(props: LumiDataGridProps): ReactElement
 | `rows` | `Record<string, unknown>[]` | 是 |  |
 | `selectable` | `boolean \| undefined` | 否 |  |
 | `selectedKeys` | `(string \| number)[] \| undefined` | 否 |  |
+| `showGrandSummary` | `boolean \| undefined` | 否 |  |
 | `showHeader` | `boolean \| undefined` | 否 |  |
+| `showSummary` | `boolean \| undefined` | 否 |  |
 | `size` | `"sm" \| "md" \| "lg" \| undefined` | 否 | Adjust cell padding without changing typography. Defaults to md. |
 | `sorters` | `{ field: string; order: "asc" \| "desc"; }[] \| undefined` | 否 | 排序条件数组。 |
 | `state` | `LumiRecoverablePageState \| undefined` | 否 |  |
+| `striped` | `boolean \| undefined` | 否 | Shade alternating visible records. Defaults to false. |
 | `summary` | `string \| undefined` | 否 |  |
+| `summaryBold` | `boolean \| undefined` | 否 |  |
+| `summaryFixed` | `boolean \| undefined` | 否 |  |
+| `summaryLabel` | `string \| undefined` | 否 |  |
 | `total` | `number` | 是 |  |
 | `totals` | `{ label: string; value: string; emphasis?: boolean \| undefined; }[] \| undefined` | 否 |  |
 | `tree` | `boolean \| undefined` | 否 | Rows nest: each row's `childrenField` array (default `children`) holds its sub-rows, opened from the first column. |
@@ -2241,7 +2253,7 @@ LumiKanban(props: LumiKanbanProps): ReactElement
 Summary, filters and results each own a distinct surface.
 
 ```typescript
-LumiListPage({ grid, results, pager, filters, toolbar, batchActions, state, frameTitle, frameDescription, stats, kpis, summary, columnsMenu, allCount, aside, views, search, panel, exportDialog, ...header }: LumiListPageProps): ReactElement
+LumiListPage({ grid, striped, columnDividers, headerBold, hoverHighlight, defaultAlign, showSummary, summaryBold, summaryFixed, summaryLabel, showGrandSummary, grandSummaryLabel, grandSummary, results, pager, filters, toolbar, batchActions, state, frameTitle, frameDescription, stats, kpis, summary, columnsMenu, allCount, aside, views, search, panel, exportDialog, ...header }: LumiListPageProps): ReactElement
 ```
 
 | 参数 | 类型 | 必填 | 说明 |
@@ -2257,22 +2269,34 @@ LumiListPage({ grid, results, pager, filters, toolbar, batchActions, state, fram
 | `aside` | `ReactNode` | 否 | A side panel beside the results, e.g. a TreeFilter; it stacks above them on narrow screens. |
 | `batchActions` | `ReactNode` | 否 |  |
 | `center` | `ReactNode` | 否 |  |
+| `columnDividers` | `boolean \| undefined` | 否 | Separate adjacent columns independently of the outer frame. Defaults to false. |
 | `columnsMenu` | `boolean \| undefined` | 否 | Offers the reader a column-visibility menu in the toolbar. Ignored when the caller drives `grid.visibleColumns` itself, or when there is no grid. |
+| `defaultAlign` | `"left" \| "right" \| "center" \| undefined` | 否 |  |
 | `description` | `string \| undefined` | 否 |  |
 | `exportDialog` | `LumiExportDialogProps \| undefined` | 否 | Optional export modal managed alongside the list page. Triggered by the caller's own button via `open`/`onOpenChange`, and automatically inherits the list's filter schema and active filter values when not overridden. |
 | `filters` | `LumiFilterBarProps \| undefined` | 否 | 筛选条件数组。 |
 | `frameDescription` | `string \| undefined` | 否 |  |
 | `frameTitle` | `string \| undefined` | 否 |  |
+| `grandSummary` | `Record<string, string \| number \| null> \| undefined` | 否 |  |
+| `grandSummaryLabel` | `string \| undefined` | 否 |  |
 | `grid` | `LumiDataGridProps \| undefined` | 否 |  |
+| `headerBold` | `boolean \| undefined` | 否 | Set the weight of column labels to 600. Defaults to false. |
+| `hoverHighlight` | `boolean \| undefined` | 否 |  |
 | `kpis` | `readonly (LumiMetricCardProps & { key: string; })[] \| undefined` | 否 | Standalone cards above the results, for figures the table only samples. |
 | `meta` | `ReactNode` | 否 | 原样传给 DataProvider 的扩展数据。 |
 | `pager` | `LumiListPagePager \| undefined` | 否 | Pagination for a custom `results` body. Ignored when `grid` is rendering. |
 | `panel` | `LumiListFilterPanel \| undefined` | 否 | Filters kept with the table: a toggle in the band opens them in a panel inside the results surface. Use `filters` or `toolbar` instead for a filter card of its own above the results. |
 | `results` | `ReactNode` | 否 | Replaces the data grid. Card and search lists share the list chrome (title, filters, stats) but not the table. |
 | `search` | `LumiListSearch \| undefined` | 否 | A search box at the end of the views band; the caller applies the text. |
+| `showGrandSummary` | `boolean \| undefined` | 否 |  |
+| `showSummary` | `boolean \| undefined` | 否 |  |
 | `state` | `LumiPageState \| undefined` | 否 |  |
 | `stats` | `readonly LumiListStat[] \| undefined` | 否 | Figures that summarise the rows below, shown as independent summary cards. Use this or `kpis`, never both: they say the same thing at two scales. |
+| `striped` | `boolean \| undefined` | 否 | Shade alternating visible records. Defaults to false. |
 | `summary` | `ReactNode` | 否 | Custom summary band (e.g. Query + StatStrip / KPI cards) rendered below the header and above the filters/results. |
+| `summaryBold` | `boolean \| undefined` | 否 |  |
+| `summaryFixed` | `boolean \| undefined` | 否 |  |
+| `summaryLabel` | `string \| undefined` | 否 |  |
 | `title` | `string` | 是 |  |
 | `toolbar` | `ReactNode` | 否 | What sits between the header and the results in place of `filters`, e.g. a FilterBar element of a JSON page. |
 | `views` | `LumiListViews \| undefined` | 否 | Named views of the same list, as tabs leading the results, e.g. All, Enabled and Disabled. The caller applies the chosen view's filters. |
@@ -2712,7 +2736,7 @@ LumiRecordPicker(props: LumiRecordPickerProps): ReactElement
 | --- | --- | --- | --- |
 | `ariaLabel` | `string \| undefined` | 否 |  |
 | `className` | `string \| undefined` | 否 |  |
-| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; kind?: "date" \| "text" \| "badge" \| ... 8 more ... \| undefined; ... 27 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
+| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; bold?: boolean \| undefined; kind?: "number" \| ... 12 more ... \| undefined; ... 32 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
 | `dataProviderName` | `string \| undefined` | 否 | 多数据源名称；省略时使用 default。 |
 | `description` | `string \| undefined` | 否 |  |
 | `disabled` | `boolean \| undefined` | 否 |  |
@@ -6023,15 +6047,21 @@ interface LumiDataGridProps
 | `bulkActions` | `{ value: string; label: string; icon?: string \| undefined; tone?: "success" \| "warning" \| "danger" \| "info" \| "neutral" \| "primary" \| undefined; disabled?: boolean \| undefined; }[] \| undefined` | 否 |  |
 | `childrenField` | `string \| undefined` | 否 |  |
 | `className` | `string \| undefined` | 否 |  |
+| `columnDividers` | `boolean \| undefined` | 否 | Separate adjacent columns independently of the outer frame. Defaults to false. |
 | `columnOrder` | `string[] \| undefined` | 否 |  |
-| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; kind?: "date" \| "text" \| "badge" \| ... 8 more ... \| undefined; ... 27 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
+| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; bold?: boolean \| undefined; kind?: "number" \| ... 12 more ... \| undefined; ... 32 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
 | `data-testid` | `string \| undefined` | 否 |  |
+| `defaultAlign` | `"left" \| "right" \| "center" \| undefined` | 否 |  |
 | `defaultExpandDepth` | `number \| undefined` | 否 | Levels open at first sight: 0 shows only top-level rows, 1 also their children. |
 | `disabled` | `boolean \| undefined` | 否 |  |
 | `expandedKeys` | `(string \| number)[] \| undefined` | 否 | Keys of the open rows; bind it to keep them in state. |
 | `footerStart` | `ReactNode` | 否 | Leads the footer, before the row count; a list page puts its column menu here. |
+| `grandSummary` | `Record<string, string \| number \| null> \| undefined` | 否 |  |
+| `grandSummaryLabel` | `string \| undefined` | 否 |  |
+| `headerBold` | `boolean \| undefined` | 否 | Set the weight of column labels to 600. Defaults to false. |
 | `hideSelectionBar` | `boolean \| undefined` | 否 | Suppresses the grid's own selection bar when an enclosing list page renders it. |
 | `highlightField` | `string \| undefined` | 否 |  |
+| `hoverHighlight` | `boolean \| undefined` | 否 |  |
 | `loading` | `boolean \| undefined` | 否 |  |
 | `onBulkAction` | `((value: { action: string; keys: Array<string \| number>; }) => void) \| undefined` | 否 |  |
 | `onCellEdit` | `((edit: TableCellEdit) => void \| Promise<unknown>) \| undefined` | 否 | Saves a value the reader changed in an `editable` cell or a `switch` column. The cell shows the new value while the returned promise is pending and goes back to the row's value if it rejects; the host then updates `rows`. |
@@ -6053,11 +6083,17 @@ interface LumiDataGridProps
 | `rows` | `Record<string, unknown>[]` | 是 |  |
 | `selectable` | `boolean \| undefined` | 否 |  |
 | `selectedKeys` | `(string \| number)[] \| undefined` | 否 |  |
+| `showGrandSummary` | `boolean \| undefined` | 否 |  |
 | `showHeader` | `boolean \| undefined` | 否 |  |
+| `showSummary` | `boolean \| undefined` | 否 |  |
 | `size` | `"sm" \| "md" \| "lg" \| undefined` | 否 | Adjust cell padding without changing typography. Defaults to md. |
 | `sorters` | `{ field: string; order: "asc" \| "desc"; }[] \| undefined` | 否 | 排序条件数组。 |
 | `state` | `LumiRecoverablePageState \| undefined` | 否 |  |
+| `striped` | `boolean \| undefined` | 否 | Shade alternating visible records. Defaults to false. |
 | `summary` | `string \| undefined` | 否 |  |
+| `summaryBold` | `boolean \| undefined` | 否 |  |
+| `summaryFixed` | `boolean \| undefined` | 否 |  |
+| `summaryLabel` | `string \| undefined` | 否 |  |
 | `total` | `number` | 是 |  |
 | `totals` | `{ label: string; value: string; emphasis?: boolean \| undefined; }[] \| undefined` | 否 |  |
 | `tree` | `boolean \| undefined` | 否 | Rows nest: each row's `childrenField` array (default `children`) holds its sub-rows, opened from the first column. |
@@ -6605,22 +6641,34 @@ interface LumiListPageProps
 | `aside` | `ReactNode` | 否 | A side panel beside the results, e.g. a TreeFilter; it stacks above them on narrow screens. |
 | `batchActions` | `ReactNode` | 否 |  |
 | `center` | `ReactNode` | 否 |  |
+| `columnDividers` | `boolean \| undefined` | 否 | Separate adjacent columns independently of the outer frame. Defaults to false. |
 | `columnsMenu` | `boolean \| undefined` | 否 | Offers the reader a column-visibility menu in the toolbar. Ignored when the caller drives `grid.visibleColumns` itself, or when there is no grid. |
+| `defaultAlign` | `"left" \| "right" \| "center" \| undefined` | 否 |  |
 | `description` | `string \| undefined` | 否 |  |
 | `exportDialog` | `LumiExportDialogProps \| undefined` | 否 | Optional export modal managed alongside the list page. Triggered by the caller's own button via `open`/`onOpenChange`, and automatically inherits the list's filter schema and active filter values when not overridden. |
 | `filters` | `LumiFilterBarProps \| undefined` | 否 | 筛选条件数组。 |
 | `frameDescription` | `string \| undefined` | 否 |  |
 | `frameTitle` | `string \| undefined` | 否 |  |
+| `grandSummary` | `Record<string, string \| number \| null> \| undefined` | 否 |  |
+| `grandSummaryLabel` | `string \| undefined` | 否 |  |
 | `grid` | `LumiDataGridProps \| undefined` | 否 |  |
+| `headerBold` | `boolean \| undefined` | 否 | Set the weight of column labels to 600. Defaults to false. |
+| `hoverHighlight` | `boolean \| undefined` | 否 |  |
 | `kpis` | `readonly (LumiMetricCardProps & { key: string; })[] \| undefined` | 否 | Standalone cards above the results, for figures the table only samples. |
 | `meta` | `ReactNode` | 否 | 原样传给 DataProvider 的扩展数据。 |
 | `pager` | `LumiListPagePager \| undefined` | 否 | Pagination for a custom `results` body. Ignored when `grid` is rendering. |
 | `panel` | `LumiListFilterPanel \| undefined` | 否 | Filters kept with the table: a toggle in the band opens them in a panel inside the results surface. Use `filters` or `toolbar` instead for a filter card of its own above the results. |
 | `results` | `ReactNode` | 否 | Replaces the data grid. Card and search lists share the list chrome (title, filters, stats) but not the table. |
 | `search` | `LumiListSearch \| undefined` | 否 | A search box at the end of the views band; the caller applies the text. |
+| `showGrandSummary` | `boolean \| undefined` | 否 |  |
+| `showSummary` | `boolean \| undefined` | 否 |  |
 | `state` | `LumiPageState \| undefined` | 否 |  |
 | `stats` | `readonly LumiListStat[] \| undefined` | 否 | Figures that summarise the rows below, shown as independent summary cards. Use this or `kpis`, never both: they say the same thing at two scales. |
+| `striped` | `boolean \| undefined` | 否 | Shade alternating visible records. Defaults to false. |
 | `summary` | `ReactNode` | 否 | Custom summary band (e.g. Query + StatStrip / KPI cards) rendered below the header and above the filters/results. |
+| `summaryBold` | `boolean \| undefined` | 否 |  |
+| `summaryFixed` | `boolean \| undefined` | 否 |  |
+| `summaryLabel` | `string \| undefined` | 否 |  |
 | `title` | `string` | 是 |  |
 | `toolbar` | `ReactNode` | 否 | What sits between the header and the results in place of `filters`, e.g. a FilterBar element of a JSON page. |
 | `views` | `LumiListViews \| undefined` | 否 | Named views of the same list, as tabs leading the results, e.g. All, Enabled and Disabled. The caller applies the chosen view's filters. |
@@ -6978,7 +7026,7 @@ interface LumiRecordPickerProps
 | --- | --- | --- | --- |
 | `ariaLabel` | `string \| undefined` | 否 |  |
 | `className` | `string \| undefined` | 否 |  |
-| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; kind?: "date" \| "text" \| "badge" \| ... 8 more ... \| undefined; ... 27 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
+| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; bold?: boolean \| undefined; kind?: "number" \| ... 12 more ... \| undefined; ... 32 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
 | `dataProviderName` | `string \| undefined` | 否 | 多数据源名称；省略时使用 default。 |
 | `description` | `string \| undefined` | 否 |  |
 | `disabled` | `boolean \| undefined` | 否 |  |

@@ -18,6 +18,10 @@ description: "用 ListPage 写一个完整的列表页：列的显示方式、�
         // 页码、每页条数、排序存在页面状态的这个路径下
         "statePath": "/list",
         "pageSize": 20,
+        "striped": true,
+        "columnDividers": true,
+        "headerBold": true,
+        "hoverHighlight": true,
         "columns": [
           { "field": "number", "label": "订单号" },
           { "field": "customer", "label": "客户" },
@@ -31,6 +35,319 @@ description: "用 ListPage 写一个完整的列表页：列的显示方式、�
 ```
 
 后端要返回的格式见 [对接后端](/guide/backend/#增删改查)。请求失败、没有数据时，列表自己显示对应的状态，不用另外处理。
+
+## 表格样式
+
+表格较宽时，可以给数据行加上交替底色，方便横向核对同一笔订单。下面四个布尔参数都可省略，默认值均为 `false`，可以单独开启，也可以组合使用。
+
+| 参数 | 设为 `true` 时 |
+| --- | --- |
+| `striped` | 数据行交替显示底色。 |
+| `columnDividers` | 在相邻列之间显示竖线，不改变表格外框。 |
+| `headerBold` | 加粗表头文字，数据行字重不变。 |
+| `hoverHighlight` | 鼠标悬停时突出当前数据行。浅色模式下品牌色底、白字，深色模式下白底、黑字。不影响表头和表尾。设为 `false` 时保留普通悬停效果。 |
+
+在 JSON Spec 中，直接写在 `ListPage`、`DataGrid` 或 `Table` 的 `props` 中，和 `columns` 同级，不要写进某一列。只需要隔行底色时，写 `"striped": true` 即可。
+
+在 React 中，直接把参数传给 `LumiListPage`、`LumiDataGrid` 或 `LumiTable`。`LumiListPage` 也支持在 `grid` 中设置。两处同时设置同一参数时，以页面上的值为准，例如 `striped={false}` 会关闭 `grid` 中开启的隔行底色。这些参数不影响自定义的 `results`。
+
+## 用户统计：本页合计与总计
+
+一张用户统计表里，使用次数和金额要相加，胜率和佣金率则要取平均值。先确认后端返回的单位，再决定如何展示和汇总：
+
+- `win_rate` 返回比率 `0.125`，用 `kind: "percent"` 乘以 100。`commission_rate` 返回已换算的 `12.5`，用 `kind: "number"` 和 `suffix: "%"`，只加百分号。两列都用 `precision: 2` 时都显示 `12.50%`。
+- `precision` 是 0 到 20 的整数。`number` 和 `percent` 默认不显示千分位，设 `thousands: true` 开启。`prefix` 和 `suffix` 直接添加前后缀；按地区格式化人民币用 `kind: "currency"` 和 `currency: "CNY"`。金额可返回精确的十进制字符串，如 `"2345.67"`，不要带货币符号或分隔符。先按原始值汇总，再按指定精度显示。
+- `defaultAlign` 可设 `left`、`right` 或 `center`，列自己的 `align` 优先。列上的 `bold: true` 只将数据文字或实体主标题的字重设为 600，不改变副标题和控件。
+
+### JSON Spec
+
+列表从 `user-statistics` 读取本页记录，`aggregate` 按相同的筛选条件请求总计。以下示例包含中英文文案，保存为 JSON 文件前请去掉注释。
+
+```jsonc
+{
+  "root": "users",
+  // Page translations take priority over application messages.
+  "translations": {
+    "en-US": {
+      "stats.title": "User statistics",
+      "stats.id": "#",
+      "stats.username": "Username",
+      "stats.usage": "Uses",
+      "stats.recharge": "Top-ups",
+      "stats.consume": "Spending",
+      "stats.win": "Win rate",
+      "stats.commission": "Commission rate",
+      "stats.page": "Page total",
+      "stats.grand": "Grand total"
+    },
+    "zh-CN": {
+      "stats.title": "用户统计",
+      "stats.id": "#",
+      "stats.username": "用户名",
+      "stats.usage": "使用次数",
+      "stats.recharge": "充值金额",
+      "stats.consume": "消费金额",
+      "stats.win": "胜率",
+      "stats.commission": "佣金率",
+      "stats.page": "本页合计",
+      "stats.grand": "全部合计"
+    }
+  },
+  "elements": {
+    "users": {
+      "type": "ListPage",
+      "props": {
+        "title": {
+          "$t": "stats.title"
+        },
+        "resource": "user-statistics",
+        "statePath": "/users",
+        "rowKey": "id",
+        "pageSize": 20,
+        // Match the active filters across all pages.
+        "aggregate": {
+          "url": "user-statistics/totals",
+          "method": "GET"
+        },
+        "striped": true,
+        "columnDividers": true,
+        "headerBold": true,
+        "hoverHighlight": true,
+        "defaultAlign": "center",
+        "showSummary": true,
+        "summaryLabel": {
+          "$t": "stats.page"
+        },
+        "summaryBold": true,
+        "summaryFixed": true,
+        "showGrandSummary": true,
+        "grandSummaryLabel": {
+          "$t": "stats.grand"
+        },
+        "columns": [
+          {
+            "field": "id",
+            "label": {
+              "$t": "stats.id"
+            },
+            "bold": true,
+            "sortable": true,
+            "fixed": "left",
+            "width": "80px"
+          },
+          {
+            "field": "username",
+            "label": {
+              "$t": "stats.username"
+            },
+            "bold": true
+          },
+          {
+            "field": "usage_count",
+            "label": {
+              "$t": "stats.usage"
+            },
+            "kind": "number",
+            "precision": 0,
+            "thousands": true,
+            "sortable": true,
+            "summary": "sum"
+          },
+          {
+            "field": "recharge_amount",
+            "label": {
+              "$t": "stats.recharge"
+            },
+            "kind": "number",
+            "precision": 2,
+            "prefix": "￥",
+            "thousands": true,
+            "bold": true,
+            "sortable": true,
+            "summary": "sum"
+          },
+          {
+            "field": "consume_amount",
+            "label": {
+              "$t": "stats.consume"
+            },
+            "kind": "currency",
+            "currency": "CNY",
+            "sortable": true,
+            "summary": "sum"
+          },
+          {
+            "field": "win_rate",
+            "label": {
+              "$t": "stats.win"
+            },
+            "kind": "percent",
+            "precision": 2,
+            "sortable": true,
+            "summary": "avg"
+          },
+          {
+            "field": "commission_rate",
+            "label": {
+              "$t": "stats.commission"
+            },
+            "kind": "number",
+            "precision": 2,
+            "suffix": "%",
+            "sortable": true,
+            "summary": "avg"
+          }
+        ]
+      },
+      "children": []
+    }
+  }
+}
+```
+
+### 合计行如何计算
+
+`showSummary` 和 `showGrandSummary` 分别控制本页合计与总计，默认都为 `false`。`summaryLabel` 和 `grandSummaryLabel` 默认随界面语言切换，简体中文下分别为“本页合计”和“全部合计”。合计行默认加粗（`summaryBold: true`），不固定（`summaryFixed: false`）。设置 `summaryFixed: true` 后，纵向滚动时合计行仍停留在表格底部。
+
+| 列的 `summary` | 本页计算规则 |
+| --- | --- |
+| `sum` | 求和，没有有效值时为 0。 |
+| `avg` | 算术平均值，不按使用次数加权。没有有效值时显示短横线。 |
+| `count` | 计数，结果不带单位。没有有效值时为 0。 |
+| `min`、`max` | 最小值、最大值，没有有效值时显示短横线。 |
+| `none` | 这一列不参与本页汇总。 |
+
+本页合计只统计当前页的顶层记录，不重复统计树形子行或展开详情。数值计算会跳过无效输入。总计由服务端对所有符合条件的记录计算，不能把各页的平均值再平均。
+
+`ListPage` 的 `aggregate` 接受 `{ url, method?, totalKey? }`，通过 `useTable` 调用 DataProvider 的 `custom`，不带分页。服务端按列的 `field` 返回原始值，例如 `{ "data": { "usage_count": 1200, "recharge_amount": "2345.67", "consume_amount": "812.10", "win_rate": "0.125", "commission_rate": "12.5" } }`。填写 `totalKey` 后，该键的值会被替换为列表匹配的记录总数。
+
+已有总计数据时，可把 `aggregate` 换成 `"grandSummary": { "$state": "/stats/totals" }`，或直接传入以列字段为键的对象，每个值可以是数字、字符串或 `null`。两者同时设置时，优先显示 `grandSummary`。`DataGrid` 和 `Table` 也接受 `grandSummary`，不会自行请求数据。原有的 `Table.summary` 摘要、`Table.totals` 和标题下方的 `ListPage` 插槽 `slots.summary` 仍可使用。
+
+### React TSX
+
+在已有的 Lumi Provider 下调用 `useTable`，把当前页、排序和分页回调交给 `grid`。将上面 `translations` 里的文案注册到应用的国际化服务，`useTranslate` 会根据当前语言读取，找不到时使用英文备用文案。
+
+```tsx
+import { useTable, useTranslate } from '@duxweb/lumi'
+import { LumiListPage } from '@duxweb/lumi-admin'
+
+export function UserStatistics() {
+  const t = useTranslate()
+  const table = useTable({
+    resource: 'user-statistics',
+    statePath: '/users',
+    pagination: { pageSize: 20 },
+    aggregate: { url: 'user-statistics/totals', method: 'GET' },
+  })
+
+  // Hide the previous totals while either request is refreshing.
+  const ready =
+    table.query.isSuccess &&
+    !table.query.isPlaceholderData &&
+    table.query.fetchStatus === 'idle' &&
+    table.aggregateQuery?.isSuccess &&
+    table.aggregateQuery.fetchStatus === 'idle'
+
+  // The endpoint may also return chart series. Only scalar values go in cells.
+  const grandSummary = Object.fromEntries(
+    Object.entries(table.aggregate ?? {}).map(([field, value]) => [
+      field,
+      typeof value === 'number' || typeof value === 'string' ? value : null,
+    ]),
+  )
+
+  return (
+    <LumiListPage
+      title={t('stats.title', {}, 'User statistics')}
+      striped
+      columnDividers
+      headerBold
+      hoverHighlight
+      defaultAlign="center"
+      showSummary
+      summaryLabel={t('stats.page', {}, 'Page total')}
+      summaryBold
+      summaryFixed
+      showGrandSummary
+      grandSummaryLabel={t('stats.grand', {}, 'Grand total')}
+      grandSummary={ready ? grandSummary : undefined}
+      grid={{
+        rowKey: 'id',
+        rows: table.rows,
+        page: table.page,
+        pageSize: table.pageSize,
+        total: table.total,
+        loading: table.query.isPending,
+        onPageChange: table.setPage,
+        pageSizeOptions: [10, 20, 50, 100],
+        onPageSizeChange: table.setPageSize,
+        sorters: table.sorters,
+        onSort: table.setSorters,
+        columns: [
+          {
+            field: 'id',
+            label: t('stats.id', {}, '#'),
+            bold: true,
+            sortable: true,
+            fixed: 'left',
+            width: '80px',
+          },
+          {
+            field: 'username',
+            label: t('stats.username', {}, 'Username'),
+            bold: true,
+          },
+          {
+            field: 'usage_count',
+            label: t('stats.usage', {}, 'Uses'),
+            kind: 'number',
+            precision: 0,
+            thousands: true,
+            sortable: true,
+            summary: 'sum',
+          },
+          {
+            field: 'recharge_amount',
+            label: t('stats.recharge', {}, 'Top-ups'),
+            kind: 'number',
+            precision: 2,
+            prefix: '￥',
+            thousands: true,
+            bold: true,
+            sortable: true,
+            summary: 'sum',
+          },
+          {
+            field: 'consume_amount',
+            label: t('stats.consume', {}, 'Spending'),
+            kind: 'currency',
+            currency: 'CNY',
+            sortable: true,
+            summary: 'sum',
+          },
+          {
+            field: 'win_rate',
+            label: t('stats.win', {}, 'Win rate'),
+            kind: 'percent',
+            precision: 2,
+            sortable: true,
+            summary: 'avg',
+          },
+          {
+            field: 'commission_rate',
+            label: t('stats.commission', {}, 'Commission rate'),
+            kind: 'number',
+            precision: 2,
+            suffix: '%',
+            sortable: true,
+            summary: 'avg',
+          },
+        ],
+      }}
+    />
+  )
+}
+```
 
 ## 列
 

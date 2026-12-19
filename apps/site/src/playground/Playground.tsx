@@ -5,6 +5,7 @@ import { validateDocument } from '@duxweb/lumi'
 import { adminCatalog } from '@duxweb/lumi-admin'
 import { LumiCodeEditor } from '@duxweb/lumi-ui'
 import { Component, useEffect, useMemo, useRef, useState } from 'react'
+import { tablePreview } from '../demo/table'
 import { DocPreview } from '../docs/DocPreview'
 import { focusComponentDemo } from '../docs/focus'
 import { sitePath } from '../paths'
@@ -113,6 +114,10 @@ export function Playground({ components = [] }: { components?: PlaygroundCompone
   // The component's demo, cut out of the gallery page that shows it.
   const chooseComponent = async (component: PlaygroundComponent): Promise<void> => {
     setSelection({ kind: 'component', type: component.type })
+    if (component.type === 'Table') {
+      setSource(pretty(tablePreview))
+      return
+    }
     let page = gallery.current.get(component.page)
     if (!page) {
       page = fetch(sitePath(`/component-schemas/${component.page}.json`)).then(async (response) => {

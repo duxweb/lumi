@@ -56,6 +56,14 @@ import { LumiEmptyState } from './pages/state.js'
 import { SchemaFieldsBody } from './schema-fields.js'
 import { RecordPickerBody, TreeFilterBody } from './tree-fields.js'
 
+// The same aggregate may also contain chart series or other non-cell data.
+function summaryValues(aggregate: Record<string, unknown>): Record<string, number | string | null> {
+  return Object.fromEntries(Object.entries(aggregate).filter((entry): entry is [string, string | number | null] => {
+    const value = entry[1]
+    return value === null || typeof value === 'string' || (typeof value === 'number' && Number.isFinite(value))
+  }))
+}
+
 const LazyPromptInput = lazyPanel(loadAgentBundle, 'AdminPromptInput')
 const LazyAgentMentionPicker = lazyPanel(loadAgentBundle, 'AgentMentionPickerBody')
 const LazyAgentWorkspace = lazyPanel(loadAgentBundle, 'LumiAgentWorkspaceInner')
@@ -306,7 +314,7 @@ const { registry: pages } = defineRegistry(pageCatalog, {
     Include: ({ props }) => <AdminInclude src={props.src} params={props.params} />,
     ListPage: ({ props, bindings, emit, slots }) => {
       // The element's flat `pageSize` is the hook's first page size.
-      const { pageSize, pageSizeOptions = LIST_PAGE_SIZES, views, search, filterFields, filterLayout, ...rest } = props
+      const { pageSize, pageSizeOptions = LIST_PAGE_SIZES, views, search, filterFields, filterLayout } = props
       const store = useStateStore()
       const basePath = typeof props.statePath === 'string' && props.statePath.startsWith('/') ? props.statePath : undefined
       const [localModel, setLocalModel] = useState<FilterModel>({})
@@ -361,7 +369,23 @@ const { registry: pages } = defineRegistry(pageCatalog, {
         ...(search !== false && keyword ? [{ field: searchField, operator: 'eq' as const, value: keyword }] : []),
         ...filterConditionsToQueryFilters(conditions),
       ], [props.filters, views, view, search, keyword, searchField, conditions])
-      const table = useTable({ ...rest, filters, ...(pageSize ? { pagination: { pageSize } } : {}) })
+      const table = useTable({
+        resource: props.resource,
+        dataProviderName: props.dataProviderName,
+        meta: props.meta,
+        statePath: props.statePath,
+        syncWithLocation: props.syncWithLocation,
+        aggregate: props.aggregate,
+        filters,
+        ...(pageSize ? { pagination: { pageSize } } : {}),
+      })
+      // useTable keeps the previous snapshot during a refresh. Keep its rows, but
+      // never present its grand totals as the answer to a new filter or edit.
+      const refreshing = table.query.fetchStatus !== 'idle' || table.query.isPlaceholderData
+        || Boolean(table.aggregateQuery && (table.aggregateQuery.fetchStatus !== 'idle' || table.aggregateQuery.isPlaceholderData))
+      const grandSummary = !table.query.isSuccess || refreshing
+        ? undefined
+        : props.grandSummary ?? (table.aggregate && summaryValues(table.aggregate))
       const summaryRef = useRef({ rows: table.rows, total: table.total, page: table.page, pageSize: table.pageSize, rowKey: props.rowKey ?? 'id', columns })
       summaryRef.current = { rows: table.rows, total: table.total, page: table.page, pageSize: table.pageSize, rowKey: props.rowKey ?? 'id', columns }
       useEffect(() => lumi.agentBridge?.registerState('listSummary', () => {
@@ -470,7 +494,19 @@ const { registry: pages } = defineRegistry(pageCatalog, {
       }, [hasRowActions])
       return (
         <LumiListPage
-          title={props.title}
+          striped={props.striped}
+          columnDividers={props.columnDividers}
+          headerBold={props.headerBold}
+          hoverHighlight={props.hoverHighlight}
+          defaultAlign={props.defaultAlign}
+          showSummary={props.showSummary}
+          summaryBold={props.summaryBold}
+          summaryFixed={props.summaryFixed}
+          summaryLabel={props.summaryLabel}
+          showGrandSummary={props.showGrandSummary}
+          grandSummaryLabel={props.grandSummaryLabel}
+          grandSummary={grandSummary}
+          title={props.title ?? t('lumi.list.results', 'Results')}
           description={props.description}
           state={props.state}
           actions={slots?.actions}
@@ -504,7 +540,7 @@ const { registry: pages } = defineRegistry(pageCatalog, {
             pageSize: table.pageSize,
             total: table.total,
             loading: table.query.isPending,
-            disabled: table.query.isFetching && !table.query.isPending,
+            disabled: refreshing && !table.query.isPending,
             sorters: table.sorters,
             selectedKeys,
             selectable: props.selectable,

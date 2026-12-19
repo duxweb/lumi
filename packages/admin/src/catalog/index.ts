@@ -5,7 +5,7 @@ import {
   treeNodeSchema,
   uiComponentDefinitions,
 } from '@duxweb/lumi-ui/catalog'
-import { choiceSourceSchema, composeDefinitions, dataTargetSchema, dictionarySourceSchema, lumiActionDefinitions, lumiComponentDefinitions, optionsSourceSchema, queryPropsSchema, treeSourceSchema, uploadRequestSchema } from '@duxweb/lumi/catalog'
+import { choiceSourceSchema, composeDefinitions, dataTargetSchema, dictionarySourceSchema, lumiActionDefinitions, lumiComponentDefinitions, optionsSourceSchema, queryPropsSchema, requestParamsSchema, treeSourceSchema, uploadRequestSchema } from '@duxweb/lumi/catalog'
 import { z } from 'zod'
 import { promptMentionsSchema } from '../config.js'
 
@@ -286,8 +286,26 @@ export const adminComponentDefinitions = {
     props: dataTargetSchema
       .extend({
         ...header,
-        statePath: z.string().startsWith('/'),
+        title: header.title.optional(),
+        statePath: z.string().startsWith('/').optional(),
         columns: uiComponentDefinitions.Table.props.shape.columns,
+        striped: uiComponentDefinitions.Table.props.shape.striped,
+        columnDividers: uiComponentDefinitions.Table.props.shape.columnDividers,
+        headerBold: uiComponentDefinitions.Table.props.shape.headerBold,
+        hoverHighlight: uiComponentDefinitions.Table.props.shape.hoverHighlight,
+        defaultAlign: uiComponentDefinitions.Table.props.shape.defaultAlign,
+        showSummary: uiComponentDefinitions.Table.props.shape.showSummary,
+        summaryBold: uiComponentDefinitions.Table.props.shape.summaryBold,
+        summaryFixed: uiComponentDefinitions.Table.props.shape.summaryFixed,
+        summaryLabel: uiComponentDefinitions.Table.props.shape.summaryLabel,
+        showGrandSummary: uiComponentDefinitions.Table.props.shape.showGrandSummary,
+        grandSummaryLabel: uiComponentDefinitions.Table.props.shape.grandSummaryLabel,
+        grandSummary: uiComponentDefinitions.Table.props.shape.grandSummary,
+        aggregate: z.strictObject({
+          url: requestParamsSchema.shape.url,
+          method: requestParamsSchema.shape.method,
+          totalKey: z.string().min(1).optional().describe('Field populated with the total number of matching records.'),
+        }).optional().describe('Fetch totals with the list filters, without pagination. Scalar fields supply the grand summary unless grandSummary is provided.'),
         rowKey: z.string().optional(),
         /** Rows nest by their `childrenField` array (default `children`); the resource pages the top level and returns each row's sub-rows with it. */
         tree: uiComponentDefinitions.Table.props.shape.tree,

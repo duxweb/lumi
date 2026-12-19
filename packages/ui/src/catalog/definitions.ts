@@ -41,6 +41,7 @@ function withControlProps<T extends z.ZodRawShape>(shape: T) {
 const primitiveValueSchema = z.union([z.string(), z.number(), z.boolean()])
 const nullablePrimitiveSchema = z.union([z.null(), z.string(), z.number(), z.boolean()])
 const stringOrNumberSchema = z.union([z.string(), z.number()])
+const tableAlignSchema = z.union([z.literal('left'), z.literal('right'), z.literal('center')])
 const nullableNumberSchema = z.union([z.null(), z.number()])
 const sizeSchema = z.union([z.literal('sm'), z.literal('md'), z.literal('lg')])
 const fieldAppearanceSchema = z.union([z.literal('outline'), z.literal('filled')])
@@ -578,6 +579,21 @@ export const uiComponentDefinitions = {
         size: sizeSchema.optional(),
         /** Draw a rounded outline, enabled by default for standalone tables. */
         bordered: z.boolean().optional(),
+        /** Shade alternating visible records. Defaults to false. */
+        striped: z.boolean().optional().describe('Shade alternating body rows. Defaults to false.'),
+        /** Separate adjacent columns independently of the outer frame. Defaults to false. */
+        columnDividers: z.boolean().optional().describe('Draw vertical lines between columns. Defaults to false.'),
+        /** Set the weight of column labels to 600. Defaults to false. */
+        headerBold: z.boolean().optional().describe('Use bold text for column headers. Defaults to false.'),
+        hoverHighlight: z.boolean().optional().describe('Highlight hovered data rows with white text on the brand color in light mode and black text on white in dark mode. Defaults to false.'),
+        defaultAlign: tableAlignSchema.optional().describe('Default alignment for columns without an explicit align.'),
+        showSummary: z.boolean().optional().describe('Show the current page summary using the configured column operations.'),
+        summaryBold: z.boolean().optional().describe('Use bold text for summary rows.'),
+        summaryFixed: z.boolean().optional().describe('Keep summary rows visible at the bottom of the scrolling table.'),
+        summaryLabel: z.string().optional().describe('Label for the current page summary.'),
+        showGrandSummary: z.boolean().optional().describe('Show the grand summary across all matching records.'),
+        grandSummaryLabel: z.string().optional().describe('Label for the grand summary.'),
+        grandSummary: z.record(z.string(), stringOrNumberSchema.nullable()).optional().describe('Grand summary values keyed by column field, supplied independently of the current page.'),
         rows: z.array(z.record(z.string(), z.unknown())),
         columns: z.array(
           z.strictObject({
@@ -585,28 +601,14 @@ export const uiComponentDefinitions = {
             label: z.string().optional(),
             width: z.string().optional(),
             sortable: z.boolean().optional(),
-            align: z
-              .union([
-                z.literal('left'),
-                z.literal('right'),
-                z.literal('center'),
-              ])
-              .optional(),
-            kind: z
-              .union([
-                z.literal('text'),
-                z.literal('date'),
-                z.literal('datetime'),
-                z.literal('code'),
-                z.literal('badge'),
-                z.literal('tags'),
-                z.literal('entity'),
-                z.literal('metrics'),
-                z.literal('currency'),
-                z.literal('switch'),
-                z.literal('actions'),
-              ])
-              .optional(),
+            align: tableAlignSchema.optional(),
+            bold: z.boolean().optional().describe('Use bold text in the body cells of this column.'),
+            kind: z.enum(['text', 'date', 'datetime', 'code', 'badge', 'tags', 'entity', 'metrics', 'number', 'percent', 'currency', 'switch', 'actions']).optional(),
+            precision: z.number().int().min(0).max(20).optional().describe('Number of decimal places, from 0 to 20.'),
+            thousands: z.boolean().optional().describe('Group digits with thousands separators.'),
+            prefix: z.string().optional().describe('Text before the formatted value.'),
+            suffix: z.string().optional().describe('Text after the formatted value.'),
+            summary: z.enum(['sum', 'avg', 'count', 'min', 'max', 'none']).optional().describe('Operation for this column in the current page summary.'),
             /** Starts out of view; a host's column menu can show it. */
             hidden: z.boolean().optional(),
             /** Lets the reader change the value in its cell; the host saves it. */

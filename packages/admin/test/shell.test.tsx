@@ -2064,7 +2064,10 @@ describe('lumi Admin Shell M2', () => {
     expect(packageCss).not.toMatch(/^\s*--lumi-shell-[\w-]+\s*:/m)
     expect(packageCss).not.toMatch(/\.lumi-page\s*\{/)
     expect(packageCss).not.toContain('var(--foreground) 92%')
-    expect(packageCss).toContain('.lumi-data-grid tr:has([aria-expanded="true"]:not(.lumi-table-tree__toggle)) > td[data-kind="actions"]')
+    // Only records react to hovering and open menus, never footer summaries.
+    expect(packageCss).toContain('.lumi-data-grid tbody tr:hover > td[data-kind="actions"]')
+    expect(packageCss).toContain('.lumi-data-grid tbody tr:has([aria-expanded="true"]:not(.lumi-table-tree__toggle)) > td[data-kind="actions"]')
+    expect(packageCss).not.toContain('.lumi-data-grid tr:hover > td[data-kind="actions"]')
     // The demo app composes library parts only; it ships no stylesheet of its own.
     expect(existsSync(resolve(root, 'apps/admin/src/style.css'))).toBe(false)
 

@@ -92,6 +92,8 @@ export {
   useOutlineIcon,
   XIcon,
 } from './icons.js'
+export type { TableNumberOptions } from './internal/number-format.js'
+export { formatTableNumber } from './internal/number-format.js'
 export * from './react/registry.js'
 export { rowActionsRenderer } from './react/row-actions.js'
 export * from './react/theme.js'

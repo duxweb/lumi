@@ -8551,7 +8551,7 @@
         "importPath": "@duxweb/lumi",
         "kind": "variable",
         "description": "",
-        "type": "{ readonly 'lumi.common.all': \"All\"; readonly 'lumi.common.cancel': \"Cancel\"; readonly 'lumi.common.save': \"Save\"; readonly 'lumi.common.delete': \"Delete\"; readonly 'lumi.common.confirm': \"Confirm\"; ... 707 more ...; readonly 'lumi.agent.conversation': \"Conversation\"; }",
+        "type": "{ readonly 'lumi.common.all': \"All\"; readonly 'lumi.common.cancel': \"Cancel\"; readonly 'lumi.common.save': \"Save\"; readonly 'lumi.common.delete': \"Delete\"; readonly 'lumi.common.confirm': \"Confirm\"; ... 709 more ...; readonly 'lumi.agent.conversation': \"Conversation\"; }",
         "signatures": [],
         "parameters": [],
         "returns": [],
@@ -27815,7 +27815,7 @@
         "importPath": "@duxweb/lumi",
         "kind": "variable",
         "description": "",
-        "type": "Record<\"lumi.common.all\" | \"lumi.common.cancel\" | \"lumi.common.save\" | \"lumi.common.delete\" | \"lumi.common.confirm\" | \"lumi.common.loading\" | \"lumi.common.noData\" | \"lumi.common.yes\" | ... 704 more ... | \"lumi.agent.conversation\", string>",
+        "type": "Record<\"lumi.common.all\" | \"lumi.common.cancel\" | \"lumi.common.save\" | \"lumi.common.delete\" | \"lumi.common.confirm\" | \"lumi.common.loading\" | \"lumi.common.noData\" | \"lumi.common.yes\" | ... 706 more ... | \"lumi.agent.conversation\", string>",
         "signatures": [],
         "parameters": [],
         "returns": [],
@@ -38429,6 +38429,12 @@
                 "description": ""
               },
               {
+                "name": "columnDividers",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": "Separate adjacent columns independently of the outer frame. Defaults to false."
+              },
+              {
                 "name": "columnOrder",
                 "type": "string[] | undefined",
                 "required": false,
@@ -38436,13 +38442,19 @@
               },
               {
                 "name": "columns",
-                "type": "{ field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; kind?: \"date\" | \"text\" | \"badge\" | ... 8 more ... | undefined; ... 27 more ...; actions?: { ...; }[] | undefined; }[]",
+                "type": "{ field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; bold?: boolean | undefined; kind?: \"number\" | ... 12 more ... | undefined; ... 32 more ...; actions?: { ...; }[] | undefined; }[]",
                 "required": true,
                 "description": ""
               },
               {
                 "name": "data-testid",
                 "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "defaultAlign",
+                "type": "\"left\" | \"right\" | \"center\" | undefined",
                 "required": false,
                 "description": ""
               },
@@ -38471,6 +38483,24 @@
                 "description": "Leads the footer, before the row count; a list page puts its column menu here."
               },
               {
+                "name": "grandSummary",
+                "type": "Record<string, string | number | null> | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "grandSummaryLabel",
+                "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "headerBold",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": "Set the weight of column labels to 600. Defaults to false."
+              },
+              {
                 "name": "hideSelectionBar",
                 "type": "boolean | undefined",
                 "required": false,
@@ -38479,6 +38509,12 @@
               {
                 "name": "highlightField",
                 "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "hoverHighlight",
+                "type": "boolean | undefined",
                 "required": false,
                 "description": ""
               },
@@ -38609,7 +38645,19 @@
                 "description": ""
               },
               {
+                "name": "showGrandSummary",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
                 "name": "showHeader",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "showSummary",
                 "type": "boolean | undefined",
                 "required": false,
                 "description": ""
@@ -38633,7 +38681,31 @@
                 "description": ""
               },
               {
+                "name": "striped",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": "Shade alternating visible records. Defaults to false."
+              },
+              {
                 "name": "summary",
+                "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "summaryBold",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "summaryFixed",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "summaryLabel",
                 "type": "string | undefined",
                 "required": false,
                 "description": ""
@@ -38737,6 +38809,12 @@
             "description": ""
           },
           {
+            "name": "columnDividers",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": "Separate adjacent columns independently of the outer frame. Defaults to false."
+          },
+          {
             "name": "columnOrder",
             "type": "string[] | undefined",
             "required": false,
@@ -38744,13 +38822,19 @@
           },
           {
             "name": "columns",
-            "type": "{ field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; kind?: \"date\" | \"text\" | \"badge\" | ... 8 more ... | undefined; ... 27 more ...; actions?: { ...; }[] | undefined; }[]",
+            "type": "{ field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; bold?: boolean | undefined; kind?: \"number\" | ... 12 more ... | undefined; ... 32 more ...; actions?: { ...; }[] | undefined; }[]",
             "required": true,
             "description": ""
           },
           {
             "name": "data-testid",
             "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "defaultAlign",
+            "type": "\"left\" | \"right\" | \"center\" | undefined",
             "required": false,
             "description": ""
           },
@@ -38779,6 +38863,24 @@
             "description": "Leads the footer, before the row count; a list page puts its column menu here."
           },
           {
+            "name": "grandSummary",
+            "type": "Record<string, string | number | null> | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "grandSummaryLabel",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "headerBold",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": "Set the weight of column labels to 600. Defaults to false."
+          },
+          {
             "name": "hideSelectionBar",
             "type": "boolean | undefined",
             "required": false,
@@ -38787,6 +38889,12 @@
           {
             "name": "highlightField",
             "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "hoverHighlight",
+            "type": "boolean | undefined",
             "required": false,
             "description": ""
           },
@@ -38917,7 +39025,19 @@
             "description": ""
           },
           {
+            "name": "showGrandSummary",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
             "name": "showHeader",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "showSummary",
             "type": "boolean | undefined",
             "required": false,
             "description": ""
@@ -38941,7 +39061,31 @@
             "description": ""
           },
           {
+            "name": "striped",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": "Shade alternating visible records. Defaults to false."
+          },
+          {
             "name": "summary",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "summaryBold",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "summaryFixed",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "summaryLabel",
             "type": "string | undefined",
             "required": false,
             "description": ""
@@ -42158,9 +42302,9 @@
         "importPath": "@duxweb/lumi-admin",
         "kind": "function",
         "description": "Summary, filters and results each own a distinct surface.",
-        "type": "({ grid, results, pager, filters, toolbar, batchActions, state, frameTitle, frameDescription, stats, kpis, summary, columnsMenu, allCount, aside, views, search, panel, exportDialog, ...header }: LumiListPageProps) => ReactElement",
+        "type": "({ grid, striped, columnDividers, headerBold, hoverHighlight, defaultAlign, showSummary, summaryBold, summaryFixed, summaryLabel, showGrandSummary, grandSummaryLabel, grandSummary, results, pager, filters, toolbar, batchActions, state, frameTitle, frameDescription, stats, kpis, summary, columnsMenu, allCount, aside,...",
         "signatures": [
-          "LumiListPage({ grid, results, pager, filters, toolbar, batchActions, state, frameTitle, frameDescription, stats, kpis, summary, columnsMenu, allCount, aside, views, search, panel, exportDialog, ...header }: LumiListPageProps): ReactElement"
+          "LumiListPage({ grid, striped, columnDividers, headerBold, hoverHighlight, defaultAlign, showSummary, summaryBold, summaryFixed, summaryLabel, showGrandSummary, grandSummaryLabel, grandSummary, results, pager, filters, toolbar, batchActions, state, frameTitle, frameDescription, stats, kpis, summary, columnsMenu, allCount, aside, views, search, panel, exportDialog, ...header }: LumiListPageProps): ReactElement"
         ],
         "parameters": [
           {
@@ -42200,10 +42344,22 @@
                 "description": ""
               },
               {
+                "name": "columnDividers",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": "Separate adjacent columns independently of the outer frame. Defaults to false."
+              },
+              {
                 "name": "columnsMenu",
                 "type": "boolean | undefined",
                 "required": false,
                 "description": "Offers the reader a column-visibility menu in the toolbar. Ignored when the\ncaller drives `grid.visibleColumns` itself, or when there is no grid."
+              },
+              {
+                "name": "defaultAlign",
+                "type": "\"left\" | \"right\" | \"center\" | undefined",
+                "required": false,
+                "description": ""
               },
               {
                 "name": "description",
@@ -42236,8 +42392,32 @@
                 "description": ""
               },
               {
+                "name": "grandSummary",
+                "type": "Record<string, string | number | null> | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "grandSummaryLabel",
+                "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
                 "name": "grid",
                 "type": "LumiDataGridProps | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "headerBold",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": "Set the weight of column labels to 600. Defaults to false."
+              },
+              {
+                "name": "hoverHighlight",
+                "type": "boolean | undefined",
                 "required": false,
                 "description": ""
               },
@@ -42278,6 +42458,18 @@
                 "description": "A search box at the end of the views band; the caller applies the text."
               },
               {
+                "name": "showGrandSummary",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "showSummary",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
                 "name": "state",
                 "type": "LumiPageState | undefined",
                 "required": false,
@@ -42290,10 +42482,34 @@
                 "description": "Figures that summarise the rows below, shown as independent summary cards.\nUse this or `kpis`, never both: they say the same thing at two scales."
               },
               {
+                "name": "striped",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": "Shade alternating visible records. Defaults to false."
+              },
+              {
                 "name": "summary",
                 "type": "ReactNode",
                 "required": false,
                 "description": "Custom summary band (e.g. Query + StatStrip / KPI cards) rendered below the header and above the filters/results."
+              },
+              {
+                "name": "summaryBold",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "summaryFixed",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "summaryLabel",
+                "type": "string | undefined",
+                "required": false,
+                "description": ""
               },
               {
                 "name": "title",
@@ -42425,10 +42641,22 @@
             "description": ""
           },
           {
+            "name": "columnDividers",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": "Separate adjacent columns independently of the outer frame. Defaults to false."
+          },
+          {
             "name": "columnsMenu",
             "type": "boolean | undefined",
             "required": false,
             "description": "Offers the reader a column-visibility menu in the toolbar. Ignored when the\ncaller drives `grid.visibleColumns` itself, or when there is no grid."
+          },
+          {
+            "name": "defaultAlign",
+            "type": "\"left\" | \"right\" | \"center\" | undefined",
+            "required": false,
+            "description": ""
           },
           {
             "name": "description",
@@ -42461,8 +42689,32 @@
             "description": ""
           },
           {
+            "name": "grandSummary",
+            "type": "Record<string, string | number | null> | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "grandSummaryLabel",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
             "name": "grid",
             "type": "LumiDataGridProps | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "headerBold",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": "Set the weight of column labels to 600. Defaults to false."
+          },
+          {
+            "name": "hoverHighlight",
+            "type": "boolean | undefined",
             "required": false,
             "description": ""
           },
@@ -42503,6 +42755,18 @@
             "description": "A search box at the end of the views band; the caller applies the text."
           },
           {
+            "name": "showGrandSummary",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "showSummary",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
             "name": "state",
             "type": "LumiPageState | undefined",
             "required": false,
@@ -42515,10 +42779,34 @@
             "description": "Figures that summarise the rows below, shown as independent summary cards.\nUse this or `kpis`, never both: they say the same thing at two scales."
           },
           {
+            "name": "striped",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": "Shade alternating visible records. Defaults to false."
+          },
+          {
             "name": "summary",
             "type": "ReactNode",
             "required": false,
             "description": "Custom summary band (e.g. Query + StatStrip / KPI cards) rendered below the header and above the filters/results."
+          },
+          {
+            "name": "summaryBold",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "summaryFixed",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "summaryLabel",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
           },
           {
             "name": "title",
@@ -44737,7 +45025,7 @@
               },
               {
                 "name": "columns",
-                "type": "{ field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; kind?: \"date\" | \"text\" | \"badge\" | ... 8 more ... | undefined; ... 27 more ...; actions?: { ...; }[] | undefined; }[]",
+                "type": "{ field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; bold?: boolean | undefined; kind?: \"number\" | ... 12 more ... | undefined; ... 32 more ...; actions?: { ...; }[] | undefined; }[]",
                 "required": true,
                 "description": ""
               },
@@ -44883,7 +45171,7 @@
           },
           {
             "name": "columns",
-            "type": "{ field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; kind?: \"date\" | \"text\" | \"badge\" | ... 8 more ... | undefined; ... 27 more ...; actions?: { ...; }[] | undefined; }[]",
+            "type": "{ field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; bold?: boolean | undefined; kind?: \"number\" | ... 12 more ... | undefined; ... 32 more ...; actions?: { ...; }[] | undefined; }[]",
             "required": true,
             "description": ""
           },
@@ -73016,7 +73304,7 @@
             "fields": [
               {
                 "name": "compute",
-                "type": "{ op: \"product\" | \"sum\"; fields: string[]; } | undefined",
+                "type": "{ op: \"sum\" | \"product\"; fields: string[]; } | undefined",
                 "required": false,
                 "description": ""
               }
@@ -73054,7 +73342,7 @@
             "fields": [
               {
                 "name": "compute",
-                "type": "{ op: \"product\" | \"sum\"; fields: string[]; } | undefined",
+                "type": "{ op: \"sum\" | \"product\"; fields: string[]; } | undefined",
                 "required": false,
                 "description": ""
               }
@@ -81111,6 +81399,156 @@
         ],
         "returns": [
           "string"
+        ],
+        "returnFields": [],
+        "members": []
+      },
+      {
+        "name": "formatTableNumber",
+        "importPath": "@duxweb/lumi-ui",
+        "kind": "function",
+        "description": "Format decimal amounts and ratios, returning undefined for the caller's non-numeric fallback.",
+        "type": "(value: unknown, options?: TableNumberOptions, locale?: string) => string | undefined",
+        "signatures": [
+          "formatTableNumber(value: unknown, options?: TableNumberOptions, locale?: string): string | undefined"
+        ],
+        "parameters": [
+          {
+            "name": "value",
+            "type": "unknown",
+            "required": true,
+            "description": "",
+            "fields": []
+          },
+          {
+            "name": "options",
+            "type": "TableNumberOptions",
+            "required": false,
+            "description": "",
+            "fields": [
+              {
+                "name": "currency",
+                "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "kind",
+                "type": "\"number\" | \"percent\" | \"currency\" | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "precision",
+                "type": "number | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "prefix",
+                "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "suffix",
+                "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "thousands",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": ""
+              }
+            ]
+          },
+          {
+            "name": "locale",
+            "type": "string",
+            "required": false,
+            "description": "",
+            "fields": []
+          }
+        ],
+        "returns": [
+          "string | undefined"
+        ],
+        "returnFields": [],
+        "members": []
+      },
+      {
+        "name": "formatTableNumber",
+        "importPath": "@duxweb/lumi-ui/base-ui",
+        "kind": "function",
+        "description": "Format decimal amounts and ratios, returning undefined for the caller's non-numeric fallback.",
+        "type": "(value: unknown, options?: TableNumberOptions, locale?: string) => string | undefined",
+        "signatures": [
+          "formatTableNumber(value: unknown, options?: TableNumberOptions, locale?: string): string | undefined"
+        ],
+        "parameters": [
+          {
+            "name": "value",
+            "type": "unknown",
+            "required": true,
+            "description": "",
+            "fields": []
+          },
+          {
+            "name": "options",
+            "type": "TableNumberOptions",
+            "required": false,
+            "description": "",
+            "fields": [
+              {
+                "name": "currency",
+                "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "kind",
+                "type": "\"number\" | \"percent\" | \"currency\" | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "precision",
+                "type": "number | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "prefix",
+                "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "suffix",
+                "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "thousands",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": ""
+              }
+            ]
+          },
+          {
+            "name": "locale",
+            "type": "string",
+            "required": false,
+            "description": "",
+            "fields": []
+          }
+        ],
+        "returns": [
+          "string | undefined"
         ],
         "returnFields": [],
         "members": []
@@ -120148,7 +120586,7 @@
               },
               {
                 "name": "columns",
-                "type": "{ key: string; label: string; width?: string | number | undefined; align?: \"center\" | \"start\" | \"end\" | undefined; required?: boolean | undefined; span?: 2 | 1 | undefined; compute?: { op: \"product\" | \"sum\"; fields: string[]; } | undefined; ... 4 more ...; fixed?: \"left\" | ... 1 more ... | undefined; }[]",
+                "type": "{ key: string; label: string; width?: string | number | undefined; align?: \"center\" | \"start\" | \"end\" | undefined; required?: boolean | undefined; span?: 2 | 1 | undefined; compute?: { op: \"sum\" | \"product\"; fields: string[]; } | undefined; ... 4 more ...; fixed?: \"left\" | ... 1 more ... | undefined; }[]",
                 "required": true,
                 "description": "One entry per field. Columns without `compute` take the row template's children in order; `compute` columns are read-only figures."
               },
@@ -120347,7 +120785,7 @@
               },
               {
                 "name": "columns",
-                "type": "{ key: string; label: string; width?: string | number | undefined; align?: \"center\" | \"start\" | \"end\" | undefined; required?: boolean | undefined; span?: 2 | 1 | undefined; compute?: { op: \"product\" | \"sum\"; fields: string[]; } | undefined; ... 4 more ...; fixed?: \"left\" | ... 1 more ... | undefined; }[]",
+                "type": "{ key: string; label: string; width?: string | number | undefined; align?: \"center\" | \"start\" | \"end\" | undefined; required?: boolean | undefined; span?: 2 | 1 | undefined; compute?: { op: \"sum\" | \"product\"; fields: string[]; } | undefined; ... 4 more ...; fixed?: \"left\" | ... 1 more ... | undefined; }[]",
                 "required": true,
                 "description": "One entry per field. Columns without `compute` take the row template's children in order; `compute` columns are read-only figures."
               },
@@ -124367,7 +124805,7 @@
         "parameters": [
           {
             "name": "props",
-            "type": "{ rows: Record<string, unknown>[]; columns: { field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; ... 28 more ...; actions?: { ...; }[] | undefined; }[]; ... 24 more ...; 'aria-label'?: string | undefined; } & { ...; ...",
+            "type": "{ rows: Record<string, unknown>[]; columns: { field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; ... 34 more ...; actions?: { ...; }[] | undefined; }[]; ... 36 more ...; 'aria-label'?: string | undefined; } & { ...; ...",
             "required": true,
             "description": "",
             "fields": [
@@ -124420,6 +124858,12 @@
                 "description": ""
               },
               {
+                "name": "columnDividers",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": "Separate adjacent columns independently of the outer frame. Defaults to false."
+              },
+              {
                 "name": "columnOrder",
                 "type": "string[] | undefined",
                 "required": false,
@@ -124427,13 +124871,19 @@
               },
               {
                 "name": "columns",
-                "type": "{ field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; kind?: \"date\" | \"text\" | \"badge\" | ... 8 more ... | undefined; ... 27 more ...; actions?: { ...; }[] | undefined; }[]",
+                "type": "{ field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; bold?: boolean | undefined; kind?: \"number\" | ... 12 more ... | undefined; ... 32 more ...; actions?: { ...; }[] | undefined; }[]",
                 "required": true,
                 "description": ""
               },
               {
                 "name": "data-testid",
                 "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "defaultAlign",
+                "type": "\"left\" | \"right\" | \"center\" | undefined",
                 "required": false,
                 "description": ""
               },
@@ -124456,8 +124906,32 @@
                 "description": "Keys of the open rows; bind it to keep them in state."
               },
               {
+                "name": "grandSummary",
+                "type": "Record<string, string | number | null> | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "grandSummaryLabel",
+                "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "headerBold",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": "Set the weight of column labels to 600. Defaults to false."
+              },
+              {
                 "name": "highlightField",
                 "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "hoverHighlight",
+                "type": "boolean | undefined",
                 "required": false,
                 "description": ""
               },
@@ -124564,7 +125038,19 @@
                 "description": ""
               },
               {
+                "name": "showGrandSummary",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
                 "name": "showHeader",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "showSummary",
                 "type": "boolean | undefined",
                 "required": false,
                 "description": ""
@@ -124582,7 +125068,31 @@
                 "description": ""
               },
               {
+                "name": "striped",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": "Shade alternating visible records. Defaults to false."
+              },
+              {
                 "name": "summary",
+                "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "summaryBold",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "summaryFixed",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "summaryLabel",
                 "type": "string | undefined",
                 "required": false,
                 "description": ""
@@ -124632,7 +125142,7 @@
         "parameters": [
           {
             "name": "props",
-            "type": "{ rows: Record<string, unknown>[]; columns: { field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; ... 28 more ...; actions?: { ...; }[] | undefined; }[]; ... 24 more ...; 'aria-label'?: string | undefined; } & { ...; ...",
+            "type": "{ rows: Record<string, unknown>[]; columns: { field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; ... 34 more ...; actions?: { ...; }[] | undefined; }[]; ... 36 more ...; 'aria-label'?: string | undefined; } & { ...; ...",
             "required": true,
             "description": "",
             "fields": [
@@ -124685,6 +125195,12 @@
                 "description": ""
               },
               {
+                "name": "columnDividers",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": "Separate adjacent columns independently of the outer frame. Defaults to false."
+              },
+              {
                 "name": "columnOrder",
                 "type": "string[] | undefined",
                 "required": false,
@@ -124692,13 +125208,19 @@
               },
               {
                 "name": "columns",
-                "type": "{ field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; kind?: \"date\" | \"text\" | \"badge\" | ... 8 more ... | undefined; ... 27 more ...; actions?: { ...; }[] | undefined; }[]",
+                "type": "{ field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; bold?: boolean | undefined; kind?: \"number\" | ... 12 more ... | undefined; ... 32 more ...; actions?: { ...; }[] | undefined; }[]",
                 "required": true,
                 "description": ""
               },
               {
                 "name": "data-testid",
                 "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "defaultAlign",
+                "type": "\"left\" | \"right\" | \"center\" | undefined",
                 "required": false,
                 "description": ""
               },
@@ -124721,8 +125243,32 @@
                 "description": "Keys of the open rows; bind it to keep them in state."
               },
               {
+                "name": "grandSummary",
+                "type": "Record<string, string | number | null> | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "grandSummaryLabel",
+                "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "headerBold",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": "Set the weight of column labels to 600. Defaults to false."
+              },
+              {
                 "name": "highlightField",
                 "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "hoverHighlight",
+                "type": "boolean | undefined",
                 "required": false,
                 "description": ""
               },
@@ -124829,7 +125375,19 @@
                 "description": ""
               },
               {
+                "name": "showGrandSummary",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
                 "name": "showHeader",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "showSummary",
                 "type": "boolean | undefined",
                 "required": false,
                 "description": ""
@@ -124847,7 +125405,31 @@
                 "description": ""
               },
               {
+                "name": "striped",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": "Shade alternating visible records. Defaults to false."
+              },
+              {
                 "name": "summary",
+                "type": "string | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "summaryBold",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "summaryFixed",
+                "type": "boolean | undefined",
+                "required": false,
+                "description": ""
+              },
+              {
+                "name": "summaryLabel",
                 "type": "string | undefined",
                 "required": false,
                 "description": ""
@@ -138823,7 +139405,7 @@
         "parameters": [
           {
             "name": "columns",
-            "type": "readonly { key: string; label: string; width?: string | number | undefined; align?: \"center\" | \"start\" | \"end\" | undefined; required?: boolean | undefined; span?: 2 | 1 | undefined; compute?: { op: \"product\" | \"sum\"; fields: string[]; } | undefined; ... 4 more ...; fixed?: \"left\" | ... 1 more ... | undefined; }[]",
+            "type": "readonly { key: string; label: string; width?: string | number | undefined; align?: \"center\" | \"start\" | \"end\" | undefined; required?: boolean | undefined; span?: 2 | 1 | undefined; compute?: { op: \"sum\" | \"product\"; fields: string[]; } | undefined; ... 4 more ...; fixed?: \"left\" | ... 1 more ... | undefined; }[]",
             "required": true,
             "description": "",
             "fields": []
@@ -138892,7 +139474,7 @@
         "parameters": [
           {
             "name": "columns",
-            "type": "readonly { key: string; label: string; width?: string | number | undefined; align?: \"center\" | \"start\" | \"end\" | undefined; required?: boolean | undefined; span?: 2 | 1 | undefined; compute?: { op: \"product\" | \"sum\"; fields: string[]; } | undefined; ... 4 more ...; fixed?: \"left\" | ... 1 more ... | undefined; }[]",
+            "type": "readonly { key: string; label: string; width?: string | number | undefined; align?: \"center\" | \"start\" | \"end\" | undefined; required?: boolean | undefined; span?: 2 | 1 | undefined; compute?: { op: \"sum\" | \"product\"; fields: string[]; } | undefined; ... 4 more ...; fixed?: \"left\" | ... 1 more ... | undefined; }[]",
             "required": true,
             "description": "",
             "fields": []
@@ -141421,7 +142003,7 @@
         "importPath": "@duxweb/lumi-ui",
         "kind": "type",
         "description": "",
-        "type": "{ key: string; label: string; width?: string | number | undefined; align?: \"center\" | \"start\" | \"end\" | undefined; required?: boolean | undefined; span?: 2 | 1 | undefined; compute?: { op: \"product\" | \"sum\"; fields: string[]; } | undefined; ... 4 more ...; fixed?: \"left\" | ... 1 more ... | undefined; }",
+        "type": "{ key: string; label: string; width?: string | number | undefined; align?: \"center\" | \"start\" | \"end\" | undefined; required?: boolean | undefined; span?: 2 | 1 | undefined; compute?: { op: \"sum\" | \"product\"; fields: string[]; } | undefined; ... 4 more ...; fixed?: \"left\" | ... 1 more ... | undefined; }",
         "signatures": [],
         "parameters": [],
         "returns": [],
@@ -141435,7 +142017,7 @@
           },
           {
             "name": "compute",
-            "type": "{ op: \"product\" | \"sum\"; fields: string[]; } | undefined",
+            "type": "{ op: \"sum\" | \"product\"; fields: string[]; } | undefined",
             "required": false,
             "description": ""
           },
@@ -141506,7 +142088,7 @@
         "importPath": "@duxweb/lumi-ui/base-ui",
         "kind": "type",
         "description": "",
-        "type": "{ key: string; label: string; width?: string | number | undefined; align?: \"center\" | \"start\" | \"end\" | undefined; required?: boolean | undefined; span?: 2 | 1 | undefined; compute?: { op: \"product\" | \"sum\"; fields: string[]; } | undefined; ... 4 more ...; fixed?: \"left\" | ... 1 more ... | undefined; }",
+        "type": "{ key: string; label: string; width?: string | number | undefined; align?: \"center\" | \"start\" | \"end\" | undefined; required?: boolean | undefined; span?: 2 | 1 | undefined; compute?: { op: \"sum\" | \"product\"; fields: string[]; } | undefined; ... 4 more ...; fixed?: \"left\" | ... 1 more ... | undefined; }",
         "signatures": [],
         "parameters": [],
         "returns": [],
@@ -141520,7 +142102,7 @@
           },
           {
             "name": "compute",
-            "type": "{ op: \"product\" | \"sum\"; fields: string[]; } | undefined",
+            "type": "{ op: \"sum\" | \"product\"; fields: string[]; } | undefined",
             "required": false,
             "description": ""
           },
@@ -141747,7 +142329,7 @@
           },
           {
             "name": "columns",
-            "type": "{ key: string; label: string; width?: string | number | undefined; align?: \"center\" | \"start\" | \"end\" | undefined; required?: boolean | undefined; span?: 2 | 1 | undefined; compute?: { op: \"product\" | \"sum\"; fields: string[]; } | undefined; ... 4 more ...; fixed?: \"left\" | ... 1 more ... | undefined; }[]",
+            "type": "{ key: string; label: string; width?: string | number | undefined; align?: \"center\" | \"start\" | \"end\" | undefined; required?: boolean | undefined; span?: 2 | 1 | undefined; compute?: { op: \"sum\" | \"product\"; fields: string[]; } | undefined; ... 4 more ...; fixed?: \"left\" | ... 1 more ... | undefined; }[]",
             "required": true,
             "description": "One entry per field. Columns without `compute` take the row template's children in order; `compute` columns are read-only figures."
           },
@@ -141916,7 +142498,7 @@
           },
           {
             "name": "columns",
-            "type": "{ key: string; label: string; width?: string | number | undefined; align?: \"center\" | \"start\" | \"end\" | undefined; required?: boolean | undefined; span?: 2 | 1 | undefined; compute?: { op: \"product\" | \"sum\"; fields: string[]; } | undefined; ... 4 more ...; fixed?: \"left\" | ... 1 more ... | undefined; }[]",
+            "type": "{ key: string; label: string; width?: string | number | undefined; align?: \"center\" | \"start\" | \"end\" | undefined; required?: boolean | undefined; span?: 2 | 1 | undefined; compute?: { op: \"sum\" | \"product\"; fields: string[]; } | undefined; ... 4 more ...; fixed?: \"left\" | ... 1 more ... | undefined; }[]",
             "required": true,
             "description": "One entry per field. Columns without `compute` take the row template's children in order; `compute` columns are read-only figures."
           },
@@ -145475,7 +146057,7 @@
           },
           {
             "name": "column",
-            "type": "{ key: string; label: string; width?: string | number | undefined; align?: \"center\" | \"start\" | \"end\" | undefined; required?: boolean | undefined; span?: 2 | 1 | undefined; compute?: { op: \"product\" | \"sum\"; fields: string[]; } | undefined; ... 4 more ...; fixed?: \"left\" | ... 1 more ... | undefined; }",
+            "type": "{ key: string; label: string; width?: string | number | undefined; align?: \"center\" | \"start\" | \"end\" | undefined; required?: boolean | undefined; span?: 2 | 1 | undefined; compute?: { op: \"sum\" | \"product\"; fields: string[]; } | undefined; ... 4 more ...; fixed?: \"left\" | ... 1 more ... | undefined; }",
             "required": true,
             "description": "",
             "fields": [
@@ -145487,7 +146069,7 @@
               },
               {
                 "name": "compute",
-                "type": "{ op: \"product\" | \"sum\"; fields: string[]; } | undefined",
+                "type": "{ op: \"sum\" | \"product\"; fields: string[]; } | undefined",
                 "required": false,
                 "description": ""
               },
@@ -145586,7 +146168,7 @@
           },
           {
             "name": "column",
-            "type": "{ key: string; label: string; width?: string | number | undefined; align?: \"center\" | \"start\" | \"end\" | undefined; required?: boolean | undefined; span?: 2 | 1 | undefined; compute?: { op: \"product\" | \"sum\"; fields: string[]; } | undefined; ... 4 more ...; fixed?: \"left\" | ... 1 more ... | undefined; }",
+            "type": "{ key: string; label: string; width?: string | number | undefined; align?: \"center\" | \"start\" | \"end\" | undefined; required?: boolean | undefined; span?: 2 | 1 | undefined; compute?: { op: \"sum\" | \"product\"; fields: string[]; } | undefined; ... 4 more ...; fixed?: \"left\" | ... 1 more ... | undefined; }",
             "required": true,
             "description": "",
             "fields": [
@@ -145598,7 +146180,7 @@
               },
               {
                 "name": "compute",
-                "type": "{ op: \"product\" | \"sum\"; fields: string[]; } | undefined",
+                "type": "{ op: \"sum\" | \"product\"; fields: string[]; } | undefined",
                 "required": false,
                 "description": ""
               },
@@ -146172,6 +146754,12 @@
             "description": "The row is a person: their avatar beside the name."
           },
           {
+            "name": "bold",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": "Use bold text in the body cells of this column."
+          },
+          {
             "name": "colorField",
             "type": "string | undefined",
             "required": false,
@@ -146263,7 +146851,7 @@
           },
           {
             "name": "kind",
-            "type": "\"date\" | \"text\" | \"badge\" | \"actions\" | \"datetime\" | \"code\" | \"tags\" | \"entity\" | \"metrics\" | \"currency\" | \"switch\" | undefined",
+            "type": "\"number\" | \"date\" | \"text\" | \"badge\" | \"actions\" | \"datetime\" | \"code\" | \"tags\" | \"entity\" | \"metrics\" | \"percent\" | \"currency\" | \"switch\" | undefined",
             "required": false,
             "description": "`code` is a machine identifier — a SKU, a reference, an id. It reads in a\nmonospace face and steps back, because nobody scans it for meaning; they\nscan it for a match.\n\n`switch` shows a boolean as a switch, which the reader flips in the row\nwhen the column is `editable`."
           },
@@ -146316,10 +146904,40 @@
             "description": "Choices of an editable cell, which then edits as a select."
           },
           {
+            "name": "precision",
+            "type": "number | undefined",
+            "required": false,
+            "description": "Number of decimal places, from 0 to 20."
+          },
+          {
+            "name": "prefix",
+            "type": "string | undefined",
+            "required": false,
+            "description": "Text before the formatted value."
+          },
+          {
             "name": "sortable",
             "type": "boolean | undefined",
             "required": false,
             "description": ""
+          },
+          {
+            "name": "suffix",
+            "type": "string | undefined",
+            "required": false,
+            "description": "Text after the formatted value."
+          },
+          {
+            "name": "summary",
+            "type": "\"none\" | \"min\" | \"max\" | \"count\" | \"sum\" | \"avg\" | undefined",
+            "required": false,
+            "description": "Operation for this column in the current page summary."
+          },
+          {
+            "name": "thousands",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": "Group digits with thousands separators."
           },
           {
             "name": "toneMap",
@@ -146383,6 +147001,12 @@
             "description": "The row is a person: their avatar beside the name."
           },
           {
+            "name": "bold",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": "Use bold text in the body cells of this column."
+          },
+          {
             "name": "colorField",
             "type": "string | undefined",
             "required": false,
@@ -146474,7 +147098,7 @@
           },
           {
             "name": "kind",
-            "type": "\"date\" | \"text\" | \"badge\" | \"actions\" | \"datetime\" | \"code\" | \"tags\" | \"entity\" | \"metrics\" | \"currency\" | \"switch\" | undefined",
+            "type": "\"number\" | \"date\" | \"text\" | \"badge\" | \"actions\" | \"datetime\" | \"code\" | \"tags\" | \"entity\" | \"metrics\" | \"percent\" | \"currency\" | \"switch\" | undefined",
             "required": false,
             "description": "`code` is a machine identifier — a SKU, a reference, an id. It reads in a\nmonospace face and steps back, because nobody scans it for meaning; they\nscan it for a match.\n\n`switch` shows a boolean as a switch, which the reader flips in the row\nwhen the column is `editable`."
           },
@@ -146527,10 +147151,40 @@
             "description": "Choices of an editable cell, which then edits as a select."
           },
           {
+            "name": "precision",
+            "type": "number | undefined",
+            "required": false,
+            "description": "Number of decimal places, from 0 to 20."
+          },
+          {
+            "name": "prefix",
+            "type": "string | undefined",
+            "required": false,
+            "description": "Text before the formatted value."
+          },
+          {
             "name": "sortable",
             "type": "boolean | undefined",
             "required": false,
             "description": ""
+          },
+          {
+            "name": "suffix",
+            "type": "string | undefined",
+            "required": false,
+            "description": "Text after the formatted value."
+          },
+          {
+            "name": "summary",
+            "type": "\"none\" | \"min\" | \"max\" | \"count\" | \"sum\" | \"avg\" | undefined",
+            "required": false,
+            "description": "Operation for this column in the current page summary."
+          },
+          {
+            "name": "thousands",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": "Group digits with thousands separators."
           },
           {
             "name": "toneMap",
@@ -146835,6 +147489,104 @@
         ]
       },
       {
+        "name": "TableNumberOptions",
+        "importPath": "@duxweb/lumi-ui",
+        "kind": "interface",
+        "description": "",
+        "type": "TableNumberOptions",
+        "signatures": [],
+        "parameters": [],
+        "returns": [],
+        "returnFields": [],
+        "members": [
+          {
+            "name": "currency",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "kind",
+            "type": "\"number\" | \"percent\" | \"currency\" | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "precision",
+            "type": "number | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "prefix",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "suffix",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "thousands",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          }
+        ]
+      },
+      {
+        "name": "TableNumberOptions",
+        "importPath": "@duxweb/lumi-ui/base-ui",
+        "kind": "interface",
+        "description": "",
+        "type": "TableNumberOptions",
+        "signatures": [],
+        "parameters": [],
+        "returns": [],
+        "returnFields": [],
+        "members": [
+          {
+            "name": "currency",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "kind",
+            "type": "\"number\" | \"percent\" | \"currency\" | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "precision",
+            "type": "number | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "prefix",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "suffix",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "thousands",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          }
+        ]
+      },
+      {
         "name": "TableProps",
         "importPath": "@duxweb/lumi-ui",
         "kind": "type",
@@ -146888,6 +147640,12 @@
             "description": ""
           },
           {
+            "name": "columnDividers",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": "Separate adjacent columns independently of the outer frame. Defaults to false."
+          },
+          {
             "name": "columnOrder",
             "type": "string[] | undefined",
             "required": false,
@@ -146895,13 +147653,19 @@
           },
           {
             "name": "columns",
-            "type": "{ field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; kind?: \"date\" | \"text\" | \"badge\" | ... 8 more ... | undefined; ... 27 more ...; actions?: { ...; }[] | undefined; }[]",
+            "type": "{ field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; bold?: boolean | undefined; kind?: \"number\" | ... 12 more ... | undefined; ... 32 more ...; actions?: { ...; }[] | undefined; }[]",
             "required": true,
             "description": ""
           },
           {
             "name": "data-testid",
             "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "defaultAlign",
+            "type": "\"left\" | \"right\" | \"center\" | undefined",
             "required": false,
             "description": ""
           },
@@ -146924,8 +147688,32 @@
             "description": "Keys of the open rows; bind it to keep them in state."
           },
           {
+            "name": "grandSummary",
+            "type": "Record<string, string | number | null> | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "grandSummaryLabel",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "headerBold",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": "Set the weight of column labels to 600. Defaults to false."
+          },
+          {
             "name": "highlightField",
             "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "hoverHighlight",
+            "type": "boolean | undefined",
             "required": false,
             "description": ""
           },
@@ -146996,7 +147784,19 @@
             "description": ""
           },
           {
+            "name": "showGrandSummary",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
             "name": "showHeader",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "showSummary",
             "type": "boolean | undefined",
             "required": false,
             "description": ""
@@ -147014,7 +147814,31 @@
             "description": ""
           },
           {
+            "name": "striped",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": "Shade alternating visible records. Defaults to false."
+          },
+          {
             "name": "summary",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "summaryBold",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "summaryFixed",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "summaryLabel",
             "type": "string | undefined",
             "required": false,
             "description": ""
@@ -147099,6 +147923,12 @@
             "description": ""
           },
           {
+            "name": "columnDividers",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": "Separate adjacent columns independently of the outer frame. Defaults to false."
+          },
+          {
             "name": "columnOrder",
             "type": "string[] | undefined",
             "required": false,
@@ -147106,13 +147936,19 @@
           },
           {
             "name": "columns",
-            "type": "{ field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; kind?: \"date\" | \"text\" | \"badge\" | ... 8 more ... | undefined; ... 27 more ...; actions?: { ...; }[] | undefined; }[]",
+            "type": "{ field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; bold?: boolean | undefined; kind?: \"number\" | ... 12 more ... | undefined; ... 32 more ...; actions?: { ...; }[] | undefined; }[]",
             "required": true,
             "description": ""
           },
           {
             "name": "data-testid",
             "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "defaultAlign",
+            "type": "\"left\" | \"right\" | \"center\" | undefined",
             "required": false,
             "description": ""
           },
@@ -147135,8 +147971,32 @@
             "description": "Keys of the open rows; bind it to keep them in state."
           },
           {
+            "name": "grandSummary",
+            "type": "Record<string, string | number | null> | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "grandSummaryLabel",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "headerBold",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": "Set the weight of column labels to 600. Defaults to false."
+          },
+          {
             "name": "highlightField",
             "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "hoverHighlight",
+            "type": "boolean | undefined",
             "required": false,
             "description": ""
           },
@@ -147207,7 +148067,19 @@
             "description": ""
           },
           {
+            "name": "showGrandSummary",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
             "name": "showHeader",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "showSummary",
             "type": "boolean | undefined",
             "required": false,
             "description": ""
@@ -147225,7 +148097,31 @@
             "description": ""
           },
           {
+            "name": "striped",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": "Shade alternating visible records. Defaults to false."
+          },
+          {
             "name": "summary",
+            "type": "string | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "summaryBold",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "summaryFixed",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": ""
+          },
+          {
+            "name": "summaryLabel",
             "type": "string | undefined",
             "required": false,
             "description": ""

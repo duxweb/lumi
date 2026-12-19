@@ -169,7 +169,7 @@ description: "Lumi 5 个包的公开入口和符号，由 TypeScript 源码自�
 | [`@duxweb/lumi`](/api/packages/lumi/) | `@duxweb/lumi`、`@duxweb/lumi/catalog`、`@duxweb/lumi/validation-json-schema` | 573 |
 | [`@duxweb/lumi-admin`](/api/packages/admin/) | `@duxweb/lumi-admin`、`@duxweb/lumi-admin/catalog` | 378 |
 | [`@duxweb/lumi-check`](/api/packages/check/) | `@duxweb/lumi-check` | 11 |
-| [`@duxweb/lumi-ui`](/api/packages/ui/) | `@duxweb/lumi-ui`、`@duxweb/lumi-ui/base-ui`、`@duxweb/lumi-ui/designer`、`@duxweb/lumi-ui/catalog`、`@duxweb/lumi-ui/charts`、`@duxweb/lumi-ui/agent` | 1227 |
+| [`@duxweb/lumi-ui`](/api/packages/ui/) | `@duxweb/lumi-ui`、`@duxweb/lumi-ui/base-ui`、`@duxweb/lumi-ui/designer`、`@duxweb/lumi-ui/catalog`、`@duxweb/lumi-ui/charts`、`@duxweb/lumi-ui/agent` | 1231 |
 
 
 ---
@@ -1976,15 +1976,21 @@ LumiDataGrid(props: LumiDataGridProps): ReactElement
 | `bulkActions` | `{ value: string; label: string; icon?: string \| undefined; tone?: "success" \| "warning" \| "danger" \| "info" \| "neutral" \| "primary" \| undefined; disabled?: boolean \| undefined; }[] \| undefined` | 否 |  |
 | `childrenField` | `string \| undefined` | 否 |  |
 | `className` | `string \| undefined` | 否 |  |
+| `columnDividers` | `boolean \| undefined` | 否 | Separate adjacent columns independently of the outer frame. Defaults to false. |
 | `columnOrder` | `string[] \| undefined` | 否 |  |
-| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; kind?: "date" \| "text" \| "badge" \| ... 8 more ... \| undefined; ... 27 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
+| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; bold?: boolean \| undefined; kind?: "number" \| ... 12 more ... \| undefined; ... 32 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
 | `data-testid` | `string \| undefined` | 否 |  |
+| `defaultAlign` | `"left" \| "right" \| "center" \| undefined` | 否 |  |
 | `defaultExpandDepth` | `number \| undefined` | 否 | Levels open at first sight: 0 shows only top-level rows, 1 also their children. |
 | `disabled` | `boolean \| undefined` | 否 |  |
 | `expandedKeys` | `(string \| number)[] \| undefined` | 否 | Keys of the open rows; bind it to keep them in state. |
 | `footerStart` | `ReactNode` | 否 | Leads the footer, before the row count; a list page puts its column menu here. |
+| `grandSummary` | `Record<string, string \| number \| null> \| undefined` | 否 |  |
+| `grandSummaryLabel` | `string \| undefined` | 否 |  |
+| `headerBold` | `boolean \| undefined` | 否 | Set the weight of column labels to 600. Defaults to false. |
 | `hideSelectionBar` | `boolean \| undefined` | 否 | Suppresses the grid's own selection bar when an enclosing list page renders it. |
 | `highlightField` | `string \| undefined` | 否 |  |
+| `hoverHighlight` | `boolean \| undefined` | 否 |  |
 | `loading` | `boolean \| undefined` | 否 |  |
 | `onBulkAction` | `((value: { action: string; keys: Array<string \| number>; }) => void) \| undefined` | 否 |  |
 | `onCellEdit` | `((edit: TableCellEdit) => void \| Promise<unknown>) \| undefined` | 否 | Saves a value the reader changed in an `editable` cell or a `switch` column. The cell shows the new value while the returned promise is pending and goes back to the row's value if it rejects; the host then updates `rows`. |
@@ -2006,11 +2012,17 @@ LumiDataGrid(props: LumiDataGridProps): ReactElement
 | `rows` | `Record<string, unknown>[]` | 是 |  |
 | `selectable` | `boolean \| undefined` | 否 |  |
 | `selectedKeys` | `(string \| number)[] \| undefined` | 否 |  |
+| `showGrandSummary` | `boolean \| undefined` | 否 |  |
 | `showHeader` | `boolean \| undefined` | 否 |  |
+| `showSummary` | `boolean \| undefined` | 否 |  |
 | `size` | `"sm" \| "md" \| "lg" \| undefined` | 否 | Adjust cell padding without changing typography. Defaults to md. |
 | `sorters` | `{ field: string; order: "asc" \| "desc"; }[] \| undefined` | 否 | 排序条件数组。 |
 | `state` | `LumiRecoverablePageState \| undefined` | 否 |  |
+| `striped` | `boolean \| undefined` | 否 | Shade alternating visible records. Defaults to false. |
 | `summary` | `string \| undefined` | 否 |  |
+| `summaryBold` | `boolean \| undefined` | 否 |  |
+| `summaryFixed` | `boolean \| undefined` | 否 |  |
+| `summaryLabel` | `string \| undefined` | 否 |  |
 | `total` | `number` | 是 |  |
 | `totals` | `{ label: string; value: string; emphasis?: boolean \| undefined; }[] \| undefined` | 否 |  |
 | `tree` | `boolean \| undefined` | 否 | Rows nest: each row's `childrenField` array (default `children`) holds its sub-rows, opened from the first column. |
@@ -2415,7 +2427,7 @@ LumiKanban(props: LumiKanbanProps): ReactElement
 Summary, filters and results each own a distinct surface.
 
 ```typescript
-LumiListPage({ grid, results, pager, filters, toolbar, batchActions, state, frameTitle, frameDescription, stats, kpis, summary, columnsMenu, allCount, aside, views, search, panel, exportDialog, ...header }: LumiListPageProps): ReactElement
+LumiListPage({ grid, striped, columnDividers, headerBold, hoverHighlight, defaultAlign, showSummary, summaryBold, summaryFixed, summaryLabel, showGrandSummary, grandSummaryLabel, grandSummary, results, pager, filters, toolbar, batchActions, state, frameTitle, frameDescription, stats, kpis, summary, columnsMenu, allCount, aside, views, search, panel, exportDialog, ...header }: LumiListPageProps): ReactElement
 ```
 
 | 参数 | 类型 | 必填 | 说明 |
@@ -2431,22 +2443,34 @@ LumiListPage({ grid, results, pager, filters, toolbar, batchActions, state, fram
 | `aside` | `ReactNode` | 否 | A side panel beside the results, e.g. a TreeFilter; it stacks above them on narrow screens. |
 | `batchActions` | `ReactNode` | 否 |  |
 | `center` | `ReactNode` | 否 |  |
+| `columnDividers` | `boolean \| undefined` | 否 | Separate adjacent columns independently of the outer frame. Defaults to false. |
 | `columnsMenu` | `boolean \| undefined` | 否 | Offers the reader a column-visibility menu in the toolbar. Ignored when the caller drives `grid.visibleColumns` itself, or when there is no grid. |
+| `defaultAlign` | `"left" \| "right" \| "center" \| undefined` | 否 |  |
 | `description` | `string \| undefined` | 否 |  |
 | `exportDialog` | `LumiExportDialogProps \| undefined` | 否 | Optional export modal managed alongside the list page. Triggered by the caller's own button via `open`/`onOpenChange`, and automatically inherits the list's filter schema and active filter values when not overridden. |
 | `filters` | `LumiFilterBarProps \| undefined` | 否 | 筛选条件数组。 |
 | `frameDescription` | `string \| undefined` | 否 |  |
 | `frameTitle` | `string \| undefined` | 否 |  |
+| `grandSummary` | `Record<string, string \| number \| null> \| undefined` | 否 |  |
+| `grandSummaryLabel` | `string \| undefined` | 否 |  |
 | `grid` | `LumiDataGridProps \| undefined` | 否 |  |
+| `headerBold` | `boolean \| undefined` | 否 | Set the weight of column labels to 600. Defaults to false. |
+| `hoverHighlight` | `boolean \| undefined` | 否 |  |
 | `kpis` | `readonly (LumiMetricCardProps & { key: string; })[] \| undefined` | 否 | Standalone cards above the results, for figures the table only samples. |
 | `meta` | `ReactNode` | 否 | 原样传给 DataProvider 的扩展数据。 |
 | `pager` | `LumiListPagePager \| undefined` | 否 | Pagination for a custom `results` body. Ignored when `grid` is rendering. |
 | `panel` | `LumiListFilterPanel \| undefined` | 否 | Filters kept with the table: a toggle in the band opens them in a panel inside the results surface. Use `filters` or `toolbar` instead for a filter card of its own above the results. |
 | `results` | `ReactNode` | 否 | Replaces the data grid. Card and search lists share the list chrome (title, filters, stats) but not the table. |
 | `search` | `LumiListSearch \| undefined` | 否 | A search box at the end of the views band; the caller applies the text. |
+| `showGrandSummary` | `boolean \| undefined` | 否 |  |
+| `showSummary` | `boolean \| undefined` | 否 |  |
 | `state` | `LumiPageState \| undefined` | 否 |  |
 | `stats` | `readonly LumiListStat[] \| undefined` | 否 | Figures that summarise the rows below, shown as independent summary cards. Use this or `kpis`, never both: they say the same thing at two scales. |
+| `striped` | `boolean \| undefined` | 否 | Shade alternating visible records. Defaults to false. |
 | `summary` | `ReactNode` | 否 | Custom summary band (e.g. Query + StatStrip / KPI cards) rendered below the header and above the filters/results. |
+| `summaryBold` | `boolean \| undefined` | 否 |  |
+| `summaryFixed` | `boolean \| undefined` | 否 |  |
+| `summaryLabel` | `string \| undefined` | 否 |  |
 | `title` | `string` | 是 |  |
 | `toolbar` | `ReactNode` | 否 | What sits between the header and the results in place of `filters`, e.g. a FilterBar element of a JSON page. |
 | `views` | `LumiListViews \| undefined` | 否 | Named views of the same list, as tabs leading the results, e.g. All, Enabled and Disabled. The caller applies the chosen view's filters. |
@@ -2886,7 +2910,7 @@ LumiRecordPicker(props: LumiRecordPickerProps): ReactElement
 | --- | --- | --- | --- |
 | `ariaLabel` | `string \| undefined` | 否 |  |
 | `className` | `string \| undefined` | 否 |  |
-| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; kind?: "date" \| "text" \| "badge" \| ... 8 more ... \| undefined; ... 27 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
+| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; bold?: boolean \| undefined; kind?: "number" \| ... 12 more ... \| undefined; ... 32 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
 | `dataProviderName` | `string \| undefined` | 否 | 多数据源名称；省略时使用 default。 |
 | `description` | `string \| undefined` | 否 |  |
 | `disabled` | `boolean \| undefined` | 否 |  |
@@ -6197,15 +6221,21 @@ interface LumiDataGridProps
 | `bulkActions` | `{ value: string; label: string; icon?: string \| undefined; tone?: "success" \| "warning" \| "danger" \| "info" \| "neutral" \| "primary" \| undefined; disabled?: boolean \| undefined; }[] \| undefined` | 否 |  |
 | `childrenField` | `string \| undefined` | 否 |  |
 | `className` | `string \| undefined` | 否 |  |
+| `columnDividers` | `boolean \| undefined` | 否 | Separate adjacent columns independently of the outer frame. Defaults to false. |
 | `columnOrder` | `string[] \| undefined` | 否 |  |
-| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; kind?: "date" \| "text" \| "badge" \| ... 8 more ... \| undefined; ... 27 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
+| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; bold?: boolean \| undefined; kind?: "number" \| ... 12 more ... \| undefined; ... 32 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
 | `data-testid` | `string \| undefined` | 否 |  |
+| `defaultAlign` | `"left" \| "right" \| "center" \| undefined` | 否 |  |
 | `defaultExpandDepth` | `number \| undefined` | 否 | Levels open at first sight: 0 shows only top-level rows, 1 also their children. |
 | `disabled` | `boolean \| undefined` | 否 |  |
 | `expandedKeys` | `(string \| number)[] \| undefined` | 否 | Keys of the open rows; bind it to keep them in state. |
 | `footerStart` | `ReactNode` | 否 | Leads the footer, before the row count; a list page puts its column menu here. |
+| `grandSummary` | `Record<string, string \| number \| null> \| undefined` | 否 |  |
+| `grandSummaryLabel` | `string \| undefined` | 否 |  |
+| `headerBold` | `boolean \| undefined` | 否 | Set the weight of column labels to 600. Defaults to false. |
 | `hideSelectionBar` | `boolean \| undefined` | 否 | Suppresses the grid's own selection bar when an enclosing list page renders it. |
 | `highlightField` | `string \| undefined` | 否 |  |
+| `hoverHighlight` | `boolean \| undefined` | 否 |  |
 | `loading` | `boolean \| undefined` | 否 |  |
 | `onBulkAction` | `((value: { action: string; keys: Array<string \| number>; }) => void) \| undefined` | 否 |  |
 | `onCellEdit` | `((edit: TableCellEdit) => void \| Promise<unknown>) \| undefined` | 否 | Saves a value the reader changed in an `editable` cell or a `switch` column. The cell shows the new value while the returned promise is pending and goes back to the row's value if it rejects; the host then updates `rows`. |
@@ -6227,11 +6257,17 @@ interface LumiDataGridProps
 | `rows` | `Record<string, unknown>[]` | 是 |  |
 | `selectable` | `boolean \| undefined` | 否 |  |
 | `selectedKeys` | `(string \| number)[] \| undefined` | 否 |  |
+| `showGrandSummary` | `boolean \| undefined` | 否 |  |
 | `showHeader` | `boolean \| undefined` | 否 |  |
+| `showSummary` | `boolean \| undefined` | 否 |  |
 | `size` | `"sm" \| "md" \| "lg" \| undefined` | 否 | Adjust cell padding without changing typography. Defaults to md. |
 | `sorters` | `{ field: string; order: "asc" \| "desc"; }[] \| undefined` | 否 | 排序条件数组。 |
 | `state` | `LumiRecoverablePageState \| undefined` | 否 |  |
+| `striped` | `boolean \| undefined` | 否 | Shade alternating visible records. Defaults to false. |
 | `summary` | `string \| undefined` | 否 |  |
+| `summaryBold` | `boolean \| undefined` | 否 |  |
+| `summaryFixed` | `boolean \| undefined` | 否 |  |
+| `summaryLabel` | `string \| undefined` | 否 |  |
 | `total` | `number` | 是 |  |
 | `totals` | `{ label: string; value: string; emphasis?: boolean \| undefined; }[] \| undefined` | 否 |  |
 | `tree` | `boolean \| undefined` | 否 | Rows nest: each row's `childrenField` array (default `children`) holds its sub-rows, opened from the first column. |
@@ -6779,22 +6815,34 @@ interface LumiListPageProps
 | `aside` | `ReactNode` | 否 | A side panel beside the results, e.g. a TreeFilter; it stacks above them on narrow screens. |
 | `batchActions` | `ReactNode` | 否 |  |
 | `center` | `ReactNode` | 否 |  |
+| `columnDividers` | `boolean \| undefined` | 否 | Separate adjacent columns independently of the outer frame. Defaults to false. |
 | `columnsMenu` | `boolean \| undefined` | 否 | Offers the reader a column-visibility menu in the toolbar. Ignored when the caller drives `grid.visibleColumns` itself, or when there is no grid. |
+| `defaultAlign` | `"left" \| "right" \| "center" \| undefined` | 否 |  |
 | `description` | `string \| undefined` | 否 |  |
 | `exportDialog` | `LumiExportDialogProps \| undefined` | 否 | Optional export modal managed alongside the list page. Triggered by the caller's own button via `open`/`onOpenChange`, and automatically inherits the list's filter schema and active filter values when not overridden. |
 | `filters` | `LumiFilterBarProps \| undefined` | 否 | 筛选条件数组。 |
 | `frameDescription` | `string \| undefined` | 否 |  |
 | `frameTitle` | `string \| undefined` | 否 |  |
+| `grandSummary` | `Record<string, string \| number \| null> \| undefined` | 否 |  |
+| `grandSummaryLabel` | `string \| undefined` | 否 |  |
 | `grid` | `LumiDataGridProps \| undefined` | 否 |  |
+| `headerBold` | `boolean \| undefined` | 否 | Set the weight of column labels to 600. Defaults to false. |
+| `hoverHighlight` | `boolean \| undefined` | 否 |  |
 | `kpis` | `readonly (LumiMetricCardProps & { key: string; })[] \| undefined` | 否 | Standalone cards above the results, for figures the table only samples. |
 | `meta` | `ReactNode` | 否 | 原样传给 DataProvider 的扩展数据。 |
 | `pager` | `LumiListPagePager \| undefined` | 否 | Pagination for a custom `results` body. Ignored when `grid` is rendering. |
 | `panel` | `LumiListFilterPanel \| undefined` | 否 | Filters kept with the table: a toggle in the band opens them in a panel inside the results surface. Use `filters` or `toolbar` instead for a filter card of its own above the results. |
 | `results` | `ReactNode` | 否 | Replaces the data grid. Card and search lists share the list chrome (title, filters, stats) but not the table. |
 | `search` | `LumiListSearch \| undefined` | 否 | A search box at the end of the views band; the caller applies the text. |
+| `showGrandSummary` | `boolean \| undefined` | 否 |  |
+| `showSummary` | `boolean \| undefined` | 否 |  |
 | `state` | `LumiPageState \| undefined` | 否 |  |
 | `stats` | `readonly LumiListStat[] \| undefined` | 否 | Figures that summarise the rows below, shown as independent summary cards. Use this or `kpis`, never both: they say the same thing at two scales. |
+| `striped` | `boolean \| undefined` | 否 | Shade alternating visible records. Defaults to false. |
 | `summary` | `ReactNode` | 否 | Custom summary band (e.g. Query + StatStrip / KPI cards) rendered below the header and above the filters/results. |
+| `summaryBold` | `boolean \| undefined` | 否 |  |
+| `summaryFixed` | `boolean \| undefined` | 否 |  |
+| `summaryLabel` | `string \| undefined` | 否 |  |
 | `title` | `string` | 是 |  |
 | `toolbar` | `ReactNode` | 否 | What sits between the header and the results in place of `filters`, e.g. a FilterBar element of a JSON page. |
 | `views` | `LumiListViews \| undefined` | 否 | Named views of the same list, as tabs leading the results, e.g. All, Enabled and Disabled. The caller applies the chosen view's filters. |
@@ -7152,7 +7200,7 @@ interface LumiRecordPickerProps
 | --- | --- | --- | --- |
 | `ariaLabel` | `string \| undefined` | 否 |  |
 | `className` | `string \| undefined` | 否 |  |
-| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; kind?: "date" \| "text" \| "badge" \| ... 8 more ... \| undefined; ... 27 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
+| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; bold?: boolean \| undefined; kind?: "number" \| ... 12 more ... \| undefined; ... 32 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
 | `dataProviderName` | `string \| undefined` | 否 | 多数据源名称；省略时使用 default。 |
 | `description` | `string \| undefined` | 否 |  |
 | `disabled` | `boolean \| undefined` | 否 |  |
@@ -15663,7 +15711,7 @@ const dictionarySourceSchema: z.ZodObject<{ dictionary: z.ZodString; dataProvide
 ### enUS
 
 ```typescript
-const enUS: { readonly 'lumi.common.all': "All"; readonly 'lumi.common.cancel': "Cancel"; readonly 'lumi.common.save': "Save"; readonly 'lumi.common.delete': "Delete"; readonly 'lumi.common.confirm': "Confirm"; ... 707 more ...; readonly 'lumi.agent.conversation': "Conversation"; }
+const enUS: { readonly 'lumi.common.all': "All"; readonly 'lumi.common.cancel': "Cancel"; readonly 'lumi.common.save': "Save"; readonly 'lumi.common.delete': "Delete"; readonly 'lumi.common.confirm': "Confirm"; ... 709 more ...; readonly 'lumi.agent.conversation': "Conversation"; }
 ```
 
 ### exportListParamsSchema
@@ -15923,7 +15971,7 @@ const writeParamsSchema: z.ZodObject<{ resource: z.ZodString; dataProviderName: 
 ### zhCN
 
 ```typescript
-const zhCN: Record<"lumi.common.all" | "lumi.common.cancel" | "lumi.common.save" | "lumi.common.delete" | "lumi.common.confirm" | "lumi.common.loading" | "lumi.common.noData" | "lumi.common.yes" | ... 704 more ... | "lumi.agent.conversation", string>
+const zhCN: Record<"lumi.common.all" | "lumi.common.cancel" | "lumi.common.save" | "lumi.common.delete" | "lumi.common.confirm" | "lumi.common.loading" | "lumi.common.noData" | "lumi.common.yes" | ... 706 more ... | "lumi.agent.conversation", string>
 ```
 
 ## 接口
@@ -19857,7 +19905,7 @@ title: "@duxweb/lumi-ui API"
 description: "@duxweb/lumi-ui 的全部公开方法、类型、参数和返回值。"
 ---
 
-Native json-render integration and shadcn-style React components. 入口：`@duxweb/lumi-ui`、`@duxweb/lumi-ui/base-ui`、`@duxweb/lumi-ui/designer`、`@duxweb/lumi-ui/catalog`、`@duxweb/lumi-ui/charts`、`@duxweb/lumi-ui/agent`。共 1227 个公开符号，由 TypeScript 入口自动生成。
+Native json-render integration and shadcn-style React components. 入口：`@duxweb/lumi-ui`、`@duxweb/lumi-ui/base-ui`、`@duxweb/lumi-ui/designer`、`@duxweb/lumi-ui/catalog`、`@duxweb/lumi-ui/charts`、`@duxweb/lumi-ui/agent`。共 1231 个公开符号，由 TypeScript 入口自动生成。
 
 ## 函数
 
@@ -20384,7 +20432,7 @@ computeCell(row: Row, column: Pick<RepeaterColumn, "compute">): number | undefin
 
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `compute` | `{ op: "product" \| "sum"; fields: string[]; } \| undefined` | 否 |  |
+| `compute` | `{ op: "sum" \| "product"; fields: string[]; } \| undefined` | 否 |  |
 
 返回 `number | undefined`。
 
@@ -20407,7 +20455,7 @@ computeCell(row: Row, column: Pick<RepeaterColumn, "compute">): number | undefin
 
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `compute` | `{ op: "product" \| "sum"; fields: string[]; } \| undefined` | 否 |  |
+| `compute` | `{ op: "sum" \| "product"; fields: string[]; } \| undefined` | 否 |  |
 
 返回 `number | undefined`。
 
@@ -21151,6 +21199,62 @@ formatFileSize(bytes: number): string
 | `bytes` | `number` | 是 |  |
 
 返回 `string`。
+
+### formatTableNumber
+
+Format decimal amounts and ratios, returning undefined for the caller's non-numeric fallback.
+
+```typescript
+formatTableNumber(value: unknown, options?: TableNumberOptions, locale?: string): string | undefined
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `value` | `unknown` | 是 |  |
+| `options` | `TableNumberOptions` | 否 |  |
+| `locale` | `string` | 否 |  |
+
+`options` 的字段：
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `currency` | `string \| undefined` | 否 |  |
+| `kind` | `"number" \| "percent" \| "currency" \| undefined` | 否 |  |
+| `precision` | `number \| undefined` | 否 |  |
+| `prefix` | `string \| undefined` | 否 |  |
+| `suffix` | `string \| undefined` | 否 |  |
+| `thousands` | `boolean \| undefined` | 否 |  |
+
+返回 `string | undefined`。
+
+### formatTableNumber
+
+导入路径：`@duxweb/lumi-ui/base-ui`
+
+Format decimal amounts and ratios, returning undefined for the caller's non-numeric fallback.
+
+```typescript
+formatTableNumber(value: unknown, options?: TableNumberOptions, locale?: string): string | undefined
+```
+
+| 参数 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `value` | `unknown` | 是 |  |
+| `options` | `TableNumberOptions` | 否 |  |
+| `locale` | `string` | 否 |  |
+
+`options` 的字段：
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `currency` | `string \| undefined` | 否 |  |
+| `kind` | `"number" \| "percent" \| "currency" \| undefined` | 否 |  |
+| `precision` | `number \| undefined` | 否 |  |
+| `prefix` | `string \| undefined` | 否 |  |
+| `suffix` | `string \| undefined` | 否 |  |
+| `thousands` | `boolean \| undefined` | 否 |  |
+
+返回 `string | undefined`。
 
 ### hugeiconsExportName
 
@@ -28105,7 +28209,7 @@ LumiRepeater(props: RepeaterProps & RepeaterHostProps & HostProps): ReactElement
 | `children` | `ReactNode` | 否 |  |
 | `className` | `string \| undefined` | 否 |  |
 | `columnActions` | `Record<string, RepeaterColumnAction \| undefined> \| undefined` | 否 |  |
-| `columns` | `{ key: string; label: string; width?: string \| number \| undefined; align?: "center" \| "start" \| "end" \| undefined; required?: boolean \| undefined; span?: 2 \| 1 \| undefined; compute?: { op: "product" \| "sum"; fields: string[]; } \| undefined; ... 4 more ...; fixed?: "left" \| ... 1 more ... \| undefined; }[]` | 是 | One entry per field. Columns without `compute` take the row template's children in order; `compute` columns are read-only figures. |
+| `columns` | `{ key: string; label: string; width?: string \| number \| undefined; align?: "center" \| "start" \| "end" \| undefined; required?: boolean \| undefined; span?: 2 \| 1 \| undefined; compute?: { op: "sum" \| "product"; fields: string[]; } \| undefined; ... 4 more ...; fixed?: "left" \| ... 1 more ... \| undefined; }[]` | 是 | One entry per field. Columns without `compute` take the row template's children in order; `compute` columns are read-only figures. |
 | `data-testid` | `string \| undefined` | 否 |  |
 | `disabled` | `boolean \| undefined` | 否 |  |
 | `duplicable` | `boolean \| undefined` | 否 |  |
@@ -28158,7 +28262,7 @@ LumiRepeater(props: RepeaterProps & RepeaterHostProps & HostProps): ReactElement
 | `children` | `ReactNode` | 否 |  |
 | `className` | `string \| undefined` | 否 |  |
 | `columnActions` | `Record<string, RepeaterColumnAction \| undefined> \| undefined` | 否 |  |
-| `columns` | `{ key: string; label: string; width?: string \| number \| undefined; align?: "center" \| "start" \| "end" \| undefined; required?: boolean \| undefined; span?: 2 \| 1 \| undefined; compute?: { op: "product" \| "sum"; fields: string[]; } \| undefined; ... 4 more ...; fixed?: "left" \| ... 1 more ... \| undefined; }[]` | 是 | One entry per field. Columns without `compute` take the row template's children in order; `compute` columns are read-only figures. |
+| `columns` | `{ key: string; label: string; width?: string \| number \| undefined; align?: "center" \| "start" \| "end" \| undefined; required?: boolean \| undefined; span?: 2 \| 1 \| undefined; compute?: { op: "sum" \| "product"; fields: string[]; } \| undefined; ... 4 more ...; fixed?: "left" \| ... 1 more ... \| undefined; }[]` | 是 | One entry per field. Columns without `compute` take the row template's children in order; `compute` columns are read-only figures. |
 | `data-testid` | `string \| undefined` | 否 |  |
 | `disabled` | `boolean \| undefined` | 否 |  |
 | `duplicable` | `boolean \| undefined` | 否 |  |
@@ -29307,7 +29411,7 @@ LumiTable(props: TableProps & TableSlots & HostProps): ReactElement
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `props` | `{ rows: Record<string, unknown>[]; columns: { field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; ... 28 more ...; actions?: { ...; }[] \| undefined; }[]; ... 24 more ...; 'aria-label'?: string \| undefined; } & { ...; ...` | 是 |  |
+| `props` | `{ rows: Record<string, unknown>[]; columns: { field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; ... 34 more ...; actions?: { ...; }[] \| undefined; }[]; ... 36 more ...; 'aria-label'?: string \| undefined; } & { ...; ...` | 是 |  |
 
 `props` 的字段：
 
@@ -29321,13 +29425,19 @@ LumiTable(props: TableProps & TableSlots & HostProps): ReactElement
 | `children` | `ReactNode` | 否 |  |
 | `childrenField` | `string \| undefined` | 否 |  |
 | `className` | `string \| undefined` | 否 |  |
+| `columnDividers` | `boolean \| undefined` | 否 | Separate adjacent columns independently of the outer frame. Defaults to false. |
 | `columnOrder` | `string[] \| undefined` | 否 |  |
-| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; kind?: "date" \| "text" \| "badge" \| ... 8 more ... \| undefined; ... 27 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
+| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; bold?: boolean \| undefined; kind?: "number" \| ... 12 more ... \| undefined; ... 32 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
 | `data-testid` | `string \| undefined` | 否 |  |
+| `defaultAlign` | `"left" \| "right" \| "center" \| undefined` | 否 |  |
 | `defaultExpandDepth` | `number \| undefined` | 否 | Levels open at first sight: 0 shows only top-level rows, 1 also their children. |
 | `empty` | `string \| { title: string; description?: string \| undefined; icon?: string \| undefined; } \| undefined` | 否 | The empty state: a title, or `{ title, description?, icon? }`; `""` leaves no row, for a host that draws its own. |
 | `expandedKeys` | `(string \| number)[] \| undefined` | 否 | Keys of the open rows; bind it to keep them in state. |
+| `grandSummary` | `Record<string, string \| number \| null> \| undefined` | 否 |  |
+| `grandSummaryLabel` | `string \| undefined` | 否 |  |
+| `headerBold` | `boolean \| undefined` | 否 | Set the weight of column labels to 600. Defaults to false. |
 | `highlightField` | `string \| undefined` | 否 |  |
+| `hoverHighlight` | `boolean \| undefined` | 否 |  |
 | `loading` | `boolean \| undefined` | 否 |  |
 | `onBulkAction` | `((value: { action: string; keys: Array<string \| number>; }) => void) \| undefined` | 否 |  |
 | `onCellEdit` | `((edit: TableCellEdit) => void \| Promise<unknown>) \| undefined` | 否 | Saves a value the reader changed in an `editable` cell or a `switch` column. The cell shows the new value while the returned promise is pending and goes back to the row's value if it rejects; the host then updates `rows`. |
@@ -29345,10 +29455,16 @@ LumiTable(props: TableProps & TableSlots & HostProps): ReactElement
 | `rows` | `Record<string, unknown>[]` | 是 |  |
 | `selectable` | `boolean \| undefined` | 否 |  |
 | `selectedKeys` | `(string \| number)[] \| undefined` | 否 |  |
+| `showGrandSummary` | `boolean \| undefined` | 否 |  |
 | `showHeader` | `boolean \| undefined` | 否 |  |
+| `showSummary` | `boolean \| undefined` | 否 |  |
 | `size` | `"sm" \| "md" \| "lg" \| undefined` | 否 | Adjust cell padding without changing typography. Defaults to md. |
 | `sorters` | `{ field: string; order: "asc" \| "desc"; }[] \| undefined` | 否 | 排序条件数组。 |
+| `striped` | `boolean \| undefined` | 否 | Shade alternating visible records. Defaults to false. |
 | `summary` | `string \| undefined` | 否 |  |
+| `summaryBold` | `boolean \| undefined` | 否 |  |
+| `summaryFixed` | `boolean \| undefined` | 否 |  |
+| `summaryLabel` | `string \| undefined` | 否 |  |
 | `total` | `number \| undefined` | 否 |  |
 | `totals` | `{ label: string; value: string; emphasis?: boolean \| undefined; }[] \| undefined` | 否 |  |
 | `tree` | `boolean \| undefined` | 否 | Rows nest: each row's `childrenField` array (default `children`) holds its sub-rows, opened from the first column. |
@@ -29368,7 +29484,7 @@ LumiTable(props: TableProps & TableSlots & HostProps): ReactElement
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `props` | `{ rows: Record<string, unknown>[]; columns: { field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; ... 28 more ...; actions?: { ...; }[] \| undefined; }[]; ... 24 more ...; 'aria-label'?: string \| undefined; } & { ...; ...` | 是 |  |
+| `props` | `{ rows: Record<string, unknown>[]; columns: { field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; ... 34 more ...; actions?: { ...; }[] \| undefined; }[]; ... 36 more ...; 'aria-label'?: string \| undefined; } & { ...; ...` | 是 |  |
 
 `props` 的字段：
 
@@ -29382,13 +29498,19 @@ LumiTable(props: TableProps & TableSlots & HostProps): ReactElement
 | `children` | `ReactNode` | 否 |  |
 | `childrenField` | `string \| undefined` | 否 |  |
 | `className` | `string \| undefined` | 否 |  |
+| `columnDividers` | `boolean \| undefined` | 否 | Separate adjacent columns independently of the outer frame. Defaults to false. |
 | `columnOrder` | `string[] \| undefined` | 否 |  |
-| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; kind?: "date" \| "text" \| "badge" \| ... 8 more ... \| undefined; ... 27 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
+| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; bold?: boolean \| undefined; kind?: "number" \| ... 12 more ... \| undefined; ... 32 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
 | `data-testid` | `string \| undefined` | 否 |  |
+| `defaultAlign` | `"left" \| "right" \| "center" \| undefined` | 否 |  |
 | `defaultExpandDepth` | `number \| undefined` | 否 | Levels open at first sight: 0 shows only top-level rows, 1 also their children. |
 | `empty` | `string \| { title: string; description?: string \| undefined; icon?: string \| undefined; } \| undefined` | 否 | The empty state: a title, or `{ title, description?, icon? }`; `""` leaves no row, for a host that draws its own. |
 | `expandedKeys` | `(string \| number)[] \| undefined` | 否 | Keys of the open rows; bind it to keep them in state. |
+| `grandSummary` | `Record<string, string \| number \| null> \| undefined` | 否 |  |
+| `grandSummaryLabel` | `string \| undefined` | 否 |  |
+| `headerBold` | `boolean \| undefined` | 否 | Set the weight of column labels to 600. Defaults to false. |
 | `highlightField` | `string \| undefined` | 否 |  |
+| `hoverHighlight` | `boolean \| undefined` | 否 |  |
 | `loading` | `boolean \| undefined` | 否 |  |
 | `onBulkAction` | `((value: { action: string; keys: Array<string \| number>; }) => void) \| undefined` | 否 |  |
 | `onCellEdit` | `((edit: TableCellEdit) => void \| Promise<unknown>) \| undefined` | 否 | Saves a value the reader changed in an `editable` cell or a `switch` column. The cell shows the new value while the returned promise is pending and goes back to the row's value if it rejects; the host then updates `rows`. |
@@ -29406,10 +29528,16 @@ LumiTable(props: TableProps & TableSlots & HostProps): ReactElement
 | `rows` | `Record<string, unknown>[]` | 是 |  |
 | `selectable` | `boolean \| undefined` | 否 |  |
 | `selectedKeys` | `(string \| number)[] \| undefined` | 否 |  |
+| `showGrandSummary` | `boolean \| undefined` | 否 |  |
 | `showHeader` | `boolean \| undefined` | 否 |  |
+| `showSummary` | `boolean \| undefined` | 否 |  |
 | `size` | `"sm" \| "md" \| "lg" \| undefined` | 否 | Adjust cell padding without changing typography. Defaults to md. |
 | `sorters` | `{ field: string; order: "asc" \| "desc"; }[] \| undefined` | 否 | 排序条件数组。 |
+| `striped` | `boolean \| undefined` | 否 | Shade alternating visible records. Defaults to false. |
 | `summary` | `string \| undefined` | 否 |  |
+| `summaryBold` | `boolean \| undefined` | 否 |  |
+| `summaryFixed` | `boolean \| undefined` | 否 |  |
+| `summaryLabel` | `string \| undefined` | 否 |  |
 | `total` | `number \| undefined` | 否 |  |
 | `totals` | `{ label: string; value: string; emphasis?: boolean \| undefined; }[] \| undefined` | 否 |  |
 | `tree` | `boolean \| undefined` | 否 | Rows nest: each row's `childrenField` array (default `children`) holds its sub-rows, opened from the first column. |
@@ -31007,7 +31135,7 @@ planTable(columns: readonly RepeaterColumn[], actions: boolean, lead?: boolean):
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `columns` | `readonly { key: string; label: string; width?: string \| number \| undefined; align?: "center" \| "start" \| "end" \| undefined; required?: boolean \| undefined; span?: 2 \| 1 \| undefined; compute?: { op: "product" \| "sum"; fields: string[]; } \| undefined; ... 4 more ...; fixed?: "left" \| ... 1 more ... \| undefined; }[]` | 是 |  |
+| `columns` | `readonly { key: string; label: string; width?: string \| number \| undefined; align?: "center" \| "start" \| "end" \| undefined; required?: boolean \| undefined; span?: 2 \| 1 \| undefined; compute?: { op: "sum" \| "product"; fields: string[]; } \| undefined; ... 4 more ...; fixed?: "left" \| ... 1 more ... \| undefined; }[]` | 是 |  |
 | `actions` | `boolean` | 是 |  |
 | `lead` | `boolean` | 否 |  |
 
@@ -31035,7 +31163,7 @@ planTable(columns: readonly RepeaterColumn[], actions: boolean, lead?: boolean):
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `columns` | `readonly { key: string; label: string; width?: string \| number \| undefined; align?: "center" \| "start" \| "end" \| undefined; required?: boolean \| undefined; span?: 2 \| 1 \| undefined; compute?: { op: "product" \| "sum"; fields: string[]; } \| undefined; ... 4 more ...; fixed?: "left" \| ... 1 more ... \| undefined; }[]` | 是 |  |
+| `columns` | `readonly { key: string; label: string; width?: string \| number \| undefined; align?: "center" \| "start" \| "end" \| undefined; required?: boolean \| undefined; span?: 2 \| 1 \| undefined; compute?: { op: "sum" \| "product"; fields: string[]; } \| undefined; ... 4 more ...; fixed?: "left" \| ... 1 more ... \| undefined; }[]` | 是 |  |
 | `actions` | `boolean` | 是 |  |
 | `lead` | `boolean` | 否 |  |
 
@@ -31390,7 +31518,7 @@ summarize(rows: readonly Row[], column: RepeaterColumn, op: RepeaterSummary["op"
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `rows` | `readonly Row[]` | 是 |  |
-| `column` | `{ key: string; label: string; width?: string \| number \| undefined; align?: "center" \| "start" \| "end" \| undefined; required?: boolean \| undefined; span?: 2 \| 1 \| undefined; compute?: { op: "product" \| "sum"; fields: string[]; } \| undefined; ... 4 more ...; fixed?: "left" \| ... 1 more ... \| undefined; }` | 是 |  |
+| `column` | `{ key: string; label: string; width?: string \| number \| undefined; align?: "center" \| "start" \| "end" \| undefined; required?: boolean \| undefined; span?: 2 \| 1 \| undefined; compute?: { op: "sum" \| "product"; fields: string[]; } \| undefined; ... 4 more ...; fixed?: "left" \| ... 1 more ... \| undefined; }` | 是 |  |
 | `op` | `"min" \| "max" \| "count" \| "sum" \| "avg"` | 是 |  |
 
 `column` 的字段：
@@ -31398,7 +31526,7 @@ summarize(rows: readonly Row[], column: RepeaterColumn, op: RepeaterSummary["op"
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `align` | `"center" \| "start" \| "end" \| undefined` | 否 |  |
-| `compute` | `{ op: "product" \| "sum"; fields: string[]; } \| undefined` | 否 |  |
+| `compute` | `{ op: "sum" \| "product"; fields: string[]; } \| undefined` | 否 |  |
 | `errorDisplay` | `"tooltip" \| "inline" \| undefined` | 否 | Overrides the Repeater's `errorDisplay` for this column's cells. |
 | `fixed` | `"left" \| "right" \| undefined` | 否 | Table layout: keeps the column in view while the rows scroll sideways. `left` columns lead and `right` columns trail the others, whatever their order here (the start and end sides in a right-to-left page). The row actions are always pinned to the end. |
 | `key` | `string` | 是 |  |
@@ -31425,7 +31553,7 @@ summarize(rows: readonly Row[], column: RepeaterColumn, op: RepeaterSummary["op"
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `rows` | `readonly Row[]` | 是 |  |
-| `column` | `{ key: string; label: string; width?: string \| number \| undefined; align?: "center" \| "start" \| "end" \| undefined; required?: boolean \| undefined; span?: 2 \| 1 \| undefined; compute?: { op: "product" \| "sum"; fields: string[]; } \| undefined; ... 4 more ...; fixed?: "left" \| ... 1 more ... \| undefined; }` | 是 |  |
+| `column` | `{ key: string; label: string; width?: string \| number \| undefined; align?: "center" \| "start" \| "end" \| undefined; required?: boolean \| undefined; span?: 2 \| 1 \| undefined; compute?: { op: "sum" \| "product"; fields: string[]; } \| undefined; ... 4 more ...; fixed?: "left" \| ... 1 more ... \| undefined; }` | 是 |  |
 | `op` | `"min" \| "max" \| "count" \| "sum" \| "avg"` | 是 |  |
 
 `column` 的字段：
@@ -31433,7 +31561,7 @@ summarize(rows: readonly Row[], column: RepeaterColumn, op: RepeaterSummary["op"
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `align` | `"center" \| "start" \| "end" \| undefined` | 否 |  |
-| `compute` | `{ op: "product" \| "sum"; fields: string[]; } \| undefined` | 否 |  |
+| `compute` | `{ op: "sum" \| "product"; fields: string[]; } \| undefined` | 否 |  |
 | `errorDisplay` | `"tooltip" \| "inline" \| undefined` | 否 | Overrides the Repeater's `errorDisplay` for this column's cells. |
 | `fixed` | `"left" \| "right" \| undefined` | 否 | Table layout: keeps the column in view while the rows scroll sideways. `left` columns lead and `right` columns trail the others, whatever their order here (the start and end sides in a right-to-left page). The row actions are always pinned to the end. |
 | `key` | `string` | 是 |  |
@@ -37596,6 +37724,7 @@ interface TableColumn
 | `actions` | `TableAction[] \| undefined` | 否 |  |
 | `align` | `"left" \| "right" \| "center" \| undefined` | 否 |  |
 | `avatar` | `boolean \| undefined` | 否 | The row is a person: their avatar beside the name. |
+| `bold` | `boolean \| undefined` | 否 | Use bold text in the body cells of this column. |
 | `colorField` | `string \| undefined` | 否 |  |
 | `copyable` | `boolean \| undefined` | 否 | Adds an inline click-to-copy icon button beside the cell value (`text` / `code` columns). |
 | `copyField` | `string \| undefined` | 否 | Optional row field holding the full value to copy when the displayed cell is abbreviated or masked. |
@@ -37611,7 +37740,7 @@ interface TableColumn
 | `imageFit` | `"cover" \| "contain" \| undefined` | 否 | How the thumbnail fills its frame on an `entity` column: `cover` (default, center-cropped fill) or `contain` (fit inside with padding). |
 | `imageRatio` | `"square" \| "landscape" \| "portrait" \| undefined` | 否 | Aspect frame for an `entity` thumbnail: `square` (default, 36×36), `landscape` (56×36, ~16:10), or `portrait` (32×40). |
 | `initials` | `boolean \| undefined` | 否 | Same as `avatar`. |
-| `kind` | `"date" \| "text" \| "badge" \| "actions" \| "datetime" \| "code" \| "tags" \| "entity" \| "metrics" \| "currency" \| "switch" \| undefined` | 否 | `code` is a machine identifier — a SKU, a reference, an id. It reads in a monospace face and steps back, because nobody scans it for meaning; they scan it for a match. `switch` shows a boolean as a switch, which the reader flips in the row when the column is `editable`. |
+| `kind` | `"number" \| "date" \| "text" \| "badge" \| "actions" \| "datetime" \| "code" \| "tags" \| "entity" \| "metrics" \| "percent" \| "currency" \| "switch" \| undefined` | 否 | `code` is a machine identifier — a SKU, a reference, an id. It reads in a monospace face and steps back, because nobody scans it for meaning; they scan it for a match. `switch` shows a boolean as a switch, which the reader flips in the row when the column is `editable`. |
 | `label` | `string \| undefined` | 否 |  |
 | `labelField` | `string \| undefined` | 否 | Reads the displayed text from another field of the row while `field` keeps the code that `toneMap` colours, e.g. `Overdue 26h` over an `overdue` state. |
 | `lockedField` | `string \| undefined` | 否 | A row field that, when truthy, locks that row's cell against editing, e.g. the switch of the account that is signed in. |
@@ -37620,7 +37749,12 @@ interface TableColumn
 | `metricPopover` | `TableMetricPopover \| undefined` | 否 | Optional info-icon breakdown popover attached to a `metrics` column cell. |
 | `metrics` | `TableMetricItem[] \| undefined` | 否 | Compact metric items rendered inside a `metrics` column cell. |
 | `options` | `{ label: string; value: string \| number \| boolean; }[] \| undefined` | 否 | Choices of an editable cell, which then edits as a select. |
+| `precision` | `number \| undefined` | 否 | Number of decimal places, from 0 to 20. |
+| `prefix` | `string \| undefined` | 否 | Text before the formatted value. |
 | `sortable` | `boolean \| undefined` | 否 |  |
+| `suffix` | `string \| undefined` | 否 | Text after the formatted value. |
+| `summary` | `"none" \| "min" \| "max" \| "count" \| "sum" \| "avg" \| undefined` | 否 | Operation for this column in the current page summary. |
+| `thousands` | `boolean \| undefined` | 否 | Group digits with thousands separators. |
 | `toneMap` | `Record<string, "success" \| "brand" \| "warning" \| "danger" \| "info" \| "neutral" \| "primary"> \| undefined` | 否 |  |
 | `truncate` | `boolean \| undefined` | 否 | Gives way first when the table is short of width: the cell ellipsizes and carries its full text in `title`. Truncating columns share the width the others leave, so give the fixed columns the room they need. |
 | `valueMap` | `Record<string, string> \| undefined` | 否 |  |
@@ -37640,6 +37774,7 @@ interface TableColumn
 | `actions` | `TableAction[] \| undefined` | 否 |  |
 | `align` | `"left" \| "right" \| "center" \| undefined` | 否 |  |
 | `avatar` | `boolean \| undefined` | 否 | The row is a person: their avatar beside the name. |
+| `bold` | `boolean \| undefined` | 否 | Use bold text in the body cells of this column. |
 | `colorField` | `string \| undefined` | 否 |  |
 | `copyable` | `boolean \| undefined` | 否 | Adds an inline click-to-copy icon button beside the cell value (`text` / `code` columns). |
 | `copyField` | `string \| undefined` | 否 | Optional row field holding the full value to copy when the displayed cell is abbreviated or masked. |
@@ -37655,7 +37790,7 @@ interface TableColumn
 | `imageFit` | `"cover" \| "contain" \| undefined` | 否 | How the thumbnail fills its frame on an `entity` column: `cover` (default, center-cropped fill) or `contain` (fit inside with padding). |
 | `imageRatio` | `"square" \| "landscape" \| "portrait" \| undefined` | 否 | Aspect frame for an `entity` thumbnail: `square` (default, 36×36), `landscape` (56×36, ~16:10), or `portrait` (32×40). |
 | `initials` | `boolean \| undefined` | 否 | Same as `avatar`. |
-| `kind` | `"date" \| "text" \| "badge" \| "actions" \| "datetime" \| "code" \| "tags" \| "entity" \| "metrics" \| "currency" \| "switch" \| undefined` | 否 | `code` is a machine identifier — a SKU, a reference, an id. It reads in a monospace face and steps back, because nobody scans it for meaning; they scan it for a match. `switch` shows a boolean as a switch, which the reader flips in the row when the column is `editable`. |
+| `kind` | `"number" \| "date" \| "text" \| "badge" \| "actions" \| "datetime" \| "code" \| "tags" \| "entity" \| "metrics" \| "percent" \| "currency" \| "switch" \| undefined` | 否 | `code` is a machine identifier — a SKU, a reference, an id. It reads in a monospace face and steps back, because nobody scans it for meaning; they scan it for a match. `switch` shows a boolean as a switch, which the reader flips in the row when the column is `editable`. |
 | `label` | `string \| undefined` | 否 |  |
 | `labelField` | `string \| undefined` | 否 | Reads the displayed text from another field of the row while `field` keeps the code that `toneMap` colours, e.g. `Overdue 26h` over an `overdue` state. |
 | `lockedField` | `string \| undefined` | 否 | A row field that, when truthy, locks that row's cell against editing, e.g. the switch of the account that is signed in. |
@@ -37664,7 +37799,12 @@ interface TableColumn
 | `metricPopover` | `TableMetricPopover \| undefined` | 否 | Optional info-icon breakdown popover attached to a `metrics` column cell. |
 | `metrics` | `TableMetricItem[] \| undefined` | 否 | Compact metric items rendered inside a `metrics` column cell. |
 | `options` | `{ label: string; value: string \| number \| boolean; }[] \| undefined` | 否 | Choices of an editable cell, which then edits as a select. |
+| `precision` | `number \| undefined` | 否 | Number of decimal places, from 0 to 20. |
+| `prefix` | `string \| undefined` | 否 | Text before the formatted value. |
 | `sortable` | `boolean \| undefined` | 否 |  |
+| `suffix` | `string \| undefined` | 否 | Text after the formatted value. |
+| `summary` | `"none" \| "min" \| "max" \| "count" \| "sum" \| "avg" \| undefined` | 否 | Operation for this column in the current page summary. |
+| `thousands` | `boolean \| undefined` | 否 | Group digits with thousands separators. |
 | `toneMap` | `Record<string, "success" \| "brand" \| "warning" \| "danger" \| "info" \| "neutral" \| "primary"> \| undefined` | 否 |  |
 | `truncate` | `boolean \| undefined` | 否 | Gives way first when the table is short of width: the cell ellipsizes and carries its full text in `title`. Truncating columns share the width the others leave, so give the fixed columns the room they need. |
 | `valueMap` | `Record<string, string> \| undefined` | 否 |  |
@@ -37762,6 +37902,38 @@ interface TableMetricPopover
 | `description` | `string \| undefined` | 否 | Optional muted footnote paragraph below the rows. |
 | `items` | `TableMetricDetailRow[]` | 是 | Breakdown rows shown inside the popover. |
 | `title` | `string \| undefined` | 否 | Popover heading (e.g. "Token breakdown"). |
+
+### TableNumberOptions
+
+```typescript
+interface TableNumberOptions
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `currency` | `string \| undefined` | 否 |  |
+| `kind` | `"number" \| "percent" \| "currency" \| undefined` | 否 |  |
+| `precision` | `number \| undefined` | 否 |  |
+| `prefix` | `string \| undefined` | 否 |  |
+| `suffix` | `string \| undefined` | 否 |  |
+| `thousands` | `boolean \| undefined` | 否 |  |
+
+### TableNumberOptions
+
+导入路径：`@duxweb/lumi-ui/base-ui`
+
+```typescript
+interface TableNumberOptions
+```
+
+| 名称 | 类型 | 必填 | 说明 |
+| --- | --- | --- | --- |
+| `currency` | `string \| undefined` | 否 |  |
+| `kind` | `"number" \| "percent" \| "currency" \| undefined` | 否 |  |
+| `precision` | `number \| undefined` | 否 |  |
+| `prefix` | `string \| undefined` | 否 |  |
+| `suffix` | `string \| undefined` | 否 |  |
+| `thousands` | `boolean \| undefined` | 否 |  |
 
 ### TableSelection
 
@@ -45840,13 +46012,13 @@ type RatingProps = RatingProps
 ### RepeaterColumn
 
 ```typescript
-type RepeaterColumn = { key: string; label: string; width?: string | number | undefined; align?: "center" | "start" | "end" | undefined; required?: boolean | undefined; span?: 2 | 1 | undefined; compute?: { op: "product" | "sum"; fields: string[]; } | undefined; ... 4 more ...; fixed?: "left" | ... 1 more ... | undefined; }
+type RepeaterColumn = { key: string; label: string; width?: string | number | undefined; align?: "center" | "start" | "end" | undefined; required?: boolean | undefined; span?: 2 | 1 | undefined; compute?: { op: "sum" | "product"; fields: string[]; } | undefined; ... 4 more ...; fixed?: "left" | ... 1 more ... | undefined; }
 ```
 
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `align` | `"center" \| "start" \| "end" \| undefined` | 否 |  |
-| `compute` | `{ op: "product" \| "sum"; fields: string[]; } \| undefined` | 否 |  |
+| `compute` | `{ op: "sum" \| "product"; fields: string[]; } \| undefined` | 否 |  |
 | `errorDisplay` | `"tooltip" \| "inline" \| undefined` | 否 | Overrides the Repeater's `errorDisplay` for this column's cells. |
 | `fixed` | `"left" \| "right" \| undefined` | 否 | Table layout: keeps the column in view while the rows scroll sideways. `left` columns lead and `right` columns trail the others, whatever their order here (the start and end sides in a right-to-left page). The row actions are always pinned to the end. |
 | `key` | `string` | 是 |  |
@@ -45863,13 +46035,13 @@ type RepeaterColumn = { key: string; label: string; width?: string | number | un
 导入路径：`@duxweb/lumi-ui/base-ui`
 
 ```typescript
-type RepeaterColumn = { key: string; label: string; width?: string | number | undefined; align?: "center" | "start" | "end" | undefined; required?: boolean | undefined; span?: 2 | 1 | undefined; compute?: { op: "product" | "sum"; fields: string[]; } | undefined; ... 4 more ...; fixed?: "left" | ... 1 more ... | undefined; }
+type RepeaterColumn = { key: string; label: string; width?: string | number | undefined; align?: "center" | "start" | "end" | undefined; required?: boolean | undefined; span?: 2 | 1 | undefined; compute?: { op: "sum" | "product"; fields: string[]; } | undefined; ... 4 more ...; fixed?: "left" | ... 1 more ... | undefined; }
 ```
 
 | 名称 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
 | `align` | `"center" \| "start" \| "end" \| undefined` | 否 |  |
-| `compute` | `{ op: "product" \| "sum"; fields: string[]; } \| undefined` | 否 |  |
+| `compute` | `{ op: "sum" \| "product"; fields: string[]; } \| undefined` | 否 |  |
 | `errorDisplay` | `"tooltip" \| "inline" \| undefined` | 否 | Overrides the Repeater's `errorDisplay` for this column's cells. |
 | `fixed` | `"left" \| "right" \| undefined` | 否 | Table layout: keeps the column in view while the rows scroll sideways. `left` columns lead and `right` columns trail the others, whatever their order here (the start and end sides in a right-to-left page). The row actions are always pinned to the end. |
 | `key` | `string` | 是 |  |
@@ -45893,7 +46065,7 @@ type RepeaterProps = RepeaterProps
 | `addLabel` | `string \| undefined` | 否 |  |
 | `ariaLabel` | `string \| undefined` | 否 |  |
 | `className` | `string \| undefined` | 否 |  |
-| `columns` | `{ key: string; label: string; width?: string \| number \| undefined; align?: "center" \| "start" \| "end" \| undefined; required?: boolean \| undefined; span?: 2 \| 1 \| undefined; compute?: { op: "product" \| "sum"; fields: string[]; } \| undefined; ... 4 more ...; fixed?: "left" \| ... 1 more ... \| undefined; }[]` | 是 | One entry per field. Columns without `compute` take the row template's children in order; `compute` columns are read-only figures. |
+| `columns` | `{ key: string; label: string; width?: string \| number \| undefined; align?: "center" \| "start" \| "end" \| undefined; required?: boolean \| undefined; span?: 2 \| 1 \| undefined; compute?: { op: "sum" \| "product"; fields: string[]; } \| undefined; ... 4 more ...; fixed?: "left" \| ... 1 more ... \| undefined; }[]` | 是 | One entry per field. Columns without `compute` take the row template's children in order; `compute` columns are read-only figures. |
 | `data-testid` | `string \| undefined` | 否 |  |
 | `disabled` | `boolean \| undefined` | 否 |  |
 | `duplicable` | `boolean \| undefined` | 否 |  |
@@ -45930,7 +46102,7 @@ type RepeaterProps = RepeaterProps
 | `addLabel` | `string \| undefined` | 否 |  |
 | `ariaLabel` | `string \| undefined` | 否 |  |
 | `className` | `string \| undefined` | 否 |  |
-| `columns` | `{ key: string; label: string; width?: string \| number \| undefined; align?: "center" \| "start" \| "end" \| undefined; required?: boolean \| undefined; span?: 2 \| 1 \| undefined; compute?: { op: "product" \| "sum"; fields: string[]; } \| undefined; ... 4 more ...; fixed?: "left" \| ... 1 more ... \| undefined; }[]` | 是 | One entry per field. Columns without `compute` take the row template's children in order; `compute` columns are read-only figures. |
+| `columns` | `{ key: string; label: string; width?: string \| number \| undefined; align?: "center" \| "start" \| "end" \| undefined; required?: boolean \| undefined; span?: 2 \| 1 \| undefined; compute?: { op: "sum" \| "product"; fields: string[]; } \| undefined; ... 4 more ...; fixed?: "left" \| ... 1 more ... \| undefined; }[]` | 是 | One entry per field. Columns without `compute` take the row template's children in order; `compute` columns are read-only figures. |
 | `data-testid` | `string \| undefined` | 否 |  |
 | `disabled` | `boolean \| undefined` | 否 |  |
 | `duplicable` | `boolean \| undefined` | 否 |  |
@@ -46682,13 +46854,19 @@ type TableProps = TableProps
 | `bulkActions` | `{ value: string; label: string; icon?: string \| undefined; tone?: "success" \| "warning" \| "danger" \| "info" \| "neutral" \| "primary" \| undefined; disabled?: boolean \| undefined; }[] \| undefined` | 否 |  |
 | `childrenField` | `string \| undefined` | 否 |  |
 | `className` | `string \| undefined` | 否 |  |
+| `columnDividers` | `boolean \| undefined` | 否 | Separate adjacent columns independently of the outer frame. Defaults to false. |
 | `columnOrder` | `string[] \| undefined` | 否 |  |
-| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; kind?: "date" \| "text" \| "badge" \| ... 8 more ... \| undefined; ... 27 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
+| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; bold?: boolean \| undefined; kind?: "number" \| ... 12 more ... \| undefined; ... 32 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
 | `data-testid` | `string \| undefined` | 否 |  |
+| `defaultAlign` | `"left" \| "right" \| "center" \| undefined` | 否 |  |
 | `defaultExpandDepth` | `number \| undefined` | 否 | Levels open at first sight: 0 shows only top-level rows, 1 also their children. |
 | `empty` | `string \| { title: string; description?: string \| undefined; icon?: string \| undefined; } \| undefined` | 否 | The empty state: a title, or `{ title, description?, icon? }`; `""` leaves no row, for a host that draws its own. |
 | `expandedKeys` | `(string \| number)[] \| undefined` | 否 | Keys of the open rows; bind it to keep them in state. |
+| `grandSummary` | `Record<string, string \| number \| null> \| undefined` | 否 |  |
+| `grandSummaryLabel` | `string \| undefined` | 否 |  |
+| `headerBold` | `boolean \| undefined` | 否 | Set the weight of column labels to 600. Defaults to false. |
 | `highlightField` | `string \| undefined` | 否 |  |
+| `hoverHighlight` | `boolean \| undefined` | 否 |  |
 | `loading` | `boolean \| undefined` | 否 |  |
 | `onBulkAction` | `((value: { action: string; keys: Array<string \| number>; }) => void) \| undefined` | 否 |  |
 | `onExpandedChange` | `((keys: Array<string \| number>) => void) \| undefined` | 否 |  |
@@ -46700,10 +46878,16 @@ type TableProps = TableProps
 | `rows` | `Record<string, unknown>[]` | 是 |  |
 | `selectable` | `boolean \| undefined` | 否 |  |
 | `selectedKeys` | `(string \| number)[] \| undefined` | 否 |  |
+| `showGrandSummary` | `boolean \| undefined` | 否 |  |
 | `showHeader` | `boolean \| undefined` | 否 |  |
+| `showSummary` | `boolean \| undefined` | 否 |  |
 | `size` | `"sm" \| "md" \| "lg" \| undefined` | 否 | Adjust cell padding without changing typography. Defaults to md. |
 | `sorters` | `{ field: string; order: "asc" \| "desc"; }[] \| undefined` | 否 | 排序条件数组。 |
+| `striped` | `boolean \| undefined` | 否 | Shade alternating visible records. Defaults to false. |
 | `summary` | `string \| undefined` | 否 |  |
+| `summaryBold` | `boolean \| undefined` | 否 |  |
+| `summaryFixed` | `boolean \| undefined` | 否 |  |
+| `summaryLabel` | `string \| undefined` | 否 |  |
 | `total` | `number \| undefined` | 否 |  |
 | `totals` | `{ label: string; value: string; emphasis?: boolean \| undefined; }[] \| undefined` | 否 |  |
 | `tree` | `boolean \| undefined` | 否 | Rows nest: each row's `childrenField` array (default `children`) holds its sub-rows, opened from the first column. |
@@ -46726,13 +46910,19 @@ type TableProps = TableProps
 | `bulkActions` | `{ value: string; label: string; icon?: string \| undefined; tone?: "success" \| "warning" \| "danger" \| "info" \| "neutral" \| "primary" \| undefined; disabled?: boolean \| undefined; }[] \| undefined` | 否 |  |
 | `childrenField` | `string \| undefined` | 否 |  |
 | `className` | `string \| undefined` | 否 |  |
+| `columnDividers` | `boolean \| undefined` | 否 | Separate adjacent columns independently of the outer frame. Defaults to false. |
 | `columnOrder` | `string[] \| undefined` | 否 |  |
-| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; kind?: "date" \| "text" \| "badge" \| ... 8 more ... \| undefined; ... 27 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
+| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; bold?: boolean \| undefined; kind?: "number" \| ... 12 more ... \| undefined; ... 32 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
 | `data-testid` | `string \| undefined` | 否 |  |
+| `defaultAlign` | `"left" \| "right" \| "center" \| undefined` | 否 |  |
 | `defaultExpandDepth` | `number \| undefined` | 否 | Levels open at first sight: 0 shows only top-level rows, 1 also their children. |
 | `empty` | `string \| { title: string; description?: string \| undefined; icon?: string \| undefined; } \| undefined` | 否 | The empty state: a title, or `{ title, description?, icon? }`; `""` leaves no row, for a host that draws its own. |
 | `expandedKeys` | `(string \| number)[] \| undefined` | 否 | Keys of the open rows; bind it to keep them in state. |
+| `grandSummary` | `Record<string, string \| number \| null> \| undefined` | 否 |  |
+| `grandSummaryLabel` | `string \| undefined` | 否 |  |
+| `headerBold` | `boolean \| undefined` | 否 | Set the weight of column labels to 600. Defaults to false. |
 | `highlightField` | `string \| undefined` | 否 |  |
+| `hoverHighlight` | `boolean \| undefined` | 否 |  |
 | `loading` | `boolean \| undefined` | 否 |  |
 | `onBulkAction` | `((value: { action: string; keys: Array<string \| number>; }) => void) \| undefined` | 否 |  |
 | `onExpandedChange` | `((keys: Array<string \| number>) => void) \| undefined` | 否 |  |
@@ -46744,10 +46934,16 @@ type TableProps = TableProps
 | `rows` | `Record<string, unknown>[]` | 是 |  |
 | `selectable` | `boolean \| undefined` | 否 |  |
 | `selectedKeys` | `(string \| number)[] \| undefined` | 否 |  |
+| `showGrandSummary` | `boolean \| undefined` | 否 |  |
 | `showHeader` | `boolean \| undefined` | 否 |  |
+| `showSummary` | `boolean \| undefined` | 否 |  |
 | `size` | `"sm" \| "md" \| "lg" \| undefined` | 否 | Adjust cell padding without changing typography. Defaults to md. |
 | `sorters` | `{ field: string; order: "asc" \| "desc"; }[] \| undefined` | 否 | 排序条件数组。 |
+| `striped` | `boolean \| undefined` | 否 | Shade alternating visible records. Defaults to false. |
 | `summary` | `string \| undefined` | 否 |  |
+| `summaryBold` | `boolean \| undefined` | 否 |  |
+| `summaryFixed` | `boolean \| undefined` | 否 |  |
+| `summaryLabel` | `string \| undefined` | 否 |  |
 | `total` | `number \| undefined` | 否 |  |
 | `totals` | `{ label: string; value: string; emphasis?: boolean \| undefined; }[] \| undefined` | 否 |  |
 | `tree` | `boolean \| undefined` | 否 | Rows nest: each row's `childrenField` array (default `children`) holds its sub-rows, opened from the first column. |
@@ -48331,8 +48527,20 @@ description: "受控的 Admin 结果网格，带分页。"
 | --- | --- | --- | --- |
 | `size` | 调整表头高度和单元格垂直内边距，保持字号不变。可选 `sm`、`md`、`lg`。 | `"sm" \| "md" \| "lg"` | `"md"` |
 | `bordered` | 在数据网格的滚动区域内为表格额外绘制圆角外框。默认关闭，避免重复边框。 | `boolean` | `false` |
+| `striped` | 按当前可见数据行的顺序为偶数行添加浅色底纹，展开的详情不计入行数。 | `boolean` | `false` |
+| `columnDividers` | 在相邻列之间绘制 1px 竖线，不影响表格外框。 | `boolean` | `false` |
+| `headerBold` | 将表头标题（含可排序列）的字重设为 600，不影响数据行。 | `boolean` | `false` |
+| `hoverHighlight` | 鼠标悬停时高对比度突出当前数据行：浅色模式用品牌色背景和白色文字，深色模式用白色背景和黑色文字。不影响表头和表尾。默认保留普通悬停效果。 | `boolean` | `false` |
+| `defaultAlign` | 未单独设置 `align` 的列采用此对齐方式：`left`、`center` 或 `right`。 | `"left" \| "right" \| "center"` |  |
+| `showSummary` | 根据各列的 `summary` 计算本页合计，只统计顶层记录，不重复计算树形子行。 | `boolean` | `false` |
+| `summaryBold` | 加粗本页合计和总计行的文字，不改变数据行和表头。 | `boolean` | `true` |
+| `summaryFixed` | 纵向滚动时，将合计行固定在表格底部。 | `boolean` | `false` |
+| `summaryLabel` | 本页合计行的标题，省略时跟随界面语言。 | `string` | `"本页合计"` |
+| `showGrandSummary` | 显示所有符合筛选条件的记录的总计，与 `showSummary` 分别控制。 | `boolean` | `false` |
+| `grandSummaryLabel` | 总计行的标题，省略时跟随界面语言。 | `string` | `"全部合计"` |
+| `grandSummary` | 按列的 `field` 提供总计值，值为数字、字符串或 `null`。可用 `{ "$state": "/stats/totals" }` 读取页面状态。 | `object` |  |
 | `rows`（必填） | 表格数据。 | `object[]` |  |
-| `columns`（必填） | 列定义，同 Table。 字段：`field`、`label?`、`width?`、`sortable?`、`align?`、`kind?`、`hidden?`、`editable?`、`editor?`、`lockedField?`、`options?`、`dictionary?`、`valueMap?`、`toneMap?`、`descriptionField?`、`imageField?`、`imageFit?`、`imageRatio?`、`iconField?`、`colorField?`、`labelField?`、`avatar?`、`initials?`、`truncate?`、`wrap?`、`copyable?`、`copyField?`、`fixed?`、`currency?`、`metrics?`、`metricLayout?`、`metricAccent?`、`metricPopover?`、`actions?` | `object[]` |  |
+| `columns`（必填） | 每列用 `field` 对应数据字段，`label` 指定表头，`kind` 选择 `badge`、`tags`、`currency`、`date`、`entity`、`actions` 等类型。`bold: true` 将数据文字或实体主标题的字重设为 600，不改变控件。`percent` 将比率乘以 100；已换算的百分数用 `number` 和 `suffix: "%"`。`precision` 为 0 到 20 的整数，`thousands` 控制千分位（这两种类型默认关闭），`prefix`、`suffix` 添加前后缀。`summary` 可选 `sum`、`avg`、`count`、`min`、`max`、`none`。 字段：`field`、`label?`、`width?`、`sortable?`、`align?`、`bold?`、`kind?`、`precision?`、`thousands?`、`prefix?`、`suffix?`、`summary?`、`hidden?`、`editable?`、`editor?`、`lockedField?`、`options?`、`dictionary?`、`valueMap?`、`toneMap?`、`descriptionField?`、`imageField?`、`imageFit?`、`imageRatio?`、`iconField?`、`colorField?`、`labelField?`、`avatar?`、`initials?`、`truncate?`、`wrap?`、`copyable?`、`copyField?`、`fixed?`、`currency?`、`metrics?`、`metricLayout?`、`metricAccent?`、`metricPopover?`、`actions?` | `object[]` |  |
 | `bulkActions` | 勾选行后出现的批量操作按钮，每项 `{ action, label, tone? }`。 字段：`value`、`label`、`icon?`、`tone?`、`disabled?` | `object[]` |  |
 | `visibleColumns` | 只显示这些字段对应的列，不填显示全部。 | `string[]` |  |
 | `columnOrder` | 列的显示顺序，按字段名排列。 | `string[]` |  |
@@ -48620,11 +48828,24 @@ description: "有数据来源的 Admin 列表，分页和排序保存在原生�
 | `resource`（必填） | 数据资源名，如 `orders`。DataProvider 据此拼出接口地址。 | `string` |  |
 | `dataProviderName` | 使用哪个 DataProvider。只有一个时不用填。 | `string` |  |
 | `meta` | 原样传给 DataProvider 的附加参数，如自定义请求头或查询字段。 | `object` |  |
-| `title`（必填） | 页面标题。 | `string` |  |
+| `title` | 页面标题，省略时使用当前语言的“结果”。 | `string` |  |
 | `description` | 标题下方的一行说明。 | `string` |  |
 | `state` | 页面状态：加载中、空、出错、无权限等，`{ kind, title?, reason?, nextStep? }`。不填时正常显示内容。 字段：`kind`、`title`、`reason`、`nextStep`、`actionLabel?`、`disabled?` | `object` |  |
-| `statePath`（必填） | 列表的分页、筛选、勾选状态存放在页面状态里的路径。 | `string` |  |
-| `columns`（必填） | 列定义，同 Table 的 `columns`。 字段：`field`、`label?`、`width?`、`sortable?`、`align?`、`kind?`、`hidden?`、`editable?`、`editor?`、`lockedField?`、`options?`、`dictionary?`、`valueMap?`、`toneMap?`、`descriptionField?`、`imageField?`、`imageFit?`、`imageRatio?`、`iconField?`、`colorField?`、`labelField?`、`avatar?`、`initials?`、`truncate?`、`wrap?`、`copyable?`、`copyField?`、`fixed?`、`currency?`、`metrics?`、`metricLayout?`、`metricAccent?`、`metricPopover?`、`actions?` | `object[]` |  |
+| `statePath` | 列表的分页、筛选、勾选状态在页面状态里的路径。省略时由列表内部管理。 | `string` |  |
+| `columns`（必填） | 每列用 `field` 对应数据字段，`label` 指定表头，`kind` 选择 `badge`、`tags`、`currency`、`date`、`entity`、`actions` 等类型。`bold: true` 将数据文字或实体主标题的字重设为 600，不改变控件。`percent` 将比率乘以 100；已换算的百分数用 `number` 和 `suffix: "%"`。`precision` 为 0 到 20 的整数，`thousands` 控制千分位（这两种类型默认关闭），`prefix`、`suffix` 添加前后缀。`summary` 可选 `sum`、`avg`、`count`、`min`、`max`、`none`。 字段：`field`、`label?`、`width?`、`sortable?`、`align?`、`bold?`、`kind?`、`precision?`、`thousands?`、`prefix?`、`suffix?`、`summary?`、`hidden?`、`editable?`、`editor?`、`lockedField?`、`options?`、`dictionary?`、`valueMap?`、`toneMap?`、`descriptionField?`、`imageField?`、`imageFit?`、`imageRatio?`、`iconField?`、`colorField?`、`labelField?`、`avatar?`、`initials?`、`truncate?`、`wrap?`、`copyable?`、`copyField?`、`fixed?`、`currency?`、`metrics?`、`metricLayout?`、`metricAccent?`、`metricPopover?`、`actions?` | `object[]` |  |
+| `striped` | 按当前可见数据行的顺序为偶数行添加浅色底纹，展开的详情不计入行数。 | `boolean` | `false` |
+| `columnDividers` | 在相邻列之间绘制 1px 竖线，不影响表格外框。 | `boolean` | `false` |
+| `headerBold` | 将表头标题（含可排序列）的字重设为 600，不影响数据行。 | `boolean` | `false` |
+| `hoverHighlight` | 鼠标悬停时高对比度突出当前数据行：浅色模式用品牌色背景和白色文字，深色模式用白色背景和黑色文字。不影响表头和表尾。默认保留普通悬停效果。 | `boolean` | `false` |
+| `defaultAlign` | 未单独设置 `align` 的列采用此对齐方式：`left`、`center` 或 `right`。 | `"left" \| "right" \| "center"` |  |
+| `showSummary` | 根据各列的 `summary` 计算本页合计，只统计顶层记录，不重复计算树形子行。 | `boolean` | `false` |
+| `summaryBold` | 加粗本页合计和总计行的文字，不改变数据行和表头。 | `boolean` | `true` |
+| `summaryFixed` | 纵向滚动时，将合计行固定在表格底部。 | `boolean` | `false` |
+| `summaryLabel` | 本页合计行的标题，省略时跟随界面语言。 | `string` | `"本页合计"` |
+| `showGrandSummary` | 显示所有符合筛选条件的记录的总计，与 `showSummary` 分别控制。 | `boolean` | `false` |
+| `grandSummaryLabel` | 总计行的标题，省略时跟随界面语言。 | `string` | `"全部合计"` |
+| `grandSummary` | 按列的 `field` 提供总计值，值为数字、字符串或 `null`。可用 `{ "$state": "/stats/totals" }` 读取页面状态。 | `object` |  |
+| `aggregate` | 通过 `useTable` 请求总计数据，配置 `{ url, method?, totalKey? }`。请求沿用列表筛选条件，不带分页。返回的 `data` 按列字段名提供原始值；`totalKey` 指定写入匹配记录总数的键。已有数据时可改用 `grandSummary`。 字段：`url`、`method?`、`totalKey?` | `object` |  |
 | `rowKey` | 每行数据里用作唯一键的字段名。 | `string` | `"id"` |
 | `tree` | 按树形展示嵌套行：以每行的子节点数组展开与收起，首列显示层级缩进与展开按钮。 | `boolean` | `false` |
 | `childrenField` | 树形行里存放子节点数组的字段名。 | `string` | `"children"` |
@@ -48891,7 +49112,7 @@ description: "表单字段，值是一条记录的键（multiple 时是键的列
 | `dataProviderName` | 使用哪个 DataProvider。只有一个时不用填。 | `string` |  |
 | `meta` | 原样传给 DataProvider 的附加参数，如自定义请求头或查询字段。 | `object` |  |
 | `filters` | 筛选条件，每项 `{ field, operator, value }`，会传给 DataProvider。 字段：`field`、`operator`、`value` | `object[]` |  |
-| `columns`（必填） | 弹窗表格的列，每项 `{ field, label }`，同 DataGrid。 字段：`field`、`label?`、`width?`、`sortable?`、`align?`、`kind?`、`hidden?`、`editable?`、`editor?`、`lockedField?`、`options?`、`dictionary?`、`valueMap?`、`toneMap?`、`descriptionField?`、`imageField?`、`imageFit?`、`imageRatio?`、`iconField?`、`colorField?`、`labelField?`、`avatar?`、`initials?`、`truncate?`、`wrap?`、`copyable?`、`copyField?`、`fixed?`、`currency?`、`metrics?`、`metricLayout?`、`metricAccent?`、`metricPopover?`、`actions?` | `object[]` |  |
+| `columns`（必填） | 弹窗表格的列，每项 `{ field, label }`，同 DataGrid。 字段：`field`、`label?`、`width?`、`sortable?`、`align?`、`bold?`、`kind?`、`precision?`、`thousands?`、`prefix?`、`suffix?`、`summary?`、`hidden?`、`editable?`、`editor?`、`lockedField?`、`options?`、`dictionary?`、`valueMap?`、`toneMap?`、`descriptionField?`、`imageField?`、`imageFit?`、`imageRatio?`、`iconField?`、`colorField?`、`labelField?`、`avatar?`、`initials?`、`truncate?`、`wrap?`、`copyable?`、`copyField?`、`fixed?`、`currency?`、`metrics?`、`metricLayout?`、`metricAccent?`、`metricPopover?`、`actions?` | `object[]` |  |
 | `rowKey` | 每行数据里用作唯一键的字段名。 | `string` | `"id"` |
 | `labelField` | 已选记录显示的字段；不填时依次取 `label`、`name`、`title`，再退回主键。 | `string` |  |
 | `searchField` | 弹窗搜索框按此字段做 `like` 筛选；不填则没有搜索框。 | `string` |  |
@@ -54875,8 +55096,20 @@ description: "行列表格，支持排序、勾选、行操作，以及 badge、
 | --- | --- | --- | --- |
 | `size` | 调整表头高度和单元格垂直内边距，保持字号不变。可选 `sm`、`md`、`lg`。 | `"sm" \| "md" \| "lg"` | `"md"` |
 | `bordered` | 为独立表格绘制圆角外框。设为 `false` 可移除外框。 | `boolean` | `true` |
+| `striped` | 按当前可见数据行的顺序为偶数行添加浅色底纹，展开的详情不计入行数。 | `boolean` | `false` |
+| `columnDividers` | 在相邻列之间绘制 1px 竖线，不影响表格外框。 | `boolean` | `false` |
+| `headerBold` | 将表头标题（含可排序列）的字重设为 600，不影响数据行。 | `boolean` | `false` |
+| `hoverHighlight` | 鼠标悬停时高对比度突出当前数据行：浅色模式用品牌色背景和白色文字，深色模式用白色背景和黑色文字。不影响表头和表尾。默认保留普通悬停效果。 | `boolean` | `false` |
+| `defaultAlign` | 未单独设置 `align` 的列采用此对齐方式：`left`、`center` 或 `right`。 | `"left" \| "right" \| "center"` |  |
+| `showSummary` | 根据各列的 `summary` 计算本页合计，只统计顶层记录，不重复计算树形子行。 | `boolean` | `false` |
+| `summaryBold` | 加粗本页合计和总计行的文字，不改变数据行和表头。 | `boolean` | `true` |
+| `summaryFixed` | 纵向滚动时，将合计行固定在表格底部。 | `boolean` | `false` |
+| `summaryLabel` | 本页合计行的标题，省略时跟随界面语言。 | `string` | `"本页合计"` |
+| `showGrandSummary` | 显示所有符合筛选条件的记录的总计，与 `showSummary` 分别控制。 | `boolean` | `false` |
+| `grandSummaryLabel` | 总计行的标题，省略时跟随界面语言。 | `string` | `"全部合计"` |
+| `grandSummary` | 按列的 `field` 提供总计值，值为数字、字符串或 `null`。可用 `{ "$state": "/stats/totals" }` 读取页面状态。 | `object` |  |
 | `rows`（必填） | 表格数据，每行一个对象。 | `object[]` |  |
-| `columns`（必填） | 列定义，每项 `{ field, label, kind?, width?, sortable? }`。`kind` 决定单元格样式：`badge`、`tags`、`currency`、`date`、`entity`、`actions` 等。 字段：`field`、`label?`、`width?`、`sortable?`、`align?`、`kind?`、`hidden?`、`editable?`、`editor?`、`lockedField?`、`options?`、`dictionary?`、`valueMap?`、`toneMap?`、`descriptionField?`、`imageField?`、`imageFit?`、`imageRatio?`、`iconField?`、`colorField?`、`labelField?`、`avatar?`、`initials?`、`truncate?`、`wrap?`、`copyable?`、`copyField?`、`fixed?`、`currency?`、`metrics?`、`metricLayout?`、`metricAccent?`、`metricPopover?`、`actions?` | `object[]` |  |
+| `columns`（必填） | 每列用 `field` 对应数据字段，`label` 指定表头，`kind` 选择 `badge`、`tags`、`currency`、`date`、`entity`、`actions` 等类型。`bold: true` 将数据文字或实体主标题的字重设为 600，不改变控件。`percent` 将比率乘以 100；已换算的百分数用 `number` 和 `suffix: "%"`。`precision` 为 0 到 20 的整数，`thousands` 控制千分位（这两种类型默认关闭），`prefix`、`suffix` 添加前后缀。`summary` 可选 `sum`、`avg`、`count`、`min`、`max`、`none`。 字段：`field`、`label?`、`width?`、`sortable?`、`align?`、`bold?`、`kind?`、`precision?`、`thousands?`、`prefix?`、`suffix?`、`summary?`、`hidden?`、`editable?`、`editor?`、`lockedField?`、`options?`、`dictionary?`、`valueMap?`、`toneMap?`、`descriptionField?`、`imageField?`、`imageFit?`、`imageRatio?`、`iconField?`、`colorField?`、`labelField?`、`avatar?`、`initials?`、`truncate?`、`wrap?`、`copyable?`、`copyField?`、`fixed?`、`currency?`、`metrics?`、`metricLayout?`、`metricAccent?`、`metricPopover?`、`actions?` | `object[]` |  |
 | `bulkActions` | 勾选行后出现的批量操作按钮，每项 `{ action, label, tone? }`。 字段：`value`、`label`、`icon?`、`tone?`、`disabled?` | `object[]` |  |
 | `visibleColumns` | 只显示这些字段对应的列，不填显示全部。 | `string[]` |  |
 | `columnOrder` | 列的显示顺序，按字段名排列。 | `string[]` |  |
@@ -64650,6 +64883,10 @@ description: "用 ListPage 写一个完整的列表页：列的显示方式、�
         // 页码、每页条数、排序存在页面状态的这个路径下
         "statePath": "/list",
         "pageSize": 20,
+        "striped": true,
+        "columnDividers": true,
+        "headerBold": true,
+        "hoverHighlight": true,
         "columns": [
           { "field": "number", "label": "订单号" },
           { "field": "customer", "label": "客户" },
@@ -64663,6 +64900,319 @@ description: "用 ListPage 写一个完整的列表页：列的显示方式、�
 ```
 
 后端要返回的格式见 [对接后端](/guide/backend/#增删改查)。请求失败、没有数据时，列表自己显示对应的状态，不用另外处理。
+
+## 表格样式
+
+表格较宽时，可以给数据行加上交替底色，方便横向核对同一笔订单。下面四个布尔参数都可省略，默认值均为 `false`，可以单独开启，也可以组合使用。
+
+| 参数 | 设为 `true` 时 |
+| --- | --- |
+| `striped` | 数据行交替显示底色。 |
+| `columnDividers` | 在相邻列之间显示竖线，不改变表格外框。 |
+| `headerBold` | 加粗表头文字，数据行字重不变。 |
+| `hoverHighlight` | 鼠标悬停时突出当前数据行。浅色模式下品牌色底、白字，深色模式下白底、黑字。不影响表头和表尾。设为 `false` 时保留普通悬停效果。 |
+
+在 JSON Spec 中，直接写在 `ListPage`、`DataGrid` 或 `Table` 的 `props` 中，和 `columns` 同级，不要写进某一列。只需要隔行底色时，写 `"striped": true` 即可。
+
+在 React 中，直接把参数传给 `LumiListPage`、`LumiDataGrid` 或 `LumiTable`。`LumiListPage` 也支持在 `grid` 中设置。两处同时设置同一参数时，以页面上的值为准，例如 `striped={false}` 会关闭 `grid` 中开启的隔行底色。这些参数不影响自定义的 `results`。
+
+## 用户统计：本页合计与总计
+
+一张用户统计表里，使用次数和金额要相加，胜率和佣金率则要取平均值。先确认后端返回的单位，再决定如何展示和汇总：
+
+- `win_rate` 返回比率 `0.125`，用 `kind: "percent"` 乘以 100。`commission_rate` 返回已换算的 `12.5`，用 `kind: "number"` 和 `suffix: "%"`，只加百分号。两列都用 `precision: 2` 时都显示 `12.50%`。
+- `precision` 是 0 到 20 的整数。`number` 和 `percent` 默认不显示千分位，设 `thousands: true` 开启。`prefix` 和 `suffix` 直接添加前后缀；按地区格式化人民币用 `kind: "currency"` 和 `currency: "CNY"`。金额可返回精确的十进制字符串，如 `"2345.67"`，不要带货币符号或分隔符。先按原始值汇总，再按指定精度显示。
+- `defaultAlign` 可设 `left`、`right` 或 `center`，列自己的 `align` 优先。列上的 `bold: true` 只将数据文字或实体主标题的字重设为 600，不改变副标题和控件。
+
+### JSON Spec
+
+列表从 `user-statistics` 读取本页记录，`aggregate` 按相同的筛选条件请求总计。以下示例包含中英文文案，保存为 JSON 文件前请去掉注释。
+
+```jsonc
+{
+  "root": "users",
+  // Page translations take priority over application messages.
+  "translations": {
+    "en-US": {
+      "stats.title": "User statistics",
+      "stats.id": "#",
+      "stats.username": "Username",
+      "stats.usage": "Uses",
+      "stats.recharge": "Top-ups",
+      "stats.consume": "Spending",
+      "stats.win": "Win rate",
+      "stats.commission": "Commission rate",
+      "stats.page": "Page total",
+      "stats.grand": "Grand total"
+    },
+    "zh-CN": {
+      "stats.title": "用户统计",
+      "stats.id": "#",
+      "stats.username": "用户名",
+      "stats.usage": "使用次数",
+      "stats.recharge": "充值金额",
+      "stats.consume": "消费金额",
+      "stats.win": "胜率",
+      "stats.commission": "佣金率",
+      "stats.page": "本页合计",
+      "stats.grand": "全部合计"
+    }
+  },
+  "elements": {
+    "users": {
+      "type": "ListPage",
+      "props": {
+        "title": {
+          "$t": "stats.title"
+        },
+        "resource": "user-statistics",
+        "statePath": "/users",
+        "rowKey": "id",
+        "pageSize": 20,
+        // Match the active filters across all pages.
+        "aggregate": {
+          "url": "user-statistics/totals",
+          "method": "GET"
+        },
+        "striped": true,
+        "columnDividers": true,
+        "headerBold": true,
+        "hoverHighlight": true,
+        "defaultAlign": "center",
+        "showSummary": true,
+        "summaryLabel": {
+          "$t": "stats.page"
+        },
+        "summaryBold": true,
+        "summaryFixed": true,
+        "showGrandSummary": true,
+        "grandSummaryLabel": {
+          "$t": "stats.grand"
+        },
+        "columns": [
+          {
+            "field": "id",
+            "label": {
+              "$t": "stats.id"
+            },
+            "bold": true,
+            "sortable": true,
+            "fixed": "left",
+            "width": "80px"
+          },
+          {
+            "field": "username",
+            "label": {
+              "$t": "stats.username"
+            },
+            "bold": true
+          },
+          {
+            "field": "usage_count",
+            "label": {
+              "$t": "stats.usage"
+            },
+            "kind": "number",
+            "precision": 0,
+            "thousands": true,
+            "sortable": true,
+            "summary": "sum"
+          },
+          {
+            "field": "recharge_amount",
+            "label": {
+              "$t": "stats.recharge"
+            },
+            "kind": "number",
+            "precision": 2,
+            "prefix": "￥",
+            "thousands": true,
+            "bold": true,
+            "sortable": true,
+            "summary": "sum"
+          },
+          {
+            "field": "consume_amount",
+            "label": {
+              "$t": "stats.consume"
+            },
+            "kind": "currency",
+            "currency": "CNY",
+            "sortable": true,
+            "summary": "sum"
+          },
+          {
+            "field": "win_rate",
+            "label": {
+              "$t": "stats.win"
+            },
+            "kind": "percent",
+            "precision": 2,
+            "sortable": true,
+            "summary": "avg"
+          },
+          {
+            "field": "commission_rate",
+            "label": {
+              "$t": "stats.commission"
+            },
+            "kind": "number",
+            "precision": 2,
+            "suffix": "%",
+            "sortable": true,
+            "summary": "avg"
+          }
+        ]
+      },
+      "children": []
+    }
+  }
+}
+```
+
+### 合计行如何计算
+
+`showSummary` 和 `showGrandSummary` 分别控制本页合计与总计，默认都为 `false`。`summaryLabel` 和 `grandSummaryLabel` 默认随界面语言切换，简体中文下分别为“本页合计”和“全部合计”。合计行默认加粗（`summaryBold: true`），不固定（`summaryFixed: false`）。设置 `summaryFixed: true` 后，纵向滚动时合计行仍停留在表格底部。
+
+| 列的 `summary` | 本页计算规则 |
+| --- | --- |
+| `sum` | 求和，没有有效值时为 0。 |
+| `avg` | 算术平均值，不按使用次数加权。没有有效值时显示短横线。 |
+| `count` | 计数，结果不带单位。没有有效值时为 0。 |
+| `min`、`max` | 最小值、最大值，没有有效值时显示短横线。 |
+| `none` | 这一列不参与本页汇总。 |
+
+本页合计只统计当前页的顶层记录，不重复统计树形子行或展开详情。数值计算会跳过无效输入。总计由服务端对所有符合条件的记录计算，不能把各页的平均值再平均。
+
+`ListPage` 的 `aggregate` 接受 `{ url, method?, totalKey? }`，通过 `useTable` 调用 DataProvider 的 `custom`，不带分页。服务端按列的 `field` 返回原始值，例如 `{ "data": { "usage_count": 1200, "recharge_amount": "2345.67", "consume_amount": "812.10", "win_rate": "0.125", "commission_rate": "12.5" } }`。填写 `totalKey` 后，该键的值会被替换为列表匹配的记录总数。
+
+已有总计数据时，可把 `aggregate` 换成 `"grandSummary": { "$state": "/stats/totals" }`，或直接传入以列字段为键的对象，每个值可以是数字、字符串或 `null`。两者同时设置时，优先显示 `grandSummary`。`DataGrid` 和 `Table` 也接受 `grandSummary`，不会自行请求数据。原有的 `Table.summary` 摘要、`Table.totals` 和标题下方的 `ListPage` 插槽 `slots.summary` 仍可使用。
+
+### React TSX
+
+在已有的 Lumi Provider 下调用 `useTable`，把当前页、排序和分页回调交给 `grid`。将上面 `translations` 里的文案注册到应用的国际化服务，`useTranslate` 会根据当前语言读取，找不到时使用英文备用文案。
+
+```tsx
+import { useTable, useTranslate } from '@duxweb/lumi'
+import { LumiListPage } from '@duxweb/lumi-admin'
+
+export function UserStatistics() {
+  const t = useTranslate()
+  const table = useTable({
+    resource: 'user-statistics',
+    statePath: '/users',
+    pagination: { pageSize: 20 },
+    aggregate: { url: 'user-statistics/totals', method: 'GET' },
+  })
+
+  // Hide the previous totals while either request is refreshing.
+  const ready =
+    table.query.isSuccess &&
+    !table.query.isPlaceholderData &&
+    table.query.fetchStatus === 'idle' &&
+    table.aggregateQuery?.isSuccess &&
+    table.aggregateQuery.fetchStatus === 'idle'
+
+  // The endpoint may also return chart series. Only scalar values go in cells.
+  const grandSummary = Object.fromEntries(
+    Object.entries(table.aggregate ?? {}).map(([field, value]) => [
+      field,
+      typeof value === 'number' || typeof value === 'string' ? value : null,
+    ]),
+  )
+
+  return (
+    <LumiListPage
+      title={t('stats.title', {}, 'User statistics')}
+      striped
+      columnDividers
+      headerBold
+      hoverHighlight
+      defaultAlign="center"
+      showSummary
+      summaryLabel={t('stats.page', {}, 'Page total')}
+      summaryBold
+      summaryFixed
+      showGrandSummary
+      grandSummaryLabel={t('stats.grand', {}, 'Grand total')}
+      grandSummary={ready ? grandSummary : undefined}
+      grid={{
+        rowKey: 'id',
+        rows: table.rows,
+        page: table.page,
+        pageSize: table.pageSize,
+        total: table.total,
+        loading: table.query.isPending,
+        onPageChange: table.setPage,
+        pageSizeOptions: [10, 20, 50, 100],
+        onPageSizeChange: table.setPageSize,
+        sorters: table.sorters,
+        onSort: table.setSorters,
+        columns: [
+          {
+            field: 'id',
+            label: t('stats.id', {}, '#'),
+            bold: true,
+            sortable: true,
+            fixed: 'left',
+            width: '80px',
+          },
+          {
+            field: 'username',
+            label: t('stats.username', {}, 'Username'),
+            bold: true,
+          },
+          {
+            field: 'usage_count',
+            label: t('stats.usage', {}, 'Uses'),
+            kind: 'number',
+            precision: 0,
+            thousands: true,
+            sortable: true,
+            summary: 'sum',
+          },
+          {
+            field: 'recharge_amount',
+            label: t('stats.recharge', {}, 'Top-ups'),
+            kind: 'number',
+            precision: 2,
+            prefix: '￥',
+            thousands: true,
+            bold: true,
+            sortable: true,
+            summary: 'sum',
+          },
+          {
+            field: 'consume_amount',
+            label: t('stats.consume', {}, 'Spending'),
+            kind: 'currency',
+            currency: 'CNY',
+            sortable: true,
+            summary: 'sum',
+          },
+          {
+            field: 'win_rate',
+            label: t('stats.win', {}, 'Win rate'),
+            kind: 'percent',
+            precision: 2,
+            sortable: true,
+            summary: 'avg',
+          },
+          {
+            field: 'commission_rate',
+            label: t('stats.commission', {}, 'Commission rate'),
+            kind: 'number',
+            precision: 2,
+            suffix: '%',
+            sortable: true,
+            summary: 'avg',
+          },
+        ],
+      }}
+    />
+  )
+}
+```
 
 ## 列
 

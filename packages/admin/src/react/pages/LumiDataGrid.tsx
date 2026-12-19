@@ -221,6 +221,7 @@ export function LumiDataGrid(props: LumiDataGridProps): ReactElement {
                 {...tableProps}
                 columns={columns}
                 rows={loading ? EMPTY_ROWS : tableProps.rows}
+                grandSummary={unavailable ? undefined : tableProps.grandSummary}
                 rowKey={tableProps.rowKey}
                 loading={Boolean(loading)}
                 empty=""

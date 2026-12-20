@@ -20,13 +20,14 @@ import { Button } from '../internal/shadcn/button.js'
 import { Checkbox } from '../internal/shadcn/checkbox.js'
 import { Input } from '../internal/shadcn/input.js'
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from '../internal/shadcn/pagination.js'
-import { Popover, PopoverContent, PopoverTrigger } from '../internal/shadcn/popover.js'
+import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '../internal/shadcn/popover.js'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../internal/shadcn/select.js'
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow, TableScrollOwnedContext } from '../internal/shadcn/table.js'
 import { cn } from '../internal/utils.js'
 import { LumiAvatar } from './avatar.js'
 import { copyText } from './code-block.js'
-import { EMPTY_TEXT, MENU_PANEL_CLASS, MENU_SCROLL_CLASS, OPTION_CLASS, text } from './control.js'
-import { LumiSelect, LumiSwitch } from './controls.js'
+import { EMPTY_TEXT, FIELD_TRIGGER_CLASS, MENU_PANEL_CLASS, MENU_SCROLL_CLASS, OPTION_CLASS, text } from './control.js'
+import { LumiSwitch } from './controls.js'
 import { LumiEmpty } from './empty.js'
 import { LumiInlineEdit } from './inline-edit.js'
 import { LumiSkeletonShape } from './skeleton.js'
@@ -1683,6 +1684,101 @@ function PaginationJump({ page, count, disabled, position, onJump }: { page: num
   )
 }
 
+const PAGE_SIZE_DIGITS = /^\d+$/
+
+function PageSizePicker({ pageSize, pageSizeOptions, disabled, onPageSizeChange }: Pick<PaginationProps, 'pageSize' | 'pageSizeOptions' | 'disabled' | 'onPageSizeChange'>): ReactElement {
+  const { t } = useUiText()
+  const [draft, setDraft] = useState<string | null>(null)
+  const size = Number(draft)
+  const valid = draft !== null && PAGE_SIZE_DIGITS.test(draft) && Number.isSafeInteger(size) && size > 0
+  const label = t('lumi.pagination.customSize', 'Custom rows per page')
+  const trigger = useRef<HTMLButtonElement>(null)
+  const custom = useRef(false)
+  const changeSize = (next: number): void => {
+    if (!disabled && next !== pageSize)
+      onPageSizeChange?.(next)
+  }
+  return (
+    <Popover open={draft !== null} onOpenChange={open => !open && setDraft(null)}>
+      <PopoverAnchor asChild>
+        <span data-slot="pagination-page-size-label">
+          <span aria-hidden>{t('lumi.pagination.rowsPerPage', 'Rows per page')}</span>
+          <Select
+            value={String(pageSize)}
+            disabled={disabled}
+            onValueChange={(value) => {
+              if (value === 'custom')
+                custom.current = true
+              else if (value)
+                changeSize(Number(value))
+            }}
+          >
+            <SelectTrigger
+              ref={trigger}
+              className={cn('lumi-select-trigger lumi-pagination-size font-normal', FIELD_TRIGGER_CLASS)}
+              aria-label={t('lumi.pagination.pageSizeName', 'Page size')}
+              data-lumi-control-size="md"
+            >
+              <SelectValue>{pageSize}</SelectValue>
+            </SelectTrigger>
+            <SelectContent
+              position="popper"
+              onCloseAutoFocus={(event) => {
+                // Hand focus to the editor only after the select has released it.
+                if (custom.current) {
+                  custom.current = false
+                  event.preventDefault()
+                  setDraft('')
+                }
+              }}
+            >
+              {pageSizeOptions?.map(value => <SelectItem key={value} value={String(value)}>{value}</SelectItem>)}
+              <SelectItem value="custom">{t('lumi.pagination.custom', 'Custom')}</SelectItem>
+            </SelectContent>
+          </Select>
+        </span>
+      </PopoverAnchor>
+      <PopoverContent
+        side="top"
+        align="end"
+        className="w-52 p-3"
+        aria-label={label}
+        onEscapeKeyDown={() => trigger.current?.focus()}
+      >
+        <form
+          className="grid gap-2"
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault()
+            event.stopPropagation()
+            if (!valid || disabled)
+              return
+            setDraft(null)
+            trigger.current?.focus()
+            changeSize(size)
+          }}
+        >
+          <label className="grid gap-2 text-sm">
+            {label}
+            <Input
+              aria-label={label}
+              inputMode="numeric"
+              enterKeyHint="done"
+              autoComplete="off"
+              placeholder={String(pageSize)}
+              value={draft ?? ''}
+              aria-invalid={draft && !valid ? true : undefined}
+              onChange={event => setDraft(event.target.value)}
+            />
+          </label>
+          {draft && !valid && <span role="alert" className="text-sm text-destructive">{t('lumi.pagination.invalidSize', 'Enter a positive whole number')}</span>}
+          <Button type="submit" disabled={!valid || disabled}>{t('lumi.common.confirm', 'Confirm')}</Button>
+        </form>
+      </PopoverContent>
+    </Popover>
+  )
+}
+
 /**
  * One row under the table: what you are looking at on the left, how to move
  * through it on the right. `pages` numbers the pages for lists people jump
@@ -1709,17 +1805,7 @@ export function LumiPagination(props: PaginationProps & HostProps): ReactElement
         </span>
       )}
       {pageSizeOptions && (
-        <span data-slot="pagination-page-size-label">
-          <span aria-hidden>{t('lumi.pagination.rowsPerPage', 'Rows per page')}</span>
-          <LumiSelect
-            className="lumi-pagination-size"
-            ariaLabel={t('lumi.pagination.pageSizeName', 'Page size')}
-            value={pageSize}
-            disabled={disabled}
-            options={pageSizeOptions.map(option => ({ label: String(option), value: option }))}
-            onChange={value => typeof value === 'number' && onPageSizeChange?.(value)}
-          />
-        </span>
+        <PageSizePicker pageSize={pageSize} pageSizeOptions={pageSizeOptions} disabled={disabled} onPageSizeChange={onPageSizeChange} />
       )}
       <Pagination aria-label={ariaLabel}>
         <PaginationContent>

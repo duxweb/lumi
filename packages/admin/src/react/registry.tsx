@@ -73,7 +73,7 @@ const LazyKanban = lazyPanel(() => import('./pages/LumiKanban.js'), 'LumiKanban'
 const LazyScheduleCalendar = lazyPanel(() => import('./pages/LumiScheduleCalendar.js'), 'LumiScheduleCalendar')
 
 /** The page sizes a ListPage offers unless its `pageSizeOptions` names others or `false`. */
-const LIST_PAGE_SIZES = [10, 20, 50, 100]
+const LIST_PAGE_SIZES = [10, 20, 30, 50, 100]
 
 /**
  * Resolves unified AI props (`ai` + signed `aiFetcher`) for `LumiRichText` from

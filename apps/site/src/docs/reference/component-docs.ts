@@ -1,3 +1,5 @@
+import labels from './locales/zh-CN.json' with { type: 'json' }
+
 // Chinese leads for the component pages. The Catalog stays the only source of
 // names, props and English descriptions; this file only says, in Chinese, what
 // each component is for. apps/site/test/component-docs.test.ts fails when a
@@ -60,7 +62,7 @@ export const COMPONENT_LEADS: Readonly<Record<string, string>> = {
   FormField: '一个带标签的字段：根据 `fieldType` 或 `widget` 选择控件，并显示帮助文字和错误。',
   Table: '行列表格，支持排序、勾选、行操作，以及 badge、tags、currency 等单元格类型。`highlightField` 为该字段为真值的行着色，如需要关注的记录。`rowActions` 插槽里的元素会画在 `kind: "actions"` 列的每一行，各自绑定自己的动作；属性里用 `$item` 读这一行，动作执行前这一行会写入绑定的 `activeRow`，参数里用 `{ "$state": "/table/row/id" }` 读取。不放插槽时，列的 `actions` 收进菜单，点击后写入 `activeAction` 并触发 `rowAction`。有 `bulkActions` 时，勾选行期间表头区域换成勾选操作栏；`bulkAction` 把点击的值写入 `activeAction`。',
   DescriptionList: '标签/值对。`grid` 铺成自适应的多列，标签在值上方；`rows` 标签和值并排，适合窄面板。`span: "full"` 的条目占满整行，长文字（如地址、备注）会换行。`bordered` 给整个列表加一个圆角边框，行间加细线，适合订单摘要或确认信息。',
-  Pagination: '在列表的各页之间切换，可显示总数和每页条数选择。`pages`（默认）显示页码，如 `1 2 3 … 10`，保留第一页、最后一页和当前页的相邻页；`simple` 在箭头之间显示 `3 / 12` 这样的位置，适合窄处和逐页浏览的列表。每页条数使用 Select 列表。',
+  Pagination: labels.paginationLead,
   Dialog: '模态面板，用于专注完成一项任务或确认；宽度在尺寸范围内跟随内容。引导文字写在 description 里，显示在头部标题下，不要作为第一个子元素。没有子元素时是紧凑的确认框，大小贴合标题和说明，前面带一个语义色图标（icon 为 false 时不带）。',
   Drawer: '侧边面板，页面保持可见，用于详情和编辑表单。',
   Card: '卡片面板，可带标题、说明和头部图标。`href` 让整张卡片成为链接，如快捷入口。',
@@ -119,7 +121,7 @@ export const COMPONENT_LEADS: Readonly<Record<string, string>> = {
   PageFrame: '带组合插槽的 Admin 页面框架。',
   Example: '文档示例卡片：显示子元素的实际效果，代码视图把它们显示为原生 Spec。`id` 为卡片命名以便页内跳转（`#id`），在页面内必须唯一。代码视图读取页面 Spec，所以只出现在由 LumiSpecPage 渲染或位于 LumiSpecSource 之下的页面中。',
   AgentWorkspace: '与返回 AI SDK UI message stream 的智能体接口对话的整页界面：会话列表、对话内容和输入框，共用一个 Lumi 智能体会话。会话来自 DataProvider 的 `resource`（默认 `agent-sessions`）：它的列表填充会话列表，`getOne` 加载一个会话，每次回复后刷新。当前打开的会话记录在 `param` 查询参数中（默认 `session`），刷新后仍然保留。双栏布局下会话列表占用外壳的第二列，替代模块菜单；其他布局下页面单独用一列显示。把它作为页面根元素使用。',
-  ListPage: '有数据来源的 Admin 列表，分页和排序保存在原生页面 Store 中。页脚默认提供 10、20、50、100 条的每页条数选项，`pageSizeOptions` 可自定义，传 `false` 隐藏切换；更改每页条数时保留当前筛选并回到第一页。`syncWithLocation` 时页码、每页条数和排序也写入地址查询参数（`page`、`pageSize`、`sort=field:asc`），刷新、分享链接和前进/后退都能还原。`actions` 插槽放页面自己的按钮；`toolbar` 插槽在标题和结果之间，放 FilterBar，列表的 `filters` 读它绑定的值；`rowActions` 插槽里的元素会画在 `kind: "actions"` 列的每一行，各自绑定自己的动作；属性里用 `$item` 读这一行，动作执行前这一行会写入绑定的 `activeRow`，参数里用 `{ "$state": "/table/row/id" }` 读取。`bulkActions` 在结果上方显示勾选操作栏；`bulkAction` 把点击的值写入 `activeAction`，与绑定的 `selectedKeys` 一起使用。',
+  ListPage: labels.listPageLead,
   FormPage: 'Admin 表单，带业务校验、未保存离开提醒，值只存在一个原生路径中。',
   DashboardCard: '仪表盘面板：一个面板，带标题、可选的头部操作和底部一行文字。',
   MetricCard: '一个核心数字，带单位、变化幅度块和可选的迷你趋势图。',

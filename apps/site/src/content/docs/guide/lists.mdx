@@ -36,6 +36,12 @@ description: "用 ListPage 写一个完整的列表页：列的显示方式、�
 
 后端要返回的格式见 [对接后端](/guide/backend/#增删改查)。请求失败、没有数据时，列表自己显示对应的状态，不用另外处理。
 
+## 每页条数
+
+`ListPage` 默认每页显示 20 条，页脚提供 10、20、30、50、100 条和“自定义”。例如，要让每页显示 35 条，选择“自定义”，输入 `35`，再按 Enter 或点击确认。按 Escape 可取消输入。更改条数后，列表保留当前筛选并回到第一页。
+
+`pageSize` 设置初始条数。`pageSizeOptions` 传入非空正整数数组（例如 `[20, 40, 80]`）只会替换预设值，仍可自定义。设为 `false` 则隐藏整个选择器。单独使用 `Pagination` 时，传入 `pageSizeOptions` 数组即可显示选择器，也能自定义条数。
+
 ## 表格样式
 
 表格较宽时，可以给数据行加上交替底色，方便横向核对同一笔订单。下面四个布尔参数都可省略，默认值均为 `false`，可以单独开启，也可以组合使用。
@@ -279,7 +285,7 @@ export function UserStatistics() {
         total: table.total,
         loading: table.query.isPending,
         onPageChange: table.setPage,
-        pageSizeOptions: [10, 20, 50, 100],
+        pageSizeOptions: [10, 20, 30, 50, 100],
         onPageSizeChange: table.setPageSize,
         sorters: table.sorters,
         onSort: table.setSorters,
@@ -489,7 +495,7 @@ export function UserStatistics() {
 }
 ```
 
-选了“已付款”、搜索“ORD”之后，请求是 `GET /orders?number[like]=ORD&status=paid&page=1&pageSize=10`。
+选了“已付款”、搜索“ORD”之后，请求是 `GET /orders?number[like]=ORD&status=paid&page=1&pageSize=20`。
 
 - 还没选的筛选项没有值，默认的后端约定不会把它发出去。
 - 筛选条件变了，列表回到第一页。

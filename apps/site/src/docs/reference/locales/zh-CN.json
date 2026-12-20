@@ -18,6 +18,10 @@
   "tableGrandSummary": "按列的 `field` 提供总计值，值为数字、字符串或 `null`。可用 `{ \"$state\": \"/stats/totals\" }` 读取页面状态。",
   "listAggregate": "通过 `useTable` 请求总计数据，配置 `{ url, method?, totalKey? }`。请求沿用列表筛选条件，不带分页。返回的 `data` 按列字段名提供原始值；`totalKey` 指定写入匹配记录总数的键。已有数据时可改用 `grandSummary`。",
   "listTitle": "页面标题，省略时使用当前语言的“结果”。",
+  "paginationLead": "在列表的各页之间切换，可显示总数和每页条数选择。`pages`（默认）显示页码，如 `1 2 3 … 10`，保留第一页、最后一页和当前页的相邻页；`simple` 在箭头之间显示 `3 / 12` 这样的位置，适合窄处和逐页浏览的列表。显示每页条数选择器时，可选“自定义”，输入正整数后按 Enter 或点击确认，按 Escape 取消。",
+  "paginationSizeOptions": "每页条数的预设值，如 `[10, 20, 30, 50, 100]`。不填则隐藏选择器；显示时还可选“自定义”输入正整数。",
+  "listPageLead": "有数据来源的 Admin 列表，分页和排序保存在原生页面 Store 中。默认每页 20 条，页脚可选 10、20、30、50、100 条或“自定义”。输入正整数后按 Enter 或点击确认，按 Escape 取消。`pageSizeOptions` 数组可替换预设值，传 `false` 隐藏选择器。更改每页条数时保留当前筛选并回到第一页。`syncWithLocation` 时页码、每页条数和排序也写入地址查询参数（`page`、`pageSize`、`sort=field:asc`），刷新、分享链接和前进/后退都能还原。`actions` 插槽放页面自己的按钮；`toolbar` 插槽在标题和结果之间，放 FilterBar，列表的 `filters` 读它绑定的值；`rowActions` 插槽里的元素会画在 `kind: \"actions\"` 列的每一行，各自绑定自己的动作；属性里用 `$item` 读这一行，动作执行前这一行会写入绑定的 `activeRow`，参数里用 `{ \"$state\": \"/table/row/id\" }` 读取。`bulkActions` 在结果上方显示勾选操作栏；`bulkAction` 把点击的值写入 `activeAction`，与绑定的 `selectedKeys` 一起使用。",
+  "listPageSizeOptions": "传入非空正整数数组替换预设值，仍可选“自定义”输入其他正整数。传 `false` 隐藏整个选择器。更改后保留当前筛选并回到第一页。",
   "listStatePath": "列表的分页、筛选、勾选状态在页面状态里的路径。省略时由列表内部管理。",
   "gridBordered": "在数据网格的滚动区域内为表格额外绘制圆角外框。默认关闭，避免重复边框。",
   "tableSize": "调整表头高度和单元格垂直内边距，保持字号不变。可选 `sm`、`md`、`lg`。"

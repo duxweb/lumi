@@ -16,6 +16,12 @@ Default pages fill the available shell width unless a user has selected a bounde
 
 Forms use independent section cards with an optional `aside` for every layout (`centered`, `publish`, `tabs`, `steps`). Lists separate summary cards, filters and results; saved views lead the results panel. Short lists keep their natural height. The workspace, typography, radii and spacing consume public Lumi UI tokens. By default, only the primary page heading uses a heavier weight; other admin UI text, including entity names and metric values, uses 400.
 
+## Page size
+
+`ListPage` starts at 20 rows per page. Its footer offers 10, 20, 30, 50, 100 and **Custom**. To use another size, choose **Custom**, enter a positive integer, then press Enter or click the confirm button. Press Escape to cancel. Changing the size preserves filters and returns to the first page.
+
+In a `ListPage` Spec, `pageSize` sets the initial size. A nonempty `pageSizeOptions` array of positive integers replaces the presets but keeps **Custom**. Set `pageSizeOptions` to `false` to hide the entire chooser. Standalone `Pagination` also offers **Custom** whenever its size chooser is visible.
+
 ## User statistics: page and grand totals
 
 `ListPage`, `DataGrid` and `Table` share the same table options. Set `striped` for alternate row shading, `columnDividers` for vertical separators and `headerBold` for bold headings. Each defaults to `false`. Set `defaultAlign` to `left`, `center` or `right`; an individual column's `align` takes precedence. `columns[].bold` gives data text or an entity title weight 600, not its secondary text or controls.
@@ -195,7 +201,7 @@ export function UserStatistics() {
         total: table.total,
         loading: table.query.isPending,
         onPageChange: table.setPage,
-        pageSizeOptions: [10, 20, 50, 100],
+        pageSizeOptions: [10, 20, 30, 50, 100],
         onPageSizeChange: table.setPageSize,
         sorters: table.sorters,
         onSort: table.setSorters,

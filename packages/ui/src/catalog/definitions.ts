@@ -765,7 +765,7 @@ export const uiComponentDefinitions = {
     }),
     slots: [],
     events: ['pageChange', 'pageSizeChange'],
-    description: 'Moves through pages of a list, with an optional total and page-size choice. `pages` (default) numbers the pages, as in `1 2 3 … 10`, keeping the first, the last and the neighbours of the current page; `simple` shows the position as `3 / 12` between the arrows, for narrow places and lists walked one page at a time. The page size uses the Select list.',
+    description: 'Moves through pages of a list, with an optional total and page-size choice. `pages` (default) numbers the pages, as in `1 2 3 … 10`, keeping the first, the last and the neighbours of the current page; `simple` shows the position as `3 / 12` between the arrows, for narrow places and lists walked one page at a time. With `pageSizeOptions`, choose a preset or enter a custom positive integer and confirm.',
   },
   Dialog: {
     props: withHostProps({

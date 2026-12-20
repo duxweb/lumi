@@ -172,31 +172,103 @@ test.describe('official site', () => {
     const demo = page.getByTestId('table-demo')
     const viewport = page.getByTestId('table-demo-scroll')
     await expect(viewport.locator('tfoot tr')).toHaveCount(2)
-    await demo.locator('#table-demo-dark').click()
-    await expect(page.locator('[data-theme="dark"] > [data-testid="table-demo"]')).toBeVisible()
-    await viewport.evaluate(element => element.scrollTo({ left: 120, top: 220 }))
-    await expect.poll(() => viewport.evaluate((element) => {
-      const frame = element.getBoundingClientRect()
-      const left = element.querySelector('tbody td[data-field="id"]')!.getBoundingClientRect()
-      const right = element.querySelector('tbody td[data-field="balance"]')!.getBoundingClientRect()
-      const subtotal = element.querySelector('tr[data-summary="page"]')!.getBoundingClientRect()
-      const totals = element.querySelector('tr[data-summary="grand"] td[data-field="balance"]')!.getBoundingClientRect()
-      const header = element.querySelector('thead th[data-field="id"]')!.getBoundingClientRect()
-      const aligned = Array.from(element.querySelectorAll('tbody tr:first-child > td')).every((cell, index) => {
-        const rect = cell.getBoundingClientRect()
-        return Array.from(element.querySelectorAll(`tfoot tr > td:nth-child(${index + 1})`)).every((total) => {
-          const foot = total.getBoundingClientRect()
-          return Math.abs(rect.left - foot.left) < 1 && Math.abs(rect.width - foot.width) < 1
-        })
-      })
-      return aligned && element.scrollTop > 0 && element.scrollLeft > 0
-        && Math.abs(frame.left - left.left) < 3 && Math.abs(frame.right - right.right) < 3
-        && Math.abs(frame.top - header.top) < 2 && Math.abs(header.left - frame.left) < 2
-        && Math.abs(subtotal.bottom - totals.top) < 2 && Math.abs(totals.bottom - frame.bottom) < 2
-    })).toBe(true)
-    await viewport.evaluate(element => element.scrollTo({ top: element.scrollHeight }))
-    await expect.poll(() => viewport.evaluate(element => element.querySelector('tbody tr:last-child')!.getBoundingClientRect().bottom - element.querySelector('tfoot')!.getBoundingClientRect().top)).toBeLessThanOrEqual(1)
-    await viewport.evaluate(element => element.scrollTo({ top: 0 }))
+    await demo.locator('#table-demo-striped').click()
+    await demo.locator('#table-demo-columnDividers').click()
+    await expect(viewport.locator('table[data-striped][data-column-dividers]')).toBeVisible()
+    for (const theme of ['light', 'dark']) {
+      if (theme === 'dark')
+        await demo.locator('#table-demo-dark').click()
+      await expect(page.locator(`[data-theme="${theme}"] > [data-testid="table-demo"]`)).toBeVisible()
+      await viewport.scrollIntoViewIfNeeded()
+      await viewport.evaluate(async (element, theme) => {
+        const table = element.querySelector('table')!
+        const header = table.tHead!.rows[0]!
+        const body = Array.from(table.tBodies[0]!.rows)
+        const subtotal = table.querySelector<HTMLTableRowElement>('tr[data-summary="page"]')!
+        const grand = table.querySelector<HTMLTableRowElement>('tr[data-summary="grand"]')!
+        const maxX = element.scrollWidth - element.clientWidth
+        const maxY = element.scrollHeight - element.clientHeight
+        if (maxX <= 0 || maxY <= 0)
+          throw new Error(`Expected overflow in both axes, got ${maxX} × ${maxY}`)
+
+        const paint = new OffscreenCanvas(1, 1).getContext('2d', { willReadFrequently: true })!
+        const offset = /^(?:left|right|top|bottom|inset.*|translate|transform|--lumi-fixed-.*)$/
+        // Step once per frame, then read synchronously before scroll handlers can correct a bad frame.
+        for (const fraction of [0, 0.05, 0.25, 0.5, 0.75, 0.95, 1, 0.85, 0.4, 0.1, 0]) {
+          await new Promise<number>(resolve => requestAnimationFrame(resolve))
+          // Ask the browser to clamp at the true end; scroll/client sizes are rounded independently.
+          element.scrollTo({
+            left: fraction === 1 ? element.scrollWidth : fraction * maxX,
+            top: fraction === 1 ? element.scrollHeight : fraction * maxY,
+            behavior: 'instant',
+          })
+          const where = `${theme} at ${fraction} (${element.scrollLeft}, ${element.scrollTop})`
+          const near = (actual: number, expected: number, label: string, tolerance = 0.04): void => {
+            if (Math.abs(actual - expected) > tolerance)
+              throw new Error(`${where}: ${label} was ${actual}, expected ${expected}`)
+          }
+          // Only the far limit combines two independently rounded scroll dimensions.
+          const endTolerance = fraction === 1 ? 1 : 0.51
+          near(element.scrollLeft, fraction * maxX, 'scrollLeft', endTolerance)
+          near(element.scrollTop, fraction * maxY, 'scrollTop', endTolerance)
+          const frame = element.getBoundingClientRect()
+          const style = getComputedStyle(element)
+          const left = frame.left + element.clientLeft
+          const top = frame.top + element.clientTop
+          const right = frame.right - Number.parseFloat(style.borderRightWidth)
+          const bottom = frame.bottom - Number.parseFloat(style.borderBottomWidth)
+          // At maximum scroll a fractional sliver of the table can end before the viewport.
+          const bounds = table.getBoundingClientRect()
+          const endX = Math.min(right, bounds.right)
+          const endY = Math.min(bottom, bounds.bottom)
+          near(endX, right, 'table right', endTolerance)
+          near(endY, bottom, 'table bottom', endTolerance)
+          const middle = (header.cells[0]!.getBoundingClientRect().bottom + subtotal.getBoundingClientRect().top) / 2
+          const record = body.find(row => row.getBoundingClientRect().bottom >= middle)!
+          const columns = Array.from(record.cells, cell => cell.getBoundingClientRect())
+          for (const [label, row] of Object.entries({ header, record, subtotal, grand })) {
+            for (const cell of row.cells) {
+              const rect = cell.getBoundingClientRect()
+              const column = columns[cell.cellIndex]!
+              const name = `${label}.${cell.dataset.field}`
+              near(rect.left, column.left, `${name} left`)
+              near(rect.width, column.width, `${name} width`)
+              if (row === header)
+                near(rect.top, top, `${name} top`)
+              if (row === subtotal)
+                near(rect.bottom, grand.cells[cell.cellIndex]!.getBoundingClientRect().top, `${name} seam`)
+              if (row === grand)
+                near(rect.bottom, endY, `${name} bottom`)
+              const start = cell.dataset.field === 'id'
+              if (!start && cell.dataset.field !== 'balance')
+                continue
+              near(start ? rect.left : rect.right, start ? left : endX, `${name} pin`)
+              // A transparent pin can win hit testing and still let the scrolling text bleed through.
+              const surface = getComputedStyle(cell)
+              paint.clearRect(0, 0, 1, 1)
+              paint.fillStyle = surface.backgroundColor
+              paint.fillRect(0, 0, 1, 1)
+              if (paint.getImageData(0, 0, 1, 1).data[3] !== 255 || surface.opacity !== '1')
+                throw new Error(`${where}: translucent ${name} (${surface.backgroundColor})`)
+              // Ignore overlay scrollbars, but not moving cells above either outer edge.
+              const y = rect.top + rect.height / 2
+              const edge = row === header ? top + 1 : row === grand ? endY - 1 : y
+              for (const [x, sampleY] of [[start ? left + 1 : endX - 1, y], [rect.left + rect.width / 2, edge]] as const) {
+                const hit = document.elementsFromPoint(x, sampleY).find(node => node.matches('td, th'))
+                if (hit !== cell)
+                  throw new Error(`${where}: ${name} covered by ${hit?.getAttribute('data-field') ?? 'no cell'} at ${x}, ${sampleY}`)
+              }
+            }
+          }
+          if (fraction === 1)
+            near(body.at(-1)!.getBoundingClientRect().bottom, subtotal.getBoundingClientRect().top, 'last row bottom', endTolerance)
+          for (const animation of table.getAnimations({ subtree: true })) {
+            if (animation.effect instanceof KeyframeEffect && animation.effect.getKeyframes().some(keyframe => Object.keys(keyframe).some(key => offset.test(key))))
+              throw new Error(`${where}: animated table position`)
+          }
+        }
+      }, theme)
+    }
     await demo.locator('#table-demo-summaryFixed').click()
     await expect(viewport.locator('tr[data-summary="grand"]')).not.toBeInViewport()
   })

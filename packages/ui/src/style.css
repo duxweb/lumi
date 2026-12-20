@@ -1600,10 +1600,10 @@ textarea[data-slot="textarea"]:not([data-auto-resize="true"]) { field-sizing: fi
   &:dir(rtl) { --lumi-table-divider-offset: 1px; }
 }
 [data-slot="table"][data-column-dividers] > * > :is(thead > tr, tbody > tr, tr[data-summary]) > :is(th, td):not(:last-child, [data-fixed="end"], :has(+ [data-fixed="end"])) {
-  box-shadow: inset var(--lumi-table-divider-offset) 0 var(--border);
+  box-shadow: inset var(--lumi-table-divider-offset) 0 var(--border), var(--lumi-table-pin-cover, 0 0 transparent);
 }
 [data-slot="table"][data-column-dividers] > * > :is(thead > tr, tbody > tr, tr[data-summary]) > [data-fixed="end"]:not(:first-child) {
-  box-shadow: inset calc(-1 * var(--lumi-table-divider-offset)) 0 var(--border);
+  box-shadow: inset calc(-1 * var(--lumi-table-divider-offset)) 0 var(--border), var(--lumi-table-pin-cover, 0 0 transparent);
 }
 [data-slot="table"][data-column-dividers] > * > :is(thead > tr, tbody > tr, tr[data-summary]) > [data-fixed-edge]::after {
   border-inline-width: 0;
@@ -1630,18 +1630,31 @@ textarea[data-slot="textarea"]:not([data-auto-resize="true"]) { field-sizing: fi
    stay hidden on any background. The tint is a registered colour so it fades
    at the row's pace. */
 @property --lumi-table-fixed-tint { syntax: '<color>'; inherits: false; initial-value: transparent; }
-[data-slot="table"] { --lumi-table-fixed-surface: var(--card); }
+[data-slot="table"] {
+  --lumi-table-fixed-surface: var(--card);
+  --lumi-table-pin-cover: initial;
+  /* Collapsed half-borders move with the grid, not the sticky cells. Keep
+     every rule inside its cell and start the first cell at the scroll edge. */
+  border-collapse: separate;
+  border-spacing: 0;
+}
+[data-slot="table"] > tbody > tr + tr > td { border-top: 1px solid var(--border); }
+[data-slot="table"] > tfoot > tr:first-child:not([data-summary]) > td { border-top: 1px solid var(--border); }
 :where([data-slot="drawer-content"], [data-slot="dialog-content"], [data-slot="popover-content"]) [data-slot="table"] { --lumi-table-fixed-surface: var(--popover); }
 .lumi-glass-panel [data-slot="table"] { --lumi-table-fixed-surface: var(--lumi-glass-panel-base, var(--popover)); }
 [data-slot="table"] :is(th, td)[data-fixed],
 [data-slot="table"][data-striped] > tbody > tr:not([data-state="selected"]) > td[data-fixed] {
   position: sticky;
   z-index: 1;
+  /* Independently composited edges can round to adjacent device pixels.
+     Extend only the paint, never the offsets, widths or scroll range. */
+  --lumi-table-pin-cover: 0 0 0 1.5px var(--lumi-table-fixed-surface);
+  box-shadow: var(--lumi-table-pin-cover);
   background-color: var(--lumi-table-fixed-surface);
   background-image: linear-gradient(var(--lumi-table-fixed-tint), var(--lumi-table-fixed-tint));
   transition: --lumi-table-fixed-tint var(--lumi-table-tint-duration, 600ms) ease;
 }
-[data-slot="table"] thead th[data-fixed] { z-index: 2; --lumi-table-fixed-tint: var(--lumi-table-head-bg, transparent); }
+[data-slot="table"] thead th[data-fixed] { z-index: 2; --lumi-table-fixed-tint: var(--lumi-table-head-bg, var(--lumi-surface-subtle)); }
 [data-slot="table-row"]:is(:hover, :has([aria-expanded="true"]:not(.lumi-table-tree__toggle))) > td[data-fixed] { --lumi-table-fixed-tint: color-mix(in oklab, var(--muted) 50%, transparent); }
 [data-slot="table-row"][data-state="selected"] > td[data-fixed] { --lumi-table-fixed-tint: var(--color-selected); }
 [data-slot="table-row"][data-agent-highlight] > td[data-fixed] { --lumi-table-fixed-tint: var(--lumi-brand-tint); }
@@ -1697,8 +1710,21 @@ textarea[data-slot="textarea"]:not([data-auto-resize="true"]) { field-sizing: fi
 [data-theme="dark"] [data-overflow-end] [data-slot="table"] [data-fixed-edge="end"]::after {
   background: linear-gradient(to left, oklch(0 0 0 / 0.32), transparent);
 }
-/* Keyboard focus scrolls a cell clear of the pinned groups. */
-.lumi-scroll-area__viewport:has([data-slot="table"] [data-fixed]) { scroll-padding-inline: var(--lumi-fixed-start-width, 0px) var(--lumi-fixed-end-width, 0px); }
+/* Keep focus clear of the pinned groups and suppress elastic scrolling
+   only on overflowing axes, so short tables still scroll with the page. */
+.lumi-scroll-area__viewport:has([data-slot="table"] [data-fixed]) {
+  scroll-padding-inline: var(--lumi-fixed-start-width, 0px) var(--lumi-fixed-end-width, 0px);
+  &:is([data-overflow-start], [data-overflow-end]) { overscroll-behavior-inline: none; }
+}
+.lumi-scroll-area__viewport[data-overlayscrollbars-viewport~="overflowYScroll"]:has(> table[data-summary-fixed], > [data-table-size] > [data-slot="table-container"] > table) {
+  overscroll-behavior-block: none;
+}
+
+/* With no header, moving rows touch the rounded frame. Composite the pins
+   and rows together before the frame antialiases their common edge. */
+.lumi-scroll-area:has(> .lumi-scroll-area__viewport > [data-table-size] > [data-slot="table-container"] > table > thead[data-hidden] > tr > [data-fixed]) {
+  filter: opacity(1);
+}
 
 /* One sticky row group keeps both totals together even when the label and
    value share a cell. The footer remains in flow below the last record. */
@@ -1732,14 +1758,17 @@ textarea[data-slot="textarea"]:not([data-auto-resize="true"]) { field-sizing: fi
   bottom: 0;
   z-index: 2;
   background: var(--lumi-table-fixed-surface);
+  box-shadow: 0 0 0 1px var(--lumi-surface-subtle);
 }
-[data-slot="table"][data-summary-fixed] > thead:not([data-hidden]) > tr > th {
+/* Pin the group vertically. Only its pinned columns move within it, so the
+   corner cells always paint above the scrolling header labels. */
+[data-slot="table"][data-summary-fixed] > thead:not([data-hidden]) {
   position: sticky;
   top: 0;
   z-index: 3;
-  background: var(--lumi-table-head-bg, var(--lumi-surface-subtle));
+  background: var(--lumi-table-fixed-surface);
+  box-shadow: 0 0 0 1px var(--lumi-table-head-bg, var(--lumi-surface-subtle));
 }
-[data-slot="table"][data-summary-fixed] > thead:not([data-hidden]) > tr > th[data-fixed] { z-index: 4; }
 /* Cap only an opted-in scrolling viewport, never the enclosing page or pager. */
 .lumi-scroll-area__viewport:has(> table[data-summary-fixed], > [data-table-size] > [data-slot="table-container"] > table[data-summary-fixed]) {
   max-height: var(--lumi-table-scroll-max-height, 65dvh);

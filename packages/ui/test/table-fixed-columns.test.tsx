@@ -84,6 +84,22 @@ describe('table fixed columns', () => {
     expect(box.style.getPropertyValue('--lumi-fixed-end-width')).toBe('200px')
   })
 
+  it('stacks pins using fractional layout widths before a host applies zoom or transforms', async () => {
+    cellWidths(() => 105)
+    const style = document.createElement('style')
+    style.textContent = 'th[data-fixed] { box-sizing: border-box; width: 84.25px; }'
+    document.head.append(style)
+    try {
+      const container = await mount(<LumiTable rows={rows} columns={columns} selectable selectedKeys={[]} />)
+      const table = container.querySelector('table')!
+      expect(table.style.getPropertyValue('--lumi-fixed-start-1')).toBe('84.25px')
+      expect(table.style.getPropertyValue('--lumi-fixed-end-1')).toBe('84.25px')
+    }
+    finally {
+      style.remove()
+    }
+  })
+
   it('flags each side only while columns are hidden under it', async () => {
     cellWidths()
     scrollMetrics(1000, 400)

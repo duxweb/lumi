@@ -65,13 +65,11 @@ export function pinCells(sides: ReadonlyArray<FixedSide | undefined>): Array<Fix
 export function fixedCellProps(pin: FixedPin | undefined, style?: CSSProperties): { 'data-fixed'?: FixedSide, 'data-fixed-edge'?: FixedSide, 'style'?: CSSProperties } {
   if (!pin)
     return style ? { style } : {}
-  const offset = pin.side === 'start'
-    ? { insetInlineStart: `var(--lumi-fixed-start-${pin.slot}, 0px)` }
-    : { insetInlineEnd: `var(--lumi-fixed-end-${pin.slot}, 0px)` }
+  const inset = pin.side === 'start' ? 'insetInlineStart' : 'insetInlineEnd'
   return {
     'data-fixed': pin.side,
     ...(pin.edge ? { 'data-fixed-edge': pin.side } : {}),
-    'style': { ...style, ...offset },
+    'style': { ...style, [inset]: `var(--lumi-fixed-${pin.side}-${pin.slot}, 0px)` },
   }
 }
 
@@ -89,8 +87,8 @@ export interface FixedColumnsOptions {
  * is hidden (`data-hidden`, laid out off the grid), then the first body row.
  */
 function measuringCells(table: HTMLTableElement): HTMLTableCellElement[] {
-  const head = table.tHead && !table.tHead.hasAttribute('data-hidden') ? table.tHead.rows[0] : undefined
-  return Array.from((head ?? (table.tHead ? table.tBodies[0]?.rows[0] : undefined) ?? table.rows[0])?.cells ?? [])
+  const row = table.tHead?.hasAttribute('data-hidden') ? table.tBodies[0]?.rows[0] : table.rows[0]
+  return Array.from(row?.cells ?? [])
 }
 
 /**
@@ -107,7 +105,6 @@ export function useFixedColumns(scrollRef: RefObject<HTMLElement | null>, key: s
     if (!enabled || !root || !table)
       return
     const box = scrollBox ? scrollBox(table) : root
-    const header = (): HTMLTableCellElement[] => measuringCells(table)
     const edges = (): void => {
       if (!box)
         return
@@ -117,18 +114,24 @@ export function useFixedColumns(scrollRef: RefObject<HTMLElement | null>, key: s
       box.toggleAttribute('data-overflow-end', hidden - position > 0.5)
     }
     const measure = (): void => {
-      const cells = header()
-      const widths = (side: FixedSide): number[] => cells.filter(cell => cell.dataset.fixed === side).map(cell => cell.getBoundingClientRect().width)
-      const write = (side: FixedSide, widths: number[]): void => {
+      const cells = measuringCells(table)
+      const write = (side: FixedSide): void => {
+        const prefix = `--lumi-fixed-${side}-`
         let offset = 0
-        widths.forEach((width, slot) => {
-          table.style.setProperty(`--lumi-fixed-${side}-${slot}`, `${offset}px`)
-          offset += width
-        })
-        box?.style.setProperty(`--lumi-fixed-${side}-width`, `${offset}px`)
+        let slot = 0
+        for (const cell of cells) {
+          if (cell.dataset.fixed !== side)
+            break
+          table.style.setProperty(prefix + slot++, `${offset}px`)
+          // Lumi cells are border-box. Use fractional layout pixels, not
+          // viewport coordinates scaled by a drawer transform or CSS zoom.
+          offset += Number.parseFloat(getComputedStyle(cell).width) || cell.getBoundingClientRect().width
+        }
+        box?.style.setProperty(`${prefix}width`, `${offset}px`)
       }
-      write('start', widths('start'))
-      write('end', widths('end').reverse())
+      write('start')
+      cells.reverse()
+      write('end')
       edges()
     }
     measure()
@@ -136,7 +139,7 @@ export function useFixedColumns(scrollRef: RefObject<HTMLElement | null>, key: s
     if (box)
       observer?.observe(box)
     observer?.observe(table)
-    for (const cell of header())
+    for (const cell of measuringCells(table))
       observer?.observe(cell)
     box?.addEventListener('scroll', edges, { passive: true })
     return () => {

@@ -3027,20 +3027,12 @@ button.lumi-record-list__row:focus-visible {
     flex: none;
   }
 
-  .lumi-list-page > .lumi-list-page__surface[data-layout='table'] thead th {
+  .lumi-list-page > .lumi-list-page__surface[data-layout='table'] [data-slot='table'] > thead:not([data-hidden]) {
     position: sticky;
-    z-index: 2;
-    top: 0;
-  }
-
-  /* Sticky summaries also pin the header in the shared table stylesheet. */
-  .lumi-list-page > .lumi-list-page__surface[data-layout='table'] thead th[data-kind='actions'],
-  .lumi-list-page > .lumi-list-page__surface[data-layout='table'] table:is([data-striped], [data-column-dividers], [data-header-bold]) > thead > tr > th[data-fixed] {
     z-index: 3;
-  }
-
-  .lumi-list-page > .lumi-list-page__surface[data-layout='table'] table[data-summary-fixed] > thead > tr > th[data-fixed] {
-    z-index: 4;
+    top: 0;
+    background: var(--lumi-table-fixed-surface);
+    box-shadow: 0 0 0 1px var(--lumi-table-head-bg);
   }
 }
 

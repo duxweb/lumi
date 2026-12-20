@@ -30,7 +30,7 @@ function useOverflowing(ref: React.RefObject<HTMLDivElement | null>): boolean {
  */
 export const TableScrollOwnedContext = React.createContext(false)
 
-function Table({ className, ...props }: React.ComponentProps<'table'>): React.ReactElement | null {
+function Table({ className, scrollBoth, ...props }: React.ComponentProps<'table'> & { scrollBoth?: boolean }): React.ReactElement | null {
   const owned = React.useContext(TableScrollOwnedContext)
   const container = React.useRef<HTMLDivElement>(null)
   const overflowing = useOverflowing(container)
@@ -45,11 +45,11 @@ function Table({ className, ...props }: React.ComponentProps<'table'>): React.Re
     return <div data-slot="table-container" className="relative w-full">{table}</div>
   return (
     <LumiScrollArea
-      orientation="horizontal"
+      orientation={scrollBoth ? 'both' : 'horizontal'}
       className="w-full"
       contentClassName="relative w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       viewportRef={container}
-      viewportProps={{ 'data-slot': 'table-container', ...(overflowing ? { 'tabIndex': 0, 'role': 'region', 'aria-label': props['aria-label'] ?? 'Scrollable table' } : {}) }}
+      viewportProps={{ 'data-slot': 'table-container', ...(overflowing || scrollBoth ? { 'tabIndex': 0, 'role': 'region', 'aria-label': props['aria-label'] ?? 'Scrollable table' } : {}) }}
     >
       {table}
     </LumiScrollArea>

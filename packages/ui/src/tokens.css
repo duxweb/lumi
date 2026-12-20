@@ -32,6 +32,11 @@
   --lumi-font-weight-normal: 400;
   --lumi-font-weight-medium: 500;
   --lumi-font-weight-semibold: 600;
+  /* Capture the theme weight before Admin normalizes its surrounding chrome. */
+  --lumi-table-weight-bold: var(--lumi-font-weight-semibold);
+  --lumi-table-header-weight-bold: var(--lumi-table-weight-bold);
+  --lumi-table-hover-bg: var(--brand);
+  --lumi-table-hover-fg: var(--brand-foreground);
   --lumi-font-weight-bold: 700;
   --lumi-leading-tight: 1.25;
   --lumi-leading-body: 1.5;
@@ -176,6 +181,8 @@
 }
 
 [data-theme="dark"] {
+  --lumi-table-hover-bg: white;
+  --lumi-table-hover-fg: black;
   /* The dark warning seed is already the bright fill amber. */
   --lumi-warning: var(--warning);
   --lumi-surface-canvas: var(--background);

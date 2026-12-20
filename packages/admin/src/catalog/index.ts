@@ -5,7 +5,7 @@ import {
   treeNodeSchema,
   uiComponentDefinitions,
 } from '@duxweb/lumi-ui/catalog'
-import { choiceSourceSchema, composeDefinitions, dataTargetSchema, dictionarySourceSchema, lumiActionDefinitions, lumiComponentDefinitions, optionsSourceSchema, queryPropsSchema, treeSourceSchema, uploadRequestSchema } from '@duxweb/lumi/catalog'
+import { choiceSourceSchema, composeDefinitions, dataTargetSchema, dictionarySourceSchema, lumiActionDefinitions, lumiComponentDefinitions, optionsSourceSchema, queryPropsSchema, requestParamsSchema, treeSourceSchema, uploadRequestSchema } from '@duxweb/lumi/catalog'
 import { z } from 'zod'
 import { promptMentionsSchema } from '../config.js'
 
@@ -286,15 +286,33 @@ export const adminComponentDefinitions = {
     props: dataTargetSchema
       .extend({
         ...header,
-        statePath: z.string().startsWith('/'),
+        title: header.title.optional(),
+        statePath: z.string().startsWith('/').optional(),
         columns: uiComponentDefinitions.Table.props.shape.columns,
+        striped: uiComponentDefinitions.Table.props.shape.striped,
+        columnDividers: uiComponentDefinitions.Table.props.shape.columnDividers,
+        headerBold: uiComponentDefinitions.Table.props.shape.headerBold,
+        hoverHighlight: uiComponentDefinitions.Table.props.shape.hoverHighlight,
+        defaultAlign: uiComponentDefinitions.Table.props.shape.defaultAlign,
+        showSummary: uiComponentDefinitions.Table.props.shape.showSummary,
+        summaryBold: uiComponentDefinitions.Table.props.shape.summaryBold,
+        summaryFixed: uiComponentDefinitions.Table.props.shape.summaryFixed,
+        summaryLabel: uiComponentDefinitions.Table.props.shape.summaryLabel,
+        showGrandSummary: uiComponentDefinitions.Table.props.shape.showGrandSummary,
+        grandSummaryLabel: uiComponentDefinitions.Table.props.shape.grandSummaryLabel,
+        grandSummary: uiComponentDefinitions.Table.props.shape.grandSummary,
+        aggregate: z.strictObject({
+          url: requestParamsSchema.shape.url,
+          method: requestParamsSchema.shape.method,
+          totalKey: z.string().min(1).optional().describe('Field populated with the total number of matching records.'),
+        }).optional().describe('Fetch totals with the list filters, without pagination. Scalar fields supply the grand summary unless grandSummary is provided.'),
         rowKey: z.string().optional(),
         /** Rows nest by their `childrenField` array (default `children`); the resource pages the top level and returns each row's sub-rows with it. */
         tree: uiComponentDefinitions.Table.props.shape.tree,
         childrenField: uiComponentDefinitions.Table.props.shape.childrenField,
         defaultExpandDepth: uiComponentDefinitions.Table.props.shape.defaultExpandDepth,
         pageSize: z.number().positive().optional(),
-        /** The sizes offered beside the pager, 10, 20, 50 and 100 by default; `false` leaves the choice out. A new size returns to the first page. */
+        /** Page-size presets default to 10, 20, 30, 50 and 100; `false` hides both presets and custom entry. */
         pageSizeOptions: z.union([z.array(positiveInt).min(1), z.literal(false)]).optional(),
         /** Page, page size and sort in the address query; a string prefixes the parameter names. */
         syncWithLocation: z.union([z.boolean(), z.string()]).optional(),
@@ -319,7 +337,7 @@ export const adminComponentDefinitions = {
     slots: ['actions', 'summary', 'toolbar', 'aside', 'rowActions'],
     events: ['rowClick', 'rowAction', 'selectionChange', 'bulkAction'],
     description:
-      'Data-backed Admin list with pagination and sorting in the native page Store. `actions` holds page controls; `summary` sits below the page header and above the filters/results, for KPI / StatStrip summary cards; `toolbar` sits between the header and the results, for a FilterBar whose bound value the `filters` of the list read; `rowActions` works as on Table. The footer offers `pageSizeOptions`; choosing a size reloads the first page with the same filters. With `syncWithLocation` page, page size and sort also live in the address query (`page`, `pageSize`, `sort=field:asc`), so reloads, shared links and back/forward restore them. `bulkActions` show a selection bar over the results; `bulkAction` binds the pressed value to `activeAction` beside the bound `selectedKeys`. The search box sends its text as the `keyword` filter unless `search` is `false`; `views` are tabs that each add filters, and `filterFields` sit beside the search box, or behind a Filters toggle when there are many or `filterLayout` is `panel`. A `switch` column or an `editable` one saves a changed value with an update of that one field.',
+      'Data-backed Admin list with pagination and sorting in the native page Store. `actions` holds page controls; `summary` sits below the page header and above the filters/results, for KPI / StatStrip summary cards; `toolbar` sits between the header and the results, for a FilterBar whose bound value the `filters` of the list read; `rowActions` works as on Table. The footer offers `pageSizeOptions` (10, 20, 30, 50 and 100 by default) and a custom positive integer. Changing the size reloads the first page with the same filters. With `syncWithLocation` page, page size and sort also live in the address query (`page`, `pageSize`, `sort=field:asc`), so reloads, shared links and back/forward restore them. `bulkActions` show a selection bar over the results; `bulkAction` binds the pressed value to `activeAction` beside the bound `selectedKeys`. The search box sends its text as the `keyword` filter unless `search` is `false`; `views` are tabs that each add filters, and `filterFields` sit beside the search box, or behind a Filters toggle when there are many or `filterLayout` is `panel`. A `switch` column or an `editable` one saves a changed value with an update of that one field.',
   },
   FormPage: {
     props: dataTargetSchema

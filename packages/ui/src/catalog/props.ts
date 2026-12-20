@@ -109,7 +109,19 @@ export interface TableColumn {
    * `switch` shows a boolean as a switch, which the reader flips in the row
    * when the column is `editable`.
    */
-  kind?: 'text' | 'code' | 'badge' | 'tags' | 'entity' | 'metrics' | 'date' | 'datetime' | 'currency' | 'switch' | 'actions'
+  kind?: TableProps['columns'][number]['kind']
+  /** Use bold text in the body cells of this column. */
+  bold?: boolean
+  /** Number of decimal places, from 0 to 20. */
+  precision?: number
+  /** Group digits with thousands separators. */
+  thousands?: boolean
+  /** Text before the formatted value. */
+  prefix?: string
+  /** Text after the formatted value. */
+  suffix?: string
+  /** Operation for this column in the current page summary. */
+  summary?: TableProps['columns'][number]['summary']
   /**
    * Lets the reader change the value in its cell: click the text to type a
    * new one, or pick from `options`. The host saves the change.

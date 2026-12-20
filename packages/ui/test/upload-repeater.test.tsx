@@ -277,6 +277,18 @@ describe('repeater helpers', () => {
     expect(summarize(lines, { key: 'qty', label: 'Qty' }, 'count')).toBe(3)
     expect(summarize([], total, 'avg')).toBeUndefined()
   })
+
+  it('aggregates before converting to the numeric helper result and still counts every row', () => {
+    const amount = { key: 'amount', label: 'Amount', precision: 0 }
+    const rows = [{ amount: '9007199254740993.01' }, { amount: '-9007199254740993' }, { amount: '' }]
+    expect(summarize(rows, amount, 'sum')).toBe(0.01)
+    expect(summarize(rows, amount, 'avg')).toBe(0.005)
+    expect(summarize(rows, amount, 'count')).toBe(3)
+    const total: RepeaterColumn = { key: 'total', label: 'Total', compute: { op: 'sum', fields: ['a', 'b'] } }
+    expect(computeCell({ a: 0.1, b: 0.2 }, total)).toBe(0.3)
+    expect(computeCell({ a: 0.1 }, total)).toBeUndefined()
+    expect(summarize([{ a: 0.1 }, { a: 0, b: 0.2 }], total, 'avg')).toBe(0.2)
+  })
 })
 
 interface Line { id: string, name: string, qty: number, price: number }
@@ -322,6 +334,19 @@ describe('repeater', () => {
     { id: 'a', name: 'Mouse', qty: 2, price: 10 },
     { id: 'b', name: 'Hub', qty: 1, price: 30 },
   ]
+
+  it('keeps exact computed cells and formatted totals through the display boundary', async () => {
+    const rows = [{ amount: '9007199254740993.01', qty: 1 }, { amount: '-9007199254740993', qty: 1 }]
+    const total: RepeaterColumn = { key: 'total', label: 'Total', compute: { op: 'product', fields: ['qty', 'amount'] }, precision: 2, prefix: '$', suffix: ' net' }
+    const host = await mount(
+      <LumiRepeater value={rows} columns={[total]} summary={[{ key: 'total', op: 'avg' }]}>
+        {rows.map((row, index) => <LumiRepeaterRow key={row.amount} index={index} />)}
+      </LumiRepeater>,
+    )
+    const format = new Intl.NumberFormat(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+    expect(host.querySelector('[data-slot="repeater-computed"]')?.textContent).toBe(`$${format.format('9007199254740993.01')} net`)
+    expect(host.querySelector('tfoot')?.textContent).toContain(`$${format.format(0.01)} net`)
+  })
 
   it('adds, duplicates and removes rows within min and max, with a computed total', async () => {
     let state!: { rows: Line[], errors: Record<string, string> }

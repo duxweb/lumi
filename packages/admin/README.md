@@ -14,7 +14,264 @@ Use `app.layout: "single"` for a 240px sidebar with 42px menu rows. The desktop 
 
 Default pages fill the available shell width unless a user has selected a bounded layout. The bounded `LumiPage` measure centers content at up to 1280px including side gutters and shrinks to fit smaller screens. Titles, toolbars and content stay aligned across page types, and nested pages do not duplicate gutters. Override `--lumi-admin-content-max-width` on the application container to change this limit once for all pages. In the account menu, Layout switches default pages between that limit and the full available width. Dual layouts also offer Show module names below the icons. These preferences persist in this browser alongside the theme. The Brand color swatches set a personal accent for this app. The first swatch clears the override and follows the site setting again. Explicit `Page.width="content"` narrows a reading surface to 880px; `full` fills its parent for custom layouts.
 
-Forms use independent section cards with an optional `aside` for every layout (`centered`, `publish`, `tabs`, `steps`). Lists separate summary cards, filters and results; saved views lead the results panel. Short lists keep their natural height. The workspace, typography, radii and spacing consume public Lumi UI tokens. Only the primary page heading uses a heavier weight; other admin UI text, including entity names and metric values, uses 400.
+Forms use independent section cards with an optional `aside` for every layout (`centered`, `publish`, `tabs`, `steps`). Lists separate summary cards, filters and results; saved views lead the results panel. Short lists keep their natural height. The workspace, typography, radii and spacing consume public Lumi UI tokens. By default, only the primary page heading uses a heavier weight; other admin UI text, including entity names and metric values, uses 400.
+
+## Page size
+
+`ListPage` starts at 20 rows per page. Its footer offers 10, 20, 30, 50, 100 and **Custom**. To use another size, choose **Custom**, enter a positive integer, then press Enter or click the confirm button. Press Escape to cancel. Changing the size preserves filters and returns to the first page.
+
+In a `ListPage` Spec, `pageSize` sets the initial size. A nonempty `pageSizeOptions` array of positive integers replaces the presets but keeps **Custom**. Set `pageSizeOptions` to `false` to hide the entire chooser. Standalone `Pagination` also offers **Custom** whenever its size chooser is visible.
+
+## User statistics: page and grand totals
+
+`ListPage`, `DataGrid` and `Table` share the same table options. Set `striped` for alternate row shading, `columnDividers` for vertical separators and `headerBold` for bold headings. Each defaults to `false`. Set `defaultAlign` to `left`, `center` or `right`; an individual column's `align` takes precedence. `columns[].bold` gives data text or an entity title weight 600, not its secondary text or controls.
+
+Set `hoverHighlight` to `true` for high-contrast row hover. In light mode, data text turns white on the brand color. In dark mode, it turns black on white. Headers and footers are unaffected. The default `false` keeps the normal hover effect.
+
+In this example, a `win_rate` of `0.125` and a `commission_rate` of `12.5` both display as `12.50%` in English. `percent` scales a ratio by 100; a `number` with `suffix: "%"` does not. `precision` sets 0–20 decimal places. `thousands` defaults to `false` for both kinds. Use `prefix` or `suffix` for literal units, and `currency` for locale-aware money. Send exact decimal strings without units or grouping so the table can aggregate before rounding.
+
+### Native JSON Spec
+
+The page requests `user-statistics` and uses `aggregate` for the matching grand totals. Add the same message keys to other locales in `translations` or the app's message catalog.
+
+```json
+{
+  "root": "users",
+  "translations": {
+    "en-US": {
+      "stats.title": "User statistics",
+      "stats.id": "#",
+      "stats.username": "Username",
+      "stats.usage": "Uses",
+      "stats.recharge": "Top-ups",
+      "stats.consume": "Spending",
+      "stats.win": "Win rate",
+      "stats.commission": "Commission rate",
+      "stats.page": "Page total",
+      "stats.grand": "Grand total"
+    }
+  },
+  "elements": {
+    "users": {
+      "type": "ListPage",
+      "props": {
+        "title": { "$t": "stats.title" },
+        "resource": "user-statistics",
+        "statePath": "/users",
+        "rowKey": "id",
+        "pageSize": 20,
+        "aggregate": { "url": "user-statistics/totals", "method": "GET" },
+        "striped": true,
+        "columnDividers": true,
+        "headerBold": true,
+        "hoverHighlight": true,
+        "defaultAlign": "center",
+        "showSummary": true,
+        "summaryLabel": { "$t": "stats.page" },
+        "summaryBold": true,
+        "summaryFixed": true,
+        "showGrandSummary": true,
+        "grandSummaryLabel": { "$t": "stats.grand" },
+        "columns": [
+          {
+            "field": "id",
+            "label": { "$t": "stats.id" },
+            "bold": true,
+            "sortable": true,
+            "fixed": "left",
+            "width": "80px"
+          },
+          {
+            "field": "username",
+            "label": { "$t": "stats.username" },
+            "bold": true
+          },
+          {
+            "field": "usage_count",
+            "label": { "$t": "stats.usage" },
+            "kind": "number",
+            "precision": 0,
+            "thousands": true,
+            "sortable": true,
+            "summary": "sum"
+          },
+          {
+            "field": "recharge_amount",
+            "label": { "$t": "stats.recharge" },
+            "kind": "number",
+            "precision": 2,
+            "prefix": "￥",
+            "thousands": true,
+            "bold": true,
+            "sortable": true,
+            "summary": "sum"
+          },
+          {
+            "field": "consume_amount",
+            "label": { "$t": "stats.consume" },
+            "kind": "currency",
+            "currency": "CNY",
+            "sortable": true,
+            "summary": "sum"
+          },
+          {
+            "field": "win_rate",
+            "label": { "$t": "stats.win" },
+            "kind": "percent",
+            "precision": 2,
+            "sortable": true,
+            "summary": "avg"
+          },
+          {
+            "field": "commission_rate",
+            "label": { "$t": "stats.commission" },
+            "kind": "number",
+            "precision": 2,
+            "suffix": "%",
+            "sortable": true,
+            "summary": "avg"
+          }
+        ]
+      },
+      "children": []
+    }
+  }
+}
+```
+
+`showSummary` and `showGrandSummary` are independent and both default to `false`. The localized labels default to “Page total” and “Grand total”. Summary rows are bold by default (`summaryBold: true`); `summaryFixed: true` pins them at the bottom while scrolling (default `false`). These options leave `Table.summary`, `Table.totals` and the `ListPage` `summary` slot intact.
+
+- **Page total:** `columns[].summary` accepts `sum`, `avg`, `count`, `min`, `max` or `none`. Only the current page's top-level records contribute. Invalid numeric values are ignored. With no contributing values, `sum` and `count` return zero; `avg`, `min` and `max` display a dash. `count` has no units. `avg` is the arithmetic mean of the individual values, not a weighted rate.
+- **Grand total:** the server computes over all matching records, not the current page or an average of page averages. The `ListPage` Spec passes `aggregate: { url, method?, totalKey? }` to `useTable`. The provider's `custom` method receives the same filters without pagination. Return raw values keyed by field in `data`, e.g. `{ "data": { "usage_count": 1200, "recharge_amount": "2345.67", "consume_amount": "812.10", "win_rate": "0.125", "commission_rate": "12.5" } }`. `totalKey` optionally writes the list's matching record count to that key, replacing any value there.
+- **Already have totals?** Instead of `aggregate`, pass `grandSummary` as a field map of numbers, strings or `null`, or bind it with `"grandSummary": { "$state": "/stats/totals" }`. Explicit `grandSummary` values take precedence over the aggregate. `DataGrid` and `Table` take the same map without fetching anything.
+
+### React TSX
+
+Use `useTable` inside the existing Lumi providers to keep rows, sorting, pagination and totals together. Register the same translation keys with the app's i18n provider. Pass the table options directly to `LumiListPage`, `LumiDataGrid` or `LumiTable`. Page options override their `grid` counterparts individually, including an explicit `false`. Custom `results` are unaffected.
+
+```tsx
+import { useTable, useTranslate } from '@duxweb/lumi'
+import { LumiListPage } from '@duxweb/lumi-admin'
+
+export function UserStatistics() {
+  const t = useTranslate()
+  const table = useTable({
+    resource: 'user-statistics',
+    statePath: '/users',
+    pagination: { pageSize: 20 },
+    aggregate: { url: 'user-statistics/totals', method: 'GET' },
+  })
+
+  // Hide the previous totals while either request is refreshing.
+  const ready =
+    table.query.isSuccess &&
+    !table.query.isPlaceholderData &&
+    table.query.fetchStatus === 'idle' &&
+    table.aggregateQuery?.isSuccess &&
+    table.aggregateQuery.fetchStatus === 'idle'
+
+  // The endpoint may also return chart series. Only scalar values go in cells.
+  const grandSummary = Object.fromEntries(
+    Object.entries(table.aggregate ?? {}).map(([field, value]) => [
+      field,
+      typeof value === 'number' || typeof value === 'string' ? value : null,
+    ]),
+  )
+
+  return (
+    <LumiListPage
+      title={t('stats.title', {}, 'User statistics')}
+      striped
+      columnDividers
+      headerBold
+      hoverHighlight
+      defaultAlign="center"
+      showSummary
+      summaryLabel={t('stats.page', {}, 'Page total')}
+      summaryBold
+      summaryFixed
+      showGrandSummary
+      grandSummaryLabel={t('stats.grand', {}, 'Grand total')}
+      grandSummary={ready ? grandSummary : undefined}
+      grid={{
+        rowKey: 'id',
+        rows: table.rows,
+        page: table.page,
+        pageSize: table.pageSize,
+        total: table.total,
+        loading: table.query.isPending,
+        onPageChange: table.setPage,
+        pageSizeOptions: [10, 20, 30, 50, 100],
+        onPageSizeChange: table.setPageSize,
+        sorters: table.sorters,
+        onSort: table.setSorters,
+        columns: [
+          {
+            field: 'id',
+            label: t('stats.id', {}, '#'),
+            bold: true,
+            sortable: true,
+            fixed: 'left',
+            width: '80px',
+          },
+          {
+            field: 'username',
+            label: t('stats.username', {}, 'Username'),
+            bold: true,
+          },
+          {
+            field: 'usage_count',
+            label: t('stats.usage', {}, 'Uses'),
+            kind: 'number',
+            precision: 0,
+            thousands: true,
+            sortable: true,
+            summary: 'sum',
+          },
+          {
+            field: 'recharge_amount',
+            label: t('stats.recharge', {}, 'Top-ups'),
+            kind: 'number',
+            precision: 2,
+            prefix: '￥',
+            thousands: true,
+            bold: true,
+            sortable: true,
+            summary: 'sum',
+          },
+          {
+            field: 'consume_amount',
+            label: t('stats.consume', {}, 'Spending'),
+            kind: 'currency',
+            currency: 'CNY',
+            sortable: true,
+            summary: 'sum',
+          },
+          {
+            field: 'win_rate',
+            label: t('stats.win', {}, 'Win rate'),
+            kind: 'percent',
+            precision: 2,
+            sortable: true,
+            summary: 'avg',
+          },
+          {
+            field: 'commission_rate',
+            label: t('stats.commission', {}, 'Commission rate'),
+            kind: 'number',
+            precision: 2,
+            suffix: '%',
+            sortable: true,
+            summary: 'avg',
+          },
+        ],
+      }}
+    />
+  )
+}
+```
+
+## Search and content lists
 
 For ranked search, pair `LumiSearchBar` (`value`, `onChange`, `onSearch`, optional `scope`, `onFilter` and removable `filters`) with `LumiSearchResults` in a stacked `LumiPage`. Supply `items` with stable `id`, `title`, full `content` and optional `highlight`, `answer`, `heading`, `tags`, `source`, `sourceColor`, localized `position` and numeric `score`. Use a fresh React key for each submitted result set. Pass `total`, `documentCount` and `durationMs` when available. Results preserve server order. Hosts handle filters, data, loading and retries. `scope.icon` accepts a bundled icon name. For a search landing page, stretch the page and pass `landing={{ title, suggestionLabel, suggestions }}` only before submission. Keep one mounted search bar. Pass `minimumScore={{ label, value, onChange }}` beside `scope` instead of a separate settings row. For cursor pagination supply `firstRank` and `topScore` to the results, and render `LumiPagination` below them with `hasNextPage`, so a page count is never mistaken for a global total. Remove `landing` on submission, restore it on clear. Only no matches and no searchable collections need a full-width `LumiEmptyState surface="dashed"` with the search illustration or a collection icon respectively.
 

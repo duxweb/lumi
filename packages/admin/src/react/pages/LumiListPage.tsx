@@ -32,7 +32,12 @@ export interface LumiListPagePager {
 const JSON_POINTER_SLASH_RE = /~1/g
 const JSON_POINTER_TILDE_RE = /~0/g
 
-export interface LumiListPageProps extends LumiPageHeaderProps {
+type ListTableOption
+  = | 'striped' | 'columnDividers' | 'headerBold' | 'hoverHighlight' | 'defaultAlign'
+    | 'showSummary' | 'summaryBold' | 'summaryFixed' | 'summaryLabel'
+    | 'showGrandSummary' | 'grandSummaryLabel' | 'grandSummary'
+
+export interface LumiListPageProps extends LumiPageHeaderProps, Pick<LumiDataGridProps, ListTableOption> {
   grid?: LumiDataGridProps
   /**
    * Replaces the data grid. Card and search lists share the list chrome
@@ -133,7 +138,40 @@ export function compactListRows(
 }
 
 /** Summary, filters and results each own a distinct surface. */
-export function LumiListPage({ grid, results, pager, filters, toolbar, batchActions, state, frameTitle, frameDescription, stats, kpis, summary, columnsMenu = true, allCount, aside, views, search, panel, exportDialog, ...header }: LumiListPageProps): ReactElement {
+export function LumiListPage({
+  grid,
+  striped,
+  columnDividers,
+  headerBold,
+  hoverHighlight,
+  defaultAlign,
+  showSummary,
+  summaryBold,
+  summaryFixed,
+  summaryLabel,
+  showGrandSummary,
+  grandSummaryLabel,
+  grandSummary,
+  results,
+  pager,
+  filters,
+  toolbar,
+  batchActions,
+  state,
+  frameTitle,
+  frameDescription,
+  stats,
+  kpis,
+  summary,
+  columnsMenu = true,
+  allCount,
+  aside,
+  views,
+  search,
+  panel,
+  exportDialog,
+  ...header
+}: LumiListPageProps): ReactElement {
   const { t } = useUiText()
   const lumi = useContext(LumiContextReact)
   const insideSpec = Boolean(useLumiSpec())
@@ -371,7 +409,23 @@ export function LumiListPage({ grid, results, pager, filters, toolbar, batchActi
   const batch = batchActions ?? selectionBar
   const title = frameTitle ?? header.title
   const description = frameDescription ?? header.description
-  const surface = <ListSurface grid={grid} results={results} pager={pager} batch={batch} showViews={showViews} viewsStart={bandStart} viewsEnd={bandEndShown}filterPanel={panel && !filtersInline && filtersOpen ? <LumiFilterBar {...panel.bar} stacked /> : undefined} menu={bandMenu} visibleColumns={visibleColumns} title={title} />
+  // Page-level choices override the grid independently, including an explicit false.
+  const surfaceGrid = grid && {
+    ...grid,
+    striped: striped ?? grid.striped,
+    columnDividers: columnDividers ?? grid.columnDividers,
+    headerBold: headerBold ?? grid.headerBold,
+    hoverHighlight: hoverHighlight ?? grid.hoverHighlight,
+    defaultAlign: defaultAlign ?? grid.defaultAlign,
+    showSummary: showSummary ?? grid.showSummary,
+    summaryBold: summaryBold ?? grid.summaryBold,
+    summaryFixed: summaryFixed ?? grid.summaryFixed,
+    summaryLabel: summaryLabel ?? grid.summaryLabel,
+    showGrandSummary: showGrandSummary ?? grid.showGrandSummary,
+    grandSummaryLabel: grandSummaryLabel ?? grid.grandSummaryLabel,
+    grandSummary: grandSummary ?? grid.grandSummary,
+  }
+  const surface = <ListSurface grid={surfaceGrid} results={results} pager={pager} batch={batch} showViews={showViews} viewsStart={bandStart} viewsEnd={bandEndShown}filterPanel={panel && !filtersInline && filtersOpen ? <LumiFilterBar {...panel.bar} stacked /> : undefined} menu={bandMenu} visibleColumns={visibleColumns} title={title} />
   return (
     <LumiPage className="lumi-list-page" state={state} ariaLabel={header.title}>
       <LumiPageHeader

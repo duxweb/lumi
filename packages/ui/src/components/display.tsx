@@ -3,12 +3,15 @@ import type { CSSProperties, FormEvent, ReactElement, ReactNode, PointerEvent as
 import type { AlertProps, BadgeProps, BadgeTone, DescriptionListProps, PaginationProps, TableAction, TableColumn, TableProps, TextProps } from '../catalog/types-public.js'
 import type { LumiDataTableFeatures } from '../internal/data-table/features.js'
 import type { FixedPin, FixedSide } from '../internal/fixed-columns.js'
+import type { TableNumberOptions } from '../internal/number-format.js'
 import type { InlineEditType } from './inline-edit.js'
 import { functionalUpdate, useTable } from '@tanstack/react-table'
 import { createContext, Fragment, memo, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { AlertCircleIcon, ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon, CheckCircleIcon, CheckIcon, CopyIcon, ImageIcon, InfoIcon, LumiIcon, MoreHorizontalIcon, MoreVerticalIcon, XIcon } from '../icons.js'
 import { lumiDataTableFeatures } from '../internal/data-table/features.js'
+import { aggregateValues } from '../internal/decimal.js'
 import { fixedCellProps, fixedSide, orderFixedColumns, pinCells, useFixedColumns } from '../internal/fixed-columns.js'
+import { currencyPrecision, formatTableNumber } from '../internal/number-format.js'
 import { paginationRange } from '../internal/pagination-range.js'
 import { RowActionsContext } from '../internal/row-actions.js'
 import { Alert, AlertAction, AlertDescription, AlertTitle } from '../internal/shadcn/alert.js'
@@ -17,13 +20,14 @@ import { Button } from '../internal/shadcn/button.js'
 import { Checkbox } from '../internal/shadcn/checkbox.js'
 import { Input } from '../internal/shadcn/input.js'
 import { Pagination, PaginationContent, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from '../internal/shadcn/pagination.js'
-import { Popover, PopoverContent, PopoverTrigger } from '../internal/shadcn/popover.js'
+import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '../internal/shadcn/popover.js'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../internal/shadcn/select.js'
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow, TableScrollOwnedContext } from '../internal/shadcn/table.js'
 import { cn } from '../internal/utils.js'
 import { LumiAvatar } from './avatar.js'
 import { copyText } from './code-block.js'
-import { EMPTY_TEXT, MENU_PANEL_CLASS, MENU_SCROLL_CLASS, OPTION_CLASS, text } from './control.js'
-import { LumiSelect, LumiSwitch } from './controls.js'
+import { EMPTY_TEXT, FIELD_TRIGGER_CLASS, MENU_PANEL_CLASS, MENU_SCROLL_CLASS, OPTION_CLASS, text } from './control.js'
+import { LumiSwitch } from './controls.js'
 import { LumiEmpty } from './empty.js'
 import { LumiInlineEdit } from './inline-edit.js'
 import { LumiSkeletonShape } from './skeleton.js'
@@ -152,23 +156,7 @@ function stringValue(row: Record<string, unknown>, field: string | undefined): s
 }
 
 const MAX_INTL_CACHE = 200
-const numberFormatCache = new Map<string, Intl.NumberFormat>()
 const dateTimeFormatCache = new Map<string, Intl.DateTimeFormat>()
-
-function cachedNumberFormat(locale: string, key: string, options: Intl.NumberFormatOptions): Intl.NumberFormat {
-  const fullKey = `${locale}\0${key}`
-  const hit = numberFormatCache.get(fullKey)
-  if (hit)
-    return hit
-  const instance = new Intl.NumberFormat(locale, options)
-  if (numberFormatCache.size >= MAX_INTL_CACHE) {
-    const oldest = numberFormatCache.keys().next().value
-    if (oldest !== undefined)
-      numberFormatCache.delete(oldest)
-  }
-  numberFormatCache.set(fullKey, instance)
-  return instance
-}
 
 function cachedDateTimeFormat(locale: string, key: string, options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
   const fullKey = `${locale}\0${key}`
@@ -185,32 +173,34 @@ function cachedDateTimeFormat(locale: string, key: string, options: Intl.DateTim
   return instance
 }
 
-const PLAIN_AMOUNT_OPTIONS: Intl.NumberFormatOptions = { minimumFractionDigits: 2, maximumFractionDigits: 2 }
 const SHORT_DATETIME_OPTIONS: Intl.DateTimeFormatOptions = { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }
 const FULL_DATETIME_OPTIONS: Intl.DateTimeFormatOptions = { dateStyle: 'medium', timeStyle: 'short' }
 
-// Money and timestamps are read by comparison, so they are formatted here rather
-// than left to the caller: the host locale decides separators and symbol
-// placement, and the raw value stays in the DOM for machines to read.
-function currencyCell(row: Record<string, unknown>, column: TableColumn, locale: string): ReactNode {
-  const raw = row[column.field]
-  const amount = typeof raw === 'number' ? raw : typeof raw === 'string' && raw.trim() !== '' ? Number(raw) : Number.NaN
-  if (Number.isNaN(amount))
-    return cellValue(row, column.field)
-  // No ISO code means no symbol: guessing one would print money in a currency
-  // the data never claimed. The amount still lines up with the column.
-  let text: string
-  try {
-    const formatter = column.currency
-      ? cachedNumberFormat(locale, `currency:${column.currency}`, { style: 'currency', currency: column.currency })
-      : cachedNumberFormat(locale, 'plain:2', PLAIN_AMOUNT_OPTIONS)
-    text = formatter.format(amount)
+const NON_FINITE_TEXT = /^(?:[+-]?infinity|nan|undefined)$/i
+
+function numericColumn(column: TableColumn): column is TableColumn & { kind: NonNullable<TableNumberOptions['kind']> } {
+  return column.kind === 'number' || column.kind === 'percent' || column.kind === 'currency'
+}
+
+function summaryValue(column: TableColumn, rows: readonly TableRowData[], locale: string, grand?: TableProps['grandSummary']): string | undefined {
+  const { field, kind, summary } = column
+  if (summary === 'none' || (grand && !Object.hasOwn(grand, field)))
+    return undefined
+  let value = grand?.[field]
+  if (!grand) {
+    if (!summary)
+      return undefined
+    // Round the final average once. Percent display places are two positions
+    // farther into the raw ratio. Never add expanded children to their parent.
+    const precision = column.precision === undefined
+      ? kind === 'currency' && summary === 'avg' ? currencyPrecision(column.currency, locale) : undefined
+      : column.precision + (kind === 'percent' ? 2 : 0)
+    value = aggregateValues(rows.map(row => row[field]), summary, { numeric: numericColumn(column), ...(precision !== undefined && { precision }) })
   }
-  catch {
-    // Not an ISO 4217 code (`USDT`, `¥`): the amount still shows, without a symbol.
-    text = cachedNumberFormat(locale, 'plain:2', PLAIN_AMOUNT_OPTIONS).format(amount)
-  }
-  return <span className="tabular-nums" data-slot="table-currency">{text}</span>
+  const options: TableNumberOptions = summary === 'count'
+    ? { precision: 0, thousands: column.thousands }
+    : numericColumn(column) ? column : { ...column, kind: 'number' }
+  return formatTableNumber(value, options, locale) ?? EMPTY_TEXT
 }
 
 /**
@@ -237,13 +227,12 @@ function dateTimeCell(row: Record<string, unknown>, column: TableColumn, locale:
   )
 }
 
-/** Money and timestamps read down the column, so they hang on the right unless told otherwise. */
 const columnFixed = (column: TableColumn | undefined): TableColumn['fixed'] => column?.fixed === 'left' || column?.fixed === 'right' ? column.fixed : undefined
 
 // A table scrolls in its own viewport, or in a host's that owns its scrolling.
 const tableScrollBox = (table: HTMLTableElement): HTMLElement | null => table.closest<HTMLElement>('.lumi-scroll-area__viewport')
 
-const columnAlign = (column: TableColumn): TableColumn['align'] => column.align ?? (column.kind === 'currency' || column.kind === 'date' || column.kind === 'datetime' ? 'right' : undefined)
+const columnAlign = (column: TableColumn): TableColumn['align'] => column.align ?? (numericColumn(column) || column.kind === 'date' || column.kind === 'datetime' ? 'right' : undefined)
 
 function columnCellStyle(column: TableColumn): CSSProperties {
   const textAlign = columnAlign(column)
@@ -884,7 +873,8 @@ function SwitchCell({ row, column, onEdit }: { row: Record<string, unknown>, col
  */
 function EditableCell({ row, column, onEdit, children }: { row: Record<string, unknown>, column: TableColumn, onEdit: EditHandler, children: ReactNode }): ReactElement {
   const current = row[column.field]
-  const type: InlineEditType = column.editor ?? (column.options ? 'select' : (typeof current === 'number' || column.kind === 'currency') ? 'number' : 'text')
+  // A decimal string must reach the editor unchanged, even outside the safe integer range.
+  const type: InlineEditType = column.editor ?? (column.options ? 'select' : (typeof current === 'number' || (current == null && numericColumn(column))) ? 'number' : 'text')
   const align = columnAlign(column) === 'right' ? 'end' : 'start'
   return (
     <LumiInlineEdit
@@ -904,6 +894,7 @@ interface LumiTableRowProps {
   rowId: string
   rowKey: string | number
   rowIndex: number
+  stripe: boolean
   depth: number
   selected: boolean
   selectable: boolean
@@ -929,6 +920,7 @@ const LumiTableRow = memo(({
   rowId,
   rowKey,
   rowIndex,
+  stripe,
   depth,
   selected,
   selectable,
@@ -951,6 +943,7 @@ const LumiTableRow = memo(({
   const activate = (): void => onRowClick?.(row)
   return (
     <TableRow
+      data-stripe={stripe || undefined}
       data-state={selectable && selected ? 'selected' : undefined}
       data-highlighted={highlighted || undefined}
       data-agent-highlight={agentHighlighted || undefined}
@@ -983,7 +976,7 @@ const LumiTableRow = memo(({
         const branch = (treeColumn || canExpand) && cellIndex === 0
         const open = branch && canExpand && expanded
         return (
-          <TableCell key={`${rowId}_${column.field}`} {...pin} data-field={column.field} data-kind={column.kind} data-truncate={column.truncate || undefined} data-wrap={(column.wrap && !column.truncate) || undefined} data-tree={branch || undefined}>
+          <TableCell key={`${rowId}_${column.field}`} {...pin} data-field={column.field} data-kind={column.kind} data-bold={column.bold || undefined} data-truncate={column.truncate || undefined} data-wrap={(column.wrap && !column.truncate) || undefined} data-tree={branch || undefined}>
             {branch
               ? (
                   <>
@@ -1027,7 +1020,55 @@ const LumiTableRow = memo(({
 export function LumiTable(props: TableProps & TableSlots & HostProps): ReactElement {
   const { t, locale } = useUiText()
   const owned = useContext(TableScrollOwnedContext)
-  const { size = 'md', bordered = !owned, rows: inputRows, columns, visibleColumns, columnOrder, sorters: controlledSorters, rowKey = 'id', highlightField, tree, childrenField = 'children', defaultExpandDepth = 0, expandedKeys: controlledExpanded, onExpandedChange, loading, empty = t('lumi.common.noData', 'No data'), showHeader, selectable, selectedKeys = EMPTY_KEYS, total, summary, totals, bulkActions, onSelectionChange, onBulkAction, onSort, onRowClick, onRowAction, renderRowActions, renderRowLeadingActions, renderExpandedRow, renderCell: customRenderCell, onCellEdit, className, ...rest } = props
+  const {
+    striped = false,
+    columnDividers = false,
+    headerBold = false,
+    hoverHighlight = false,
+    defaultAlign,
+    size = 'md',
+    bordered = !owned,
+    showSummary = false,
+    summaryLabel,
+    summaryBold = true,
+    summaryFixed = false,
+    showGrandSummary = false,
+    grandSummaryLabel,
+    grandSummary,
+    rows: inputRows,
+    columns,
+    visibleColumns,
+    columnOrder,
+    sorters: controlledSorters,
+    rowKey = 'id',
+    highlightField,
+    tree,
+    childrenField = 'children',
+    defaultExpandDepth = 0,
+    expandedKeys: controlledExpanded,
+    onExpandedChange,
+    loading,
+    empty = t('lumi.common.noData', 'No data'),
+    showHeader,
+    selectable,
+    selectedKeys = EMPTY_KEYS,
+    total,
+    summary,
+    totals,
+    bulkActions,
+    onSelectionChange,
+    onBulkAction,
+    onSort,
+    onRowClick,
+    onRowAction,
+    renderRowActions,
+    renderRowLeadingActions,
+    renderExpandedRow,
+    renderCell: customRenderCell,
+    onCellEdit,
+    className,
+    ...rest
+  } = props
   const rows = inputRows ?? EMPTY_ROWS
   const extras = useSelectionExtras()
   const frame = useRef<HTMLDivElement>(null)
@@ -1098,7 +1139,7 @@ export function LumiTable(props: TableProps & TableSlots & HostProps): ReactElem
   }
   const sorting = useMemo<SortingState>(() => sorters.map(sorter => ({ id: sorter.field, desc: sorter.order === 'desc' })), [sorters])
   const rowSelection = useMemo<RowSelectionState>(() => Object.fromEntries(selectedKeys.map(key => [serializeRowId(key), true])), [selectedKeys])
-  const columnById = useMemo(() => new Map(columns.map(column => [column.field, column])), [columns])
+  const columnById = useMemo(() => new Map(columns.map(column => [column.field, defaultAlign && !column.align ? { ...column, align: defaultAlign } : column])), [columns, defaultAlign])
   const columnVisibility = useMemo(() => {
     if (!visibleColumns)
       return {}
@@ -1183,6 +1224,18 @@ export function LumiTable(props: TableProps & TableSlots & HostProps): ReactElem
   useFixedColumns(frame, `${sides.join()}|${rows.length}|${loading ? 1 : 0}|${showHeader === false ? 1 : 0}`, pinned, { scrollBox: tableScrollBox })
   const pinAt = (index: number, style?: CSSProperties): ReturnType<typeof fixedCellProps> => fixedCellProps(pins[index], style)
   const firstColumn = selectable ? 1 : 0
+  const summaryRows = useMemo(() => {
+    if (loading || !rows.length || !shown.length)
+      return []
+    const lines = []
+    if (showSummary)
+      lines.push({ key: 'page', label: summaryLabel ?? t('lumi.table.pageTotal', 'Page total'), values: shown.map(column => summaryValue(column, rows, locale)) })
+    if (showGrandSummary && grandSummary && Object.keys(grandSummary).length)
+      lines.push({ key: 'grand', label: grandSummaryLabel ?? t('lumi.table.grandTotal', 'Grand total'), values: shown.map(column => summaryValue(column, rows, locale, grandSummary)) })
+    return lines
+  }, [loading, rows, shown, showSummary, summaryLabel, showGrandSummary, grandSummaryLabel, grandSummary, locale, t])
+  const stickySummary = summaryFixed && summaryRows.length > 0
+  const labelIndex = shown.findIndex(column => column.kind !== 'actions' && column.kind !== 'switch')
   // A total row mirrors the pinned groups above it: the label cells span each
   // group's columns, the amount sits under the last column.
   const totalRuns: { start: number, span: number }[] = []
@@ -1241,8 +1294,15 @@ export function LumiTable(props: TableProps & TableSlots & HostProps): ReactElem
     }
     if (column.kind === 'datetime')
       return dateTimeCell(row, column, locale)
-    if (column.kind === 'currency')
-      return currencyCell(row, column, locale)
+    if (numericColumn(column)) {
+      const raw = row[column.field]
+      const formatted = formatTableNumber(raw, column, locale)
+      if (formatted === undefined) {
+        // Existing currency feeds may use a textual placeholder such as "n/a".
+        return column.kind === 'currency' && typeof raw === 'string' && raw.trim() && !NON_FINITE_TEXT.test(raw.trim()) ? raw : EMPTY_CELL
+      }
+      return <span className="tabular-nums" data-slot={`table-${column.kind}`}>{formatted}</span>
+    }
     if (column.kind === 'actions' && renderRowActions) {
       // The row opens on click; a control inside it must not open it too.
       return (
@@ -1309,7 +1369,14 @@ export function LumiTable(props: TableProps & TableSlots & HostProps): ReactElem
     <div {...rest} ref={frame} className={className} data-table-size={size} data-table-bordered={bordered || undefined} aria-busy={loading || undefined}>
       {loading && <span className="sr-only" role="status">{t('lumi.table.loading', 'Loading table')}</span>}
       {selectionBar}
-      <Table>
+      <Table
+        scrollBoth={stickySummary}
+        data-summary-fixed={stickySummary || undefined}
+        data-striped={striped || undefined}
+        data-column-dividers={columnDividers || undefined}
+        data-header-bold={headerBold || undefined}
+        data-hover-highlight={hoverHighlight || undefined}
+      >
         {/* A hidden header still names the columns for assistive tech. */}
         <TableHeader className={showHeader === false ? 'sr-only' : undefined} data-hidden={showHeader === false || undefined}>
           <TableRow>
@@ -1379,7 +1446,7 @@ export function LumiTable(props: TableProps & TableSlots & HostProps): ReactElem
                     </TableRow>
                   )
                 : null
-              : table.getRowModel().rows.map((tableRow) => {
+              : table.getRowModel().rows.map((tableRow, visibleIndex) => {
                   const row = tableRow.original
                   const key = keysById.get(tableRow.id) ?? rowId(row, tableRow.index)
                   const open = (details || treeColumn) && tableRow.getIsExpanded()
@@ -1390,6 +1457,7 @@ export function LumiTable(props: TableProps & TableSlots & HostProps): ReactElem
                         rowId={tableRow.id}
                         rowKey={key}
                         rowIndex={tableRow.index}
+                        stripe={striped && visibleIndex % 2 === 1}
                         depth={tableRow.depth}
                         selected={tableRow.getIsSelected()}
                         selectable={Boolean(selectable)}
@@ -1422,9 +1490,9 @@ export function LumiTable(props: TableProps & TableSlots & HostProps): ReactElem
         </TableBody>
         {/* Totals read like the foot of an invoice: label and amount side by
             side at the right edge, under the column they sum. */}
-        {totals && totals.length > 0 && (
+        {(Boolean(totals?.length) || summaryRows.length > 0) && (
           <TableFooter>
-            {totals.map(entry => (
+            {totals?.map(entry => (
               <TableRow key={text(entry.label)} data-emphasis={entry.emphasis || undefined}>
                 {totalRuns.length === 0
                   ? <TableCell className="text-right text-muted-foreground">{text(entry.label)}</TableCell>
@@ -1434,6 +1502,23 @@ export function LumiTable(props: TableProps & TableSlots & HostProps): ReactElem
                       </TableCell>
                     ))}
                 <TableCell {...pinAt(columnCount - 1)} className={entry.emphasis ? 'text-right font-semibold tabular-nums text-foreground' : 'text-right tabular-nums'} data-slot="table-total">{entry.value}</TableCell>
+              </TableRow>
+            ))}
+            {summaryRows.map(({ key, label, values }) => (
+              <TableRow key={`summary-${key}`} data-summary={key} data-bold={summaryBold || undefined} aria-label={label}>
+                {selectable && <TableCell {...pinAt(0)} />}
+                {shown.map((column, index) => (
+                  <TableCell
+                    key={column.field}
+                    {...pinAt(firstColumn + index, columnCellStyle(column))}
+                    data-field={column.field}
+                    data-kind={column.kind}
+                    data-truncate={column.truncate || undefined}
+                  >
+                    {index === labelIndex && <span data-slot="table-summary-label" title={label}>{label}</span>}
+                    {values[index] !== undefined && <span data-slot="table-summary-value" className="tabular-nums" title={column.truncate ? values[index] : undefined}>{values[index]}</span>}
+                  </TableCell>
+                ))}
               </TableRow>
             ))}
           </TableFooter>
@@ -1599,6 +1684,101 @@ function PaginationJump({ page, count, disabled, position, onJump }: { page: num
   )
 }
 
+const PAGE_SIZE_DIGITS = /^\d+$/
+
+function PageSizePicker({ pageSize, pageSizeOptions, disabled, onPageSizeChange }: Pick<PaginationProps, 'pageSize' | 'pageSizeOptions' | 'disabled' | 'onPageSizeChange'>): ReactElement {
+  const { t } = useUiText()
+  const [draft, setDraft] = useState<string | null>(null)
+  const size = Number(draft)
+  const valid = draft !== null && PAGE_SIZE_DIGITS.test(draft) && Number.isSafeInteger(size) && size > 0
+  const label = t('lumi.pagination.customSize', 'Custom rows per page')
+  const trigger = useRef<HTMLButtonElement>(null)
+  const custom = useRef(false)
+  const changeSize = (next: number): void => {
+    if (!disabled && next !== pageSize)
+      onPageSizeChange?.(next)
+  }
+  return (
+    <Popover open={draft !== null} onOpenChange={open => !open && setDraft(null)}>
+      <PopoverAnchor asChild>
+        <span data-slot="pagination-page-size-label">
+          <span aria-hidden>{t('lumi.pagination.rowsPerPage', 'Rows per page')}</span>
+          <Select
+            value={String(pageSize)}
+            disabled={disabled}
+            onValueChange={(value) => {
+              if (value === 'custom')
+                custom.current = true
+              else if (value)
+                changeSize(Number(value))
+            }}
+          >
+            <SelectTrigger
+              ref={trigger}
+              className={cn('lumi-select-trigger lumi-pagination-size font-normal', FIELD_TRIGGER_CLASS)}
+              aria-label={t('lumi.pagination.pageSizeName', 'Page size')}
+              data-lumi-control-size="md"
+            >
+              <SelectValue>{pageSize}</SelectValue>
+            </SelectTrigger>
+            <SelectContent
+              position="popper"
+              onCloseAutoFocus={(event) => {
+                // Hand focus to the editor only after the select has released it.
+                if (custom.current) {
+                  custom.current = false
+                  event.preventDefault()
+                  setDraft('')
+                }
+              }}
+            >
+              {pageSizeOptions?.map(value => <SelectItem key={value} value={String(value)}>{value}</SelectItem>)}
+              <SelectItem value="custom">{t('lumi.pagination.custom', 'Custom')}</SelectItem>
+            </SelectContent>
+          </Select>
+        </span>
+      </PopoverAnchor>
+      <PopoverContent
+        side="top"
+        align="end"
+        className="w-52 p-3"
+        aria-label={label}
+        onEscapeKeyDown={() => trigger.current?.focus()}
+      >
+        <form
+          className="grid gap-2"
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault()
+            event.stopPropagation()
+            if (!valid || disabled)
+              return
+            setDraft(null)
+            trigger.current?.focus()
+            changeSize(size)
+          }}
+        >
+          <label className="grid gap-2 text-sm">
+            {label}
+            <Input
+              aria-label={label}
+              inputMode="numeric"
+              enterKeyHint="done"
+              autoComplete="off"
+              placeholder={String(pageSize)}
+              value={draft ?? ''}
+              aria-invalid={draft && !valid ? true : undefined}
+              onChange={event => setDraft(event.target.value)}
+            />
+          </label>
+          {draft && !valid && <span role="alert" className="text-sm text-destructive">{t('lumi.pagination.invalidSize', 'Enter a positive whole number')}</span>}
+          <Button type="submit" disabled={!valid || disabled}>{t('lumi.common.confirm', 'Confirm')}</Button>
+        </form>
+      </PopoverContent>
+    </Popover>
+  )
+}
+
 /**
  * One row under the table: what you are looking at on the left, how to move
  * through it on the right. `pages` numbers the pages for lists people jump
@@ -1625,17 +1805,7 @@ export function LumiPagination(props: PaginationProps & HostProps): ReactElement
         </span>
       )}
       {pageSizeOptions && (
-        <span data-slot="pagination-page-size-label">
-          <span aria-hidden>{t('lumi.pagination.rowsPerPage', 'Rows per page')}</span>
-          <LumiSelect
-            className="lumi-pagination-size"
-            ariaLabel={t('lumi.pagination.pageSizeName', 'Page size')}
-            value={pageSize}
-            disabled={disabled}
-            options={pageSizeOptions.map(option => ({ label: String(option), value: option }))}
-            onChange={value => typeof value === 'number' && onPageSizeChange?.(value)}
-          />
-        </span>
+        <PageSizePicker pageSize={pageSize} pageSizeOptions={pageSizeOptions} disabled={disabled} onPageSizeChange={onPageSizeChange} />
       )}
       <Pagination aria-label={ariaLabel}>
         <PaginationContent>

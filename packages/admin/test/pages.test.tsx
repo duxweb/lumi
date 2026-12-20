@@ -464,6 +464,8 @@ describe('admin page composition', () => {
           total={1}
           loading={mode === 'loading'}
           disabled={mode === 'disabled'}
+          showGrandSummary
+          grandSummary={{ name: 'Previous totals' }}
           onPageChange={handlers.page}
           onPageSizeChange={handlers.pageSize}
           onSort={handlers.sort}
@@ -474,6 +476,7 @@ describe('admin page composition', () => {
       )
       const table = calls.table.mock.lastCall?.[0]
       const pagination = calls.pagination.mock.lastCall?.[0]
+      expect(table.grandSummary).toBeUndefined()
       if (mode === 'loading') {
         expect(table).toEqual(
           expect.objectContaining({
@@ -782,6 +785,54 @@ describe('admin page composition', () => {
         '[role="menuitemcheckbox"]',
       )[0]!.disabled,
     ).toBe(true)
+    await mounted.cleanup()
+  })
+
+  it('forwards list page table styles and overrides grid settings independently', async () => {
+    const mounted = await render(
+      <LumiListPage
+        title="Products"
+        striped
+        headerBold={false}
+        hoverHighlight={false}
+        defaultAlign="center"
+        summaryFixed={false}
+        summaryLabel="Page"
+        grandSummary={{ amount: 0 }}
+        grid={{
+          rows: [{ id: 1, name: 'Lumi' }],
+          columns: [{ field: 'name', label: 'Name' }],
+          columnDividers: true,
+          headerBold: true,
+          hoverHighlight: true,
+          defaultAlign: 'right',
+          showSummary: true,
+          summaryFixed: true,
+          summaryBold: true,
+          showGrandSummary: true,
+          grandSummaryLabel: 'All',
+          grandSummary: { amount: 10 },
+          page: 1,
+          pageSize: 10,
+          total: 1,
+          onPageChange: vi.fn(),
+        }}
+      />,
+    )
+    expect(calls.table.mock.lastCall?.[0]).toMatchObject({
+      striped: true,
+      columnDividers: true,
+      headerBold: false,
+      hoverHighlight: false,
+      defaultAlign: 'center',
+      showSummary: true,
+      summaryBold: true,
+      summaryFixed: false,
+      summaryLabel: 'Page',
+      showGrandSummary: true,
+      grandSummaryLabel: 'All',
+      grandSummary: { amount: 0 },
+    })
     await mounted.cleanup()
   })
 

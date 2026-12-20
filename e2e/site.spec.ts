@@ -1,6 +1,7 @@
 import process from 'node:process'
 import { expect, test } from '@playwright/test'
 import { normalizeBase, withBase } from '../apps/site/paths.mjs'
+import { COPY } from '../apps/site/src/i18n'
 
 const siteBase = normalizeBase(process.env.LUMI_SITE_BASE ?? '/lumi/')
 const sitePath = (path: string): string => withBase(path, siteBase)
@@ -19,6 +20,257 @@ test.describe('official site', () => {
     await expect(page.getByRole('heading', { name: '示例' })).toBeVisible()
     await expect(page.locator('.prose table code').filter({ hasText: '"sm" | "md" | "lg"' }).first()).toBeVisible()
     await expect(page.locator(`a[href^="${sitePath('/playground/')}#schema="]`)).toBeVisible()
+  })
+
+  test('the table preview switches each appearance option independently', async ({ page }) => {
+    await page.goto(sitePath('/components/ui/table/'))
+    const preview = page.locator('[data-component-preview="Table"]')
+    const switches = preview.getByRole('switch')
+    await expect(switches).toHaveCount(4)
+    const hover = preview.getByRole('switch', { name: COPY.zh.tablePreview['demo.table.hoverHighlight'] })
+    await expect(hover).not.toBeChecked()
+    const rows = preview.locator('tbody tr')
+    await expect(preview.locator('tfoot td[data-field="stock"]')).toHaveText('1,150')
+    await expect(preview.locator('tfoot td[data-field="change"]')).toHaveText('2.42%')
+    await expect(rows.first().locator('td[data-field="stock"]')).toHaveCSS('font-weight', '600')
+    const heading = preview.locator('th').first()
+    const cell = rows.nth(1).locator('td').first()
+    // Documentation prose has its own default heading weight.
+    const normal = await heading.evaluate(element => getComputedStyle(element).fontWeight)
+    const plain = await rows.first().evaluate(element => getComputedStyle(element).backgroundColor)
+    expect(Number(normal)).toBeLessThan(600)
+    let previous = 0
+    for (const mask of [0, 1, 3, 2, 6, 7, 5, 4]) {
+      if (mask !== previous)
+        await switches.nth(Math.log2(mask ^ previous)).click()
+      previous = mask
+      await expect(heading).toHaveCSS('font-weight', mask & 4 ? '600' : normal)
+      await expect(cell).toHaveCSS('font-weight', '400')
+      for (const element of [heading, cell])
+        await expect(element).toHaveCSS('box-shadow', mask & 2 ? /inset/ : 'none')
+      if (mask & 1) {
+        await expect(rows.nth(1)).toHaveAttribute('data-stripe', 'true')
+        await expect.poll(() => rows.evaluateAll(items => getComputedStyle(items[0]!).backgroundColor !== getComputedStyle(items[1]!).backgroundColor)).toBe(true)
+      }
+      else {
+        await expect(rows.nth(1)).toHaveCSS('background-color', plain)
+      }
+    }
+    await hover.click()
+    await expect(preview.locator('table')).toHaveAttribute('data-hover-highlight')
+    await expect(heading).toHaveCSS('font-weight', '600')
+    await hover.click()
+    await expect(preview.locator('table')).not.toHaveAttribute('data-hover-highlight')
+  })
+
+  test('high-contrast hover covers fixed and regular data cells but not totals in either theme', async ({ page }) => {
+    await page.goto(sitePath('/components/ui/table/'))
+    await page.getByTestId('table-demo-open').click()
+    const demo = page.getByTestId('table-demo')
+    const table = demo.locator('table')
+    const toggle = demo.locator('#table-demo-hoverHighlight')
+    const row = table.locator('tbody tr').nth(1)
+    const cells = row.locator('td')
+    const totals = table.locator('tfoot tr[data-summary] td')
+    const totalStyles = () => totals.evaluateAll(items => items.map((item) => {
+      const style = getComputedStyle(item)
+      return [style.backgroundColor, style.color, item.textContent]
+    }))
+    await expect(row.locator('td[data-fixed]')).toHaveCount(2)
+    await expect(row.locator('td:not([data-fixed])')).toHaveCount(5)
+    await expect(table.locator('tfoot tr[data-summary]')).toHaveCount(2)
+    await demo.locator('#table-demo-striped').click()
+    // Normalize the light theme's brand token to computed RGB without changing the page.
+    const brand = await table.evaluate((element) => {
+      const context = new OffscreenCanvas(1, 1).getContext('2d')!
+      context.fillStyle = getComputedStyle(element).getPropertyValue('--brand').trim()
+      context.fillRect(0, 0, 1, 1)
+      return `rgb(${context.getImageData(0, 0, 1, 1).data.slice(0, 3).join(', ')})`
+    })
+    for (const dark of [false, true]) {
+      if (dark)
+        await demo.locator('#table-demo-dark').click()
+      await expect(toggle).not.toBeChecked()
+      await expect(table).not.toHaveAttribute('data-hover-highlight')
+      const before = await totalStyles()
+      const background = dark ? 'rgb(255, 255, 255)' : brand
+      const foreground = dark ? 'rgb(0, 0, 0)' : 'rgb(255, 255, 255)'
+      await toggle.click()
+      await expect(table).toHaveAttribute('data-hover-highlight')
+      await row.locator('td[data-field="username"]').hover()
+      await expect.poll(() => cells.evaluateAll(items => items.map(item => [
+        getComputedStyle(item).backgroundColor,
+        getComputedStyle(item.firstElementChild ?? item).color,
+      ]))).toEqual(Array.from({ length: 7 }).fill([background, foreground]))
+      await expect.poll(totalStyles).toEqual(before)
+      for (const summary of ['page', 'grand']) {
+        await table.locator(`tr[data-summary="${summary}"] td[data-field="balance"]`).hover()
+        await expect.poll(totalStyles).toEqual(before)
+      }
+      await toggle.click()
+      await expect(table).not.toHaveAttribute('data-hover-highlight')
+      await row.locator('td[data-field="balance"]').hover()
+      await expect.poll(() => cells.evaluateAll((items, color) => items.every(item => getComputedStyle(item).backgroundColor !== color), background)).toBe(true)
+    }
+  })
+
+  test('the interactive table separates page summaries from backend totals and formats raw numbers', async ({ page }) => {
+    await page.goto(sitePath('/components/ui/table/'))
+    await page.getByTestId('table-demo-open').click()
+    const demo = page.getByTestId('table-demo')
+    const text = COPY.zh.tableDemo
+    const rows = demo.locator('tbody tr')
+    await expect(rows).toHaveCount(20)
+    // Admin CSS may precede UI in a split site build. A reset must not erase the switch track.
+    const track = demo.locator('#table-demo-showSummary')
+    await expect(track).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+    await expect(track).toHaveCSS('border-top-width', '1px')
+    const pageOrders = demo.locator('tr[data-summary="page"] td[data-field="orders"]')
+    const grandOrders = demo.locator('tr[data-summary="grand"] td[data-field="orders"]')
+    await expect(pageOrders).toHaveText('1,115')
+    await expect(grandOrders).toHaveText('3,405')
+    const grand = demo.locator('tr[data-summary="grand"]')
+    await expect(grand.locator('td[data-field="recharge"]')).toHaveText('$1,182,637.13')
+    await expect(grand.locator('td[data-field="consumption"]')).toHaveText('$243,193.13')
+    await expect(grand.locator('td[data-field="balance"]')).toHaveText('$939,444.00')
+    await demo.getByRole('navigation').getByText('2', { exact: true }).click()
+    await expect(pageOrders).toHaveText('1,135')
+    await expect(grandOrders).toHaveText('3,405')
+    await demo.getByRole('combobox', { name: text.operation }).click()
+    await page.getByRole('option', { name: text.min, exact: true }).click()
+    await expect(pageOrders).toHaveText('0')
+    await expect(grandOrders).toHaveText('3,405')
+    await demo.locator('#table-demo-summaryBold').click()
+    await expect(pageOrders).toHaveCSS('font-weight', '600')
+    await expect(grandOrders).toHaveCSS('font-weight', '600')
+    await demo.locator('#table-demo-showGrandSummary').click()
+    await expect(grandOrders).toHaveCount(0)
+    await expect(pageOrders).toHaveText('0')
+    await demo.locator('#table-demo-showGrandSummary').click()
+    await demo.locator('#table-demo-showSummary').click()
+    await expect(pageOrders).toHaveCount(0)
+    await expect(grandOrders).toHaveText('3,405')
+    await demo.locator('#table-demo-thousands').click()
+    await expect(grandOrders).toHaveText('3405')
+    await demo.locator('#table-demo-columnBold').click()
+    const balance = rows.first().locator('td[data-field="balance"]')
+    await expect(balance).toHaveCSS('font-weight', '600')
+    await demo.getByRole('spinbutton', { name: text.precision }).fill('3')
+    await demo.getByRole('textbox', { name: text.prefix }).fill('USD ')
+    await demo.getByRole('textbox', { name: text.suffix }).fill('!')
+    await expect(balance).toHaveText('USD 16919.875!')
+    const percent = rows.first().locator('td[data-field="percent"]')
+    await expect(percent).toHaveText('12.500%')
+    await demo.getByRole('combobox', { name: text.percent }).click()
+    await page.getByRole('option', { name: text.literal, exact: true }).click()
+    await expect(percent).toHaveText('0.125%')
+  })
+
+  test('the table drawer keeps both edges and summaries in view while scrolling', async ({ page }) => {
+    await page.goto(sitePath('/components/ui/table/'))
+    await page.getByTestId('table-demo-open').click()
+    const demo = page.getByTestId('table-demo')
+    const viewport = page.getByTestId('table-demo-scroll')
+    await expect(viewport.locator('tfoot tr')).toHaveCount(2)
+    await demo.locator('#table-demo-striped').click()
+    await demo.locator('#table-demo-columnDividers').click()
+    await expect(viewport.locator('table[data-striped][data-column-dividers]')).toBeVisible()
+    for (const theme of ['light', 'dark']) {
+      if (theme === 'dark')
+        await demo.locator('#table-demo-dark').click()
+      await expect(page.locator(`[data-theme="${theme}"] > [data-testid="table-demo"]`)).toBeVisible()
+      await viewport.scrollIntoViewIfNeeded()
+      await viewport.evaluate(async (element, theme) => {
+        const table = element.querySelector('table')!
+        const header = table.tHead!.rows[0]!
+        const body = Array.from(table.tBodies[0]!.rows)
+        const subtotal = table.querySelector<HTMLTableRowElement>('tr[data-summary="page"]')!
+        const grand = table.querySelector<HTMLTableRowElement>('tr[data-summary="grand"]')!
+        const maxX = element.scrollWidth - element.clientWidth
+        const maxY = element.scrollHeight - element.clientHeight
+        if (maxX <= 0 || maxY <= 0)
+          throw new Error(`Expected overflow in both axes, got ${maxX} × ${maxY}`)
+
+        const paint = new OffscreenCanvas(1, 1).getContext('2d', { willReadFrequently: true })!
+        const offset = /^(?:left|right|top|bottom|inset.*|translate|transform|--lumi-fixed-.*)$/
+        // Step once per frame, then read synchronously before scroll handlers can correct a bad frame.
+        for (const fraction of [0, 0.05, 0.25, 0.5, 0.75, 0.95, 1, 0.85, 0.4, 0.1, 0]) {
+          await new Promise<number>(resolve => requestAnimationFrame(resolve))
+          // Ask the browser to clamp at the true end; scroll/client sizes are rounded independently.
+          element.scrollTo({
+            left: fraction === 1 ? element.scrollWidth : fraction * maxX,
+            top: fraction === 1 ? element.scrollHeight : fraction * maxY,
+            behavior: 'instant',
+          })
+          const where = `${theme} at ${fraction} (${element.scrollLeft}, ${element.scrollTop})`
+          const near = (actual: number, expected: number, label: string, tolerance = 0.04): void => {
+            if (Math.abs(actual - expected) > tolerance)
+              throw new Error(`${where}: ${label} was ${actual}, expected ${expected}`)
+          }
+          // Only the far limit combines two independently rounded scroll dimensions.
+          const endTolerance = fraction === 1 ? 1 : 0.51
+          near(element.scrollLeft, fraction * maxX, 'scrollLeft', endTolerance)
+          near(element.scrollTop, fraction * maxY, 'scrollTop', endTolerance)
+          const frame = element.getBoundingClientRect()
+          const style = getComputedStyle(element)
+          const left = frame.left + element.clientLeft
+          const top = frame.top + element.clientTop
+          const right = frame.right - Number.parseFloat(style.borderRightWidth)
+          const bottom = frame.bottom - Number.parseFloat(style.borderBottomWidth)
+          // At maximum scroll a fractional sliver of the table can end before the viewport.
+          const bounds = table.getBoundingClientRect()
+          const endX = Math.min(right, bounds.right)
+          const endY = Math.min(bottom, bounds.bottom)
+          near(endX, right, 'table right', endTolerance)
+          near(endY, bottom, 'table bottom', endTolerance)
+          const middle = (header.cells[0]!.getBoundingClientRect().bottom + subtotal.getBoundingClientRect().top) / 2
+          const record = body.find(row => row.getBoundingClientRect().bottom >= middle)!
+          const columns = Array.from(record.cells, cell => cell.getBoundingClientRect())
+          for (const [label, row] of Object.entries({ header, record, subtotal, grand })) {
+            for (const cell of row.cells) {
+              const rect = cell.getBoundingClientRect()
+              const column = columns[cell.cellIndex]!
+              const name = `${label}.${cell.dataset.field}`
+              near(rect.left, column.left, `${name} left`)
+              near(rect.width, column.width, `${name} width`)
+              if (row === header)
+                near(rect.top, top, `${name} top`)
+              if (row === subtotal)
+                near(rect.bottom, grand.cells[cell.cellIndex]!.getBoundingClientRect().top, `${name} seam`)
+              if (row === grand)
+                near(rect.bottom, endY, `${name} bottom`)
+              const start = cell.dataset.field === 'id'
+              if (!start && cell.dataset.field !== 'balance')
+                continue
+              near(start ? rect.left : rect.right, start ? left : endX, `${name} pin`)
+              // A transparent pin can win hit testing and still let the scrolling text bleed through.
+              const surface = getComputedStyle(cell)
+              paint.clearRect(0, 0, 1, 1)
+              paint.fillStyle = surface.backgroundColor
+              paint.fillRect(0, 0, 1, 1)
+              if (paint.getImageData(0, 0, 1, 1).data[3] !== 255 || surface.opacity !== '1')
+                throw new Error(`${where}: translucent ${name} (${surface.backgroundColor})`)
+              // Ignore overlay scrollbars, but not moving cells above either outer edge.
+              const y = rect.top + rect.height / 2
+              const edge = row === header ? top + 1 : row === grand ? endY - 1 : y
+              for (const [x, sampleY] of [[start ? left + 1 : endX - 1, y], [rect.left + rect.width / 2, edge]] as const) {
+                const hit = document.elementsFromPoint(x, sampleY).find(node => node.matches('td, th'))
+                if (hit !== cell)
+                  throw new Error(`${where}: ${name} covered by ${hit?.getAttribute('data-field') ?? 'no cell'} at ${x}, ${sampleY}`)
+              }
+            }
+          }
+          if (fraction === 1)
+            near(body.at(-1)!.getBoundingClientRect().bottom, subtotal.getBoundingClientRect().top, 'last row bottom', endTolerance)
+          for (const animation of table.getAnimations({ subtree: true })) {
+            if (animation.effect instanceof KeyframeEffect && animation.effect.getKeyframes().some(keyframe => Object.keys(keyframe).some(key => offset.test(key))))
+              throw new Error(`${where}: animated table position`)
+          }
+        }
+      }, theme)
+    }
+    await demo.locator('#table-demo-summaryFixed').click()
+    await expect(viewport.locator('tr[data-summary="grand"]')).not.toBeInViewport()
   })
 
   test('the component overview links every component by purpose', async ({ page }) => {

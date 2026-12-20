@@ -489,6 +489,7 @@
   border-radius: var(--lumi-radius-panel);
   background: var(--card);
   --lumi-table-head-bg: var(--lumi-surface-subtle);
+  --lumi-table-tint-duration: 120ms;
 }
 
 .lumi-list-page__surface .lumi-data-grid,
@@ -609,8 +610,8 @@
   transition: --lumi-table-fixed-tint 120ms ease;
 }
 
-.lumi-data-grid tr:hover > td[data-kind="actions"],
-.lumi-data-grid tr:has([aria-expanded="true"]:not(.lumi-table-tree__toggle)) > td[data-kind="actions"] {
+.lumi-data-grid tbody tr:hover > td[data-kind="actions"],
+.lumi-data-grid tbody tr:has([aria-expanded="true"]:not(.lumi-table-tree__toggle)) > td[data-kind="actions"] {
   background: color-mix(in oklab, var(--muted) 50%, var(--card));
 }
 
@@ -985,6 +986,14 @@
   padding-inline-start: calc(var(--lumi-space-2) + 14px + var(--lumi-space-2));
 }
 
+/* Let search shrink first; keep panel actions whole even in languages that
+   allow line breaks between individual characters. */
+.lumi-list-page__filter-toggle,
+.lumi-list-page__filter-reset {
+  flex: none;
+  white-space: nowrap;
+}
+
 /* Opens the filter panel; its count stays when the panel is closed. */
 .lumi-list-page__filter-toggle {
   display: inline-flex;
@@ -1015,6 +1024,7 @@
 }
 
 .lumi-list-page__filter-toggle svg {
+  flex: none;
   width: 14px;
   height: 14px;
 }
@@ -3017,15 +3027,12 @@ button.lumi-record-list__row:focus-visible {
     flex: none;
   }
 
-  .lumi-list-page > .lumi-list-page__surface[data-layout='table'] thead th {
+  .lumi-list-page > .lumi-list-page__surface[data-layout='table'] [data-slot='table'] > thead:not([data-hidden]) {
     position: sticky;
-    z-index: 2;
-    top: 0;
-  }
-
-  /* The pinned actions heading stays above both the rows and the other headings. */
-  .lumi-list-page > .lumi-list-page__surface[data-layout='table'] thead th[data-kind='actions'] {
     z-index: 3;
+    top: 0;
+    background: var(--lumi-table-fixed-surface);
+    box-shadow: 0 0 0 1px var(--lumi-table-head-bg);
   }
 }
 

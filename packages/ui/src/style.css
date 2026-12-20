@@ -1583,22 +1583,78 @@ textarea[data-slot="textarea"]:not([data-auto-resize="true"]) { field-sizing: fi
 [data-slot="table-head"] [data-table-sort] svg[data-icon="inline-end"] { inset-inline-end: 0; }
 [data-slot="table-head"] [data-table-sort] svg[data-icon="inline-start"] { inset-inline-start: 0; }
 
+[data-slot="table"][data-header-bold] > thead > tr > th[data-field],
+[data-slot="table"][data-header-bold] > thead > tr > th > [data-table-sort] {
+  font-weight: var(--lumi-table-header-weight-bold);
+}
+
+[data-slot="table-cell"][data-bold]:not([data-kind="entity"], [data-kind="badge"], [data-kind="tags"], [data-kind="metrics"], [data-kind="switch"], [data-kind="actions"]),
+[data-slot="table-cell"][data-bold][data-kind="entity"] [data-slot="table-entity-name"] {
+  font-weight: var(--lumi-table-weight-bold);
+}
+
+/* Paint inside the cell, without changing the measured widths. Each pinned
+   group owns its scrolling edge, including when the other columns are hidden. */
+[data-slot="table"][data-column-dividers] {
+  --lumi-table-divider-offset: -1px;
+  &:dir(rtl) { --lumi-table-divider-offset: 1px; }
+}
+[data-slot="table"][data-column-dividers] > * > :is(thead > tr, tbody > tr, tr[data-summary]) > :is(th, td):not(:last-child, [data-fixed="end"], :has(+ [data-fixed="end"])) {
+  box-shadow: inset var(--lumi-table-divider-offset) 0 var(--border), var(--lumi-table-pin-cover, 0 0 transparent);
+}
+[data-slot="table"][data-column-dividers] > * > :is(thead > tr, tbody > tr, tr[data-summary]) > [data-fixed="end"]:not(:first-child) {
+  box-shadow: inset calc(-1 * var(--lumi-table-divider-offset)) 0 var(--border), var(--lumi-table-pin-cover, 0 0 transparent);
+}
+[data-slot="table"][data-column-dividers] > * > :is(thead > tr, tbody > tr, tr[data-summary]) > [data-fixed-edge]::after {
+  border-inline-width: 0;
+}
+
+/* Only records carry a stripe. Paint the same opaque colour on the row and
+   its pins, without compositing a second translucent layer over the row. */
+[data-slot="table"][data-striped] > tbody > tr:has(> td[data-field]):not([data-state="selected"], [data-highlighted], [data-agent-highlight]) {
+  background-color: var(--lumi-table-fixed-surface);
+  &[data-stripe] {
+    background-color: color-mix(in oklab, var(--muted) 62%, var(--lumi-table-fixed-surface));
+  }
+  &:is(:hover, :has([aria-expanded="true"]:not(.lumi-table-tree__toggle))) {
+    background-color: color-mix(in oklab, var(--muted) 94%, var(--lumi-table-fixed-surface));
+  }
+  & > td[data-fixed] {
+    background: inherit;
+    transition: none;
+  }
+}
+
 /* Pinned columns (`columns[].fixed`) stick to their side and paint an opaque
    surface with the row's own tint laid over it, so cells scrolling beneath
    stay hidden on any background. The tint is a registered colour so it fades
    at the row's pace. */
 @property --lumi-table-fixed-tint { syntax: '<color>'; inherits: false; initial-value: transparent; }
-[data-slot="table"] { --lumi-table-fixed-surface: var(--card); }
+[data-slot="table"] {
+  --lumi-table-fixed-surface: var(--card);
+  --lumi-table-pin-cover: initial;
+  /* Collapsed half-borders move with the grid, not the sticky cells. Keep
+     every rule inside its cell and start the first cell at the scroll edge. */
+  border-collapse: separate;
+  border-spacing: 0;
+}
+[data-slot="table"] > tbody > tr + tr > td { border-top: 1px solid var(--border); }
+[data-slot="table"] > tfoot > tr:first-child:not([data-summary]) > td { border-top: 1px solid var(--border); }
 :where([data-slot="drawer-content"], [data-slot="dialog-content"], [data-slot="popover-content"]) [data-slot="table"] { --lumi-table-fixed-surface: var(--popover); }
 .lumi-glass-panel [data-slot="table"] { --lumi-table-fixed-surface: var(--lumi-glass-panel-base, var(--popover)); }
-[data-slot="table"] :is(th, td)[data-fixed] {
+[data-slot="table"] :is(th, td)[data-fixed],
+[data-slot="table"][data-striped] > tbody > tr:not([data-state="selected"]) > td[data-fixed] {
   position: sticky;
   z-index: 1;
+  /* Independently composited edges can round to adjacent device pixels.
+     Extend only the paint, never the offsets, widths or scroll range. */
+  --lumi-table-pin-cover: 0 0 0 1.5px var(--lumi-table-fixed-surface);
+  box-shadow: var(--lumi-table-pin-cover);
   background-color: var(--lumi-table-fixed-surface);
   background-image: linear-gradient(var(--lumi-table-fixed-tint), var(--lumi-table-fixed-tint));
-  transition: --lumi-table-fixed-tint 600ms ease;
+  transition: --lumi-table-fixed-tint var(--lumi-table-tint-duration, 600ms) ease;
 }
-[data-slot="table"] thead th[data-fixed] { z-index: 2; --lumi-table-fixed-tint: var(--lumi-table-head-bg, transparent); }
+[data-slot="table"] thead th[data-fixed] { z-index: 2; --lumi-table-fixed-tint: var(--lumi-table-head-bg, var(--lumi-surface-subtle)); }
 [data-slot="table-row"]:is(:hover, :has([aria-expanded="true"]:not(.lumi-table-tree__toggle))) > td[data-fixed] { --lumi-table-fixed-tint: color-mix(in oklab, var(--muted) 50%, transparent); }
 [data-slot="table-row"][data-state="selected"] > td[data-fixed] { --lumi-table-fixed-tint: var(--color-selected); }
 [data-slot="table-row"][data-agent-highlight] > td[data-fixed] { --lumi-table-fixed-tint: var(--lumi-brand-tint); }
@@ -1606,6 +1662,28 @@ textarea[data-slot="textarea"]:not([data-auto-resize="true"]) { field-sizing: fi
 [data-slot="table-row"][data-highlighted]:not([data-state="selected"]):hover > td[data-fixed] { --lumi-table-fixed-tint: oklch(from var(--warning) 0.97 0.03 calc(h + 12)); }
 [data-theme="dark"] [data-slot="table-row"][data-highlighted]:not([data-state="selected"]) > td[data-fixed] { --lumi-table-fixed-tint: color-mix(in oklab, var(--warning) 6%, var(--card)); }
 [data-theme="dark"] [data-slot="table-row"][data-highlighted]:not([data-state="selected"]):hover > td[data-fixed] { --lumi-table-fixed-tint: color-mix(in oklab, var(--warning) 10%, var(--card)); }
+/* Paint only record cells, including sticky pins. Switch surface and text
+   together so a fast pointer never leaves light text on a fading light row. */
+@media (hover: hover) {
+  [data-slot="table"][data-hover-highlight] > tbody > tr:has(> td[data-field]) {
+    &, & > td[data-fixed] { transition-property: box-shadow; }
+
+    &:hover > td[data-slot="table-cell"] {
+      background: var(--lumi-table-hover-bg);
+      color: var(--lumi-table-hover-fg);
+
+      /* Secondary text has its own foreground. Keep badges, avatars and
+         active editors on their own surfaces rather than recoloring them. */
+      & :is(time, [data-slot="table-code"], [data-slot="table-cell-empty"], [data-slot="table-entity-description"], [data-slot="table-metric-item"] > span, [data-slot="table-metrics-info"], .lumi-inline-edit__hint),
+      & :is([data-slot="table-cell-copy"], [data-slot="table-row-actions"] > [data-variant="ghost"]):not(:hover, [aria-expanded="true"]) {
+        color: inherit;
+      }
+      & .lumi-inline-edit__value:is(:hover, :focus-visible) { background: color-mix(in srgb, currentColor 12%, transparent); }
+      & > [data-slot="checkbox"], & [data-slot="table-switch"] > [data-slot="switch"] { border-color: var(--lumi-table-hover-fg); }
+    }
+  }
+}
+
 /* A crisp edge plus soft gradient shadow where a pinned group meets the
    scrolling cells, only while cells are hidden under that group. */
 [data-overflow-start] [data-slot="table"] [data-fixed-edge="start"]::after,
@@ -1632,8 +1710,69 @@ textarea[data-slot="textarea"]:not([data-auto-resize="true"]) { field-sizing: fi
 [data-theme="dark"] [data-overflow-end] [data-slot="table"] [data-fixed-edge="end"]::after {
   background: linear-gradient(to left, oklch(0 0 0 / 0.32), transparent);
 }
-/* Keyboard focus scrolls a cell clear of the pinned groups. */
-.lumi-scroll-area__viewport:has([data-slot="table"] [data-fixed]) { scroll-padding-inline: var(--lumi-fixed-start-width, 0px) var(--lumi-fixed-end-width, 0px); }
+/* Keep focus clear of the pinned groups and suppress elastic scrolling
+   only on overflowing axes, so short tables still scroll with the page. */
+.lumi-scroll-area__viewport:has([data-slot="table"] [data-fixed]) {
+  scroll-padding-inline: var(--lumi-fixed-start-width, 0px) var(--lumi-fixed-end-width, 0px);
+  &:is([data-overflow-start], [data-overflow-end]) { overscroll-behavior-inline: none; }
+}
+.lumi-scroll-area__viewport[data-overlayscrollbars-viewport~="overflowYScroll"]:has(> table[data-summary-fixed], > [data-table-size] > [data-slot="table-container"] > table) {
+  overscroll-behavior-block: none;
+}
+
+/* With no header, moving rows touch the rounded frame. Composite the pins
+   and rows together before the frame antialiases their common edge. */
+.lumi-scroll-area:has(> .lumi-scroll-area__viewport > [data-table-size] > [data-slot="table-container"] > table > thead[data-hidden] > tr > [data-fixed]) {
+  filter: opacity(1);
+}
+
+/* One sticky row group keeps both totals together even when the label and
+   value share a cell. The footer remains in flow below the last record. */
+[data-slot="table"] > tfoot:has(> tr[data-summary]) { border-top: 0; }
+[data-slot="table"] > tfoot > tr[data-summary] > td {
+  font-weight: var(--lumi-font-weight-normal);
+  /* Collapsed borders scroll away underneath sticky rows. Draw the rule on
+     the opaque cell instead so no text leaks through the seam. */
+  background: linear-gradient(var(--border), var(--border)) top / 100% 1px no-repeat, var(--lumi-surface-subtle);
+}
+[data-slot="table"] > tfoot > tr[data-summary][data-bold] > td { font-weight: var(--lumi-table-weight-bold); }
+[data-slot="table-summary-label"] {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  width: 0;
+  min-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  overflow: hidden;
+}
+/* Keep high-precision totals within a caller-specified truncating column. */
+[data-slot="table-cell"][data-truncate] > [data-slot="table-summary-value"] {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-slot="table"][data-summary-fixed] > tfoot {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  background: var(--lumi-table-fixed-surface);
+  box-shadow: 0 0 0 1px var(--lumi-surface-subtle);
+}
+/* Pin the group vertically. Only its pinned columns move within it, so the
+   corner cells always paint above the scrolling header labels. */
+[data-slot="table"][data-summary-fixed] > thead:not([data-hidden]) {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--lumi-table-fixed-surface);
+  box-shadow: 0 0 0 1px var(--lumi-table-head-bg, var(--lumi-surface-subtle));
+}
+/* Cap only an opted-in scrolling viewport, never the enclosing page or pager. */
+.lumi-scroll-area__viewport:has(> table[data-summary-fixed], > [data-table-size] > [data-slot="table-container"] > table[data-summary-fixed]) {
+  max-height: var(--lumi-table-scroll-max-height, 65dvh);
+}
 
 /* Dot markers: an activity feed where each event is a dot in its tone on the
    hairline, with no state glyph. The neutral dot is opaque so the rule stops at it. */

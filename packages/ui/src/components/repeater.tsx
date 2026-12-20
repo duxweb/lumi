@@ -5,7 +5,9 @@ import type { ErrorDisplay } from './field-error.js'
 import { Children, createContext, useContext, useEffect, useId, useRef, useState } from 'react'
 import { AddIcon, CopyIcon, DragHandleIcon, TrashIcon, useOutlineIcon } from '../icons.js'
 import { moveRow } from '../internal/array-move.js'
+import { aggregateValues, computeDecimal } from '../internal/decimal.js'
 import { fixedCellProps, fixedSide, orderFixedColumns, pinCells, useFixedColumns } from '../internal/fixed-columns.js'
+import { formatRepeaterNumber } from '../internal/number-format.js'
 import { Button } from '../internal/shadcn/button.js'
 import { cn } from '../internal/utils.js'
 import { EMPTY_TEXT } from './control.js'
@@ -55,48 +57,38 @@ export function remapRowErrors(errors: Errors, name: string, next: (index: numbe
 
 export { moveRow }
 
-function numeric(value: unknown): number | undefined {
-  const parsed = typeof value === 'number' ? value : typeof value === 'string' && value.trim() !== '' ? Number(value) : Number.NaN
-  return Number.isFinite(parsed) ? parsed : undefined
+function computedValue(row: Row, { compute }: Pick<RepeaterColumn, 'compute'>): string | undefined {
+  return compute && computeDecimal(compute.fields.map(field => row[field]), compute.op)
+}
+
+function summaryValue(rows: readonly Row[], column: RepeaterColumn, op: RepeaterSummary['op'], precision?: number): string | undefined {
+  // Repeater counts rows, including ones the user has not filled in yet.
+  if (op === 'count')
+    return String(rows.length)
+  const values = rows.map(row => column.compute ? computedValue(row, column) : row[column.key])
+  return aggregateValues(values, op, { precision })
+}
+
+// Keep the numeric helper API, but never round-trip a displayed figure through it.
+function asNumber(value: string | undefined): number | undefined {
+  const number = Number(value)
+  return Number.isFinite(number) ? number : undefined
 }
 
 /** A computed column's value for one row: the product or sum of other fields. */
 export function computeCell(row: Row, column: Pick<RepeaterColumn, 'compute'>): number | undefined {
-  const compute = column.compute
-  if (!compute)
-    return undefined
-  const values = compute.fields.map(field => numeric(row[field]))
-  if (values.includes(undefined))
-    return undefined
-  return compute.op === 'product'
-    ? (values as number[]).reduce((total, value) => total * value, 1)
-    : (values as number[]).reduce((total, value) => total + value, 0)
-}
-
-function cellNumber(row: Row, column: RepeaterColumn): number | undefined {
-  return column.compute ? computeCell(row, column) : numeric(row[column.key])
+  return asNumber(computedValue(row, column))
 }
 
 /** The footer figure for one column over every row. */
 export function summarize(rows: readonly Row[], column: RepeaterColumn, op: RepeaterSummary['op']): number | undefined {
-  if (op === 'count')
-    return rows.length
-  const values = rows.map(row => cellNumber(row, column)).filter((value): value is number => value !== undefined)
-  if (!values.length)
-    return op === 'sum' ? 0 : undefined
-  if (op === 'sum')
-    return values.reduce((total, value) => total + value, 0)
-  if (op === 'avg')
-    return values.reduce((total, value) => total + value, 0) / values.length
-  return op === 'min' ? Math.min(...values) : Math.max(...values)
+  return asNumber(summaryValue(rows, column, op))
 }
 
-function formatFigure(value: number | undefined, column: Pick<RepeaterColumn, 'precision' | 'prefix' | 'suffix'>): string {
+function formatFigure(value: string | undefined, column: Pick<RepeaterColumn, 'precision' | 'prefix' | 'suffix'>): string {
   if (value === undefined)
     return EMPTY_TEXT
-  // Intl refuses a digit count outside 0–20.
-  const digits = column.precision === undefined ? undefined : Math.min(20, Math.max(0, Math.trunc(column.precision)))
-  const text = new Intl.NumberFormat(undefined, digits === undefined ? { maximumFractionDigits: 2 } : { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value)
+  const text = formatRepeaterNumber(value, column.precision)
   return `${column.prefix ?? ''}${text}${column.suffix ?? ''}`
 }
 
@@ -372,7 +364,10 @@ export function LumiRepeater(props: RepeaterProps & RepeaterHostProps & HostProp
   const summaryCells = summary?.length
     ? columns.map((column) => {
         const entry = summary.find(item => item.key === column.key)
-        return entry ? formatFigure(summarize(rows, column, entry.op), entry.op === 'count' ? {} : column) : undefined
+        if (!entry)
+          return undefined
+        const figure = summaryValue(rows, column, entry.op, column.precision ?? 2)
+        return formatFigure(figure, entry.op === 'count' ? {} : column)
       })
     : undefined
   const addHeaderButton = showAdd && (
@@ -561,7 +556,7 @@ export function LumiRepeaterRow({ index, children, className }: RepeaterRowProps
   let cursor = 0
   const content = columns.map((column) => {
     if (column.compute)
-      return <span data-slot="repeater-computed">{formatFigure(computeCell(row, column), column)}</span>
+      return <span data-slot="repeater-computed">{formatFigure(computedValue(row, column), column)}</span>
     const cell = cells[cursor]
     cursor += 1
     return cell ?? null

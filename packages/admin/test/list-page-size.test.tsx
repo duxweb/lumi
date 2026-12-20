@@ -84,7 +84,7 @@ function sizeSelect(): HTMLElement | null {
 }
 
 // Keyboard, as a person tabbing to the footer would: open, then pick.
-async function choose(size: number): Promise<void> {
+async function choose(size: number | string): Promise<void> {
   const trigger = sizeSelect()!
   await act(async () => {
     trigger.focus()
@@ -100,27 +100,56 @@ async function choose(size: number): Promise<void> {
     option.focus()
     option.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
   })
+  if (size === 'Custom')
+    await settled(() => expect(customInput()).not.toBeNull())
+}
+
+async function mountList(extra?: Record<string, unknown>): Promise<void> {
+  const admin = createAdmin({
+    context: createLumi({ dataProvider }),
+    manifest: listManifest(extra),
+    shell: ({ children }: PropsWithChildren) => <main>{children}</main>,
+    createRouter: routes => createMemoryRouter(routes, { initialEntries: ['/logs'] }),
+  })
+  await admin.ready()
+  const container = document.createElement('div')
+  document.body.append(container)
+  const root = createRoot(container)
+  await act(async () => root.render(<admin.App />))
+  mounted.push(() => {
+    act(() => root.unmount())
+    container.remove()
+    admin.dispose()
+  })
+  await settled(() => expect(document.body.textContent).toContain('row 1/20'))
+}
+
+function customInput(): HTMLInputElement | null {
+  return document.querySelector('input[aria-label="Custom rows per page"]')
+}
+
+async function typeSize(value: string): Promise<void> {
+  const input = customInput()!
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, value)
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+}
+
+async function press(key: 'Enter' | 'Escape'): Promise<void> {
+  await act(async () => {
+    const input = customInput()!
+    // jsdom does not turn Enter into an implicit form submission.
+    if (key === 'Enter')
+      input.form!.requestSubmit()
+    else
+      input.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }))
+  })
 }
 
 describe('a list page\'s page size', () => {
   it('offers sizes by default and reloads the first page once with the same filters', async () => {
-    const admin = createAdmin({
-      context: createLumi({ dataProvider }),
-      manifest: listManifest(),
-      shell: ({ children }: PropsWithChildren) => <main>{children}</main>,
-      createRouter: routes => createMemoryRouter(routes, { initialEntries: ['/logs'] }),
-    })
-    await admin.ready()
-    const container = document.createElement('div')
-    document.body.append(container)
-    const root = createRoot(container)
-    await act(async () => root.render(<admin.App />))
-    mounted.push(() => {
-      act(() => root.unmount())
-      container.remove()
-      admin.dispose()
-    })
-    await settled(() => expect(document.body.textContent).toContain('row 1/20'))
+    await mountList()
     expect(sizeSelect()).not.toBeNull()
 
     const third = document.querySelector<HTMLElement>('[aria-label="Page 3"]')!
@@ -138,24 +167,53 @@ describe('a list page\'s page size', () => {
     await settled(() => expect(document.body.textContent).toContain('row 1/20'))
   })
 
+  it('commits a custom size once on page one and can return to the default 30 preset', async () => {
+    await mountList()
+    await act(async () => document.querySelector<HTMLElement>('[aria-label="Page 2"]')!.click())
+    await settled(() => expect(document.body.textContent).toContain('row 2/20'))
+    const before = calls.length
+    const filters = calls[0]!.filters
+    await choose('Custom')
+    await typeSize('17')
+    expect(calls).toHaveLength(before)
+    await press('Enter')
+    await settled(() => expect(document.body.textContent).toContain('row 1/17'))
+    expect(calls.slice(before)).toEqual([{ pagination: { page: 1, pageSize: 17 }, filters }])
+
+    await choose('Custom')
+    await typeSize('17')
+    await press('Enter')
+    expect(calls).toHaveLength(before + 1)
+    await choose(30)
+    await settled(() => expect(document.body.textContent).toContain('row 1/30'))
+    expect(calls.slice(before + 1)).toEqual([{ pagination: { page: 1, pageSize: 30 }, filters }])
+  })
+
+  it('rejects invalid sizes, cancels with Escape and applies only the confirmed draft', async () => {
+    await mountList()
+    const before = calls.length
+    await choose('Custom')
+    for (const value of ['0', '1.5', '-2', '9007199254740992']) {
+      await typeSize(value)
+      await press('Enter')
+      expect(customInput()).not.toBeNull()
+      expect(calls).toHaveLength(before)
+    }
+    await typeSize('19')
+    await press('Escape')
+    expect(customInput()).toBeNull()
+    expect(document.body.textContent).toContain('row 1/20')
+    await choose('Custom')
+    await typeSize('23')
+    expect(calls).toHaveLength(before)
+    const confirm = [...document.querySelectorAll('button')].find(button => (button.getAttribute('aria-label') ?? button.textContent?.trim()) === 'Confirm')
+    await act(async () => confirm!.click())
+    await settled(() => expect(document.body.textContent).toContain('row 1/23'))
+    expect(calls.slice(before)).toEqual([{ pagination: { page: 1, pageSize: 23 }, filters: calls[0]!.filters }])
+  })
+
   it('leaves the size out when the list opts out', async () => {
-    const admin = createAdmin({
-      context: createLumi({ dataProvider }),
-      manifest: listManifest({ pageSizeOptions: false }),
-      shell: ({ children }: PropsWithChildren) => <main>{children}</main>,
-      createRouter: routes => createMemoryRouter(routes, { initialEntries: ['/logs'] }),
-    })
-    await admin.ready()
-    const container = document.createElement('div')
-    document.body.append(container)
-    const root = createRoot(container)
-    await act(async () => root.render(<admin.App />))
-    mounted.push(() => {
-      act(() => root.unmount())
-      container.remove()
-      admin.dispose()
-    })
-    await settled(() => expect(document.body.textContent).toContain('row 1/20'))
+    await mountList({ pageSizeOptions: false })
     expect(sizeSelect()).toBeNull()
     expect(document.querySelector('[aria-label="Page 3"]')).not.toBeNull()
   })

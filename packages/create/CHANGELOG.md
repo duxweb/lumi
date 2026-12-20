@@ -1,5 +1,11 @@
 # @duxweb/create-lumi
 
+## 0.2.2
+
+### Patch Changes
+
+- Use Lumi 0.2.2 and the matching `lumi-check` Catalog in newly generated projects.
+
 ## 0.2.1
 
 ### Patch Changes

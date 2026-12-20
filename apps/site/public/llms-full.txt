@@ -10,6 +10,7 @@ Lumi uses native json-render Spec, Catalog, Registry, StateStore and handlers. L
 
 Use original JSONUIProvider/Renderer with uiRegistry for plain UI. LumiProvider optionally adds data/auth/upload services. Admin composes Lumi and Lumi UI. UI never executes remote queries. Business validators and structured field errors are separate from Spec validation. The lumi-check CLI uses the same application Catalog as runtime. JSON only contains serializable values and registered actions. Editable values have one owner, the native StateStore. QueryClient owns remote cache. Await validation and saving inside one handler; action arrays are not transactions.
 
+Admin React examples (not built-in JSON types): LumiBookshelf (/components/integration/bookshelf/), LumiContentList (/components/integration/content-list/), LumiSearchBar (/components/integration/search-bar/), LumiSearchResults (/components/integration/search-results/)
 Components: CanAccess, Query, AgentSession, Skeleton, Spinner, Loading, Empty, Kbd, ScrollArea, Tag, TagGroup, Calendar, Listbox, Slider, RadioCards, CheckboxCards, TagSelect, Rating, ColorPicker, ColorSwatches, InputOTP, SignaturePad, IconPicker, AvatarPicker, PromptInput, ChatMessage, MessageActions, Thinking, ToolCall, Approval, AgentQuestion, AgentPlan, ChangeDiff, ContextChips, AgentMentionPicker, AgentSessionList, ChatThread, Fragment, Button, Input, Textarea, RichText, NumberInput, Select, MultiSelect, Checkbox, CheckboxGroup, RadioGroup, Switch, DatePicker, Cascader, TimePicker, DateTimePicker, DateRangePicker, Form, FormField, Table, DescriptionList, Pagination, Dialog, Drawer, Card, Tabs, Upload, Badge, Tooltip, Menu, Accordion, Popover, Popconfirm, Image, Iframe, Lightbox, Carousel, Breadcrumb, Alert, Icon, Progress, Stack, Grid, Separator, Heading, Text, Avatar, AvatarGroup, CodeBlock, CodeEditor, Prose, Markdown, Html, Frame, Filters, Stepper, TagsInput, AutoComplete, Mention, Transfer, ImageGrid, Repeater, RepeaterRow, Timeline, ActivityFeed, Tree, TreeSelect, CascaderPanel, InlineEdit, DashboardPage, DetailPage, AuthForm, SettingsPage, SettingsForm, DataGrid, FilterBar, EmptyState, Page, PageHeader, PageFrame, Example, AgentWorkspace, ListPage, FormPage, DashboardCard, MetricCard, StatStrip, MatrixChart, Heatmap, BarChart, ProportionList, FunnelChart, RecordList, Article, Pipeline, Segmented, SkuEditor, Kanban, ScheduleCalendar, TreeFilter, AssistantContext, Include, AuditLog, RecordPicker, SchemaFields, ChoiceMatrix, Chart
 Actions: login, logout, request, create, update, delete, invalidate, toast, notify, closeNotice, exportList, importList, submitForm, agentSend, agentStop, agentRetry, agentEvent, navigate, openDrawer, closeDrawer
 
@@ -49367,10 +49368,12 @@ description: "侧栏树，把列表缩小到一个分支，放在 ListPage 的 a
 
 ---
 title: "组件总览"
-description: "Lumi 的 144 个组件，按用途分组，每个组件一页：说明、JSON 示例和参数表。"
+description: "Lumi 的 144 个内置 JSON 组件，以及 Admin 的 React 内容与检索示例。"
 ---
 
-页面 JSON 里的 `type` 只能是下面这些组件。每个组件页有实时预览、可复制的 JSON 示例和完整参数表。
+React 内容与检索：[LumiBookshelf](/components/integration/bookshelf/)、[LumiContentList](/components/integration/content-list/)、[LumiSearchBar](/components/integration/search-bar/)、[LumiSearchResults](/components/integration/search-results/)。这些页面提供可交互的 TSX 示例，组件从 `@duxweb/lumi-admin` 导入，不能直接填入页面 JSON 的 `type`。
+
+下面按用途列出 144 个内置 JSON 组件。各页提供示例和参数表，有实时预览的示例可在 Playground 里修改。
 
 ## 通用
 
@@ -49820,6 +49823,183 @@ export function Chat({ initial }: { initial: AgentMessage[] }) {
 ```
 
 Admin 的 `LumiAssistantPanel` 由同一组组件组成（ContextChips、ChatThread、PromptInput），`messages` 直接使用本契约，`thread` 参数透传评价、引用和确认等回调。
+
+
+---
+title: "LumiBookshelf 书架"
+description: "把文集或知识库排成书架，打开一本手册进入分栏阅读。"
+---
+
+点击封面打开手册，在阅读区切换文章，再点「返回书架」换一本。示例只读浏览器里的本地数据。
+
+## 从集合进入阅读
+
+`LumiBookshelf` 是 `@duxweb/lumi-admin` 的 React 组件，不是内置 JSON 类型。先按 [React 集成](/guide/advanced/react/) 接入项目，在入口引入 `@duxweb/lumi-admin/style.css`。下面让宿主提供打开集合的行为，可以切换本地视图，也可以导航到独立页面。
+
+```tsx
+import { LumiBookshelf } from '@duxweb/lumi-admin'
+
+const books = [{ id: 'editor', title: 'Editorial handbook', count: 3 }]
+
+export function Shelf({ open }: { open: (id: string) => void }) {
+  // Use the same stable ID for the cover and the destination.
+  return (
+    <LumiBookshelf
+      items={books}
+      getKey={(book) => book.id}
+      getTitle={(book) => book.title}
+      getCountLabel={(book) => `${book.count} articles`}
+      getStatus={() => ({ label: 'Published', active: true })}
+      onOpen={(book) => open(book.id)}
+    />
+  )
+}
+```
+
+## 封面和操作
+
+- `getKey` 返回稳定的唯一标识。封面图案随标识确定，筛选或调整顺序不会换图。`getTitle` 保留全名，供读屏、提示和菜单使用。
+- `getImprint` 放系列名。系列名和书名有重复时，用 `getCoverTitle` 单独指定印在封面上的书名。`getIcon` 接收图标名；`getAccent` 只接受数据中的六位十六进制颜色，省略或无效时沿用品牌色。
+- `getCountLabel` 返回已本地化的数量，`getStatus` 同时传状态文案和是否活跃。省略 `onOpen` 时封面不能点击；额外操作由 `getActions` 返回，宿主负责权限判断和执行。
+- 用 `state` 表达加载、失败等状态，用 `empty` 设置空集合的提示。书架按可用宽度排列，默认最小列宽为 198 像素。
+
+要显示集合里的文章，接着看 [LumiContentList 分栏阅读](/components/integration/content-list/)。
+
+
+---
+title: "LumiContentList 分栏阅读"
+description: "让标题列表与正文共用一份选择状态，在窄屏上切换列表和阅读视图。"
+---
+
+试着按「封面」筛选，清空后再选另一篇。容器窄于 `44rem` 时先显示列表，点标题进入正文，点「返回列表」回到原来的集合。
+
+## 列表和正文
+
+这是 `@duxweb/lumi-admin` 的 React 组件，不是内置 JSON 类型。它占满父容器高度。嵌入普通页面时给阅读区分配可用高度，让列表和正文各自滚动。宿主筛选 `rows`，组件根据结果定位当前文章。
+
+```tsx
+import { LumiContentList } from '@duxweb/lumi-admin'
+import { useState } from 'react'
+
+const articles = [
+  { id: 'draft', title: 'Review', body: 'Check the links before publishing.' },
+  { id: 'media', title: 'Cover', body: 'Preview both crops.' },
+]
+
+export function Reader() {
+  const [value, onChange] = useState('')
+  // The reader already renders the title, metadata and navigation.
+  return (
+    <LumiContentList
+      rows={articles.filter((row) => row.title.includes(value.trim()))}
+      titleField="title"
+      search={{ value, onChange, placeholder: 'Filter titles' }}
+      renderBody={(row) => row.body}
+    />
+  )
+}
+```
+
+## 选择与翻页
+
+- `rowKey` 默认是 `id`。`descriptionField` 对应摘要，未传 `renderBody` 时也用作正文。`metaField`、`timeField` 补充列表信息，`sourceField`、`sizeField` 放在阅读区。不要在 `renderBody` 里再画一遍标题和菜单。
+- 让组件管理选择时省略 `activeRow`。只要传了这个属性，即使值是 `undefined`，也属于受控模式，需要在 `onActiveRowChange` 里同步选择。当前项不在新列表里时默认选第一项。`onRowClick` 只处理用户点击，不代替选择同步。
+- 本地列表不用 `pager`。远程列表把当前页数据传给 `rows`，把 `page`、`pageSize`、`total`、`loading` 和 `onPageChange` 交给组件的 `pager`，不要再给外层 `LumiListPage` 加一套分页。页内切换不请求新数据；跨页时宿主加载对应页，往前翻会定位到上一页的最后一篇。
+
+集合入口见 [LumiBookshelf 书架](/components/integration/bookshelf/)。需要按相关度搜索正文时，改用 [LumiSearchBar](/components/integration/search-bar/)。
+
+
+---
+title: "LumiSearchBar 搜索栏"
+description: "从推荐词或手动输入发起搜索，切换手册范围，清空后回到搜索首页。"
+---
+
+点击「发布」或输入「图片」按回车。切换手册会重新筛选上次提交的结果；在输入框按 Escape 清空，回到推荐词。所有匹配都在浏览器内完成。
+
+## 区分正在输入和已经提交的词
+
+`LumiSearchBar` 是 `@duxweb/lumi-admin` 的受控 React 组件，不是内置 JSON 类型。用 `value` 和 `onChange` 维护输入框，`onSearch` 接收去掉首尾空白的词。输入本身不会发起搜索，空白词不会提交。
+
+```tsx
+import { LumiSearchBar } from '@duxweb/lumi-admin'
+import { useState } from 'react'
+
+const landing = {
+  title: 'Team handbooks',
+  suggestionLabel: 'Try',
+  suggestions: ['Publishing', 'Images'],
+}
+
+export function Search({ run }: { run: (query: string) => void }) {
+  const [value, setValue] = useState('')
+  const [query, setQuery] = useState('')
+  // Keep one search bar mounted while the results appear below it.
+  return (
+    <LumiSearchBar
+      value={value}
+      landing={query ? undefined : landing}
+      onChange={(text) => {
+        setValue(text)
+        if (!text.trim()) {
+          setQuery('')
+        }
+      }}
+      onSearch={(text) => {
+        setQuery(text)
+        run(text)
+      }}
+    />
+  )
+}
+```
+
+## 范围和筛选
+
+- 有 `landing` 时展示插画、标题和推荐词。点推荐词会先触发 `onChange` 再触发 `onSearch`，直接用回调参数，别从上一次渲染的 `value` 取词。清空时宿主同时移除旧结果。
+- `scope` 提供 `label`、`placeholder`、`options`、`value` 和 `onChange`，清除选择时得到空字符串。`minimumScore` 接收标签、数值或 `null` 及变更回调，输入范围为 0 到 100。修改这些条件是否立即查询由宿主决定。
+- 通过 `onFilter` 打开筛选面板，`filters` 中的每项提供 `key`、`label`、`onRemove`，`onReset` 用于重置。提交期间传 `loading` 防止重复提交；要禁用整个输入区时传 `disabled`。
+
+结果、分页和无匹配提示见 [LumiSearchResults 搜索结果](/components/integration/search-results/)。
+
+
+---
+title: "LumiSearchResults 搜索结果"
+description: "展示有序的命中片段，在不同页上保持排名和分数尺度一致。"
+---
+
+示例预先搜索了「发布」。点击命中标题展开原文，收起后查看高亮，再翻到第 2 页核对排名。搜一个不存在的词，可以看到宿主提供的空状态。
+
+## 从片段展开到原文
+
+`LumiSearchResults` 是 `@duxweb/lumi-admin` 的 React 组件，不是内置 JSON 类型。它按 `items` 原顺序展示，不请求数据也不重新排序。示例用本地文章和预设分数模拟已经排好序的响应。
+
+```tsx
+import { LumiSearchResults } from '@duxweb/lumi-admin'
+
+const hits = [
+  {
+    id: 'editor:review',
+    title: 'Review checklist',
+    content: 'Check the links before publishing. Ask a teammate to review.',
+    highlight: 'Check the links before <mark>publishing</mark>.',
+    source: 'Editorial handbook',
+    position: 'Section 2',
+    score: 9.8,
+  },
+]
+
+export function Results({ requestId }: { requestId: string }) {
+  // Reset expanded passages only when a new result set arrives.
+  return <LumiSearchResults key={requestId} items={hits} topScore={9.8} />
+}
+```
+
+## 数据与分页
+
+- 每个命中需要稳定且唯一的 `id`、`title` 和完整 `content`。同一文档有多个命中时用片段标识。折叠时优先显示 `highlight`，只识别成对的 `<mark>` 标记，其他内容按文本处理。展开时显示 `content`，可附 `answer`、`heading` 和 `tags`。
+- `source` 与本地化的 `position` 标明出处。传数值 `score` 显示相关度；跨页时传整次查询的最高分 `topScore`，避免每页都把自己的第一条当成满格。
+- 已知命中总数时传 `total`。传了从 1 开始的 `firstRank` 后，摘要改为显示当前排名区间，例如每页两条时第 2 页从 3 开始。`documentCount` 是去重文档数，不是片段数；`durationMs` 是查询耗时。翻页和加载由宿主负责。
+- 空数组不会渲染结果。首次进入时保留 [LumiSearchBar](/components/integration/search-bar/) 的推荐词；提交后确实无匹配时，宿主显示 `LumiEmptyState`，设置 `kind="empty"`、`surface="dashed"` 和 `illustration="search"`。不要把请求失败显示成没有匹配。
 
 
 ---
@@ -58357,7 +58537,7 @@ description: "createAdmin 和 mountAdmin 的全部选项、返回的实例、扩
 
 ## 它是什么
 
-`@duxweb/lumi-admin` 把 Lumi 的数据服务、UI 组件和一个完整的后台外壳（登录页、侧栏菜单、标签页、面包屑、权限、AI 助手面板）组装在一起。它有三种启动方式，读的是同一套 manifest、页面 JSON 和主题：
+`@duxweb/lumi-admin` 把 Lumi 的数据服务、UI 组件和一个完整的后台外壳（登录页、侧栏菜单、标签页、权限、AI 助手面板）组装在一起。它有三种启动方式，读的是同一套 manifest、页面 JSON 和主题：
 
 | 方式 | 适合 | 入口 |
 | --- | --- | --- |
@@ -58373,25 +58553,22 @@ CDN 版内部调用的就是 `mountAdmin`，`mountAdmin` 内部调用的就是 `
 import { createLumi, createSimpleDataProvider } from '@duxweb/lumi'
 import { createAdmin } from '@duxweb/lumi-admin'
 import { createRoot } from 'react-dom/client'
-// 样式各引入一次
+// Import each stylesheet once.
 import '@duxweb/lumi-ui/style.css'
 import '@duxweb/lumi-admin/style.css'
 
-// 服务上下文：DataProvider、AuthProvider 等都放在这里
+// Configure the shared service context.
 const context = createLumi({
   dataProvider: createSimpleDataProvider({ apiUrl: '/api' }),
 })
 
-// 后台实例
 export const admin = createAdmin({
   context,
-  // 菜单和路由：地址，或直接给对象
+  // Both manifest and theme accept a URL or an object.
   manifest: '/manifest.json',
-  // 主题：地址，或直接给对象
   theme: '/theme.json',
 })
 
-// 渲染整个后台
 createRoot(document.getElementById('app')!).render(<admin.App />)
 ```
 
@@ -58411,7 +58588,7 @@ createRoot(document.getElementById('app')!).render(<admin.App />)
 | 选项 | 说明 |
 | --- | --- |
 | `catalog`、`registry` | 组件目录和 React 实现。要加自己的组件时，传入合并后的版本，见下文和 [自定义组件](/guide/advanced/components/)。 |
-| `handlers` | 自己的 JSON 动作：`{ 动作名: async (params) => {} }`。 |
+| `handlers` | 自己的 JSON 动作：`{ actionName: async (params) => {} }`。 |
 | `drawers` | 路由抽屉，见下文。 |
 | `routes` | 额外的 react-router 路由，用于完全不经过 JSON 的页面。 |
 | `theme` | 主题地址或对象。 |
@@ -58423,12 +58600,12 @@ createRoot(document.getElementById('app')!).render(<admin.App />)
 | `shell` | 换掉整个外壳组件。 |
 | `headerEnd` | 顶栏右侧的内容，例如通知铃铛。 |
 | `sidebarFooter` | 侧栏底部的内容。 |
-| `menuBadges` | 菜单项旁边的数字：`{ 路由名: { label, tone? } }`，`tone` 为 `neutral` 或 `warning`。 |
+| `menuBadges` | 菜单项旁边的数字：`{ routeName: { label, tone? } }`，`tone` 为 `neutral` 或 `warning`。 |
 | `assistant` | 页面旁边的面板（例如自己的 AI 助手），外壳只提供框和开关按钮。 |
 | `assistantDefaultOpen` | 助手面板第一次是否展开，默认展开；之后记住用户的选择。 |
 | `assistantCommands`、`assistantMentions` | 加到 manifest `app.assistant` 上的 `/` 命令和 `@` 引用。 |
 | `login` | 登录页的文字和选项，同 `config.json` 的 [login](/guide/config/#login)。 |
-| `shellStorageKey` | 外壳在浏览器里保存内容的命名空间：读者的偏好（侧栏折叠等）、打开的标签页和选的语言。默认按 manifest 的 `app.id` 区分。 |
+| `shellStorageKey` | 外壳保存显示偏好、标签页和语言时使用的键前缀，见[当前路径与显示偏好](#当前路径与显示偏好)。 |
 | `frameOrigins` | `Iframe` 元素和 `page.iframe` 路由可以显示的站点；本站总是可以。不写时所有 https 站点都可以，见 [嵌入其他网页](/guide/embed/)。 |
 
 **事件**
@@ -58464,6 +58641,35 @@ manifest、页面和主题发往本站或 API 所在域名时，请求带登录�
 | `dispose()` | 释放实例，之后不能再用。 |
 | `getMenu()`、`getRouter()` | 当前的菜单和 react-router 路由器。 |
 
+### 当前路径与显示偏好
+
+单栏和双栏默认都不渲染面包屑，但仍维护路径数据。在 `LumiAdminShellProvider` 内，React 组件可用 `useShell()` 读取 `active.breadcrumbs`。每项有 `key`、`label` 和可选的 `path`。若要用 `LumiBreadcrumb` 展示可跳转的层级，可跳过没有路径的目录，用 `navigation.navigate` 处理选择：
+
+```tsx
+import { useShell } from '@duxweb/lumi-admin'
+import { LumiBreadcrumb } from '@duxweb/lumi-ui'
+
+export function PageTrail() {
+  const { active, navigation } = useShell()
+  // Skip directories that have no route of their own.
+  const items = active.breadcrumbs.filter((item) => item.path)
+  if (items.length < 2) return null
+  return (
+    <LumiBreadcrumb
+      items={items}
+      onSelect={(key) => {
+        const path = items.find((item) => item.key === key)?.path
+        if (path) navigation.navigate(path)
+      }}
+    />
+  )
+}
+```
+
+`useShell().display` 与账号菜单的[布局偏好](/guide/menus/#导航与布局偏好)共用状态。`fullWidth` 默认为 `true`；在事件回调中调用 `display.set({ fullWidth: false })`，标准页面就会居中并默认限宽 1280px。`moduleLabels` 默认为 `false`，双栏可用 `display.set({ moduleLabels: true })` 在模块图标下显示名称。`set` 只更新传入的字段，不必另存一份。
+
+`createAdmin` 默认以 `lumi:<app.id>:shell` 为前缀，可通过 `shellStorageKey` 覆盖。显示偏好与折叠状态保存在 `localStorage` 的 `<prefix>:preferences`，已打开的标签页保存在 `sessionStorage` 的 `<prefix>:tabs`。多面板 `mountAdmin` 未指定前缀时按面板的 `cacheKey` 隔离。
+
 ## 加自己的组件和动作
 
 ```tsx
@@ -58476,10 +58682,10 @@ import { defineRegistry } from '@json-render/react'
 import { schema } from '@json-render/react/schema'
 import { z } from 'zod'
 
-// 已经用 createLumi 建好的上下文
+// Use the context created with createLumi.
 declare const context: ReturnType<typeof createLumi>
 
-// 自己的组件和动作的定义：参数用 zod 描述
+// Describe component props and action parameters with Zod.
 const ownDefinitions = {
   components: {
     OrderSummary: {
@@ -58494,57 +58700,54 @@ const ownDefinitions = {
     },
   },
 }
-// registry 只管组件；动作的实现放在下面的 handlers 里
+// The registry implements components. Actions use handlers below.
 const own = defineCatalog(schema, {
   components: ownDefinitions.components,
   actions: {},
 })
-// 组件的 React 实现
 const { registry: ownRegistry } = defineRegistry(own, {
   components: { OrderSummary: ({ props }) => <h3>{props.title}</h3> },
 })
 
-// 完整的目录：Admin 自带的加上自己的
+// Merge the custom definitions with the Admin preset.
 const catalog = defineCatalog(schema, {
   components: { ...adminCatalogDefinitions.components, ...ownDefinitions.components },
   actions: { ...adminCatalogDefinitions.actions, ...ownDefinitions.actions },
 })
 
-// React 页面：一个只包含这个组件的页面，交给路由的 page.spec
+// Expose the React component as a single-element page spec.
 const summaryPage: Spec = {
   root: 'page',
   elements: {
-    page: { type: 'OrderSummary', props: { title: '最新订单' }, children: [] },
+    page: { type: 'OrderSummary', props: { title: 'Latest orders' }, children: [] },
   },
 }
 
 export const admin = createAdmin({
   context,
   catalog,
-  // Admin 自带的实现加上自己的
   registry: { ...adminRegistry, ...ownRegistry },
-  // 动作的实现
   handlers: {
     copyText: async (params) => {
       await navigator.clipboard.writeText(String(params.text))
     },
   },
   manifest: {
-    app: { id: 'shop', title: '示例商城' },
+    app: { id: 'shop', title: 'Shop' },
     routes: [
-      // JSON 页面
+      // Remote JSON page.
       {
         name: 'orders',
         path: '/orders',
         page: { src: '/pages/orders.json' },
-        menu: { label: '订单' },
+        menu: { label: 'Orders' },
       },
-      // React 页面：菜单、权限、标签页和 JSON 页面一样处理
+      // React component registered above.
       {
         name: 'summary',
         path: '/summary',
         page: { spec: summaryPage },
-        menu: { label: '概览' },
+        menu: { label: 'Summary' },
       },
     ],
   },
@@ -58554,23 +58757,21 @@ export const admin = createAdmin({
 要点：
 
 - 组件的定义（zod 参数）进 `catalog`，页面 JSON 和 `lumi-check` 都按它校验；实现进 `registry`。
-- **React 页面**写成一个只包含这个组件的页面（`page.spec`），菜单、权限、标签页、面包屑都和 JSON 页面一样处理。组件里用 [数据 hooks](/guide/advanced/hooks/) 读写数据，和 JSON 页面共用缓存。
+- React 页面写成一个只包含这个组件的页面（`page.spec`），菜单、权限、标签页和当前路径状态都与 JSON 页面一样处理。组件里用 [数据 hooks](/guide/advanced/hooks/) 读写数据，和 JSON 页面共用缓存。
 - 动作在 `handlers` 里实现，定义写进 `catalog.actions`，JSON 里就能 `{ "action": "copyText", "params": { "text": "…" } }`。
 
 ## 路由抽屉
 
-路由抽屉是注册过的 React 抽屉，打开时地址栏带上 `?drawer=名称&record=id`，可以分享、刷新、前进后退；背后的列表保持不动；抽屉里有未保存的改动时，关闭或离开会先提醒。
+路由抽屉是注册过的 React 抽屉，打开时地址栏带上 `?drawer=name&record=id`，可以分享、刷新、前进后退；背后的列表保持不动；抽屉里有未保存的改动时，关闭或离开会先提醒。
 
 ```tsx
 import type { AdminRoutedDrawerRegistry } from '@duxweb/lumi-admin'
 import { useOne } from '@duxweb/lumi'
 import { useAdminDrawer } from '@duxweb/lumi-admin'
 
-// 抽屉里的内容：一个普通的 React 组件
 function EditCustomer() {
-  // 当前这一层抽屉：recordId 是打开时传的 id
+  // recordId comes from the current drawer.
   const drawer = useAdminDrawer()
-  // 按 id 读这条客户
   const customer = useOne<{ name: string }>({
     resource: 'customers',
     id: drawer.recordId,
@@ -58578,15 +58779,15 @@ function EditCustomer() {
   return (
     <div>
       <p>{customer.data?.data.name}</p>
-      <button onClick={drawer.close}>关闭</button>
+      <button onClick={drawer.close}>Close</button>
     </div>
   )
 }
 
-// 注册：键名就是 openDrawer 的 name
+// Register the drawer under the name used by openDrawer.
 export const drawers: AdminRoutedDrawerRegistry = {
   'edit-customer': {
-    title: '编辑客户',
+    title: 'Edit customer',
     component: EditCustomer,
     side: 'right',
     size: 'lg',
@@ -58599,10 +58800,10 @@ export const drawers: AdminRoutedDrawerRegistry = {
 ```jsonc
 {
   "type": "Button",
-  "props": { "label": "编辑" },
+  "props": { "label": "Edit" },
   "on": {
     "press": {
-      // 打开注册名为 edit-customer 的抽屉，地址栏带上 record=12
+      // Open the registered drawer with record=12.
       "action": "openDrawer",
       "params": { "name": "edit-customer", "id": 12 }
     }
@@ -58630,23 +58831,23 @@ import { mountAdmin } from '@duxweb/lumi-admin'
 import '@duxweb/lumi-ui/style.css'
 import '@duxweb/lumi-admin/style.css'
 
-// 读 config.json，再加上代码里的扩展
+// Extend the configuration at mount time.
 const admin = await mountAdmin('/config.json', ({ panel, http }) => ({
-  // 自己建一个数据源；用后台的 http，凭证和其他请求一样
+  // Reuse the Admin HTTP client for authenticated requests.
   dataProviders: {
     cms: createSimpleDataProvider({
-      // 地址从 config.json 的 data 里读：panel.data 是全部后端的列表
+      // Resolve the API URL from the current panel.
       apiUrl: panel.data.find((item) => item.name === 'cms')?.url ?? '/cms',
       http,
     }),
   },
-  // 页头按钮的 event、没有 prompt 的助手命令会发到这里
+  // Receive header events and assistant commands without prompts.
   onEvent: (event) => {
     console.log(event.name, event.payload)
   },
 }))
 
-// 返回值里有这次挂载的 panel 和请求客户端
+// Inspect the mounted panel and client.
 console.log(admin.panel.panel.name, admin.http.baseUrl)
 ```
 
@@ -58662,7 +58863,7 @@ console.log(admin.panel.panel.name, admin.http.baseUrl)
 
 | 键 | 说明 |
 | --- | --- |
-| `components` | 自己的组件：`{ 名称: { props: zod, slots?, events?, description?, render } }`，自动加进目录和 registry。只在扩展对象里有，`createAdmin` 用 `catalog`/`registry`。 |
+| `components` | 自己的组件：`{ name: { props: zod, slots?, events?, description?, render } }`，自动加进目录和 registry。只在扩展对象里有，`createAdmin` 用 `catalog`/`registry`。 |
 | `handlers` | 自己的动作。 |
 | `drawers` | 路由抽屉。 |
 | `routes` | 额外的 react-router 路由。 |
@@ -64573,7 +64774,9 @@ Lumi 是给后端开发者和 AI 用的后台前端框架：页面是 JSON，前
 | 示例 | 是什么 |
 | --- | --- |
 | [完整演示](/demo/) | 一个完整的后台，数据在浏览器里，可以随便点 |
-| [Playground](/playground/) | 在浏览器里改页面 JSON，实时校验和预览；左边可以打开每个组件的示例 |
+| [Playground](/playground/) | 在浏览器里改页面 JSON，实时校验和预览内置 Catalog 示例 |
+| [书架](/components/integration/bookshelf/) → [分栏阅读](/components/integration/content-list/) | 打开集合、筛选标题、逐篇阅读。用 Admin React 组件实现，不是 JSON 类型 |
+| [搜索栏](/components/integration/search-bar/) → [搜索结果](/components/integration/search-results/) | 试用推荐词、筛选范围、展开命中和翻页。用 Admin React 组件实现，不是 JSON 类型 |
 | 仓库的 `examples/base-admin` | CDN 版：一个 HTML 加 JSON 文件，不用构建 |
 | 仓库的 `examples/foundation-admin` | npm 版：用 `createAdmin` 在代码里组装后台 |
 | 仓库的 `examples/react-demo` | 不用后台外壳，只用 json-render 原生的 Provider 和 Lumi UI 的组件渲染 JSON |
@@ -64885,7 +65088,6 @@ description: "用 ListPage 写一个完整的列表页：列的显示方式、�
         "pageSize": 20,
         "striped": true,
         "columnDividers": true,
-        "headerBold": true,
         "hoverHighlight": true,
         "columns": [
           { "field": "number", "label": "订单号" },
@@ -64907,7 +65109,13 @@ description: "用 ListPage 写一个完整的列表页：列的显示方式、�
 
 `pageSize` 设置初始条数。`pageSizeOptions` 传入非空正整数数组（例如 `[20, 40, 80]`）只会替换预设值，仍可自定义。设为 `false` 则隐藏整个选择器。单独使用 `Pagination` 时，传入 `pageSizeOptions` 数组即可显示选择器，也能自定义条数。
 
+在 [Table 交互演示](/components/ui/table/) 中，先翻到第 2 页，再把每页条数从 20 改成 30 或自定义为 35。两次都会回到第 1 页，60 条记录分别分成 30 + 30 条或 35 + 25 条。本页订单数随之重算，全部订单数仍为 3,405。
+
+在 [Playground](/playground/) 选择“表格分页与汇总”，可以编辑 `Query`、`Table` 和 `Pagination` 组合的 JSON。`page` 和 `pageSize` 通过 `$bindState` 写入同一份分页状态，`on.pageSizeChange` 用 `setState` 把页码设回 1。`Pagination.total` 是 24 笔订单的记录数；`grandSummary.total` 是这批模拟订单的总金额 5,720 美元，实际应用应由服务端按筛选条件提供。
+
 ## 表格样式
+
+表头和数据单元格默认使用字重 400，设置 `headerBold: true` 或 `columns[].bold: true` 可将对应部分加粗到 600。框架默认加粗汇总行（`summaryBold: true`），本站示例显式设置 `summaryBold: false`，让汇总行也使用字重 400。组件预览中只有库存列显式开启了 `bold`。
 
 表格较宽时，可以给数据行加上交替底色，方便横向核对同一笔订单。下面四个布尔参数都可省略，默认值均为 `false`，可以单独开启，也可以组合使用。
 
@@ -64926,7 +65134,7 @@ description: "用 ListPage 写一个完整的列表页：列的显示方式、�
 
 一张用户统计表里，使用次数和金额要相加，胜率和佣金率则要取平均值。先确认后端返回的单位，再决定如何展示和汇总：
 
-- `win_rate` 返回比率 `0.125`，用 `kind: "percent"` 乘以 100。`commission_rate` 返回已换算的 `12.5`，用 `kind: "number"` 和 `suffix: "%"`，只加百分号。两列都用 `precision: 2` 时都显示 `12.50%`。
+- `win_rate` 返回比率 `0.125`，用 `kind: "percent"` 乘以 100。`commission_rate` 返回已换算的 `12.5`，用 `kind: "number"` 和 `suffix: "%"`，只加百分号。两列都用 `precision: 2` 时都显示 `12.50%`。交互演示切换格式时不改变原值：将小数位数设为 3，对照首行的 `0.125`，两种格式分别显示 `12.500%` 和 `0.125%`，相差 100 倍。
 - `precision` 是 0 到 20 的整数。`number` 和 `percent` 默认不显示千分位，设 `thousands: true` 开启。`prefix` 和 `suffix` 直接添加前后缀；按地区格式化人民币用 `kind: "currency"` 和 `currency: "CNY"`。金额可返回精确的十进制字符串，如 `"2345.67"`，不要带货币符号或分隔符。先按原始值汇总，再按指定精度显示。
 - `defaultAlign` 可设 `left`、`right` 或 `center`，列自己的 `align` 优先。列上的 `bold: true` 只将数据文字或实体主标题的字重设为 600，不改变副标题和控件。
 
@@ -64982,14 +65190,13 @@ description: "用 ListPage 写一个完整的列表页：列的显示方式、�
         },
         "striped": true,
         "columnDividers": true,
-        "headerBold": true,
         "hoverHighlight": true,
         "defaultAlign": "center",
         "showSummary": true,
+        "summaryBold": false,
         "summaryLabel": {
           "$t": "stats.page"
         },
-        "summaryBold": true,
         "summaryFixed": true,
         "showGrandSummary": true,
         "grandSummaryLabel": {
@@ -65001,7 +65208,6 @@ description: "用 ListPage 写一个完整的列表页：列的显示方式、�
             "label": {
               "$t": "stats.id"
             },
-            "bold": true,
             "sortable": true,
             "fixed": "left",
             "width": "80px"
@@ -65010,8 +65216,7 @@ description: "用 ListPage 写一个完整的列表页：列的显示方式、�
             "field": "username",
             "label": {
               "$t": "stats.username"
-            },
-            "bold": true
+            }
           },
           {
             "field": "usage_count",
@@ -65033,7 +65238,6 @@ description: "用 ListPage 写一个完整的列表页：列的显示方式、�
             "precision": 2,
             "prefix": "￥",
             "thousands": true,
-            "bold": true,
             "sortable": true,
             "summary": "sum"
           },
@@ -65078,7 +65282,7 @@ description: "用 ListPage 写一个完整的列表页：列的显示方式、�
 
 ### 合计行如何计算
 
-`showSummary` 和 `showGrandSummary` 分别控制本页合计与总计，默认都为 `false`。`summaryLabel` 和 `grandSummaryLabel` 默认随界面语言切换，简体中文下分别为“本页合计”和“全部合计”。合计行默认加粗（`summaryBold: true`），不固定（`summaryFixed: false`）。设置 `summaryFixed: true` 后，纵向滚动时合计行仍停留在表格底部。
+`showSummary` 和 `showGrandSummary` 分别控制本页合计与总计，默认都为 `false`。`summaryLabel` 和 `grandSummaryLabel` 默认随界面语言切换，简体中文下分别为“本页合计”和“全部合计”。合计行默认加粗（`summaryBold: true`），不固定（`summaryFixed: false`）。
 
 | 列的 `summary` | 本页计算规则 |
 | --- | --- |
@@ -65086,13 +65290,59 @@ description: "用 ListPage 写一个完整的列表页：列的显示方式、�
 | `avg` | 算术平均值，不按使用次数加权。没有有效值时显示短横线。 |
 | `count` | 计数，结果不带单位。没有有效值时为 0。 |
 | `min`、`max` | 最小值、最大值，没有有效值时显示短横线。 |
-| `none` | 这一列不参与本页汇总。 |
+| 省略 `summary` | 不计算本页值，但保留服务端为该列返回的总计。 |
+| `none` | 本页值和总计都留空，即使 `grandSummary` 或 `aggregate` 提供了该字段，也不显示。 |
 
 本页合计只统计当前页的顶层记录，不重复统计树形子行或展开详情。数值计算会跳过无效输入。总计由服务端对所有符合条件的记录计算，不能把各页的平均值再平均。
 
 `ListPage` 的 `aggregate` 接受 `{ url, method?, totalKey? }`，通过 `useTable` 调用 DataProvider 的 `custom`，不带分页。服务端按列的 `field` 返回原始值，例如 `{ "data": { "usage_count": 1200, "recharge_amount": "2345.67", "consume_amount": "812.10", "win_rate": "0.125", "commission_rate": "12.5" } }`。填写 `totalKey` 后，该键的值会被替换为列表匹配的记录总数。
 
 已有总计数据时，可把 `aggregate` 换成 `"grandSummary": { "$state": "/stats/totals" }`，或直接传入以列字段为键的对象，每个值可以是数字、字符串或 `null`。两者同时设置时，优先显示 `grandSummary`。`DataGrid` 和 `Table` 也接受 `grandSummary`，不会自行请求数据。原有的 `Table.summary` 摘要、`Table.totals` 和标题下方的 `ListPage` 插槽 `slots.summary` 仍可使用。
+
+### 固定列与汇总行
+
+给首尾列设置 `fixed: "left"` 或 `fixed: "right"` 和明确的 `width`，横向滚动时就能保留标识或金额列。`summaryFixed: true` 只固定已经开启的汇总行。它们吸附在表格滚动容器的底部，而不是浏览器窗口底部。内容没有超过容器高度时，不会出现纵向滚动。
+
+在 React 中自行托管滚动时，用一个限高的 `LumiScrollArea` 同时负责横向和纵向滚动，`LumiTableScrollOwner` 让表格不再创建独立的滚动区域。分页器放在滚动区域外，避免多层滚动容器干扰 sticky 定位。
+
+```tsx
+import { LumiScrollArea, LumiTable, LumiTableScrollOwner } from '@duxweb/lumi-ui'
+
+export function PinnedOrders() {
+  const rows = Array.from({ length: 30 }, (_, index) => ({
+    id: index + 1,
+    product: `Product ${index + 1}`,
+    units: index + 2,
+  }))
+
+  // Keep the pinned columns and the summary in the same scroll viewport.
+  return (
+    <LumiScrollArea orientation="both" height="24rem">
+      <LumiTableScrollOwner>
+        <LumiTable
+          rowKey="id"
+          rows={rows}
+          columns={[
+            { field: 'id', label: '#', fixed: 'left', width: '80px' },
+            { field: 'product', label: 'Product', width: '640px' },
+            {
+              field: 'units',
+              label: 'Units',
+              kind: 'number',
+              summary: 'sum',
+              fixed: 'right',
+              width: '120px',
+            },
+          ]}
+          showSummary
+          summaryBold={false}
+          summaryFixed
+        />
+      </LumiTableScrollOwner>
+    </LumiScrollArea>
+  )
+}
+```
 
 ### React TSX
 
@@ -65132,12 +65382,11 @@ export function UserStatistics() {
       title={t('stats.title', {}, 'User statistics')}
       striped
       columnDividers
-      headerBold
       hoverHighlight
       defaultAlign="center"
       showSummary
+      summaryBold={false}
       summaryLabel={t('stats.page', {}, 'Page total')}
-      summaryBold
       summaryFixed
       showGrandSummary
       grandSummaryLabel={t('stats.grand', {}, 'Grand total')}
@@ -65158,7 +65407,6 @@ export function UserStatistics() {
           {
             field: 'id',
             label: t('stats.id', {}, '#'),
-            bold: true,
             sortable: true,
             fixed: 'left',
             width: '80px',
@@ -65166,7 +65414,6 @@ export function UserStatistics() {
           {
             field: 'username',
             label: t('stats.username', {}, 'Username'),
-            bold: true,
           },
           {
             field: 'usage_count',
@@ -65184,7 +65431,6 @@ export function UserStatistics() {
             precision: 2,
             prefix: '￥',
             thousands: true,
-            bold: true,
             sortable: true,
             summary: 'sum',
           },
@@ -65476,33 +65722,28 @@ description: "manifest.json 描述整个后台：应用信息、菜单分组、�
 
 ```jsonc
 {
-  // 应用设置
   "app": {
     "id": "shop",
-    "title": "示例商城",
-    // 菜单布局：单栏
+    "title": "Shop",
     "layout": "single",
-    // 打开过的页面显示成标签页
     "tabs": true
   },
-  // 路由：每一项是一个页面
   "routes": [
-    // 访问首页时跳到订单
+    // Open the order list at the root URL.
     { "path": "/", "redirect": "/orders" },
     {
       "name": "orders",
       "path": "/orders",
       "page": { "src": "/pages/orders.json" },
-      // 有 orders 的 list 权限才显示
+      // Require list access to orders.
       "access": { "resource": "orders", "action": "list" },
-      // 侧边菜单里的样子
       "menu": {
-        "label": "订单",
+        "label": "Orders",
         "icon": "shopping-cart",
-        // 数字小的排在前面
+        // Lower numbers come first.
         "order": 10,
-        // 同名分组的菜单放在一起
-        "group": { "name": "sales", "label": "销售" }
+        // Items sharing a group name appear together.
+        "group": { "name": "sales", "label": "Sales" }
       }
     },
     {
@@ -65510,10 +65751,10 @@ description: "manifest.json 描述整个后台：应用信息、菜单分组、�
       "path": "/customers",
       "page": { "src": "/pages/customers.json" },
       "menu": {
-        "label": "客户",
+        "label": "Customers",
         "icon": "users",
         "order": 20,
-        "group": { "name": "sales", "label": "销售" }
+        "group": { "name": "sales", "label": "Sales" }
       }
     }
   ]
@@ -65527,16 +65768,25 @@ description: "manifest.json 描述整个后台：应用信息、菜单分组、�
 | `id` | 应用标识，用于本地缓存的命名空间，必填。 |
 | `title`、`subtitle`、`logo` | 侧栏顶部的名称、副标题和图标地址。要翻译时用 `titleKey`、`subtitleKey`。 |
 | `documentTitle` | 浏览器标签页的标题模板，`{page}` 是当前路由的菜单名，`{app}` 是 `title`。默认 `"{page} · {app}"`，`false` 表示不修改。 |
-| `layout` | `single` 一栏菜单；`dual` 左侧模块栏加菜单栏，菜单项多时用。 |
+| `layout` | `single` 一栏菜单；`dual`（默认）左侧模块栏加菜单栏，菜单项多时用。 |
 | `sidebar.collapsible` | 单栏默认可折叠。设置为 `false` 后保持展开，忽略已保存的收起偏好。 |
-| `tabs` | 打开过的页面显示为标签。 |
+| `tabs` | 默认显示已打开页面的标签页，设为 `false` 可关闭。 |
 | `search` | 菜单搜索放在 `sidebar`（默认）、`header` 或 `none`。 |
 | `locales` | 账号菜单里可切换的语言，两种以上才显示，见 [切换语言](/guide/i18n/#切换语言)。 |
 | `workspaces`、`workspace` | 可切换的工作区（租户、店铺、团队），见下文。 |
 | `header` | 页头右侧的按钮，见下文。 |
 | `assistant` | AI 助手面板，见 [AI 助手](/guide/assistant/)。 |
 
-单栏展开宽 240px，菜单行高 42px。点击面包屑前的按钮可收起到 64px，悬停图标显示名称，点击目录打开子菜单。框架按应用保存偏好。小于 768px 时使用移动抽屉。品牌信息使用 `app.title`、`app.subtitle` 和 `app.logo`，选中态跟随主题色。
+### 导航与布局偏好
+
+无论是否开启标签页，单栏和双栏的默认外壳都不显示面包屑。页面需要路径导航时，可单独使用 JSON 组件 `Breadcrumb` 或 React 组件 `LumiBreadcrumb`。自定义外壳可读取[当前路径与显示偏好](/guide/advanced/admin/#当前路径与显示偏好)。
+
+单栏展开宽 240px，菜单行高 42px。点击页头左侧的折叠按钮可收起到 64px，悬停图标显示名称，点击目录打开子菜单。小于 768px 时使用移动抽屉。
+
+账号菜单提供两项显示偏好，保存在当前浏览器的 `localStorage`，默认按应用区分。它们不是 `manifest.json` 的 `app` 配置项：
+
+- 布局：默认「占满宽度」，标准页面铺满可用工作区，保留两侧内边距。切换到「最大宽度」后，页面居中，默认最宽 1280px；窄屏仍随工作区收缩。
+- 显示功能名称：仅双栏布局（`dual`）提供。模块栏默认只显示图标，开启后在图标下方显示模块名称，不影响页面标签页。
 
 ### 工作区
 
@@ -65546,13 +65796,17 @@ description: "manifest.json 描述整个后台：应用信息、菜单分组、�
 {
   "app": {
     "id": "shop",
-    "title": "示例商城",
-    // 可切换的工作区；value 就是请求头 X-Tenant 的值
+    "title": "Shop",
+    // The selected value is sent in the X-Tenant header.
     "workspaces": [
-      { "value": "north", "label": "华北店", "description": "北京、天津" },
-      { "value": "south", "label": "华南店", "logo": "/logos/south.svg" }
+      {
+        "value": "north",
+        "label": "North",
+        "description": "Beijing and Tianjin"
+      },
+      { "value": "south", "label": "South", "logo": "/logos/south.svg" }
     ],
-    // 第一次打开时选中的工作区
+    // Initial workspace.
     "workspace": "north"
   },
   "routes": []
@@ -65569,22 +65823,22 @@ description: "manifest.json 描述整个后台：应用信息、菜单分组、�
     "id": "shop",
     "header": {
       "actions": [
-        // 打开一个已注册的路由抽屉
+        // Open a registered drawer.
         {
           "name": "inbox",
-          "label": "消息",
+          "label": "Inbox",
           "icon": "notification-01",
           "drawer": "inbox"
         },
-        // 跳到一个地址
+        // Follow a link.
         {
           "name": "help",
-          "label": "帮助",
+          "label": "Help",
           "icon": "help-circle",
           "href": "/help"
         },
-        // 发一个事件给扩展模块的 onEvent
-        { "name": "sync", "label": "同步", "icon": "refresh", "event": "sync" }
+        // Notify the extension's onEvent handler.
+        { "name": "sync", "label": "Sync", "icon": "refresh", "event": "sync" }
       ]
     }
   },
@@ -65661,18 +65915,18 @@ description: "manifest.json 描述整个后台：应用信息、菜单分组、�
   "app": { "id": "shop", "title": "Shop" },
   "routes": [],
   "menu": [
-    // 外部链接：在浏览器的新标签页打开；"target": "_self" 时在当前页打开
+    // Open in a new tab unless target is _self.
     {
       "type": "link",
       "name": "docs",
-      "label": "帮助文档",
+      "label": "Documentation",
       "href": "https://docs.example.com"
     },
-    // 嵌入网页：点开后在后台里显示这个地址，path 是它在后台里的地址
+    // Embed the external URL at the local path.
     {
       "type": "iframe",
       "name": "bi.sales",
-      "label": "销售报表",
+      "label": "Sales report",
       "path": "/embed/sales",
       "iframe": "https://bi.example.com/sales"
     }
@@ -65680,7 +65934,7 @@ description: "manifest.json 描述整个后台：应用信息、菜单分组、�
 }
 ```
 
-- `type: "link"`：`href` 是要打开的地址，`target` 可写 `_blank`（默认）或 `_self`。它不是后台的页面，不会出现在标签页和面包屑里。
+- `type: "link"`：`href` 是要打开的地址，`target` 可写 `_blank`（默认）或 `_self`。它不是后台路由，不会打开后台标签页，也不会成为当前页面。
 - `type: "iframe"`：等于一条 `page: { "iframe": … }` 的路由加一个指向它的页面项，不用再写路由；`path` 不能带参数，每项各用一个。能嵌入哪些站点见 [嵌入其他网页](/guide/embed/#限制能嵌入的站点)。
 - 两种都可以写 `access`、`icon`、`order`、`group`、`module`。
 
@@ -65701,16 +65955,16 @@ description: "manifest.json 描述整个后台：应用信息、菜单分组、�
       "type": "page",
       "name": "shop.order.list",
       "path": "/shop/orders",
-      // 按顺序取：labels 里当前语言的文字 → labelKey 的译文 → labels 的 en-US 或其他语言 → label
+      // Try the current locale, labelKey, en-US or another locale, then label.
       "label": "Orders",
       "labelKey": "shop.order.list",
-      "labels": { "zh-CN": "订单", "en-US": "Orders" }
+      "labels": { "en-GB": "Order centre", "en-US": "Order center" }
     }
   ]
 }
 ```
 
-`labels` 可以写在 `menu` 树的每一项、`group`、`module` 和路由的 `menu` 上；空字符串当作没写。切换语言时导航、面包屑和已打开的标签页一起更新，不用刷新。
+`labels` 可以写在 `menu` 树的每一项、`group`、`module` 和路由的 `menu` 上；空字符串当作没写。切换语言时，导航、已打开的标签页和 `active.breadcrumbs` 中的名称一起更新，不用刷新。
 
 菜单项 `menu` 的字段：`label`（或 `labelKey`）、`icon`、`order`（小的在前）、`hidden`（不在菜单里显示，但地址能打开，用于详情页、编辑页），`group: { name, label, icon }` 把菜单分组，`module: { name, label, icon }` 是 `dual` 布局左侧的模块。
 
@@ -65718,19 +65972,19 @@ description: "manifest.json 描述整个后台：应用信息、菜单分组、�
 
 ### 地址里的参数
 
-详情页、编辑页的地址里带着记录的 id。路由的 `path` 用 `:名称` 声明参数，页面 JSON 从状态路径 `/route/params/名称` 读取：
+详情页、编辑页的地址里带着记录的 id。路由的 `path` 用 `:name` 声明参数，页面 JSON 从状态路径 `/route/params/name` 读取：
 
 ```jsonc
 {
-  "app": { "id": "shop", "title": "示例商城" },
+  "app": { "id": "shop", "title": "Shop" },
   "routes": [
     {
       "name": "order-edit",
-      // 打开 /orders/12/edit 时，id 是 "12"
+      // At /orders/12/edit, id is the string "12".
       "path": "/orders/:id/edit",
       "page": { "src": "/pages/order-edit.json" },
-      // 不出现在菜单里，由列表页跳转过来
-      "menu": { "label": "编辑订单", "hidden": true }
+      // Open from the list, not from the menu.
+      "menu": { "label": "Edit order", "hidden": true }
     }
   ]
 }
@@ -65741,24 +65995,22 @@ description: "manifest.json 描述整个后台：应用信息、菜单分组、�
 {
   "root": "form",
   "elements": {
-    // 整页表单：读记录、保存、离开前提醒
     "form": {
       "type": "FormPage",
       "props": {
         "resource": "orders",
-        "title": "编辑订单",
-        // 地址里的 id：读这条记录，保存时更新它
+        "title": "Edit order",
+        // Load and update the record identified by the route.
         "id": { "$state": "/route/params/id" },
-        // 表单值在页面状态里的位置
+        // Store form values here.
         "valuesPath": "/values"
       },
       "children": ["number"]
     },
-    // 订单号字段，绑定到表单值
     "number": {
       "type": "Input",
       "props": {
-        "ariaLabel": "订单号",
+        "ariaLabel": "Order number",
         "value": { "$bindState": "/values/number" }
       },
       "children": []
@@ -66284,84 +66536,168 @@ description: "几个页面共用的内容只写一次：按地址打开的弹窗
 
 ---
 title: "主题"
-description: "theme.json 调整主色、语义色、圆角、字号和深色模式，主题可以来自文件、接口或内嵌对象，以及自定义 CSS 可用的变量。"
+description: "用 theme.json 配置主题，按语义选用 CSS Token，在明暗模式下保持控件、图标操作和空态一致。"
 ---
 
-在 `config.json` 里写 `"theme": "/theme.json"`，或直接内嵌对象：
+改全站的颜色、圆角和字号，用 `theme.json`。调整一个组件，先看它的 `appearance`、`size`、`tone` 等属性。只有自定义区域需要额外样式时，才用[语义 CSS Token](#语义-css-token)。
+
+在 `config.json` 里写 `"theme": "/theme.json"`，把下面的对象保存为 `theme.json`，或直接作为 `theme` 的值：
 
 ```jsonc
 {
-  // light、dark，或跟随系统
+  // Follow the system until the user chooses a mode.
   "mode": "system",
-  // 主色
-  "primary": "#2d5bff",
-  // 圆角大小
+  "brand": "#2d5bff",
   "radius": "md",
-  // 字号档位
-  "fontSize": "md"
+  "fontSize": "md",
+  "fontSizes": { "body": 14, "page": 22 }
 }
 ```
 
 | 字段 | 说明 |
 | --- | --- |
 | `mode` | `light`、`dark` 或 `system`（跟随系统）。 |
-| `primary` | 主色，用于主按钮和选中状态，`#rrggbb`。 |
-| `brand` | 品牌色，用于 `brand` 外观的按钮和强调。 |
-| `neutral`、`success`、`warning`、`danger`、`info` | 各语义色。 |
+| `primary`、`brand`、`neutral` | 主色、品牌色和中性色。颜色一律用 `#rrggbb`。 |
+| `success`、`warning`、`danger`、`info` | 成功、警告、危险和信息色。 |
 | `radius` | 圆角：`sm`、`md`、`lg`。 |
 | `fontSize` | 整体字号：`sm`、`md`、`lg`。 |
-| `fontSizes` | 单独调整某一级字号（像素），如 `{ "body": 15, "page": 24 }`。级别有 `caption`、`label`、`body`、`title`、`section`、`page`、`metric`。 |
-
-只调这些语义变量，组件会一起变化，不需要改 CSS。
+| `fontSizes` | 单独调整某一级字号（10–48px）。支持 `caption`、`label`、`body`、`title`、`section`、`page`、`metric`。 |
 
 ## 各个颜色管什么
 
-| 颜色 | 影响 |
-| --- | --- |
-| `primary` | 主按钮（`solid` 外观）、勾选、选中的菜单和标签页。不写时是接近黑色的中性色。 |
-| `brand` | `brand` 外观的按钮、链接、焦点环、`info` 提示的默认颜色。默认 `#2d5bff`。 |
-| `neutral` | 灰色系的色相：文字次要色、边框、背景、侧栏都从它混出来。写一个带点蓝或带点暖的灰，整套灰都会跟着偏。 |
-| `success`、`warning`、`danger`、`info` | 徽标、提示、表格状态、删除按钮等语义颜色。 |
-
-颜色只接受 `#rrggbb`。深色模式下用同一组颜色，组件自己调整明暗，不需要再写一套。
+- `primary` 用于 `solid` 主按钮和反色选项。默认浅色主题下接近黑色，深色主题下接近白色。普通列表选中行用中性底色。
+- `brand` 用于 `brand` 外观、品牌强调和默认的 `info` 色，默认值为 `#2d5bff`。焦点环颜色从 `info` 派生。只换品牌色且想保留反色主按钮时，不要同时设置 `primary`。
+- `neutral` 决定文字、边框、背景和侧栏的灰色倾向。`success`、`warning`、`danger`、`info` 用来区分状态，不用来给普通操作分类。
 
 ## 深色模式
 
-- `mode` 是默认值。`system` 跟随操作系统，系统切换时页面跟着变。
-- 页头右侧有一个切换按钮，依次切换浅色、深色、跟随系统。读者选过之后，以他的选择为准，保存在浏览器里（按 `config.json` 的 `cacheKey` 区分）。
-- 深色时根元素带 `data-theme="dark"`，自定义 CSS 可以用 `[data-theme="dark"] .my-card { … }` 写深色样式。
+`mode` 是初始偏好。Admin 用户可在账号菜单的「主题」中切换浅色、深色或跟随系统。浏览器会按[外壳的存储前缀](/guide/advanced/admin/#当前路径与显示偏好)保存选择，已保存的选择优先。选择跟随系统时，操作系统切换明暗，页面也随之切换。生效的模式是根元素上的 `data-theme="light"` 或 `data-theme="dark"`，不是 `system`。
+
+账号菜单里的「布局」和双栏的「显示功能名称」是[外壳偏好](/guide/menus/#导航与布局偏好)，不写进 `theme.json`。默认页面占满工作区；选「最大宽度」后默认限宽 1280px。不要在业务页面再写一层固定宽度。
 
 ## 主题从哪里来
 
-`theme` 可以是文件地址、后端接口或内嵌对象。接口返回的就是上面的 JSON，可以按租户返回不同的主色；发往本站或当前后台的后端（`data` 的 `url`）的请求会带上登录凭证。内容会先校验，写错字段会报错，不会静默忽略。
+`theme` 可以是文件地址、返回同一 JSON 对象的接口或内嵌对象。接口可按租户返回不同的颜色。发往本站或当前后台 API 所在域的请求会带登录凭证。主题会先校验，未知字段和不符合格式的值会报错。
 
 ## 自定义 CSS
 
-主题字段不够用时，在 HTML 里 `lumi-admin.css` 后面再引一个自己的样式文件，读写下面这些变量。只用这里列出的公开变量；`--lumi-ui-` 开头的是内部变量，升级时可能改名。
+在 `lumi-admin.css` 之后加载自己的样式文件，用支持 `className` 的组件把样式限定在业务区域。不要依赖组件内部的 DOM 结构或以 `--lumi-ui-` 开头的内部变量。
 
-| 变量 | 含义 |
+### 语义 CSS Token
+
+Token 是按用途命名的 CSS 变量。优先成对取背景和前景，不要把浅色截图里的色值抄进业务样式。下面是 Lumi UI 和 Admin 共用的常用变量：
+
+| 用途 | 变量 |
 | --- | --- |
-| `--background`、`--foreground` | 页面背景和正文颜色 |
-| `--card`、`--popover`、`--sidebar` | 卡片、弹出层、侧栏的背景 |
-| `--primary`、`--brand`、`--muted-foreground` | 主色、品牌色、次要文字 |
-| `--border`、`--input`、`--ring` | 边框、输入框边框、焦点环 |
-| `--success`、`--warning`、`--destructive`、`--info` | 语义色 |
-| `--lumi-fs-caption` … `--lumi-fs-metric` | 各级字号，对应 `fontSizes` |
-| `--lumi-radius-control`、`--lumi-radius-panel`、`--lumi-radius-overlay` | 控件、卡片、弹窗的圆角 |
-| `--lumi-control-sm`、`--lumi-control-md`、`--lumi-control-lg` | 控件高度 |
+| 页面、工作区、分组底色 | `--background` / `--foreground`、`--lumi-surface-workspace`、`--lumi-surface-subtle` |
+| 卡片、浮层、侧栏 | `--card` / `--card-foreground`、`--popover` / `--popover-foreground`、`--sidebar` / `--sidebar-foreground` |
+| 次要文字、说明、占位符 | `--lumi-fg-secondary`、`--muted-foreground`、`--lumi-fg-placeholder` |
+| 主操作、品牌强调 | `--primary` / `--primary-foreground`、`--brand` / `--brand-foreground` |
+| 拖放目标、品牌强调区域 | `--lumi-brand-tint`、`--lumi-brand-tint-strong`、`--lumi-brand-border` |
+| 分隔线、卡片边界、阴影 | `--border`、`--lumi-card-border`、`--lumi-shadow-panel` |
+| 正文、标题、指标 | `--lumi-fs-body`、`--lumi-fs-title`、`--lumi-fs-page`、`--lumi-fs-metric` |
+| 间距与圆角 | `--lumi-space-2`、`--lumi-surface-padding`、`--lumi-radius-panel`、`--lumi-radius-overlay` |
+| 状态标记与状态文字 | 圆点用 `--lumi-success`、`--lumi-warning`、`--lumi-danger`、`--lumi-info`；文字用 `--lumi-text-success`、`--lumi-text-warning`、`--lumi-text-danger`、`--lumi-text-info` |
+
+例如，在卡片内的订单摘要上设置 `className="order-summary"`，给说明和逾期文字分别设置下面的子类。逾期要写明状态，不只换颜色：
 
 ```css
-/* 只把卡片的圆角调大 */
-:root {
-  --lumi-radius-panel: 16px;
+/* Use the same semantic colors in light and dark modes. */
+.order-summary {
+  display: grid;
+  gap: var(--lumi-space-2);
+  padding: var(--lumi-surface-padding);
+  border-radius: var(--lumi-radius-panel);
+  background: var(--lumi-surface-subtle);
+  color: var(--foreground);
+  font-size: var(--lumi-fs-body);
 }
-/* 浅色模式下，页面背景换成偏暖的白 */
-[data-theme='light'] {
-  --background: #fbfaf8;
+.order-summary__hint {
+  color: var(--muted-foreground);
+}
+.order-summary__overdue {
+  color: var(--lumi-text-danger);
 }
 ```
 
-页面 JSON 里大多数组件也接受 `className`，可以挂上自己的类名。
+### 控件与明暗状态
+
+内置控件已经处理这些状态。扩展控件时按状态选变量，不要只改默认底色：
+
+| 场景 | 做法 |
+| --- | --- |
+| 与默认输入框对齐 | 高度 `--lumi-control-md`（小号、大号分别用 `--lumi-control-sm`、`--lumi-control-lg`），水平内边距 `--lumi-control-px-md`，字号 `--lumi-fs-control`，圆角 `--lumi-radius-control`，边框 `--input`。 |
+| 悬停与选中 | 悬停用 `--lumi-hover-bg` / `--lumi-hover-fg`；列表选中用 `--lumi-selected-bg` / `--lumi-selected-fg`，需要边界时用 `--lumi-selected-border`。 |
+| 焦点与校验失败 | 键盘焦点用 `--ring` 和 `--lumi-focus-bg`；无效字段用 `--destructive` 和 `--lumi-invalid-bg`，配可读错误说明。 |
+| 禁用与加载 | 用控件的 `disabled`、`loading` 等属性阻止重复操作，不能只降低透明度。 |
+
+分别在浅色和深色下用鼠标、键盘检查上述状态，确保焦点可见、选中与悬停可区分、错误说明可读。通常不需要再写一套深色 CSS；只有插图等不能由 Token 自动适配的内容才需要 `[data-theme="dark"]` 分支。
+
+## Aula 默认实践
+
+以下是 Aula 后台的默认设计约定，不是 Lumi Catalog 对所有应用的限制。优先复用现有组件。正文和说明默认用 `--lumi-fs-body`（标准字号下为 14px），普通界面文字用常规字重，紧凑计数和徽标才用 `--lumi-fs-caption`。工具栏和页脚的文字按钮保持默认 `md`，一组最多一个 `solid` 主操作，其余用 `outline`。
+
+### 同组图标操作
+
+同一行的查看、编辑等操作统一为 `ghost`、`square`、`sm`，保持相同的点击区域、图标风格和间距。每个按钮都传内置 `icon` 和有意义的 `label`，让纯图标按钮有悬停提示和读屏名称。删除等破坏性操作先用 `Popconfirm` 确认。状态徽标放在状态列，不放在操作列。
+
+`ListPage` 的 `slots.rowActions` 搭配 `"activeRow": { "$bindState": "/list/row" }` 使用，单元格里的 `Button` 提供 `icon` 和 `label` 就有上述默认外观。自定义 React 表格可这样复用同一组属性，文字由调用方传入译文：
+
+```tsx
+import { LumiButton } from '@duxweb/lumi-ui'
+
+// Keep both actions the same size and shape.
+const rowAction = { appearance: 'ghost', shape: 'square', size: 'sm' } as const
+
+export function OrderActions(props: {
+  viewLabel: string
+  editLabel: string
+  onView: () => void
+  onEdit: () => void
+}) {
+  return (
+    <div style={{ display: 'inline-flex', gap: 'var(--lumi-space-1)' }}>
+      <LumiButton
+        {...rowAction}
+        icon="eye"
+        label={props.viewLabel}
+        onClick={props.onView}
+      />
+      <LumiButton
+        {...rowAction}
+        icon="edit"
+        label={props.editLabel}
+        onClick={props.onEdit}
+      />
+    </div>
+  )
+}
+```
+
+### 空态
+
+优先使用列表或表格自带的空态。自定义区域用 `Empty`（React：`LumiEmpty`），已有容器内用 `"surface": "plain"`，待添加的区域用 `"dashed"`。整页需要说明原因、下一步和恢复操作时，用 Admin 的 `EmptyState`（React：`LumiEmptyState`）及 `actions` 插槽。
+
+首次无数据可引导创建，筛选无结果则提示调整条件。下面是筛选无结果的页面示例，`$t` 对应的译文分别说明「未找到匹配的订单」和「请尝试清除筛选条件」。加载中保留占位，失败或无权限时说明原因与下一步，不要统一显示「暂无数据」。
+
+```jsonc
+{
+  // Show this state only after a successful search returns no matches.
+  "root": "empty",
+  "elements": {
+    "empty": {
+      "type": "Empty",
+      "props": {
+        "icon": "search-remove",
+        "surface": "plain",
+        "title": { "$t": "orders.noMatches" },
+        "description": { "$t": "orders.clearFiltersHint" }
+      },
+      "children": []
+    }
+  }
+}
+```
 
 
 ---

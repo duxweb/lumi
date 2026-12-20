@@ -1,0 +1,40 @@
+---
+title: "LumiSearchResults 搜索结果"
+description: "展示有序的命中片段，在不同页上保持排名和分数尺度一致。"
+---
+
+示例预先搜索了「发布」。点击命中标题展开原文，收起后查看高亮，再翻到第 2 页核对排名。搜一个不存在的词，可以看到宿主提供的空状态。
+
+<ComponentPreview name="LumiSearchResults" />
+
+## 从片段展开到原文
+
+`LumiSearchResults` 是 `@duxweb/lumi-admin` 的 React 组件，不是内置 JSON 类型。它按 `items` 原顺序展示，不请求数据也不重新排序。示例用本地文章和预设分数模拟已经排好序的响应。
+
+```tsx
+import { LumiSearchResults } from '@duxweb/lumi-admin'
+
+const hits = [
+  {
+    id: 'editor:review',
+    title: 'Review checklist',
+    content: 'Check the links before publishing. Ask a teammate to review.',
+    highlight: 'Check the links before <mark>publishing</mark>.',
+    source: 'Editorial handbook',
+    position: 'Section 2',
+    score: 9.8,
+  },
+]
+
+export function Results({ requestId }: { requestId: string }) {
+  // Reset expanded passages only when a new result set arrives.
+  return <LumiSearchResults key={requestId} items={hits} topScore={9.8} />
+}
+```
+
+## 数据与分页
+
+- 每个命中需要稳定且唯一的 `id`、`title` 和完整 `content`。同一文档有多个命中时用片段标识。折叠时优先显示 `highlight`，只识别成对的 `<mark>` 标记，其他内容按文本处理。展开时显示 `content`，可附 `answer`、`heading` 和 `tags`。
+- `source` 与本地化的 `position` 标明出处。传数值 `score` 显示相关度；跨页时传整次查询的最高分 `topScore`，避免每页都把自己的第一条当成满格。
+- 已知命中总数时传 `total`。传了从 1 开始的 `firstRank` 后，摘要改为显示当前排名区间，例如每页两条时第 2 页从 3 开始。`documentCount` 是去重文档数，不是片段数；`durationMs` 是查询耗时。翻页和加载由宿主负责。
+- 空数组不会渲染结果。首次进入时保留 [LumiSearchBar](/components/integration/search-bar/) 的推荐词；提交后确实无匹配时，宿主显示 `LumiEmptyState`，设置 `kind="empty"`、`surface="dashed"` 和 `illustration="search"`。不要把请求失败显示成没有匹配。

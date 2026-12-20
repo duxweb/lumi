@@ -30,7 +30,9 @@ Lumi 是给后端开发者和 AI 用的后台前端框架：页面是 JSON，前
 | 示例 | 是什么 |
 | --- | --- |
 | [完整演示](/demo/) | 一个完整的后台，数据在浏览器里，可以随便点 |
-| [Playground](/playground/) | 在浏览器里改页面 JSON，实时校验和预览；左边可以打开每个组件的示例 |
+| [Playground](/playground/) | 在浏览器里改页面 JSON，实时校验和预览内置 Catalog 示例 |
+| [书架](/components/integration/bookshelf/) → [分栏阅读](/components/integration/content-list/) | 打开集合、筛选标题、逐篇阅读。用 Admin React 组件实现，不是 JSON 类型 |
+| [搜索栏](/components/integration/search-bar/) → [搜索结果](/components/integration/search-results/) | 试用推荐词、筛选范围、展开命中和翻页。用 Admin React 组件实现，不是 JSON 类型 |
 | 仓库的 `examples/base-admin` | CDN 版：一个 HTML 加 JSON 文件，不用构建 |
 | 仓库的 `examples/foundation-admin` | npm 版：用 `createAdmin` 在代码里组装后台 |
 | 仓库的 `examples/react-demo` | 不用后台外壳，只用 json-render 原生的 Provider 和 Lumi UI 的组件渲染 JSON |

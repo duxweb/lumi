@@ -11,6 +11,7 @@ import { actionParamSchemas, docsCatalog, typeLabel } from '../apps/site/src/doc
 import { componentLead } from '../apps/site/src/docs/reference/component-docs.js'
 import { FAMILIES, familyOf, OTHER_FAMILY } from '../apps/site/src/docs/reference/families.js'
 import { PLUMBING_PROPS, propDoc } from '../apps/site/src/docs/reference/prop-docs.js'
+import { reactContent } from '../apps/site/src/docs/reference/react-content.js'
 import { GALLERY_PAGES } from '../examples/schema-gallery/src/index.js'
 import { apiItem, code, fence, firstSentence, frontmatter, leadSentence, page, prose, table } from './docs-markdown.js'
 import { verifyGeneratedOutputInventory } from './generated-output-inventory.mjs'
@@ -457,8 +458,9 @@ async function writeComponentPages(): Promise<void> {
   )))
   const families = [...FAMILIES.map(([family]) => family), OTHER_FAMILY]
   await writeFile(join(contentRoot, 'components', 'index.mdx'), page([
-    frontmatter('组件总览', `Lumi 的 ${docsCatalog.components.length} 个组件，按用途分组，每个组件一页：说明、JSON 示例和参数表。`),
-    `页面 JSON 里的 \`type\` 只能是下面这些组件。每个组件页有实时预览、可复制的 JSON 示例和完整参数表。`,
+    frontmatter('组件总览', `Lumi 的 ${docsCatalog.components.length} 个内置 JSON 组件，以及 Admin 的 React 内容与检索示例。`),
+    `React 内容与检索：${reactContent.map(item => `[${item.label}](/${item.slug}/)`).join('、')}。这些页面提供可交互的 TSX 示例，组件从 \`@duxweb/lumi-admin\` 导入，不能直接填入页面 JSON 的 \`type\`。`,
+    `下面按用途列出 ${docsCatalog.components.length} 个内置 JSON 组件。各页提供示例和参数表，有实时预览的示例可在 Playground 里修改。`,
     ...families.flatMap((family) => {
       const members = docsCatalog.components.filter(component => familyOf(component.type) === family)
       return members.length

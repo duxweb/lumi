@@ -5,7 +5,7 @@ description: "createAdmin 和 mountAdmin 的全部选项、返回的实例、扩
 
 ## 它是什么
 
-`@duxweb/lumi-admin` 把 Lumi 的数据服务、UI 组件和一个完整的后台外壳（登录页、侧栏菜单、标签页、面包屑、权限、AI 助手面板）组装在一起。它有三种启动方式，读的是同一套 manifest、页面 JSON 和主题：
+`@duxweb/lumi-admin` 把 Lumi 的数据服务、UI 组件和一个完整的后台外壳（登录页、侧栏菜单、标签页、权限、AI 助手面板）组装在一起。它有三种启动方式，读的是同一套 manifest、页面 JSON 和主题：
 
 | 方式 | 适合 | 入口 |
 | --- | --- | --- |
@@ -21,25 +21,22 @@ CDN 版内部调用的就是 `mountAdmin`，`mountAdmin` 内部调用的就是 `
 import { createLumi, createSimpleDataProvider } from '@duxweb/lumi'
 import { createAdmin } from '@duxweb/lumi-admin'
 import { createRoot } from 'react-dom/client'
-// 样式各引入一次
+// Import each stylesheet once.
 import '@duxweb/lumi-ui/style.css'
 import '@duxweb/lumi-admin/style.css'
 
-// 服务上下文：DataProvider、AuthProvider 等都放在这里
+// Configure the shared service context.
 const context = createLumi({
   dataProvider: createSimpleDataProvider({ apiUrl: '/api' }),
 })
 
-// 后台实例
 export const admin = createAdmin({
   context,
-  // 菜单和路由：地址，或直接给对象
+  // Both manifest and theme accept a URL or an object.
   manifest: '/manifest.json',
-  // 主题：地址，或直接给对象
   theme: '/theme.json',
 })
 
-// 渲染整个后台
 createRoot(document.getElementById('app')!).render(<admin.App />)
 ```
 
@@ -59,7 +56,7 @@ createRoot(document.getElementById('app')!).render(<admin.App />)
 | 选项 | 说明 |
 | --- | --- |
 | `catalog`、`registry` | 组件目录和 React 实现。要加自己的组件时，传入合并后的版本，见下文和 [自定义组件](/guide/advanced/components/)。 |
-| `handlers` | 自己的 JSON 动作：`{ 动作名: async (params) => {} }`。 |
+| `handlers` | 自己的 JSON 动作：`{ actionName: async (params) => {} }`。 |
 | `drawers` | 路由抽屉，见下文。 |
 | `routes` | 额外的 react-router 路由，用于完全不经过 JSON 的页面。 |
 | `theme` | 主题地址或对象。 |
@@ -71,12 +68,12 @@ createRoot(document.getElementById('app')!).render(<admin.App />)
 | `shell` | 换掉整个外壳组件。 |
 | `headerEnd` | 顶栏右侧的内容，例如通知铃铛。 |
 | `sidebarFooter` | 侧栏底部的内容。 |
-| `menuBadges` | 菜单项旁边的数字：`{ 路由名: { label, tone? } }`，`tone` 为 `neutral` 或 `warning`。 |
+| `menuBadges` | 菜单项旁边的数字：`{ routeName: { label, tone? } }`，`tone` 为 `neutral` 或 `warning`。 |
 | `assistant` | 页面旁边的面板（例如自己的 AI 助手），外壳只提供框和开关按钮。 |
 | `assistantDefaultOpen` | 助手面板第一次是否展开，默认展开；之后记住用户的选择。 |
 | `assistantCommands`、`assistantMentions` | 加到 manifest `app.assistant` 上的 `/` 命令和 `@` 引用。 |
 | `login` | 登录页的文字和选项，同 `config.json` 的 [login](/guide/config/#login)。 |
-| `shellStorageKey` | 外壳在浏览器里保存内容的命名空间：读者的偏好（侧栏折叠等）、打开的标签页和选的语言。默认按 manifest 的 `app.id` 区分。 |
+| `shellStorageKey` | 外壳保存显示偏好、标签页和语言时使用的键前缀，见[当前路径与显示偏好](#当前路径与显示偏好)。 |
 | `frameOrigins` | `Iframe` 元素和 `page.iframe` 路由可以显示的站点；本站总是可以。不写时所有 https 站点都可以，见 [嵌入其他网页](/guide/embed/)。 |
 
 **事件**
@@ -112,6 +109,35 @@ manifest、页面和主题发往本站或 API 所在域名时，请求带登录�
 | `dispose()` | 释放实例，之后不能再用。 |
 | `getMenu()`、`getRouter()` | 当前的菜单和 react-router 路由器。 |
 
+### 当前路径与显示偏好
+
+单栏和双栏默认都不渲染面包屑，但仍维护路径数据。在 `LumiAdminShellProvider` 内，React 组件可用 `useShell()` 读取 `active.breadcrumbs`。每项有 `key`、`label` 和可选的 `path`。若要用 `LumiBreadcrumb` 展示可跳转的层级，可跳过没有路径的目录，用 `navigation.navigate` 处理选择：
+
+```tsx
+import { useShell } from '@duxweb/lumi-admin'
+import { LumiBreadcrumb } from '@duxweb/lumi-ui'
+
+export function PageTrail() {
+  const { active, navigation } = useShell()
+  // Skip directories that have no route of their own.
+  const items = active.breadcrumbs.filter((item) => item.path)
+  if (items.length < 2) return null
+  return (
+    <LumiBreadcrumb
+      items={items}
+      onSelect={(key) => {
+        const path = items.find((item) => item.key === key)?.path
+        if (path) navigation.navigate(path)
+      }}
+    />
+  )
+}
+```
+
+`useShell().display` 与账号菜单的[布局偏好](/guide/menus/#导航与布局偏好)共用状态。`fullWidth` 默认为 `true`；在事件回调中调用 `display.set({ fullWidth: false })`，标准页面就会居中并默认限宽 1280px。`moduleLabels` 默认为 `false`，双栏可用 `display.set({ moduleLabels: true })` 在模块图标下显示名称。`set` 只更新传入的字段，不必另存一份。
+
+`createAdmin` 默认以 `lumi:<app.id>:shell` 为前缀，可通过 `shellStorageKey` 覆盖。显示偏好与折叠状态保存在 `localStorage` 的 `<prefix>:preferences`，已打开的标签页保存在 `sessionStorage` 的 `<prefix>:tabs`。多面板 `mountAdmin` 未指定前缀时按面板的 `cacheKey` 隔离。
+
 ## 加自己的组件和动作
 
 ```tsx
@@ -124,10 +150,10 @@ import { defineRegistry } from '@json-render/react'
 import { schema } from '@json-render/react/schema'
 import { z } from 'zod'
 
-// 已经用 createLumi 建好的上下文
+// Use the context created with createLumi.
 declare const context: ReturnType<typeof createLumi>
 
-// 自己的组件和动作的定义：参数用 zod 描述
+// Describe component props and action parameters with Zod.
 const ownDefinitions = {
   components: {
     OrderSummary: {
@@ -142,57 +168,54 @@ const ownDefinitions = {
     },
   },
 }
-// registry 只管组件；动作的实现放在下面的 handlers 里
+// The registry implements components. Actions use handlers below.
 const own = defineCatalog(schema, {
   components: ownDefinitions.components,
   actions: {},
 })
-// 组件的 React 实现
 const { registry: ownRegistry } = defineRegistry(own, {
   components: { OrderSummary: ({ props }) => <h3>{props.title}</h3> },
 })
 
-// 完整的目录：Admin 自带的加上自己的
+// Merge the custom definitions with the Admin preset.
 const catalog = defineCatalog(schema, {
   components: { ...adminCatalogDefinitions.components, ...ownDefinitions.components },
   actions: { ...adminCatalogDefinitions.actions, ...ownDefinitions.actions },
 })
 
-// React 页面：一个只包含这个组件的页面，交给路由的 page.spec
+// Expose the React component as a single-element page spec.
 const summaryPage: Spec = {
   root: 'page',
   elements: {
-    page: { type: 'OrderSummary', props: { title: '最新订单' }, children: [] },
+    page: { type: 'OrderSummary', props: { title: 'Latest orders' }, children: [] },
   },
 }
 
 export const admin = createAdmin({
   context,
   catalog,
-  // Admin 自带的实现加上自己的
   registry: { ...adminRegistry, ...ownRegistry },
-  // 动作的实现
   handlers: {
     copyText: async (params) => {
       await navigator.clipboard.writeText(String(params.text))
     },
   },
   manifest: {
-    app: { id: 'shop', title: '示例商城' },
+    app: { id: 'shop', title: 'Shop' },
     routes: [
-      // JSON 页面
+      // Remote JSON page.
       {
         name: 'orders',
         path: '/orders',
         page: { src: '/pages/orders.json' },
-        menu: { label: '订单' },
+        menu: { label: 'Orders' },
       },
-      // React 页面：菜单、权限、标签页和 JSON 页面一样处理
+      // React component registered above.
       {
         name: 'summary',
         path: '/summary',
         page: { spec: summaryPage },
-        menu: { label: '概览' },
+        menu: { label: 'Summary' },
       },
     ],
   },
@@ -202,23 +225,21 @@ export const admin = createAdmin({
 要点：
 
 - 组件的定义（zod 参数）进 `catalog`，页面 JSON 和 `lumi-check` 都按它校验；实现进 `registry`。
-- **React 页面**写成一个只包含这个组件的页面（`page.spec`），菜单、权限、标签页、面包屑都和 JSON 页面一样处理。组件里用 [数据 hooks](/guide/advanced/hooks/) 读写数据，和 JSON 页面共用缓存。
+- React 页面写成一个只包含这个组件的页面（`page.spec`），菜单、权限、标签页和当前路径状态都与 JSON 页面一样处理。组件里用 [数据 hooks](/guide/advanced/hooks/) 读写数据，和 JSON 页面共用缓存。
 - 动作在 `handlers` 里实现，定义写进 `catalog.actions`，JSON 里就能 `{ "action": "copyText", "params": { "text": "…" } }`。
 
 ## 路由抽屉
 
-路由抽屉是注册过的 React 抽屉，打开时地址栏带上 `?drawer=名称&record=id`，可以分享、刷新、前进后退；背后的列表保持不动；抽屉里有未保存的改动时，关闭或离开会先提醒。
+路由抽屉是注册过的 React 抽屉，打开时地址栏带上 `?drawer=name&record=id`，可以分享、刷新、前进后退；背后的列表保持不动；抽屉里有未保存的改动时，关闭或离开会先提醒。
 
 ```tsx
 import type { AdminRoutedDrawerRegistry } from '@duxweb/lumi-admin'
 import { useOne } from '@duxweb/lumi'
 import { useAdminDrawer } from '@duxweb/lumi-admin'
 
-// 抽屉里的内容：一个普通的 React 组件
 function EditCustomer() {
-  // 当前这一层抽屉：recordId 是打开时传的 id
+  // recordId comes from the current drawer.
   const drawer = useAdminDrawer()
-  // 按 id 读这条客户
   const customer = useOne<{ name: string }>({
     resource: 'customers',
     id: drawer.recordId,
@@ -226,15 +247,15 @@ function EditCustomer() {
   return (
     <div>
       <p>{customer.data?.data.name}</p>
-      <button onClick={drawer.close}>关闭</button>
+      <button onClick={drawer.close}>Close</button>
     </div>
   )
 }
 
-// 注册：键名就是 openDrawer 的 name
+// Register the drawer under the name used by openDrawer.
 export const drawers: AdminRoutedDrawerRegistry = {
   'edit-customer': {
-    title: '编辑客户',
+    title: 'Edit customer',
     component: EditCustomer,
     side: 'right',
     size: 'lg',
@@ -247,10 +268,10 @@ export const drawers: AdminRoutedDrawerRegistry = {
 ```jsonc
 {
   "type": "Button",
-  "props": { "label": "编辑" },
+  "props": { "label": "Edit" },
   "on": {
     "press": {
-      // 打开注册名为 edit-customer 的抽屉，地址栏带上 record=12
+      // Open the registered drawer with record=12.
       "action": "openDrawer",
       "params": { "name": "edit-customer", "id": 12 }
     }
@@ -278,23 +299,23 @@ import { mountAdmin } from '@duxweb/lumi-admin'
 import '@duxweb/lumi-ui/style.css'
 import '@duxweb/lumi-admin/style.css'
 
-// 读 config.json，再加上代码里的扩展
+// Extend the configuration at mount time.
 const admin = await mountAdmin('/config.json', ({ panel, http }) => ({
-  // 自己建一个数据源；用后台的 http，凭证和其他请求一样
+  // Reuse the Admin HTTP client for authenticated requests.
   dataProviders: {
     cms: createSimpleDataProvider({
-      // 地址从 config.json 的 data 里读：panel.data 是全部后端的列表
+      // Resolve the API URL from the current panel.
       apiUrl: panel.data.find((item) => item.name === 'cms')?.url ?? '/cms',
       http,
     }),
   },
-  // 页头按钮的 event、没有 prompt 的助手命令会发到这里
+  // Receive header events and assistant commands without prompts.
   onEvent: (event) => {
     console.log(event.name, event.payload)
   },
 }))
 
-// 返回值里有这次挂载的 panel 和请求客户端
+// Inspect the mounted panel and client.
 console.log(admin.panel.panel.name, admin.http.baseUrl)
 ```
 
@@ -310,7 +331,7 @@ console.log(admin.panel.panel.name, admin.http.baseUrl)
 
 | 键 | 说明 |
 | --- | --- |
-| `components` | 自己的组件：`{ 名称: { props: zod, slots?, events?, description?, render } }`，自动加进目录和 registry。只在扩展对象里有，`createAdmin` 用 `catalog`/`registry`。 |
+| `components` | 自己的组件：`{ name: { props: zod, slots?, events?, description?, render } }`，自动加进目录和 registry。只在扩展对象里有，`createAdmin` 用 `catalog`/`registry`。 |
 | `handlers` | 自己的动作。 |
 | `drawers` | 路由抽屉。 |
 | `routes` | 额外的 react-router 路由。 |

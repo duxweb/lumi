@@ -1,0 +1,53 @@
+---
+title: "LumiSearchBar 搜索栏"
+description: "从推荐词或手动输入发起搜索，切换手册范围，清空后回到搜索首页。"
+---
+
+点击「发布」或输入「图片」按回车。切换手册会重新筛选上次提交的结果；在输入框按 Escape 清空，回到推荐词。所有匹配都在浏览器内完成。
+
+<ComponentPreview name="LumiSearchBar" />
+
+## 区分正在输入和已经提交的词
+
+`LumiSearchBar` 是 `@duxweb/lumi-admin` 的受控 React 组件，不是内置 JSON 类型。用 `value` 和 `onChange` 维护输入框，`onSearch` 接收去掉首尾空白的词。输入本身不会发起搜索，空白词不会提交。
+
+```tsx
+import { LumiSearchBar } from '@duxweb/lumi-admin'
+import { useState } from 'react'
+
+const landing = {
+  title: 'Team handbooks',
+  suggestionLabel: 'Try',
+  suggestions: ['Publishing', 'Images'],
+}
+
+export function Search({ run }: { run: (query: string) => void }) {
+  const [value, setValue] = useState('')
+  const [query, setQuery] = useState('')
+  // Keep one search bar mounted while the results appear below it.
+  return (
+    <LumiSearchBar
+      value={value}
+      landing={query ? undefined : landing}
+      onChange={(text) => {
+        setValue(text)
+        if (!text.trim()) {
+          setQuery('')
+        }
+      }}
+      onSearch={(text) => {
+        setQuery(text)
+        run(text)
+      }}
+    />
+  )
+}
+```
+
+## 范围和筛选
+
+- 有 `landing` 时展示插画、标题和推荐词。点推荐词会先触发 `onChange` 再触发 `onSearch`，直接用回调参数，别从上一次渲染的 `value` 取词。清空时宿主同时移除旧结果。
+- `scope` 提供 `label`、`placeholder`、`options`、`value` 和 `onChange`，清除选择时得到空字符串。`minimumScore` 接收标签、数值或 `null` 及变更回调，输入范围为 0 到 100。修改这些条件是否立即查询由宿主决定。
+- 通过 `onFilter` 打开筛选面板，`filters` 中的每项提供 `key`、`label`、`onRemove`，`onReset` 用于重置。提交期间传 `loading` 防止重复提交；要禁用整个输入区时传 `disabled`。
+
+结果、分页和无匹配提示见 [LumiSearchResults 搜索结果](/components/integration/search-results/)。

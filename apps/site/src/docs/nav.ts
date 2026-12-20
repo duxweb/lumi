@@ -1,6 +1,7 @@
 import { actionLinks, bindingLinks, packageApiGroups, providerLinks } from './generated/navigation.mjs'
 import { docsCatalog } from './reference/catalog'
 import { FAMILIES, familyOf, OTHER_FAMILY } from './reference/families'
+import { reactContent } from './reference/react-content'
 
 export interface NavLink { label: string, slug: string }
 export interface NavGroup { label: string, items: NavLink[] }
@@ -79,6 +80,7 @@ export const SECTIONS: DocsSection[] = [
       { label: '组件总览', slug: 'components' },
       { label: 'Agent 消息', slug: 'components/integration/agent-messages' },
     ] },
+    { label: 'React 内容与检索', items: [...reactContent] },
     ...componentGroups,
   ] },
   { id: 'api', label: 'API', home: 'api', match: ['api', 'core', 'protocol'], groups: [

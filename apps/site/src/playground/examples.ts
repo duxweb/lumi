@@ -2,11 +2,12 @@ import type { Spec } from '@json-render/core'
 import boards from '../../../admin/public/pages/boards.json'
 import sales from '../../../admin/public/pages/dashboard-sales.json'
 import forms from '../../../admin/public/pages/form-elements.json'
+import { COPY } from '../i18n'
 
 export interface PlaygroundExample {
   id: string
   label: string
-  document: Spec
+  document: Spec & { translations?: Record<string, Record<string, string>> }
 }
 
 /** Starting points, from a single card to the demo admin's own pages. */
@@ -42,6 +43,45 @@ export const PLAYGROUND_EXAMPLES: PlaygroundExample[] = [
       'orders-query': { type: 'Query', props: { resource: 'orders', operation: 'list', pagination: { $state: '/pagination' }, resultPath: '/orders' }, children: [] },
       'orders': { type: 'Table', props: { rows: { $state: '/orders/data' }, loading: { $state: '/orders/loading' }, columns: [{ field: 'number', label: '订单号' }, { field: 'customer', label: '客户' }, { field: 'warehouse', label: '仓库' }, { field: 'status', label: '状态' }] }, children: [] },
       'pager': { type: 'Pagination', props: { page: { $bindState: '/pagination/page' }, pageSize: { $bindState: '/pagination/pageSize' }, total: { $state: '/orders/total' } }, children: [] },
+    },
+  } },
+  { id: 'table-pagination', label: COPY.zh.tablePlayground['demo.orders.title'], document: {
+    root: 'page',
+    translations: { 'zh-CN': COPY.zh.tablePlayground, 'en-US': COPY.en.tablePlayground },
+    state: { pagination: { page: 1, pageSize: 5 } },
+    elements: {
+      page: { type: 'Stack', props: {}, children: ['query', 'orders', 'pager'] },
+      query: { type: 'Query', props: { resource: 'orders', operation: 'list', pagination: { $state: '/pagination' }, resultPath: '/orders' }, children: [] },
+      orders: {
+        type: 'Table',
+        props: {
+          rowKey: 'id',
+          rows: { $state: '/orders/data' },
+          loading: { $state: '/orders/loading' },
+          columns: [
+            { field: 'number', label: { $t: 'demo.orders.number' } },
+            { field: 'customer', label: { $t: 'demo.orders.customer' } },
+            { field: 'total', label: { $t: 'demo.orders.total' }, kind: 'currency', currency: 'USD', align: 'right', summary: 'sum' },
+          ],
+          showSummary: true,
+          showGrandSummary: true,
+          // The demo provider has 24 orders. A live app would bind the server's filtered total.
+          grandSummary: { total: 5720 },
+          summaryBold: false,
+        },
+        children: [],
+      },
+      pager: {
+        type: 'Pagination',
+        props: {
+          page: { $bindState: '/pagination/page' },
+          pageSize: { $bindState: '/pagination/pageSize' },
+          pageSizeOptions: [5, 10, 20, 30],
+          total: { $state: '/orders/total' },
+        },
+        on: { pageSizeChange: { action: 'setState', params: { statePath: '/pagination/page', value: 1 } } },
+        children: [],
+      },
     },
   } },
   { id: 'dashboard', label: '销售分析页', document: sales as Spec },

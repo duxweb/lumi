@@ -1,17 +1,27 @@
 ---
 import { GALLERY_PAGES } from '@duxweb/lumi-schema-gallery'
+import { ContentDemo } from '../demo/ContentDemo'
 import { tablePreview } from '../demo/table'
 import { TableDemo } from '../demo/TableDemo'
 import { sitePath } from '../paths'
 import { DocPreview } from './DocPreview'
 import { focusComponentDemo } from './focus'
+import { reactContent } from './reference/react-content'
 
 // The live preview and its Playground link share the same editable Spec.
 interface Props { name: string }
 const { name } = Astro.props
-const preview = name === 'Table' ? tablePreview : Object.values(GALLERY_PAGES).map(page => focusComponentDemo(page.spec, name)).find(Boolean)
+const example = reactContent.find(item => item.label === name)
+const preview = example ? undefined : name === 'Table' ? tablePreview : Object.values(GALLERY_PAGES).map(page => focusComponentDemo(page.spec, name)).find(Boolean)
 const playground = preview ? `${sitePath('/playground/')}#schema=${encodeURIComponent(JSON.stringify(preview))}` : undefined
 ---
+{example && (
+  <section class="ref__demo ref__content" aria-label="预览" data-component-preview={name}>
+    <div class="ref__stage">
+      <ContentDemo client:only="react" name={example.label} />
+    </div>
+  </section>
+)}
 {preview && (
   <section class="ref__demo" aria-label="预览" data-component-preview={name}>
     <div class="ref__stage">

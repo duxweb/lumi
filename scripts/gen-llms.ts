@@ -3,6 +3,7 @@ import { readdir, readFile, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import process from 'node:process'
 import { docsCatalog, themeReference } from '../apps/site/src/docs/reference/catalog.js'
+import { reactContent } from '../apps/site/src/docs/reference/react-content.js'
 import { enUS, zhCN } from '../packages/lumi/src/index.js'
 import { verifyGeneratedOutputInventory } from './generated-output-inventory.mjs'
 
@@ -34,6 +35,7 @@ ${packages.map(pkg => `- ${pkg.name}: ${pkg.description}. Entrypoints: ${pkg.ent
 
 Use original JSONUIProvider/Renderer with uiRegistry for plain UI. LumiProvider optionally adds data/auth/upload services. Admin composes Lumi and Lumi UI. UI never executes remote queries. Business validators and structured field errors are separate from Spec validation. The lumi-check CLI uses the same application Catalog as runtime. JSON only contains serializable values and registered actions. Editable values have one owner, the native StateStore. QueryClient owns remote cache. Await validation and saving inside one handler; action arrays are not transactions.
 
+Admin React examples (not built-in JSON types): ${reactContent.map(item => `${item.label} (/${item.slug}/)`).join(', ')}
 Components: ${docsCatalog.components.map(item => item.type).join(', ')}
 Actions: ${docsCatalog.actions.join(', ')}
 `

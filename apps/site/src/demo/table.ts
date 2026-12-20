@@ -23,9 +23,10 @@ export const tablePreview: Spec & { translations: Record<string, Record<string, 
         headerBold: { $state: '/headerBold' },
         hoverHighlight: { $state: '/hoverHighlight' },
         showSummary: true,
-        summaryBold: true,
+        summaryBold: false,
         columns: [
           { field: 'product', label: { $t: 'demo.table.product' } },
+          // Only stock is emphasized here. The preview overrides the default bold summaries.
           { field: 'stock', label: { $t: 'demo.table.stock' }, kind: 'number', precision: 0, thousands: true, bold: true, summary: 'sum' },
           { field: 'price', label: { $t: 'demo.table.price' }, kind: 'currency', currency: 'USD' },
           { field: 'change', label: { $t: 'demo.table.change' }, kind: 'percent', precision: 2, summary: 'avg' },

@@ -14,21 +14,21 @@ Use `app.layout: "single"` for a 240px sidebar with 42px menu rows. The desktop 
 
 Default pages fill the available shell width unless a user has selected a bounded layout. The bounded `LumiPage` measure centers content at up to 1280px including side gutters and shrinks to fit smaller screens. Titles, toolbars and content stay aligned across page types, and nested pages do not duplicate gutters. Override `--lumi-admin-content-max-width` on the application container to change this limit once for all pages. In the account menu, Layout switches default pages between that limit and the full available width. Dual layouts also offer Show module names below the icons. These preferences persist in this browser alongside the theme. The Brand color swatches set a personal accent for this app. The first swatch clears the override and follows the site setting again. Explicit `Page.width="content"` narrows a reading surface to 880px; `full` fills its parent for custom layouts.
 
-Forms use independent section cards with an optional `aside` for every layout (`centered`, `publish`, `tabs`, `steps`). Lists separate summary cards, filters and results; saved views lead the results panel. Short lists keep their natural height. The workspace, typography, radii and spacing consume public Lumi UI tokens. By default, only the primary page heading uses a heavier weight; other admin UI text, including entity names and metric values, uses 400.
+Forms use independent section cards with an optional `aside` for every layout (`centered`, `publish`, `tabs`, `steps`). Lists separate summary cards, filters and results; saved views lead the results panel. Short lists keep their natural height. The workspace, typography, radii and spacing consume public Lumi UI tokens. Entity names and metric values use weight 400. The primary page heading and visible table summaries use a heavier weight by default.
 
 ## Page size
 
-`ListPage` starts at 20 rows per page. Its footer offers 10, 20, 30, 50, 100 and **Custom**. To use another size, choose **Custom**, enter a positive integer, then press Enter or click the confirm button. Press Escape to cancel. Changing the size preserves filters and returns to the first page.
+`ListPage` starts at 20 rows per page. Its footer offers 10, 20, 30, 50, 100 and `Custom`. To use another size, choose `Custom`, enter a positive integer such as 35, then press Enter or click the confirm button. Press Escape to cancel. Changing the size preserves filters and returns to the first page.
 
 In a `ListPage` Spec, `pageSize` sets the initial size. A nonempty `pageSizeOptions` array of positive integers replaces the presets but keeps **Custom**. Set `pageSizeOptions` to `false` to hide the entire chooser. Standalone `Pagination` also offers **Custom** whenever its size chooser is visible.
 
 ## User statistics: page and grand totals
 
-`ListPage`, `DataGrid` and `Table` share the same table options. Set `striped` for alternate row shading, `columnDividers` for vertical separators and `headerBold` for bold headings. Each defaults to `false`. Set `defaultAlign` to `left`, `center` or `right`; an individual column's `align` takes precedence. `columns[].bold` gives data text or an entity title weight 600, not its secondary text or controls.
+`ListPage`, `DataGrid` and `Table` share the same table options. Headers and data cells default to weight 400. Summary rows default to weight 600 (`summaryBold: true`); the examples below explicitly set `summaryBold` to `false` for weight 400. Set `striped` for alternate row shading, `columnDividers` for vertical separators and `headerBold` for bold headings. Each defaults to `false`. Set `defaultAlign` to `left`, `center` or `right`; an individual column's `align` takes precedence. `columns[].bold` gives data text or an entity title weight 600, not its secondary text or controls.
 
 Set `hoverHighlight` to `true` for high-contrast row hover. In light mode, data text turns white on the brand color. In dark mode, it turns black on white. Headers and footers are unaffected. The default `false` keeps the normal hover effect.
 
-In this example, a `win_rate` of `0.125` and a `commission_rate` of `12.5` both display as `12.50%` in English. `percent` scales a ratio by 100; a `number` with `suffix: "%"` does not. `precision` sets 0–20 decimal places. `thousands` defaults to `false` for both kinds. Use `prefix` or `suffix` for literal units, and `currency` for locale-aware money. Send exact decimal strings without units or grouping so the table can aggregate before rounding.
+In this example, a `win_rate` of `0.125` and a `commission_rate` of `12.5` both display as `12.50%` in English. `percent` scales a ratio by 100; a `number` with `suffix: "%"` does not. At precision 3, the same raw `0.125` therefore displays as `12.500%` or `0.125%`, respectively. `precision` sets 0–20 decimal places. `thousands` defaults to `false` for both kinds. Use `prefix` or `suffix` for literal units, and `currency` for locale-aware money. Send exact decimal strings without units or grouping so the table can aggregate before rounding.
 
 ### Native JSON Spec
 
@@ -63,12 +63,11 @@ The page requests `user-statistics` and uses `aggregate` for the matching grand 
         "aggregate": { "url": "user-statistics/totals", "method": "GET" },
         "striped": true,
         "columnDividers": true,
-        "headerBold": true,
         "hoverHighlight": true,
         "defaultAlign": "center",
         "showSummary": true,
+        "summaryBold": false,
         "summaryLabel": { "$t": "stats.page" },
-        "summaryBold": true,
         "summaryFixed": true,
         "showGrandSummary": true,
         "grandSummaryLabel": { "$t": "stats.grand" },
@@ -76,15 +75,13 @@ The page requests `user-statistics` and uses `aggregate` for the matching grand 
           {
             "field": "id",
             "label": { "$t": "stats.id" },
-            "bold": true,
             "sortable": true,
             "fixed": "left",
             "width": "80px"
           },
           {
             "field": "username",
-            "label": { "$t": "stats.username" },
-            "bold": true
+            "label": { "$t": "stats.username" }
           },
           {
             "field": "usage_count",
@@ -102,7 +99,6 @@ The page requests `user-statistics` and uses `aggregate` for the matching grand 
             "precision": 2,
             "prefix": "￥",
             "thousands": true,
-            "bold": true,
             "sortable": true,
             "summary": "sum"
           },
@@ -139,9 +135,10 @@ The page requests `user-statistics` and uses `aggregate` for the matching grand 
 }
 ```
 
-`showSummary` and `showGrandSummary` are independent and both default to `false`. The localized labels default to “Page total” and “Grand total”. Summary rows are bold by default (`summaryBold: true`); `summaryFixed: true` pins them at the bottom while scrolling (default `false`). These options leave `Table.summary`, `Table.totals` and the `ListPage` `summary` slot intact.
+`showSummary` and `showGrandSummary` are independent and both default to `false`. The localized labels default to “Page total” and “Grand total”. `summaryFixed` defaults to `false`. Set `summaryFixed: true` to pin the visible totals to the bottom of the table’s scroll viewport. Use `fixed: "left"` or `fixed: "right"` with a width on edge columns. When hosting a React table yourself, put `LumiTableScrollOwner` around `LumiTable` inside one height-constrained `LumiScrollArea` with `orientation="both"`. Keep pagination outside the scroll area. These options leave `Table.summary`, `Table.totals` and the `ListPage` `summary` slot intact.
 
 - **Page total:** `columns[].summary` accepts `sum`, `avg`, `count`, `min`, `max` or `none`. Only the current page's top-level records contribute. Invalid numeric values are ignored. With no contributing values, `sum` and `count` return zero; `avg`, `min` and `max` display a dash. `count` has no units. `avg` is the arithmetic mean of the individual values, not a weighted rate.
+- Omit `columns[].summary` to skip the page calculation but keep the server's value for that field. An explicit `summary: "none"` hides both values, even if `aggregate` or `grandSummary` supplies one. Other fields still display their totals.
 - **Grand total:** the server computes over all matching records, not the current page or an average of page averages. The `ListPage` Spec passes `aggregate: { url, method?, totalKey? }` to `useTable`. The provider's `custom` method receives the same filters without pagination. Return raw values keyed by field in `data`, e.g. `{ "data": { "usage_count": 1200, "recharge_amount": "2345.67", "consume_amount": "812.10", "win_rate": "0.125", "commission_rate": "12.5" } }`. `totalKey` optionally writes the list's matching record count to that key, replacing any value there.
 - **Already have totals?** Instead of `aggregate`, pass `grandSummary` as a field map of numbers, strings or `null`, or bind it with `"grandSummary": { "$state": "/stats/totals" }`. Explicit `grandSummary` values take precedence over the aggregate. `DataGrid` and `Table` take the same map without fetching anything.
 
@@ -183,12 +180,11 @@ export function UserStatistics() {
       title={t('stats.title', {}, 'User statistics')}
       striped
       columnDividers
-      headerBold
       hoverHighlight
       defaultAlign="center"
       showSummary
+      summaryBold={false}
       summaryLabel={t('stats.page', {}, 'Page total')}
-      summaryBold
       summaryFixed
       showGrandSummary
       grandSummaryLabel={t('stats.grand', {}, 'Grand total')}
@@ -209,7 +205,6 @@ export function UserStatistics() {
           {
             field: 'id',
             label: t('stats.id', {}, '#'),
-            bold: true,
             sortable: true,
             fixed: 'left',
             width: '80px',
@@ -217,7 +212,6 @@ export function UserStatistics() {
           {
             field: 'username',
             label: t('stats.username', {}, 'Username'),
-            bold: true,
           },
           {
             field: 'usage_count',
@@ -235,7 +229,6 @@ export function UserStatistics() {
             precision: 2,
             prefix: '￥',
             thousands: true,
-            bold: true,
             sortable: true,
             summary: 'sum',
           },
@@ -284,7 +277,7 @@ Set `app.profile` to a registered page path such as `/account/center` to show th
 
 Right-click a page tab or press Shift+F10 to lock it or close neighboring tabs. Locks persist with the open tabs for the browser session. The home page stays fixed. Closing tabs on either side or keeping only the selected page preserves every locked tab.
 
-Set `app.notices.page` to a hidden route for the bell's full inbox. It keeps its own breadcrumb without selecting a sibling menu item.
+Set `app.notices.page` to a hidden route to open the full inbox from the bell without selecting a sibling menu item.
 
 For `data.live` the built-in bearer provider shares one stream across same-origin tabs with the same endpoint and signed headers, including tenant and locale. Web Locks elect a reader, and BroadcastChannel delivers events to the other tabs. Browsers without these APIs or Web Crypto, cookie sessions, custom authentication and request hooks keep independent streams.
 

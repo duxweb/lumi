@@ -7,12 +7,13 @@ import { useMemo, useState } from 'react'
 import { COPY } from '../i18n'
 import { demoContext } from './context'
 
-const pageSize = 20
+const pageSizeOptions = [10, 20, 30, 50, 100]
 const accounts = Array.from({ length: 60 }, (_, index) => {
   const id = 1060 - index
   const inactive = index % 11 === 3
   const recharge = inactive ? 0 : 12345.625 + index * 325.125
   const consumption = inactive ? 0 : index % 11 === 1 ? recharge + 321.5 : 1093.25 + index * 41.75
+  const rawPercent = [0.125, -0.0525, null, 0, 0.4831][index % 5]
   return {
     id,
     username: `user_${id}`,
@@ -20,12 +21,13 @@ const accounts = Array.from({ length: 60 }, (_, index) => {
     recharge,
     consumption,
     balance: recharge - consumption,
-    percent: [0.125, -0.0525, null, 0, 0.4831][index % 5],
+    rawPercent,
+    percent: rawPercent,
   }
 })
 
 // The mock server returns totals for the entire result, not for the requested slice.
-function accountPage(page: number): Pick<TableProps, 'rows' | 'grandSummary'> & { total: number } {
+function accountPage(page: number, pageSize: number): Pick<TableProps, 'rows' | 'grandSummary'> & { total: number } {
   return {
     rows: accounts.slice((page - 1) * pageSize, page * pageSize),
     total: accounts.length,
@@ -46,29 +48,31 @@ const toggles = {
   summaryFixed: true,
   dark: false,
 }
-const operations = ['sum', 'avg', 'min', 'max', 'count', 'none'] as const
+const operations = ['sum', 'avg', 'min', 'max', 'count', 'none', 'omit'] as const
 
 export function TableDemo({ locale }: { locale: Locale }): ReactElement {
   const text = COPY[locale].tableDemo
   const i18n = useMemo(() => createAdminI18nProvider(demoContext(locale).i18nProvider), [locale])
   const [open, setOpen] = useState(false)
   const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(20)
   const [options, setOptions] = useState(toggles)
   const [summary, setSummary] = useState<typeof operations[number]>('sum')
   const [precision, setPrecision] = useState<number | null>(2)
   const [prefix, setPrefix] = useState('$')
   const [suffix, setSuffix] = useState('')
   const [ratio, setRatio] = useState(true)
-  const result = useMemo(() => accountPage(page), [page])
+  const result = useMemo(() => accountPage(page, pageSize), [page, pageSize])
   const { columnBold, thousands, dark, ...appearance } = options
   const numeric = { precision: precision ?? 0, thousands }
   const amount = { ...numeric, kind: 'number' as const, summary: 'sum' as const, prefix, suffix }
   const columns: TableProps['columns'] = [
     { field: 'id', label: '#', fixed: 'left', width: 'clamp(64px, 16vw, 88px)', align: 'left' },
     { field: 'username', label: text.username, width: '180px', align: 'left' },
-    { field: 'orders', label: text.orders, width: '132px', kind: 'number', precision: summary === 'avg' ? numeric.precision : 0, thousands, summary },
+    { field: 'orders', label: text.orders, width: '132px', kind: 'number', precision: summary === 'avg' ? numeric.precision : 0, thousands, ...(summary === 'omit' ? {} : { summary }) },
     { field: 'recharge', label: text.recharge, width: '200px', ...amount },
     { field: 'consumption', label: text.consumption, width: '176px', ...amount },
+    { field: 'rawPercent', label: text.rawPercent, width: '144px' },
     { field: 'percent', label: text.change, width: '168px', ...numeric, kind: ratio ? 'percent' : 'number', suffix: ratio ? '' : '%', summary: 'avg' },
     { field: 'balance', label: text.balance, width: 'clamp(112px, 32vw, 172px)', fixed: 'right', bold: columnBold, ...amount },
   ]
@@ -120,8 +124,11 @@ export function TableDemo({ locale }: { locale: Locale }): ReactElement {
                 onChange={value => setRatio(value === true)}
               />
             </LumiGrid>
+            <p className="m-0 text-sm text-muted-foreground" data-testid="table-demo-percent-hint">
+              {ratio ? text.ratioHint : text.literalHint}
+            </p>
             <LumiScrollArea
-              key={page}
+              key={`${pageSize}:${page}`}
               orientation="both"
               height="clamp(18rem, 43dvh, 30rem)"
               ariaLabel={text.title}
@@ -129,7 +136,9 @@ export function TableDemo({ locale }: { locale: Locale }): ReactElement {
               className="rounded-panel border border-border"
             >
               <LumiTableScrollOwner>
+                {/* Start striped rows on their opaque surface instead of fading from transparent under the pins. */}
                 <LumiTable
+                  key={appearance.striped ? 'striped' : 'plain'}
                   {...appearance}
                   rowKey="id"
                   defaultAlign="right"
@@ -145,8 +154,13 @@ export function TableDemo({ locale }: { locale: Locale }): ReactElement {
               ariaLabel={text.pagination}
               page={page}
               pageSize={pageSize}
+              pageSizeOptions={pageSizeOptions}
               total={result.total}
               onPageChange={setPage}
+              onPageSizeChange={(size) => {
+                setPageSize(size)
+                setPage(1)
+              }}
             />
           </LumiStack>
         </LumiThemeProvider>

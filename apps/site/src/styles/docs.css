@@ -33,11 +33,11 @@
 /* Article typography */
 .prose { font-size: 16px; line-height: 1.8; word-break: break-word; }
 .prose > :first-child { margin-top: 0; }
-.prose h2 { margin: 48px 0 16px; font-size: 24px; line-height: 1.35; font-weight: 650; scroll-margin-top: 24px; }
+.prose h2:not(:where(.ref__content *)) { margin: 48px 0 16px; font-size: 24px; line-height: 1.35; font-weight: 650; scroll-margin-top: 24px; }
 .prose h3 { margin: 32px 0 12px; font-size: 18.5px; line-height: 1.4; font-weight: 600; scroll-margin-top: 24px; }
-.prose p, .prose ul, .prose ol { margin: 0 0 16px; }
-.prose ul, .prose ol { padding-left: 1.4em; }
-.prose li + li { margin-top: 4px; }
+.prose :is(p, ul, ol):not(:where(.ref__content *)) { margin: 0 0 16px; }
+.prose :is(ul, ol):not(:where(.ref__content *)) { padding-left: 1.4em; }
+.prose li + li:not(:where(.ref__content *)) { margin-top: 4px; }
 .prose a { color: var(--site-accent); text-decoration: none; }
 .prose a:hover { text-decoration: underline; }
 .prose blockquote { margin: 0 0 16px; padding: 4px 16px; border-left: 3px solid var(--site-line); color: var(--site-muted); }
@@ -58,6 +58,12 @@
 .prose td code { white-space: nowrap; }
 .prose td:not(:first-child) code { white-space: pre-wrap; overflow-wrap: anywhere; }
 .prose td:not(:first-child) { overflow-wrap: anywhere; }
+
+/* Leave collection and reader typography to Admin, not the surrounding Markdown. */
+.ref__content { font-size: var(--lumi-fs-body); line-height: normal; color: var(--foreground); }
+.ref__content .ref__stage { padding: var(--lumi-space-4); }
+/* The embedded reader needs a bounded viewport for independent pane scrolling. */
+.ref__reader { height: clamp(22rem, 50dvh, 32rem); background: var(--card); }
 
 /* The live preview above a component page */
 .ref__demo { margin: 0 0 24px; border: 1px solid var(--site-line); border-radius: 16px; overflow: hidden; }

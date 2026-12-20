@@ -20,7 +20,6 @@ description: "用 ListPage 写一个完整的列表页：列的显示方式、�
         "pageSize": 20,
         "striped": true,
         "columnDividers": true,
-        "headerBold": true,
         "hoverHighlight": true,
         "columns": [
           { "field": "number", "label": "订单号" },
@@ -42,7 +41,13 @@ description: "用 ListPage 写一个完整的列表页：列的显示方式、�
 
 `pageSize` 设置初始条数。`pageSizeOptions` 传入非空正整数数组（例如 `[20, 40, 80]`）只会替换预设值，仍可自定义。设为 `false` 则隐藏整个选择器。单独使用 `Pagination` 时，传入 `pageSizeOptions` 数组即可显示选择器，也能自定义条数。
 
+在 [Table 交互演示](/components/ui/table/) 中，先翻到第 2 页，再把每页条数从 20 改成 30 或自定义为 35。两次都会回到第 1 页，60 条记录分别分成 30 + 30 条或 35 + 25 条。本页订单数随之重算，全部订单数仍为 3,405。
+
+在 [Playground](/playground/) 选择“表格分页与汇总”，可以编辑 `Query`、`Table` 和 `Pagination` 组合的 JSON。`page` 和 `pageSize` 通过 `$bindState` 写入同一份分页状态，`on.pageSizeChange` 用 `setState` 把页码设回 1。`Pagination.total` 是 24 笔订单的记录数；`grandSummary.total` 是这批模拟订单的总金额 5,720 美元，实际应用应由服务端按筛选条件提供。
+
 ## 表格样式
+
+表头和数据单元格默认使用字重 400，设置 `headerBold: true` 或 `columns[].bold: true` 可将对应部分加粗到 600。框架默认加粗汇总行（`summaryBold: true`），本站示例显式设置 `summaryBold: false`，让汇总行也使用字重 400。组件预览中只有库存列显式开启了 `bold`。
 
 表格较宽时，可以给数据行加上交替底色，方便横向核对同一笔订单。下面四个布尔参数都可省略，默认值均为 `false`，可以单独开启，也可以组合使用。
 
@@ -61,7 +66,7 @@ description: "用 ListPage 写一个完整的列表页：列的显示方式、�
 
 一张用户统计表里，使用次数和金额要相加，胜率和佣金率则要取平均值。先确认后端返回的单位，再决定如何展示和汇总：
 
-- `win_rate` 返回比率 `0.125`，用 `kind: "percent"` 乘以 100。`commission_rate` 返回已换算的 `12.5`，用 `kind: "number"` 和 `suffix: "%"`，只加百分号。两列都用 `precision: 2` 时都显示 `12.50%`。
+- `win_rate` 返回比率 `0.125`，用 `kind: "percent"` 乘以 100。`commission_rate` 返回已换算的 `12.5`，用 `kind: "number"` 和 `suffix: "%"`，只加百分号。两列都用 `precision: 2` 时都显示 `12.50%`。交互演示切换格式时不改变原值：将小数位数设为 3，对照首行的 `0.125`，两种格式分别显示 `12.500%` 和 `0.125%`，相差 100 倍。
 - `precision` 是 0 到 20 的整数。`number` 和 `percent` 默认不显示千分位，设 `thousands: true` 开启。`prefix` 和 `suffix` 直接添加前后缀；按地区格式化人民币用 `kind: "currency"` 和 `currency: "CNY"`。金额可返回精确的十进制字符串，如 `"2345.67"`，不要带货币符号或分隔符。先按原始值汇总，再按指定精度显示。
 - `defaultAlign` 可设 `left`、`right` 或 `center`，列自己的 `align` 优先。列上的 `bold: true` 只将数据文字或实体主标题的字重设为 600，不改变副标题和控件。
 
@@ -117,14 +122,13 @@ description: "用 ListPage 写一个完整的列表页：列的显示方式、�
         },
         "striped": true,
         "columnDividers": true,
-        "headerBold": true,
         "hoverHighlight": true,
         "defaultAlign": "center",
         "showSummary": true,
+        "summaryBold": false,
         "summaryLabel": {
           "$t": "stats.page"
         },
-        "summaryBold": true,
         "summaryFixed": true,
         "showGrandSummary": true,
         "grandSummaryLabel": {
@@ -136,7 +140,6 @@ description: "用 ListPage 写一个完整的列表页：列的显示方式、�
             "label": {
               "$t": "stats.id"
             },
-            "bold": true,
             "sortable": true,
             "fixed": "left",
             "width": "80px"
@@ -145,8 +148,7 @@ description: "用 ListPage 写一个完整的列表页：列的显示方式、�
             "field": "username",
             "label": {
               "$t": "stats.username"
-            },
-            "bold": true
+            }
           },
           {
             "field": "usage_count",
@@ -168,7 +170,6 @@ description: "用 ListPage 写一个完整的列表页：列的显示方式、�
             "precision": 2,
             "prefix": "￥",
             "thousands": true,
-            "bold": true,
             "sortable": true,
             "summary": "sum"
           },
@@ -213,7 +214,7 @@ description: "用 ListPage 写一个完整的列表页：列的显示方式、�
 
 ### 合计行如何计算
 
-`showSummary` 和 `showGrandSummary` 分别控制本页合计与总计，默认都为 `false`。`summaryLabel` 和 `grandSummaryLabel` 默认随界面语言切换，简体中文下分别为“本页合计”和“全部合计”。合计行默认加粗（`summaryBold: true`），不固定（`summaryFixed: false`）。设置 `summaryFixed: true` 后，纵向滚动时合计行仍停留在表格底部。
+`showSummary` 和 `showGrandSummary` 分别控制本页合计与总计，默认都为 `false`。`summaryLabel` 和 `grandSummaryLabel` 默认随界面语言切换，简体中文下分别为“本页合计”和“全部合计”。合计行默认加粗（`summaryBold: true`），不固定（`summaryFixed: false`）。
 
 | 列的 `summary` | 本页计算规则 |
 | --- | --- |
@@ -221,13 +222,59 @@ description: "用 ListPage 写一个完整的列表页：列的显示方式、�
 | `avg` | 算术平均值，不按使用次数加权。没有有效值时显示短横线。 |
 | `count` | 计数，结果不带单位。没有有效值时为 0。 |
 | `min`、`max` | 最小值、最大值，没有有效值时显示短横线。 |
-| `none` | 这一列不参与本页汇总。 |
+| 省略 `summary` | 不计算本页值，但保留服务端为该列返回的总计。 |
+| `none` | 本页值和总计都留空，即使 `grandSummary` 或 `aggregate` 提供了该字段，也不显示。 |
 
 本页合计只统计当前页的顶层记录，不重复统计树形子行或展开详情。数值计算会跳过无效输入。总计由服务端对所有符合条件的记录计算，不能把各页的平均值再平均。
 
 `ListPage` 的 `aggregate` 接受 `{ url, method?, totalKey? }`，通过 `useTable` 调用 DataProvider 的 `custom`，不带分页。服务端按列的 `field` 返回原始值，例如 `{ "data": { "usage_count": 1200, "recharge_amount": "2345.67", "consume_amount": "812.10", "win_rate": "0.125", "commission_rate": "12.5" } }`。填写 `totalKey` 后，该键的值会被替换为列表匹配的记录总数。
 
 已有总计数据时，可把 `aggregate` 换成 `"grandSummary": { "$state": "/stats/totals" }`，或直接传入以列字段为键的对象，每个值可以是数字、字符串或 `null`。两者同时设置时，优先显示 `grandSummary`。`DataGrid` 和 `Table` 也接受 `grandSummary`，不会自行请求数据。原有的 `Table.summary` 摘要、`Table.totals` 和标题下方的 `ListPage` 插槽 `slots.summary` 仍可使用。
+
+### 固定列与汇总行
+
+给首尾列设置 `fixed: "left"` 或 `fixed: "right"` 和明确的 `width`，横向滚动时就能保留标识或金额列。`summaryFixed: true` 只固定已经开启的汇总行。它们吸附在表格滚动容器的底部，而不是浏览器窗口底部。内容没有超过容器高度时，不会出现纵向滚动。
+
+在 React 中自行托管滚动时，用一个限高的 `LumiScrollArea` 同时负责横向和纵向滚动，`LumiTableScrollOwner` 让表格不再创建独立的滚动区域。分页器放在滚动区域外，避免多层滚动容器干扰 sticky 定位。
+
+```tsx
+import { LumiScrollArea, LumiTable, LumiTableScrollOwner } from '@duxweb/lumi-ui'
+
+export function PinnedOrders() {
+  const rows = Array.from({ length: 30 }, (_, index) => ({
+    id: index + 1,
+    product: `Product ${index + 1}`,
+    units: index + 2,
+  }))
+
+  // Keep the pinned columns and the summary in the same scroll viewport.
+  return (
+    <LumiScrollArea orientation="both" height="24rem">
+      <LumiTableScrollOwner>
+        <LumiTable
+          rowKey="id"
+          rows={rows}
+          columns={[
+            { field: 'id', label: '#', fixed: 'left', width: '80px' },
+            { field: 'product', label: 'Product', width: '640px' },
+            {
+              field: 'units',
+              label: 'Units',
+              kind: 'number',
+              summary: 'sum',
+              fixed: 'right',
+              width: '120px',
+            },
+          ]}
+          showSummary
+          summaryBold={false}
+          summaryFixed
+        />
+      </LumiTableScrollOwner>
+    </LumiScrollArea>
+  )
+}
+```
 
 ### React TSX
 
@@ -267,12 +314,11 @@ export function UserStatistics() {
       title={t('stats.title', {}, 'User statistics')}
       striped
       columnDividers
-      headerBold
       hoverHighlight
       defaultAlign="center"
       showSummary
+      summaryBold={false}
       summaryLabel={t('stats.page', {}, 'Page total')}
-      summaryBold
       summaryFixed
       showGrandSummary
       grandSummaryLabel={t('stats.grand', {}, 'Grand total')}
@@ -293,7 +339,6 @@ export function UserStatistics() {
           {
             field: 'id',
             label: t('stats.id', {}, '#'),
-            bold: true,
             sortable: true,
             fixed: 'left',
             width: '80px',
@@ -301,7 +346,6 @@ export function UserStatistics() {
           {
             field: 'username',
             label: t('stats.username', {}, 'Username'),
-            bold: true,
           },
           {
             field: 'usage_count',
@@ -319,7 +363,6 @@ export function UserStatistics() {
             precision: 2,
             prefix: '￥',
             thousands: true,
-            bold: true,
             sortable: true,
             summary: 'sum',
           },

@@ -1,0 +1,41 @@
+---
+title: "LumiBookshelf 书架"
+description: "把文集或知识库排成书架，打开一本手册进入分栏阅读。"
+---
+
+点击封面打开手册，在阅读区切换文章，再点「返回书架」换一本。示例只读浏览器里的本地数据。
+
+<ComponentPreview name="LumiBookshelf" />
+
+## 从集合进入阅读
+
+`LumiBookshelf` 是 `@duxweb/lumi-admin` 的 React 组件，不是内置 JSON 类型。先按 [React 集成](/guide/advanced/react/) 接入项目，在入口引入 `@duxweb/lumi-admin/style.css`。下面让宿主提供打开集合的行为，可以切换本地视图，也可以导航到独立页面。
+
+```tsx
+import { LumiBookshelf } from '@duxweb/lumi-admin'
+
+const books = [{ id: 'editor', title: 'Editorial handbook', count: 3 }]
+
+export function Shelf({ open }: { open: (id: string) => void }) {
+  // Use the same stable ID for the cover and the destination.
+  return (
+    <LumiBookshelf
+      items={books}
+      getKey={(book) => book.id}
+      getTitle={(book) => book.title}
+      getCountLabel={(book) => `${book.count} articles`}
+      getStatus={() => ({ label: 'Published', active: true })}
+      onOpen={(book) => open(book.id)}
+    />
+  )
+}
+```
+
+## 封面和操作
+
+- `getKey` 返回稳定的唯一标识。封面图案随标识确定，筛选或调整顺序不会换图。`getTitle` 保留全名，供读屏、提示和菜单使用。
+- `getImprint` 放系列名。系列名和书名有重复时，用 `getCoverTitle` 单独指定印在封面上的书名。`getIcon` 接收图标名；`getAccent` 只接受数据中的六位十六进制颜色，省略或无效时沿用品牌色。
+- `getCountLabel` 返回已本地化的数量，`getStatus` 同时传状态文案和是否活跃。省略 `onOpen` 时封面不能点击；额外操作由 `getActions` 返回，宿主负责权限判断和执行。
+- 用 `state` 表达加载、失败等状态，用 `empty` 设置空集合的提示。书架按可用宽度排列，默认最小列宽为 198 像素。
+
+要显示集合里的文章，接着看 [LumiContentList 分栏阅读](/components/integration/content-list/)。

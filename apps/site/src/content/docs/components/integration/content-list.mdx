@@ -1,0 +1,43 @@
+---
+title: "LumiContentList 分栏阅读"
+description: "让标题列表与正文共用一份选择状态，在窄屏上切换列表和阅读视图。"
+---
+
+试着按「封面」筛选，清空后再选另一篇。容器窄于 `44rem` 时先显示列表，点标题进入正文，点「返回列表」回到原来的集合。
+
+<ComponentPreview name="LumiContentList" />
+
+## 列表和正文
+
+这是 `@duxweb/lumi-admin` 的 React 组件，不是内置 JSON 类型。它占满父容器高度。嵌入普通页面时给阅读区分配可用高度，让列表和正文各自滚动。宿主筛选 `rows`，组件根据结果定位当前文章。
+
+```tsx
+import { LumiContentList } from '@duxweb/lumi-admin'
+import { useState } from 'react'
+
+const articles = [
+  { id: 'draft', title: 'Review', body: 'Check the links before publishing.' },
+  { id: 'media', title: 'Cover', body: 'Preview both crops.' },
+]
+
+export function Reader() {
+  const [value, onChange] = useState('')
+  // The reader already renders the title, metadata and navigation.
+  return (
+    <LumiContentList
+      rows={articles.filter((row) => row.title.includes(value.trim()))}
+      titleField="title"
+      search={{ value, onChange, placeholder: 'Filter titles' }}
+      renderBody={(row) => row.body}
+    />
+  )
+}
+```
+
+## 选择与翻页
+
+- `rowKey` 默认是 `id`。`descriptionField` 对应摘要，未传 `renderBody` 时也用作正文。`metaField`、`timeField` 补充列表信息，`sourceField`、`sizeField` 放在阅读区。不要在 `renderBody` 里再画一遍标题和菜单。
+- 让组件管理选择时省略 `activeRow`。只要传了这个属性，即使值是 `undefined`，也属于受控模式，需要在 `onActiveRowChange` 里同步选择。当前项不在新列表里时默认选第一项。`onRowClick` 只处理用户点击，不代替选择同步。
+- 本地列表不用 `pager`。远程列表把当前页数据传给 `rows`，把 `page`、`pageSize`、`total`、`loading` 和 `onPageChange` 交给组件的 `pager`，不要再给外层 `LumiListPage` 加一套分页。页内切换不请求新数据；跨页时宿主加载对应页，往前翻会定位到上一页的最后一篇。
+
+集合入口见 [LumiBookshelf 书架](/components/integration/bookshelf/)。需要按相关度搜索正文时，改用 [LumiSearchBar](/components/integration/search-bar/)。

@@ -1,80 +1,164 @@
 ---
 title: "主题"
-description: "theme.json 调整主色、语义色、圆角、字号和深色模式，主题可以来自文件、接口或内嵌对象，以及自定义 CSS 可用的变量。"
+description: "用 theme.json 配置主题，按语义选用 CSS Token，在明暗模式下保持控件、图标操作和空态一致。"
 ---
 
-在 `config.json` 里写 `"theme": "/theme.json"`，或直接内嵌对象：
+改全站的颜色、圆角和字号，用 `theme.json`。调整一个组件，先看它的 `appearance`、`size`、`tone` 等属性。只有自定义区域需要额外样式时，才用[语义 CSS Token](#语义-css-token)。
+
+在 `config.json` 里写 `"theme": "/theme.json"`，把下面的对象保存为 `theme.json`，或直接作为 `theme` 的值：
 
 ```jsonc
 {
-  // light、dark，或跟随系统
+  // Follow the system until the user chooses a mode.
   "mode": "system",
-  // 主色
-  "primary": "#2d5bff",
-  // 圆角大小
+  "brand": "#2d5bff",
   "radius": "md",
-  // 字号档位
-  "fontSize": "md"
+  "fontSize": "md",
+  "fontSizes": { "body": 14, "page": 22 }
 }
 ```
 
 | 字段 | 说明 |
 | --- | --- |
 | `mode` | `light`、`dark` 或 `system`（跟随系统）。 |
-| `primary` | 主色，用于主按钮和选中状态，`#rrggbb`。 |
-| `brand` | 品牌色，用于 `brand` 外观的按钮和强调。 |
-| `neutral`、`success`、`warning`、`danger`、`info` | 各语义色。 |
+| `primary`、`brand`、`neutral` | 主色、品牌色和中性色。颜色一律用 `#rrggbb`。 |
+| `success`、`warning`、`danger`、`info` | 成功、警告、危险和信息色。 |
 | `radius` | 圆角：`sm`、`md`、`lg`。 |
 | `fontSize` | 整体字号：`sm`、`md`、`lg`。 |
-| `fontSizes` | 单独调整某一级字号（像素），如 `{ "body": 15, "page": 24 }`。级别有 `caption`、`label`、`body`、`title`、`section`、`page`、`metric`。 |
-
-只调这些语义变量，组件会一起变化，不需要改 CSS。
+| `fontSizes` | 单独调整某一级字号（10–48px）。支持 `caption`、`label`、`body`、`title`、`section`、`page`、`metric`。 |
 
 ## 各个颜色管什么
 
-| 颜色 | 影响 |
-| --- | --- |
-| `primary` | 主按钮（`solid` 外观）、勾选、选中的菜单和标签页。不写时是接近黑色的中性色。 |
-| `brand` | `brand` 外观的按钮、链接、焦点环、`info` 提示的默认颜色。默认 `#2d5bff`。 |
-| `neutral` | 灰色系的色相：文字次要色、边框、背景、侧栏都从它混出来。写一个带点蓝或带点暖的灰，整套灰都会跟着偏。 |
-| `success`、`warning`、`danger`、`info` | 徽标、提示、表格状态、删除按钮等语义颜色。 |
-
-颜色只接受 `#rrggbb`。深色模式下用同一组颜色，组件自己调整明暗，不需要再写一套。
+- `primary` 用于 `solid` 主按钮和反色选项。默认浅色主题下接近黑色，深色主题下接近白色。普通列表选中行用中性底色。
+- `brand` 用于 `brand` 外观、品牌强调和默认的 `info` 色，默认值为 `#2d5bff`。焦点环颜色从 `info` 派生。只换品牌色且想保留反色主按钮时，不要同时设置 `primary`。
+- `neutral` 决定文字、边框、背景和侧栏的灰色倾向。`success`、`warning`、`danger`、`info` 用来区分状态，不用来给普通操作分类。
 
 ## 深色模式
 
-- `mode` 是默认值。`system` 跟随操作系统，系统切换时页面跟着变。
-- 页头右侧有一个切换按钮，依次切换浅色、深色、跟随系统。读者选过之后，以他的选择为准，保存在浏览器里（按 `config.json` 的 `cacheKey` 区分）。
-- 深色时根元素带 `data-theme="dark"`，自定义 CSS 可以用 `[data-theme="dark"] .my-card { … }` 写深色样式。
+`mode` 是初始偏好。Admin 用户可在账号菜单的「主题」中切换浅色、深色或跟随系统。浏览器会按[外壳的存储前缀](/guide/advanced/admin/#当前路径与显示偏好)保存选择，已保存的选择优先。选择跟随系统时，操作系统切换明暗，页面也随之切换。生效的模式是根元素上的 `data-theme="light"` 或 `data-theme="dark"`，不是 `system`。
+
+账号菜单里的「布局」和双栏的「显示功能名称」是[外壳偏好](/guide/menus/#导航与布局偏好)，不写进 `theme.json`。默认页面占满工作区；选「最大宽度」后默认限宽 1280px。不要在业务页面再写一层固定宽度。
 
 ## 主题从哪里来
 
-`theme` 可以是文件地址、后端接口或内嵌对象。接口返回的就是上面的 JSON，可以按租户返回不同的主色；发往本站或当前后台的后端（`data` 的 `url`）的请求会带上登录凭证。内容会先校验，写错字段会报错，不会静默忽略。
+`theme` 可以是文件地址、返回同一 JSON 对象的接口或内嵌对象。接口可按租户返回不同的颜色。发往本站或当前后台 API 所在域的请求会带登录凭证。主题会先校验，未知字段和不符合格式的值会报错。
 
 ## 自定义 CSS
 
-主题字段不够用时，在 HTML 里 `lumi-admin.css` 后面再引一个自己的样式文件，读写下面这些变量。只用这里列出的公开变量；`--lumi-ui-` 开头的是内部变量，升级时可能改名。
+在 `lumi-admin.css` 之后加载自己的样式文件，用支持 `className` 的组件把样式限定在业务区域。不要依赖组件内部的 DOM 结构或以 `--lumi-ui-` 开头的内部变量。
 
-| 变量 | 含义 |
+### 语义 CSS Token
+
+Token 是按用途命名的 CSS 变量。优先成对取背景和前景，不要把浅色截图里的色值抄进业务样式。下面是 Lumi UI 和 Admin 共用的常用变量：
+
+| 用途 | 变量 |
 | --- | --- |
-| `--background`、`--foreground` | 页面背景和正文颜色 |
-| `--card`、`--popover`、`--sidebar` | 卡片、弹出层、侧栏的背景 |
-| `--primary`、`--brand`、`--muted-foreground` | 主色、品牌色、次要文字 |
-| `--border`、`--input`、`--ring` | 边框、输入框边框、焦点环 |
-| `--success`、`--warning`、`--destructive`、`--info` | 语义色 |
-| `--lumi-fs-caption` … `--lumi-fs-metric` | 各级字号，对应 `fontSizes` |
-| `--lumi-radius-control`、`--lumi-radius-panel`、`--lumi-radius-overlay` | 控件、卡片、弹窗的圆角 |
-| `--lumi-control-sm`、`--lumi-control-md`、`--lumi-control-lg` | 控件高度 |
+| 页面、工作区、分组底色 | `--background` / `--foreground`、`--lumi-surface-workspace`、`--lumi-surface-subtle` |
+| 卡片、浮层、侧栏 | `--card` / `--card-foreground`、`--popover` / `--popover-foreground`、`--sidebar` / `--sidebar-foreground` |
+| 次要文字、说明、占位符 | `--lumi-fg-secondary`、`--muted-foreground`、`--lumi-fg-placeholder` |
+| 主操作、品牌强调 | `--primary` / `--primary-foreground`、`--brand` / `--brand-foreground` |
+| 拖放目标、品牌强调区域 | `--lumi-brand-tint`、`--lumi-brand-tint-strong`、`--lumi-brand-border` |
+| 分隔线、卡片边界、阴影 | `--border`、`--lumi-card-border`、`--lumi-shadow-panel` |
+| 正文、标题、指标 | `--lumi-fs-body`、`--lumi-fs-title`、`--lumi-fs-page`、`--lumi-fs-metric` |
+| 间距与圆角 | `--lumi-space-2`、`--lumi-surface-padding`、`--lumi-radius-panel`、`--lumi-radius-overlay` |
+| 状态标记与状态文字 | 圆点用 `--lumi-success`、`--lumi-warning`、`--lumi-danger`、`--lumi-info`；文字用 `--lumi-text-success`、`--lumi-text-warning`、`--lumi-text-danger`、`--lumi-text-info` |
+
+例如，在卡片内的订单摘要上设置 `className="order-summary"`，给说明和逾期文字分别设置下面的子类。逾期要写明状态，不只换颜色：
 
 ```css
-/* 只把卡片的圆角调大 */
-:root {
-  --lumi-radius-panel: 16px;
+/* Use the same semantic colors in light and dark modes. */
+.order-summary {
+  display: grid;
+  gap: var(--lumi-space-2);
+  padding: var(--lumi-surface-padding);
+  border-radius: var(--lumi-radius-panel);
+  background: var(--lumi-surface-subtle);
+  color: var(--foreground);
+  font-size: var(--lumi-fs-body);
 }
-/* 浅色模式下，页面背景换成偏暖的白 */
-[data-theme='light'] {
-  --background: #fbfaf8;
+.order-summary__hint {
+  color: var(--muted-foreground);
+}
+.order-summary__overdue {
+  color: var(--lumi-text-danger);
 }
 ```
 
-页面 JSON 里大多数组件也接受 `className`，可以挂上自己的类名。
+### 控件与明暗状态
+
+内置控件已经处理这些状态。扩展控件时按状态选变量，不要只改默认底色：
+
+| 场景 | 做法 |
+| --- | --- |
+| 与默认输入框对齐 | 高度 `--lumi-control-md`（小号、大号分别用 `--lumi-control-sm`、`--lumi-control-lg`），水平内边距 `--lumi-control-px-md`，字号 `--lumi-fs-control`，圆角 `--lumi-radius-control`，边框 `--input`。 |
+| 悬停与选中 | 悬停用 `--lumi-hover-bg` / `--lumi-hover-fg`；列表选中用 `--lumi-selected-bg` / `--lumi-selected-fg`，需要边界时用 `--lumi-selected-border`。 |
+| 焦点与校验失败 | 键盘焦点用 `--ring` 和 `--lumi-focus-bg`；无效字段用 `--destructive` 和 `--lumi-invalid-bg`，配可读错误说明。 |
+| 禁用与加载 | 用控件的 `disabled`、`loading` 等属性阻止重复操作，不能只降低透明度。 |
+
+分别在浅色和深色下用鼠标、键盘检查上述状态，确保焦点可见、选中与悬停可区分、错误说明可读。通常不需要再写一套深色 CSS；只有插图等不能由 Token 自动适配的内容才需要 `[data-theme="dark"]` 分支。
+
+## Aula 默认实践
+
+以下是 Aula 后台的默认设计约定，不是 Lumi Catalog 对所有应用的限制。优先复用现有组件。正文和说明默认用 `--lumi-fs-body`（标准字号下为 14px），普通界面文字用常规字重，紧凑计数和徽标才用 `--lumi-fs-caption`。工具栏和页脚的文字按钮保持默认 `md`，一组最多一个 `solid` 主操作，其余用 `outline`。
+
+### 同组图标操作
+
+同一行的查看、编辑等操作统一为 `ghost`、`square`、`sm`，保持相同的点击区域、图标风格和间距。每个按钮都传内置 `icon` 和有意义的 `label`，让纯图标按钮有悬停提示和读屏名称。删除等破坏性操作先用 `Popconfirm` 确认。状态徽标放在状态列，不放在操作列。
+
+`ListPage` 的 `slots.rowActions` 搭配 `"activeRow": { "$bindState": "/list/row" }` 使用，单元格里的 `Button` 提供 `icon` 和 `label` 就有上述默认外观。自定义 React 表格可这样复用同一组属性，文字由调用方传入译文：
+
+```tsx
+import { LumiButton } from '@duxweb/lumi-ui'
+
+// Keep both actions the same size and shape.
+const rowAction = { appearance: 'ghost', shape: 'square', size: 'sm' } as const
+
+export function OrderActions(props: {
+  viewLabel: string
+  editLabel: string
+  onView: () => void
+  onEdit: () => void
+}) {
+  return (
+    <div style={{ display: 'inline-flex', gap: 'var(--lumi-space-1)' }}>
+      <LumiButton
+        {...rowAction}
+        icon="eye"
+        label={props.viewLabel}
+        onClick={props.onView}
+      />
+      <LumiButton
+        {...rowAction}
+        icon="edit"
+        label={props.editLabel}
+        onClick={props.onEdit}
+      />
+    </div>
+  )
+}
+```
+
+### 空态
+
+优先使用列表或表格自带的空态。自定义区域用 `Empty`（React：`LumiEmpty`），已有容器内用 `"surface": "plain"`，待添加的区域用 `"dashed"`。整页需要说明原因、下一步和恢复操作时，用 Admin 的 `EmptyState`（React：`LumiEmptyState`）及 `actions` 插槽。
+
+首次无数据可引导创建，筛选无结果则提示调整条件。下面是筛选无结果的页面示例，`$t` 对应的译文分别说明「未找到匹配的订单」和「请尝试清除筛选条件」。加载中保留占位，失败或无权限时说明原因与下一步，不要统一显示「暂无数据」。
+
+```jsonc
+{
+  // Show this state only after a successful search returns no matches.
+  "root": "empty",
+  "elements": {
+    "empty": {
+      "type": "Empty",
+      "props": {
+        "icon": "search-remove",
+        "surface": "plain",
+        "title": { "$t": "orders.noMatches" },
+        "description": { "$t": "orders.clearFiltersHint" }
+      },
+      "children": []
+    }
+  }
+}
+```

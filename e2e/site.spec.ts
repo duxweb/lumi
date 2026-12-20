@@ -1,7 +1,10 @@
 import process from 'node:process'
 import { expect, test } from '@playwright/test'
 import { normalizeBase, withBase } from '../apps/site/paths.mjs'
+import content from '../apps/site/src/demo/locales/zh-CN.json' with { type: 'json' }
+import { reactContent } from '../apps/site/src/docs/reference/react-content'
 import { COPY } from '../apps/site/src/i18n'
+import { zhCN } from '../packages/lumi/src/core/providers/messages'
 
 const siteBase = normalizeBase(process.env.LUMI_SITE_BASE ?? '/lumi/')
 const sitePath = (path: string): string => withBase(path, siteBase)
@@ -20,6 +23,86 @@ test.describe('official site', () => {
     await expect(page.getByRole('heading', { name: '示例' })).toBeVisible()
     await expect(page.locator('.prose table code').filter({ hasText: '"sm" | "md" | "lg"' }).first()).toBeVisible()
     await expect(page.locator(`a[href^="${sitePath('/playground/')}#schema="]`)).toBeVisible()
+  })
+
+  test('the bookshelf opens a collection, filters titles and returns to the shelf', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto(sitePath('/components/integration/bookshelf/'))
+    const demo = page.locator('[data-component-preview="LumiBookshelf"]')
+    const book = content.books[0]!
+    const second = book.articles[1]!
+    await demo.getByRole('button', { name: book.title }).click()
+    await expect(demo.getByRole('article')).toContainText(book.articles[0]!.body)
+    await demo.getByRole('button', { name: zhCN['lumi.list.nextItem'] }).click()
+    await expect(demo.getByRole('article')).toContainText(second.body)
+    const filter = demo.getByRole('searchbox')
+    await filter.fill(second.title)
+    await expect(demo.getByRole('button', { name: new RegExp(book.articles[0]!.title) })).toHaveCount(0)
+    await expect(demo.getByRole('article')).toContainText(second.body)
+    await filter.fill('missing')
+    await expect(demo.getByRole('status')).toBeVisible()
+    await filter.clear()
+    await demo.getByRole('button', { name: content.back }).click()
+    await demo.getByRole('button', { name: content.books[1]!.title }).click()
+    await expect(demo.getByRole('article')).toContainText(content.books[1]!.articles[0]!.body)
+  })
+
+  test('the narrow reader switches between the list and the selected article', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto(sitePath('/components/integration/content-list/'))
+    const demo = page.locator('[data-component-preview="LumiContentList"]')
+    const article = content.books[0]!.articles[1]!
+    const item = demo.getByRole('button', { name: new RegExp(article.title) })
+    await item.click()
+    await expect(item).toBeHidden()
+    await expect(demo.getByRole('article')).toContainText(article.body)
+    await demo.getByRole('button', { name: zhCN['lumi.list.backToList'] }).click()
+    await expect(item).toBeVisible()
+    await expect(item).toHaveAttribute('aria-current', 'true')
+  })
+
+  test('the search bar submits suggestions and manual queries, scopes and clears results', async ({ page }) => {
+    await page.goto(sitePath('/components/integration/search-bar/'))
+    const demo = page.locator('[data-component-preview="LumiSearchBar"]')
+    const input = demo.getByRole('textbox', { name: content.placeholder })
+    const suggestion = demo.getByRole('button', { name: content.landing.suggestions[0]!, exact: true })
+    await suggestion.click()
+    await expect(input).toHaveValue(content.landing.suggestions[0]!)
+    await expect(demo.getByRole('article')).toHaveCount(2)
+    await demo.getByRole('combobox', { name: content.scope }).click()
+    await page.getByRole('option', { name: content.books[1]!.title }).click()
+    await expect(demo.getByRole('article')).toHaveCount(1)
+    await expect(demo.getByRole('article')).toContainText(content.books[1]!.title)
+    await input.fill('missing')
+    await expect(demo.getByRole('article')).toHaveCount(1)
+    await input.press('Enter')
+    await expect(demo.locator('[data-surface="dashed"]')).toContainText(content.empty.title)
+    await input.press('Escape')
+    await expect(input).toHaveValue('')
+    await expect(suggestion).toBeVisible()
+    await input.fill(`  ${content.landing.suggestions[0]}  `)
+    await input.press('Enter')
+    await expect(demo.getByRole('article')).toHaveCount(1)
+  })
+
+  test('search results expand highlights, reset on submit and preserve page ranks', async ({ page }) => {
+    await page.goto(sitePath('/components/integration/search-results/'))
+    const demo = page.locator('[data-component-preview="LumiSearchResults"]')
+    const article = content.books[0]!.articles[0]!
+    const first = demo.getByRole('article').first()
+    await expect(demo.getByText('1–2')).toBeVisible()
+    await expect(first.locator('mark')).toHaveText(content.landing.suggestions[0]!)
+    await expect(first).not.toContainText(article.body)
+    await first.getByRole('button', { name: article.title }).click()
+    await expect(first).toContainText(article.body)
+    await expect(first).toContainText(article.summary)
+    await expect(first.locator('mark')).toHaveCount(0)
+    await demo.getByRole('textbox', { name: content.placeholder }).press('Enter')
+    await expect(first.locator('mark')).toBeVisible()
+    await demo.getByRole('navigation').getByText('2', { exact: true }).click()
+    await expect(demo.getByText('3–4')).toBeVisible()
+    await expect(first).toContainText(content.books[0]!.articles[1]!.title)
+    await expect(first.getByRole('img').locator('[data-active]')).toHaveCount(4)
   })
 
   test('the table preview switches each appearance option independently', async ({ page }) => {
@@ -77,7 +160,7 @@ test.describe('official site', () => {
       return [style.backgroundColor, style.color, item.textContent]
     }))
     await expect(row.locator('td[data-fixed]')).toHaveCount(2)
-    await expect(row.locator('td:not([data-fixed])')).toHaveCount(5)
+    await expect(row.locator('td:not([data-fixed])')).toHaveCount(6)
     await expect(table.locator('tfoot tr[data-summary]')).toHaveCount(2)
     await demo.locator('#table-demo-striped').click()
     // Normalize the light theme's brand token to computed RGB without changing the page.
@@ -101,7 +184,7 @@ test.describe('official site', () => {
       await expect.poll(() => cells.evaluateAll(items => items.map(item => [
         getComputedStyle(item).backgroundColor,
         getComputedStyle(item.firstElementChild ?? item).color,
-      ]))).toEqual(Array.from({ length: 7 }).fill([background, foreground]))
+      ]))).toEqual(Array.from({ length: 8 }).fill([background, foreground]))
       await expect.poll(totalStyles).toEqual(before)
       for (const summary of ['page', 'grand']) {
         await table.locator(`tr[data-summary="${summary}"] td[data-field="balance"]`).hover()
@@ -160,10 +243,50 @@ test.describe('official site', () => {
     await demo.getByRole('textbox', { name: text.suffix }).fill('!')
     await expect(balance).toHaveText('USD 16919.875!')
     const percent = rows.first().locator('td[data-field="percent"]')
+    await expect(rows.first().locator('td[data-field="rawPercent"]')).toHaveText('0.125')
+    await expect(demo.getByTestId('table-demo-percent-hint')).toHaveText(text.ratioHint)
     await expect(percent).toHaveText('12.500%')
     await demo.getByRole('combobox', { name: text.percent }).click()
     await page.getByRole('option', { name: text.literal, exact: true }).click()
     await expect(percent).toHaveText('0.125%')
+    await expect(demo.getByTestId('table-demo-percent-hint')).toHaveText(text.literalHint)
+    await expect(rows.first().locator('td[data-field="rawPercent"]')).toHaveText('0.125')
+  })
+
+  test('table page sizes reset the page and omitted summaries retain server totals', async ({ page }) => {
+    await page.goto(sitePath('/components/ui/table/'))
+    await page.getByTestId('table-demo-open').click()
+    const demo = page.getByTestId('table-demo')
+    const size = demo.getByRole('combobox', { name: zhCN['lumi.pagination.pageSizeName'] })
+    const next = demo.getByRole('navigation').getByText('2', { exact: true })
+    const rows = demo.locator('tbody tr')
+    const totals = demo.locator('tfoot td[data-field="orders"]')
+    await expect(totals.first()).toHaveCSS('font-weight', '400')
+    await next.click()
+    await size.click()
+    await page.getByRole('option', { name: '30', exact: true }).click()
+    await expect(rows).toHaveCount(30)
+    await expect(totals).toHaveText(['1,680', '3,405'])
+    await next.click()
+    await expect(totals).toHaveText(['1,725', '3,405'])
+    await size.click()
+    await page.getByRole('option', { name: zhCN['lumi.pagination.custom'] }).click()
+    const custom = page.getByRole('textbox', { name: zhCN['lumi.pagination.customSize'] })
+    await custom.fill('35')
+    await custom.press('Enter')
+    await expect(rows).toHaveCount(35)
+    await expect(totals).toHaveText(['1,976', '3,405'])
+    await next.click()
+    await expect(rows).toHaveCount(25)
+    await expect(totals).toHaveText(['1,429', '3,405'])
+    const text = COPY.zh.tableDemo
+    const operation = demo.getByRole('combobox', { name: text.operation })
+    await operation.click()
+    await page.getByRole('option', { name: text.none, exact: true }).click()
+    await expect(totals).toHaveText(['', ''])
+    await operation.click()
+    await page.getByRole('option', { name: text.omit, exact: true }).click()
+    await expect(totals).toHaveText(['', '3,405'])
   })
 
   test('the table drawer keeps both edges and summaries in view while scrolling', async ({ page }) => {
@@ -276,6 +399,10 @@ test.describe('official site', () => {
   test('the component overview links every component by purpose', async ({ page }) => {
     await page.goto(sitePath('/components/'))
     await expect(page.getByRole('heading', { name: '数据录入' })).toBeVisible()
+    for (const { slug, label } of reactContent) {
+      for (const area of ['.prose', '.docs__sidebar'])
+        await expect(page.locator(`${area} a[href="${sitePath(`/${slug}/`)}"]`)).toHaveText(label)
+    }
     await page.locator(`.prose a[href="${sitePath('/components/ui/cascader/')}"]`).click()
     await expect(page.getByRole('heading', { level: 1, name: 'Cascader' })).toBeVisible()
   })
@@ -293,6 +420,21 @@ test.describe('official site', () => {
     const shared = { root: 'a', elements: { a: { type: 'Alert', props: { message: 'Shared page' }, children: [] } } }
     await page.goto(`${sitePath('/playground/')}#schema=${encodeURIComponent(JSON.stringify(shared))}`)
     await expect(page.locator('.pg__stage').getByText('Shared page')).toBeVisible()
+  })
+
+  test('the playground recomputes page totals without changing the grand total', async ({ page }) => {
+    await page.goto(sitePath('/playground/'))
+    await page.getByRole('button', { name: COPY.zh.tablePlayground['demo.orders.title'] }).click()
+    const stage = page.locator('.pg__stage')
+    const totals = stage.locator('tfoot td[data-field="total"]')
+    await expect(stage.locator('tbody tr')).toHaveCount(5)
+    await expect(totals).toHaveText([/970\.00/, /5,720\.00/])
+    await stage.getByRole('navigation').getByText('2', { exact: true }).click()
+    await expect(totals.first()).not.toHaveText(/970\.00/)
+    await stage.getByRole('combobox', { name: zhCN['lumi.pagination.pageSizeName'] }).click()
+    await page.getByRole('option', { name: '30', exact: true }).click()
+    await expect(stage.locator('tbody tr')).toHaveCount(24)
+    await expect(totals).toHaveText([/5,720\.00/, /5,720\.00/])
   })
 
   test('the playground reads in-browser data through Query', async ({ page }) => {
@@ -456,8 +598,14 @@ test.describe('official site', () => {
 
   test('docs pages do not scroll sideways on a phone', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
-    for (const path of ['/', '/guide/getting-started/', '/components/ui/table/', '/playground/']) {
+    for (const path of ['/', '/guide/getting-started/', '/components/ui/table/', '/playground/', ...reactContent.map(item => `/${item.slug}/`)]) {
       await page.goto(sitePath(path))
+      if (path.startsWith('/components/integration/')) {
+        const demo = page.locator('[data-component-preview]')
+        await expect(demo.getByRole('button').first()).toBeVisible()
+        await expect(demo.locator('a[href*="#schema="]')).toHaveCount(0)
+        expect(await demo.evaluate(node => node.scrollWidth - node.clientWidth), path).toBeLessThanOrEqual(1)
+      }
       expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(390)
     }
   })

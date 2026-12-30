@@ -56250,7 +56250,7 @@
           },
           {
             "name": "tabs",
-            "type": "{ enabled: boolean; items: readonly ShellTab[]; activeKey?: string; activate: (key: string) => void; close: (key: string) => void; setLocked: (key: string, locked: boolean) => void; ... 4 more ...; reload: (key: string) => void; }",
+            "type": "{ enabled: boolean; canFollowMenu: boolean; items: readonly ShellTab[]; activeKey?: string; activate: (key: string) => void; close: (key: string) => void; setLocked: (key: string, locked: boolean) => void; ... 4 more ...; reload: (key: string) => void; }",
             "required": true,
             "description": ""
           },
@@ -56396,7 +56396,7 @@
           },
           {
             "name": "tabs",
-            "type": "{ enabled: boolean; items: readonly ShellTab[]; activeKey?: string; activate: (key: string) => void; close: (key: string) => void; setLocked: (key: string, locked: boolean) => void; ... 4 more ...; reload: (key: string) => void; }",
+            "type": "{ enabled: boolean; canFollowMenu: boolean; items: readonly ShellTab[]; activeKey?: string; activate: (key: string) => void; close: (key: string) => void; setLocked: (key: string, locked: boolean) => void; ... 4 more ...; reload: (key: string) => void; }",
             "required": true,
             "description": ""
           },
@@ -56430,6 +56430,12 @@
             "type": "boolean",
             "required": true,
             "description": "Show names below the icons in the dual layout's module rail."
+          },
+          {
+            "name": "tabsFollowMenu",
+            "type": "boolean",
+            "required": true,
+            "description": "Limit the tab strip to the current module or top-level sidebar entry."
           }
         ]
       },
@@ -57659,7 +57665,7 @@
           },
           {
             "name": "tabs",
-            "type": "{ enabled: boolean; items: readonly ShellTab[]; activeKey?: string; activate: (key: string) => void; close: (key: string) => void; setLocked: (key: string, locked: boolean) => void; ... 4 more ...; reload: (key: string) => void; }",
+            "type": "{ enabled: boolean; canFollowMenu: boolean; items: readonly ShellTab[]; activeKey?: string; activate: (key: string) => void; close: (key: string) => void; setLocked: (key: string, locked: boolean) => void; ... 4 more ...; reload: (key: string) => void; }",
             "required": true,
             "description": ""
           },
@@ -57760,7 +57766,7 @@
           },
           {
             "name": "tabs",
-            "type": "{ enabled: boolean; items: readonly ShellTab[]; activeKey?: string; activate: (key: string) => void; close: (key: string) => void; setLocked: (key: string, locked: boolean) => void; ... 4 more ...; reload: (key: string) => void; }",
+            "type": "{ enabled: boolean; canFollowMenu: boolean; items: readonly ShellTab[]; activeKey?: string; activate: (key: string) => void; close: (key: string) => void; setLocked: (key: string, locked: boolean) => void; ... 4 more ...; reload: (key: string) => void; }",
             "required": true,
             "description": ""
           },

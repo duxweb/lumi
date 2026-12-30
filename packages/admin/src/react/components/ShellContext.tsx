@@ -35,7 +35,7 @@ interface PersistedTab {
   path: string
 }
 
-interface ShellPreferences extends Partial<ShellDisplay> {
+interface ShellPreferences extends Partial<Omit<ShellDisplay, 'tabsFollowMenu'>> {
   collapsed: boolean
   colorMode: ShellColorModePreference
   assistant?: boolean
@@ -167,7 +167,10 @@ function readJson<T>(kind: 'localStorage' | 'sessionStorage', key: string, valid
 
 function writeJson(kind: 'localStorage' | 'sessionStorage', key: string, value: unknown): void {
   try {
-    window[kind].setItem(key, JSON.stringify(value))
+    if (value === undefined)
+      window[kind].removeItem(key)
+    else
+      window[kind].setItem(key, JSON.stringify(value))
   }
   catch (error) {
     warnStorage(`could not write ${key}; using memory state.`, error)
@@ -206,7 +209,7 @@ function isPreferences(value: unknown): value is ShellPreferences {
     && (['assistant', 'fullWidth', 'moduleLabels'] as const).every(key => !Object.hasOwn(value, key) || typeof (value as ShellPreferences)[key] === 'boolean')
 }
 
-function initialState(options: { tabsKey: string, preferencesKey: string, assistantDefaultOpen: boolean }): ShellState {
+function initialState(options: { tabsKey: string, tabsScopeKey: string, preferencesKey: string, assistantDefaultOpen: boolean }): ShellState {
   const preferences = typeof window === 'undefined'
     ? undefined
     : readJson('localStorage', options.preferencesKey, isPreferences)
@@ -217,6 +220,7 @@ function initialState(options: { tabsKey: string, preferencesKey: string, assist
     collapsed: preferences?.collapsed ?? false,
     fullWidth: preferences?.fullWidth ?? true,
     moduleLabels: preferences?.moduleLabels ?? false,
+    tabsFollowMenu: typeof window !== 'undefined' && readJson('localStorage', options.tabsScopeKey, (value): value is boolean => typeof value === 'boolean') === true,
     assistantOpen: preferences?.assistant ?? options.assistantDefaultOpen,
     mobileOpen: false,
     tabs: tabs ?? [],
@@ -403,8 +407,18 @@ function LumiAdminShellProviderContent(props: LumiAdminShellProviderProps & { co
   }, [onWorkspaceChange, tenants])
   const storageBase = props.shellStorageKey ?? `lumi:${props.app.id}:shell`
   const tabsKey = `${storageBase}:tabs`
+  const tabsScopeKey = `${storageBase}:tabsScope`
   const preferencesKey = `${storageBase}:preferences`
-  const [state, dispatch] = useReducer(reducer, { tabsKey, preferencesKey, assistantDefaultOpen: props.assistantDefaultOpen ?? true }, initialState)
+  const [state, dispatch] = useReducer(reducer, { tabsKey, tabsScopeKey, preferencesKey, assistantDefaultOpen: props.assistantDefaultOpen ?? true }, initialState)
+  // Share only the preference across windows, never their open pages.
+  useEffect(() => {
+    const sync = (event: StorageEvent): void => {
+      if (event.key === tabsScopeKey || event.key === null)
+        dispatch({ type: 'display', patch: { tabsFollowMenu: event.newValue === 'true' } })
+    }
+    window.addEventListener('storage', sync)
+    return () => window.removeEventListener('storage', sync)
+  }, [tabsScopeKey])
   const menu = useMemo(() => {
     // Items without a group or module share one, named in the reader's language.
     const workspace = {
@@ -435,6 +449,17 @@ function LumiAdminShellProviderContent(props: LumiAdminShellProviderProps & { co
     [groups],
   )
   const pageItems = useMemo(() => flattenAdminMenuPages(allItems), [allItems])
+  // A nested page belongs to the menu entry that contains it, not necessarily
+  // to its own module metadata. External links never produce shell tabs.
+  const { tabSections, canFollowMenu } = useMemo(() => {
+    const sections = new Map<AdminMenuPageItem, string>()
+    for (const entry of menu) {
+      const section = layout === 'dual' && entry.module ? entry.module.name : entry.name
+      for (const page of flattenAdminMenuPages([entry]))
+        sections.set(page, section)
+    }
+    return { tabSections: sections, canFollowMenu: new Set(sections.values()).size > 1 }
+  }, [layout, menu])
   const routePatterns = useMemo(
     () =>
       (props.routePatterns ?? pageItems.map(item => item.path)).map(
@@ -681,14 +706,49 @@ function LumiAdminShellProviderContent(props: LumiAdminShellProviderProps & { co
     go(`${pathname}${url.search}${url.hash}`)
   }, [basename, go])
 
+  // A path's name, as its tab and the browser title show it: the route's or
+  // menu item's label, followed by the route parameters it was opened with.
+  function tabFor(path: string, route: typeof activeRoute, item: AdminMenuPageItem | undefined): { label: string, icon?: string } {
+    // A menu entry on this very route names it (its text may be entered per language); a route
+    // below one, such as an edit page, keeps its own name.
+    const source = item && route && item.path === route.path ? item : route?.menu ?? item
+    const label = source
+      ? resolveAdminLabel(source, locale, translate)
+      : (path === '/' ? translate('lumi.admin.dashboard', undefined, 'Dashboard') : path.slice(1))
+    const params = route ? Object.values(matchPath(route.path, path)?.params ?? {}).filter(Boolean) : []
+    return { icon: source?.icon, label: params.length > 0 ? `${label} · ${params.join(' / ')}` : label }
+  }
+
+  // A root fallback highlights the sidebar but does not own unrelated pages.
+  const sectionFor = useCallback((path: string, item?: AdminMenuPageItem) => {
+    if (!item || (item.path !== path && (item.path === '/' || path === profile || path === notices)))
+      return undefined
+    return tabSections.get(item)
+  }, [notices, profile, tabSections])
+  const currentSection = props.app.tabs !== false && state.tabsFollowMenu && canFollowMenu ? sectionFor(currentKey, menuMatch) : undefined
+
+  // The strip, overflow menu and close operations use the same subset. Keep
+  // the full session list for persistence, navigation and restoring other menus.
+  const tabItems = useMemo(() => sanitizedTabs.flatMap((tab) => {
+    const route = findAdminRouteMatch(routeLabels, tab.key)
+    const item = findLongestMenuItem(allItems, tab.key, route?.name)
+    if (currentSection !== undefined && tab.key !== homePath && tab.key !== currentKey) {
+      const section = sectionFor(tab.key, item)
+      if (section !== undefined && section !== currentSection)
+        return []
+    }
+    return [{ ...tab, ...tabFor(tab.key, route, item), closable: tab.key !== homePath && !tab.locked }]
+  }), [sanitizedTabs, allItems, routeLabels, locale, translate, homePath, currentKey, currentSection, sectionFor])
+  const visibleKeys = useMemo(() => new Set(tabItems.map(tab => tab.key)), [tabItems])
+
   const closeTabs = useCallback((key: string, range: 'left' | 'right' | 'others' | 'all'): void => {
     const normalized = normalizePathname(key)
     const index = sanitizedTabs.findIndex(tab => tab.key === normalized)
     const target = sanitizedTabs[index]
-    if (!target)
+    if (!target || !visibleKeys.has(target.key))
       return
     const next = sanitizedTabs.filter((tab, position) => {
-      if (tab.key === homePath || tab.locked)
+      if (tab.key === homePath || tab.locked || !visibleKeys.has(tab.key))
         return true
       if (range === 'left')
         return position >= index
@@ -700,7 +760,7 @@ function LumiAdminShellProviderContent(props: LumiAdminShellProviderProps & { co
       dispatch({ type: 'tabs', tabs: next })
     else
       leaveThenClose(next, target)
-  }, [currentKey, homePath, leaveThenClose, sanitizedTabs])
+  }, [currentKey, homePath, leaveThenClose, sanitizedTabs, visibleKeys])
 
   const logout = useCallback(async (): Promise<void> => {
     if (!context.authProvider)
@@ -724,26 +784,6 @@ function LumiAdminShellProviderContent(props: LumiAdminShellProviderProps & { co
       logoutPending.current = false
     }
   }, [context, queryClient, props.onLogout])
-
-  // A path's name, as its tab and the browser title show it: the route's or
-  // menu item's label, followed by the route parameters it was opened with.
-  const tabFor = (path: string): { label: string, icon?: string } => {
-    const route = findAdminRouteMatch(routeLabels, path)
-    const item = findLongestMenuItem(allItems, path, route?.name)
-    // A menu entry on this very route names it (its text may be entered per language); a route
-    // below one, such as an edit page, keeps its own name.
-    const source = item && route && item.path === route.path ? item : route?.menu ?? item
-    const label = source
-      ? resolveAdminLabel(source, locale, translate)
-      : (path === '/' ? translate('lumi.admin.dashboard', undefined, 'Dashboard') : path.slice(1))
-    const params = route ? Object.values(matchPath(route.path, path)?.params ?? {}).filter(Boolean) : []
-    return { icon: source?.icon, label: params.length > 0 ? `${label} · ${params.join(' / ')}` : label }
-  }
-  const tabItems = useMemo(() => sanitizedTabs.map(tab => ({
-    ...tab,
-    ...tabFor(tab.key),
-    closable: tab.key !== homePath && !tab.locked,
-  })), [sanitizedTabs, allItems, routeLabels, locale, translate, homePath])
 
   const facade = useMemo<ShellChromeContextValue>(() => ({
     app: { id: props.app.id, title, subtitle, logo: props.app.logo, profile, layout, sidebar: props.app.sidebar, header: props.app.header, search },
@@ -799,6 +839,7 @@ function LumiAdminShellProviderContent(props: LumiAdminShellProviderProps & { co
     },
     tabs: {
       enabled: props.app.tabs !== false,
+      canFollowMenu,
       items: tabItems,
       activeKey: props.app.tabs === false ? undefined : currentKey,
       activate: (key) => {
@@ -811,12 +852,12 @@ function LumiAdminShellProviderContent(props: LumiAdminShellProviderProps & { co
         const normalized = normalizePathname(key)
         if (normalized === homePath)
           return
-        const index = sanitizedTabs.findIndex(item => item.key === normalized)
-        if (index < 0 || sanitizedTabs[index]?.locked)
+        const index = tabItems.findIndex(item => item.key === normalized)
+        if (index < 0 || tabItems[index]?.locked)
           return
         const next = sanitizedTabs.filter(item => item.key !== normalized)
         if (normalized === currentKey)
-          leaveThenClose(next, next[Math.max(0, index - 1)] ?? next.at(-1) ?? { key: homePath, path: homePath })
+          leaveThenClose(next, tabItems[index - 1] ?? tabItems[index + 1] ?? { key: homePath, path: homePath })
         else
           dispatch({ type: 'tabs', tabs: next })
       },
@@ -846,7 +887,12 @@ function LumiAdminShellProviderContent(props: LumiAdminShellProviderProps & { co
     display: {
       fullWidth: state.fullWidth,
       moduleLabels: state.moduleLabels,
-      set: patch => dispatch({ type: 'display', patch }),
+      tabsFollowMenu: state.tabsFollowMenu,
+      set: (patch) => {
+        if (patch.tabsFollowMenu !== undefined)
+          writeJson('localStorage', tabsScopeKey, patch.tabsFollowMenu || undefined)
+        dispatch({ type: 'display', patch })
+      },
     },
     locale: {
       value: locale,
@@ -868,6 +914,7 @@ function LumiAdminShellProviderContent(props: LumiAdminShellProviderProps & { co
     activeItem,
     activeModule,
     assistantAvailable,
+    canFollowMenu,
     closeMobile,
     changeLocale,
     closeTabs,
@@ -903,11 +950,13 @@ function LumiAdminShellProviderContent(props: LumiAdminShellProviderProps & { co
     state.collapsed,
     state.fullWidth,
     state.moduleLabels,
+    state.tabsFollowMenu,
     state.logoutError,
     state.logoutPending,
     state.mobileOpen,
     subtitle,
     tabItems,
+    tabsScopeKey,
     title,
     toggleAssistant,
     toggleCollapsed,
@@ -940,7 +989,7 @@ function LumiAdminShellProviderContent(props: LumiAdminShellProviderProps & { co
           <ShellSearchProvider>
             <AssistantHideContext.Provider value={hideAssistant}>
               <LumiSelectionExtras extras={selectionExtras}>
-                <AdminDocumentTitle page={tabFor(location.pathname).label} app={title} template={props.app.documentTitle}>
+                <AdminDocumentTitle page={tabFor(location.pathname, activeRoute, menuMatch).label} app={title} template={props.app.documentTitle}>
                   <ShellContextPanelProvider>
                     <div style={{ display: 'contents' }} onClick={routeLinkClick}>{props.children}</div>
                   </ShellContextPanelProvider>

@@ -277,6 +277,8 @@ Set `app.profile` to a registered page path such as `/account/center` to show th
 
 Right-click a page tab or press Shift+F10 to lock it or close neighboring tabs. Locks persist with the open tabs for the browser session. The home page stays fixed. Closing tabs on either side or keeping only the selected page preserves every locked tab.
 
+When tabs are enabled and the menu has multiple sections, turn on **Tabs follow menu** in the account menu to show only the current module (dual layout) or top-level menu entry (single layout). This is off by default. Home and pages outside the menu stay visible. Switching sections preserves all open pages; closing tabs affects only visible ones. Custom shells can use `tabs.canFollowMenu`, `display.set({ tabsFollowMenu: true })` and `tabs.items` from `useShell()`.
+
 Set `app.notices.page` to a hidden route to open the full inbox from the bell without selecting a sibling menu item.
 
 For `data.live` the built-in bearer provider shares one stream across same-origin tabs with the same endpoint and signed headers, including tenant and locale. Web Locks elect a reader, and BroadcastChannel delivers events to the other tabs. Browsers without these APIs or Web Crypto, cookie sessions, custom authentication and request hooks keep independent streams.

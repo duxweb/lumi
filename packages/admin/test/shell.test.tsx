@@ -357,6 +357,7 @@ describe('lumi Admin Shell M2', () => {
     ])
     expect(Object.keys(facade.tabs)).toEqual([
       'enabled',
+      'canFollowMenu',
       'items',
       'activeKey',
       'activate',
@@ -1591,6 +1592,210 @@ describe('lumi Admin Shell M2', () => {
     scrollWidth.mockRestore()
     clientWidth.mockRestore()
     await mounted.cleanup()
+  })
+
+  describe('tabs following the top-level menu', () => {
+    function tabManifest(layout: 'single' | 'dual' = 'dual'): AdminManifest {
+      const page = (label: string) => ({
+        spec: {
+          root: 'page',
+          elements: { page: { type: 'Badge', props: { label }, children: [] } },
+        },
+      })
+      const sales = { name: 'sales', label: 'Sales' }
+      const system = { name: 'system', label: 'System' }
+      const orders = { type: 'page', name: 'sales.orders.list', path: '/orders', label: 'Orders' } as const
+      const returns = { type: 'page', name: 'returns', path: '/returns', label: 'Returns' } as const
+      const users = { type: 'page', name: 'users', path: '/users', label: 'Users' } as const
+      return {
+        app: { id: 'menu-tabs', title: 'Menu tabs', layout, tabs: true, home: '/', profile: '/profile' },
+        routes: [
+          { name: 'home', path: '/', page: page('Home') },
+          { name: orders.name, path: orders.path, page: page(orders.label) },
+          { name: 'sales.orders.detail', path: '/record/:id', page: page('Order'), menu: { label: 'Order', hidden: true } },
+          { name: returns.name, path: returns.path, page: page(returns.label) },
+          { name: users.name, path: users.path, page: page(users.label) },
+          { name: 'profile', path: '/profile', page: page('Profile'), menu: { label: 'Profile', hidden: true } },
+        ],
+        menu: layout === 'dual'
+          ? [
+              { type: 'page', name: 'home', path: '/', label: 'Home', module: system, group: system },
+              { ...orders, module: sales, group: { name: 'orders', label: 'Orders' } },
+              { ...returns, module: sales, group: { name: 'returns', label: 'Returns' } },
+              { ...users, module: system, group: system },
+            ]
+          : [
+              {
+                type: 'directory',
+                name: 'shop',
+                label: 'Shop',
+                children: [{ type: 'directory', ...sales, children: [orders] }, returns],
+              },
+              users,
+            ],
+      }
+    }
+
+    async function mountTabs(manifest = tabManifest(), path = '/') {
+      let shell!: ShellContextValue
+      function Probe({ children }: PropsWithChildren): ReactElement {
+        shell = useShell()
+        return <div>{children}</div>
+      }
+      const mounted = await renderAdmin({
+        context: createLumi({ dataProvider }),
+        registry,
+        manifest,
+        shell: Probe,
+        createRouter: memoryRouter([path]),
+      })
+      return {
+        get shell() { return shell },
+        keys: () => shell.tabs.items.map(tab => tab.key),
+        visit: (path: string) => act(async () => shell.navigation.navigate(path)),
+        follow: (tabsFollowMenu: boolean) => act(async () => shell.display.set({ tabsFollowMenu })),
+        cleanup: mounted.cleanup,
+      }
+    }
+
+    it('shows all tabs by default and follows modules for hidden details while keeping home and profile visible', async () => {
+      const view = await mountTabs()
+      await view.visit('/orders')
+      await view.visit('/users')
+      await view.visit('/returns')
+      await view.visit('/profile')
+      await view.visit('/record/42')
+      const all = ['/', '/orders', '/users', '/returns', '/profile', '/record/42']
+      expect(view.keys()).toEqual(all)
+      expect(view.shell.active.module?.name).toBe('sales')
+      expect(view.shell.display.tabsFollowMenu).toBe(false)
+      expect(view.shell.tabs.canFollowMenu).toBe(true)
+
+      await view.follow(true)
+      const sales = ['/', '/orders', '/returns', '/profile', '/record/42']
+      expect(view.keys()).toEqual(sales)
+      await view.visit('/users')
+      expect(view.keys()).toEqual(['/', '/users', '/profile'])
+      await view.visit('/profile')
+      expect(view.keys()).toEqual(all)
+      await view.visit('/returns')
+      expect(view.keys()).toEqual(sales)
+      await view.follow(false)
+      expect(view.keys()).toEqual(all)
+      await view.cleanup()
+    })
+
+    it.each(['closeOthers', 'closeAll'] as const)('limits %s to visible tabs', async (action) => {
+      const view = await mountTabs()
+      await view.follow(true)
+      await view.visit('/orders')
+      await view.visit('/users')
+      await view.visit('/returns')
+      if (action === 'closeOthers') {
+        await act(async () => view.shell.tabs.closeOthers('/returns'))
+        expect(view.keys()).toEqual(['/', '/returns'])
+      }
+      else {
+        await act(async () => view.shell.tabs.closeAll())
+        expect(view.shell.tabs.activeKey).toBe('/')
+      }
+      await view.follow(false)
+      expect(view.keys()).toEqual(action === 'closeOthers' ? ['/', '/users', '/returns'] : ['/', '/users'])
+      await view.cleanup()
+    })
+
+    it('skips a hidden neighbor when closing the current tab', async () => {
+      const view = await mountTabs()
+      await view.follow(true)
+      await view.visit('/orders')
+      await view.visit('/users')
+      await view.visit('/returns')
+      await act(async () => view.shell.tabs.close('/returns'))
+      expect(view.shell.tabs.activeKey).toBe('/orders')
+      await view.follow(false)
+      expect(view.keys()).toEqual(['/', '/orders', '/users'])
+      await view.cleanup()
+    })
+
+    it('restores the preference and the full tab history across remounts', async () => {
+      const first = await mountTabs()
+      await first.follow(true)
+      await first.visit('/orders')
+      await first.visit('/record/42?mode=edit')
+      await first.visit('/users')
+      expect(localStorage.getItem('lumi:menu-tabs:shell:tabsScope')).toBe('true')
+      await first.cleanup()
+
+      const restored = await mountTabs(tabManifest(), '/users')
+      expect(restored.shell.display.tabsFollowMenu).toBe(true)
+      expect(restored.keys()).toEqual(['/', '/users'])
+      await restored.follow(false)
+      expect(restored.keys()).toEqual(['/', '/orders', '/record/42', '/users'])
+      expect(restored.shell.tabs.items[2]?.path).toBe('/record/42?mode=edit')
+      expect(localStorage.getItem('lumi:menu-tabs:shell:tabsScope')).toBeNull()
+      await restored.cleanup()
+    })
+
+    it('syncs the tab preference across browser tabs without replacing other display choices', async () => {
+      const view = await mountTabs()
+      await view.visit('/orders')
+      await view.visit('/users')
+      await act(async () => view.shell.display.set({ fullWidth: false }))
+      const key = 'lumi:menu-tabs:shell:tabsScope'
+      const sync = async (newValue: string | null) => {
+        const oldValue = localStorage.getItem(key)
+        if (newValue === null)
+          localStorage.removeItem(key)
+        else
+          localStorage.setItem(key, newValue)
+        await act(async () => {
+          window.dispatchEvent(new StorageEvent('storage', { key, oldValue, newValue }))
+        })
+      }
+      await sync('true')
+      expect(view.keys()).toEqual(['/', '/users'])
+      expect(view.shell.display.fullWidth).toBe(false)
+      await sync(null)
+      expect(view.keys()).toEqual(['/', '/orders', '/users'])
+      expect(view.shell.display.fullWidth).toBe(false)
+      await view.cleanup()
+    })
+
+    it('groups nested pages by the outer directory and treats a top-level page separately in single layout', async () => {
+      const view = await mountTabs(tabManifest('single'))
+      expect(view.shell.tabs.canFollowMenu).toBe(true)
+      await view.follow(true)
+      await view.visit('/returns')
+      await view.visit('/users')
+      expect(view.keys()).toEqual(['/', '/users'])
+      await view.visit('/orders')
+      expect(view.keys()).toEqual(['/', '/returns', '/orders'])
+      await view.cleanup()
+    })
+
+    it('exposes the tab preference in the single-layout account menu', async () => {
+      const mounted = await renderAdmin({
+        context: createLumi({ dataProvider }),
+        registry,
+        manifest: tabManifest('single'),
+        createRouter: memoryRouter(['/orders']),
+      })
+      const label = Array.from(mounted.container.querySelectorAll('label')).find(label => label.textContent === 'Tabs follow menu')
+      const toggle = label?.control
+      expect(toggle?.getAttribute('aria-checked')).toBe('false')
+      await act(async () => toggle!.click())
+      expect(toggle?.getAttribute('aria-checked')).toBe('true')
+      expect(localStorage.getItem('lumi:menu-tabs:shell:tabsScope')).toBe('true')
+      await mounted.cleanup()
+    })
+
+    it('does not offer filtering for a single top-level directory with multiple descendants', async () => {
+      const manifest = tabManifest('single')
+      manifest.menu = manifest.menu?.filter(item => item.name === 'shop')
+      const view = await mountTabs(manifest, '/orders')
+      expect(view.shell.tabs.canFollowMenu).toBe(false)
+      await view.cleanup()
+    })
   })
 
   it('preserves locked tabs on visits and closes neighboring pages around the menu target', async () => {

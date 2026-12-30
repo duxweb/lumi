@@ -1643,6 +1643,33 @@ test('the account menu switches language and remembers the choice', async ({ pag
 })
 
 test.describe('React Admin Shell regressions', () => {
+  test('scopes open tabs by module without losing them and avoids duplicate module tooltips', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await login(page)
+    const data = page.getByTestId('module-data')
+    const products = page.getByTestId('admin-tabs').locator('a[href="/products"]')
+    await data.click()
+    await expect(products).toBeVisible()
+    await page.getByTestId('module-overview').click()
+    await expect(products).toBeVisible()
+    await openAccountMenu(page)
+    const follow = page.getByRole('switch', { name: 'Tabs follow menu' })
+    await expect(follow).not.toBeChecked()
+    await follow.click()
+    await expect(products).toHaveCount(0)
+    await page.getByRole('switch', { name: 'Show module names' }).click()
+    await expect(data).toHaveText('Data')
+    await expect(data.locator('xpath=..')).not.toHaveAttribute('data-slot', 'tooltip-trigger')
+    await page.reload()
+    await openAccountMenu(page)
+    await expect(follow).toBeChecked()
+    await expect(products).toHaveCount(0)
+    await follow.click()
+    await expect(products).toBeVisible()
+    await page.getByRole('switch', { name: 'Show module names' }).click()
+    await expect(data.locator('xpath=..')).toHaveAttribute('data-slot', 'tooltip-trigger')
+  })
+
   test('searches navigation, toggles theme, and signs out', { tag: '@smoke' }, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await login(page)

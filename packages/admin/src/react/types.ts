@@ -47,6 +47,8 @@ export interface ShellDisplay {
   fullWidth: boolean
   /** Show names below the icons in the dual layout's module rail. */
   moduleLabels: boolean
+  /** Limit the tab strip to the current module or top-level sidebar entry. */
+  tabsFollowMenu: boolean
 }
 
 export interface ShellContextValue {
@@ -90,6 +92,9 @@ export interface ShellContextValue {
   }
   tabs: {
     enabled: boolean
+    /** Whether the menu provides more than one section with pages. */
+    canFollowMenu: boolean
+    /** Visible tabs in opening order. Switching sections does not close tabs. */
     items: readonly ShellTab[]
     activeKey?: string
     activate: (key: string) => void

@@ -4426,7 +4426,7 @@ useShell(): ShellContextValue
 | `menu` | `readonly AdminMenuItem[]` | 是 |  |
 | `modules` | `readonly LumiAdminModule[]` | 是 |  |
 | `navigation` | `{ query: string; collapsed: boolean; mobileOpen: boolean; setQuery: (value: string) => void; toggleCollapsed: () => void; openMobile: () => void; closeMobile: () => void; navigate: (path: string) => void; }` | 是 |  |
-| `tabs` | `{ enabled: boolean; items: readonly ShellTab[]; activeKey?: string; activate: (key: string) => void; close: (key: string) => void; setLocked: (key: string, locked: boolean) => void; ... 4 more ...; reload: (key: string) => void; }` | 是 |  |
+| `tabs` | `{ enabled: boolean; canFollowMenu: boolean; items: readonly ShellTab[]; activeKey?: string; activate: (key: string) => void; close: (key: string) => void; setLocked: (key: string, locked: boolean) => void; ... 4 more ...; reload: (key: string) => void; }` | 是 |  |
 | `workspace` | `{ options: readonly AdminWorkspace[]; current?: AdminWorkspace; select: (value: string) => void; }` | 是 | The workspaces the sidebar head switches between; a switcher from two up. |
 
 ### useShellChrome
@@ -4455,7 +4455,7 @@ useShellChrome(): ShellChromeContextValue
 | `menu` | `readonly AdminMenuItem[]` | 是 |  |
 | `modules` | `readonly LumiAdminModule[]` | 是 |  |
 | `navigation` | `Omit<{ query: string; collapsed: boolean; mobileOpen: boolean; setQuery: (value: string) => void; toggleCollapsed: () => void; openMobile: () => void; closeMobile: () => void; navigate: (path: string) => void; }, "query" \| "setQuery">` | 是 |  |
-| `tabs` | `{ enabled: boolean; items: readonly ShellTab[]; activeKey?: string; activate: (key: string) => void; close: (key: string) => void; setLocked: (key: string, locked: boolean) => void; ... 4 more ...; reload: (key: string) => void; }` | 是 |  |
+| `tabs` | `{ enabled: boolean; canFollowMenu: boolean; items: readonly ShellTab[]; activeKey?: string; activate: (key: string) => void; close: (key: string) => void; setLocked: (key: string, locked: boolean) => void; ... 4 more ...; reload: (key: string) => void; }` | 是 |  |
 | `workspace` | `{ options: readonly AdminWorkspace[]; current?: AdminWorkspace; select: (value: string) => void; }` | 是 | The workspaces the sidebar head switches between; a switcher from two up. |
 
 ### useShellContextPanel
@@ -8086,7 +8086,7 @@ interface ShellContextValue
 | `menu` | `readonly AdminMenuItem[]` | 是 |  |
 | `modules` | `readonly LumiAdminModule[]` | 是 |  |
 | `navigation` | `{ query: string; collapsed: boolean; mobileOpen: boolean; setQuery: (value: string) => void; toggleCollapsed: () => void; openMobile: () => void; closeMobile: () => void; navigate: (path: string) => void; }` | 是 |  |
-| `tabs` | `{ enabled: boolean; items: readonly ShellTab[]; activeKey?: string; activate: (key: string) => void; close: (key: string) => void; setLocked: (key: string, locked: boolean) => void; ... 4 more ...; reload: (key: string) => void; }` | 是 |  |
+| `tabs` | `{ enabled: boolean; canFollowMenu: boolean; items: readonly ShellTab[]; activeKey?: string; activate: (key: string) => void; close: (key: string) => void; setLocked: (key: string, locked: boolean) => void; ... 4 more ...; reload: (key: string) => void; }` | 是 |  |
 | `workspace` | `{ options: readonly AdminWorkspace[]; current?: AdminWorkspace; select: (value: string) => void; }` | 是 | The workspaces the sidebar head switches between; a switcher from two up. |
 
 ### ShellDisplay
@@ -8101,6 +8101,7 @@ interface ShellDisplay
 | --- | --- | --- | --- |
 | `fullWidth` | `boolean` | 是 | Let default pages fill the workspace, keeping their normal gutters. |
 | `moduleLabels` | `boolean` | 是 | Show names below the icons in the dual layout's module rail. |
+| `tabsFollowMenu` | `boolean` | 是 | Limit the tab strip to the current module or top-level sidebar entry. |
 
 ### ShellMenuBadge
 
@@ -8910,7 +8911,7 @@ type ShellChromeContextValue = ShellChromeContextValue
 | `menu` | `readonly AdminMenuItem[]` | 是 |  |
 | `modules` | `readonly LumiAdminModule[]` | 是 |  |
 | `navigation` | `Omit<{ query: string; collapsed: boolean; mobileOpen: boolean; setQuery: (value: string) => void; toggleCollapsed: () => void; openMobile: () => void; closeMobile: () => void; navigate: (path: string) => void; }, "query" \| "setQuery">` | 是 |  |
-| `tabs` | `{ enabled: boolean; items: readonly ShellTab[]; activeKey?: string; activate: (key: string) => void; close: (key: string) => void; setLocked: (key: string, locked: boolean) => void; ... 4 more ...; reload: (key: string) => void; }` | 是 |  |
+| `tabs` | `{ enabled: boolean; canFollowMenu: boolean; items: readonly ShellTab[]; activeKey?: string; activate: (key: string) => void; close: (key: string) => void; setLocked: (key: string, locked: boolean) => void; ... 4 more ...; reload: (key: string) => void; }` | 是 |  |
 | `workspace` | `{ options: readonly AdminWorkspace[]; current?: AdminWorkspace; select: (value: string) => void; }` | 是 | The workspaces the sidebar head switches between; a switcher from two up. |
 
 ### ShellColorModePreference

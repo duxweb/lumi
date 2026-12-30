@@ -4601,7 +4601,7 @@ useShell(): ShellContextValue
 | `menu` | `readonly AdminMenuItem[]` | 是 |  |
 | `modules` | `readonly LumiAdminModule[]` | 是 |  |
 | `navigation` | `{ query: string; collapsed: boolean; mobileOpen: boolean; setQuery: (value: string) => void; toggleCollapsed: () => void; openMobile: () => void; closeMobile: () => void; navigate: (path: string) => void; }` | 是 |  |
-| `tabs` | `{ enabled: boolean; items: readonly ShellTab[]; activeKey?: string; activate: (key: string) => void; close: (key: string) => void; setLocked: (key: string, locked: boolean) => void; ... 4 more ...; reload: (key: string) => void; }` | 是 |  |
+| `tabs` | `{ enabled: boolean; canFollowMenu: boolean; items: readonly ShellTab[]; activeKey?: string; activate: (key: string) => void; close: (key: string) => void; setLocked: (key: string, locked: boolean) => void; ... 4 more ...; reload: (key: string) => void; }` | 是 |  |
 | `workspace` | `{ options: readonly AdminWorkspace[]; current?: AdminWorkspace; select: (value: string) => void; }` | 是 | The workspaces the sidebar head switches between; a switcher from two up. |
 
 ### useShellChrome
@@ -4630,7 +4630,7 @@ useShellChrome(): ShellChromeContextValue
 | `menu` | `readonly AdminMenuItem[]` | 是 |  |
 | `modules` | `readonly LumiAdminModule[]` | 是 |  |
 | `navigation` | `Omit<{ query: string; collapsed: boolean; mobileOpen: boolean; setQuery: (value: string) => void; toggleCollapsed: () => void; openMobile: () => void; closeMobile: () => void; navigate: (path: string) => void; }, "query" \| "setQuery">` | 是 |  |
-| `tabs` | `{ enabled: boolean; items: readonly ShellTab[]; activeKey?: string; activate: (key: string) => void; close: (key: string) => void; setLocked: (key: string, locked: boolean) => void; ... 4 more ...; reload: (key: string) => void; }` | 是 |  |
+| `tabs` | `{ enabled: boolean; canFollowMenu: boolean; items: readonly ShellTab[]; activeKey?: string; activate: (key: string) => void; close: (key: string) => void; setLocked: (key: string, locked: boolean) => void; ... 4 more ...; reload: (key: string) => void; }` | 是 |  |
 | `workspace` | `{ options: readonly AdminWorkspace[]; current?: AdminWorkspace; select: (value: string) => void; }` | 是 | The workspaces the sidebar head switches between; a switcher from two up. |
 
 ### useShellContextPanel
@@ -8261,7 +8261,7 @@ interface ShellContextValue
 | `menu` | `readonly AdminMenuItem[]` | 是 |  |
 | `modules` | `readonly LumiAdminModule[]` | 是 |  |
 | `navigation` | `{ query: string; collapsed: boolean; mobileOpen: boolean; setQuery: (value: string) => void; toggleCollapsed: () => void; openMobile: () => void; closeMobile: () => void; navigate: (path: string) => void; }` | 是 |  |
-| `tabs` | `{ enabled: boolean; items: readonly ShellTab[]; activeKey?: string; activate: (key: string) => void; close: (key: string) => void; setLocked: (key: string, locked: boolean) => void; ... 4 more ...; reload: (key: string) => void; }` | 是 |  |
+| `tabs` | `{ enabled: boolean; canFollowMenu: boolean; items: readonly ShellTab[]; activeKey?: string; activate: (key: string) => void; close: (key: string) => void; setLocked: (key: string, locked: boolean) => void; ... 4 more ...; reload: (key: string) => void; }` | 是 |  |
 | `workspace` | `{ options: readonly AdminWorkspace[]; current?: AdminWorkspace; select: (value: string) => void; }` | 是 | The workspaces the sidebar head switches between; a switcher from two up. |
 
 ### ShellDisplay
@@ -8276,6 +8276,7 @@ interface ShellDisplay
 | --- | --- | --- | --- |
 | `fullWidth` | `boolean` | 是 | Let default pages fill the workspace, keeping their normal gutters. |
 | `moduleLabels` | `boolean` | 是 | Show names below the icons in the dual layout's module rail. |
+| `tabsFollowMenu` | `boolean` | 是 | Limit the tab strip to the current module or top-level sidebar entry. |
 
 ### ShellMenuBadge
 
@@ -9085,7 +9086,7 @@ type ShellChromeContextValue = ShellChromeContextValue
 | `menu` | `readonly AdminMenuItem[]` | 是 |  |
 | `modules` | `readonly LumiAdminModule[]` | 是 |  |
 | `navigation` | `Omit<{ query: string; collapsed: boolean; mobileOpen: boolean; setQuery: (value: string) => void; toggleCollapsed: () => void; openMobile: () => void; closeMobile: () => void; navigate: (path: string) => void; }, "query" \| "setQuery">` | 是 |  |
-| `tabs` | `{ enabled: boolean; items: readonly ShellTab[]; activeKey?: string; activate: (key: string) => void; close: (key: string) => void; setLocked: (key: string, locked: boolean) => void; ... 4 more ...; reload: (key: string) => void; }` | 是 |  |
+| `tabs` | `{ enabled: boolean; canFollowMenu: boolean; items: readonly ShellTab[]; activeKey?: string; activate: (key: string) => void; close: (key: string) => void; setLocked: (key: string, locked: boolean) => void; ... 4 more ...; reload: (key: string) => void; }` | 是 |  |
 | `workspace` | `{ options: readonly AdminWorkspace[]; current?: AdminWorkspace; select: (value: string) => void; }` | 是 | The workspaces the sidebar head switches between; a switcher from two up. |
 
 ### ShellColorModePreference
@@ -58668,7 +58669,9 @@ export function PageTrail() {
 
 `useShell().display` 与账号菜单的[布局偏好](/guide/menus/#导航与布局偏好)共用状态。`fullWidth` 默认为 `true`；在事件回调中调用 `display.set({ fullWidth: false })`，标准页面就会居中并默认限宽 1280px。`moduleLabels` 默认为 `false`，双栏可用 `display.set({ moduleLabels: true })` 在模块图标下显示名称。`set` 只更新传入的字段，不必另存一份。
 
-`createAdmin` 默认以 `lumi:<app.id>:shell` 为前缀，可通过 `shellStorageKey` 覆盖。显示偏好与折叠状态保存在 `localStorage` 的 `<prefix>:preferences`，已打开的标签页保存在 `sessionStorage` 的 `<prefix>:tabs`。多面板 `mountAdmin` 未指定前缀时按面板的 `cacheKey` 隔离。
+自定义外壳可在 `tabs.enabled && tabs.canFollowMenu` 时显示「标签跟随菜单」开关。调用 `display.set({ tabsFollowMenu: true })` 后，`tabs.items` 只返回当前可见的标签。关闭开关即可恢复完整列表。
+
+`createAdmin` 默认以 `lumi:<app.id>:shell` 为前缀，可通过 `shellStorageKey` 覆盖。标签跟随菜单的偏好保存在 `localStorage` 的 `<prefix>:tabsScope`，在同一应用的浏览器窗口间同步。其他显示偏好与折叠状态保存在 `<prefix>:preferences`，已打开的标签页保存在 `sessionStorage` 的 `<prefix>:tabs`。多面板 `mountAdmin` 未指定前缀时按面板的 `cacheKey` 隔离。
 
 ## 加自己的组件和动作
 
@@ -65783,10 +65786,11 @@ description: "manifest.json 描述整个后台：应用信息、菜单分组、�
 
 单栏展开宽 240px，菜单行高 42px。点击页头左侧的折叠按钮可收起到 64px，悬停图标显示名称，点击目录打开子菜单。小于 768px 时使用移动抽屉。
 
-账号菜单提供两项显示偏好，保存在当前浏览器的 `localStorage`，默认按应用区分。它们不是 `manifest.json` 的 `app` 配置项：
+账号菜单中的显示偏好保存在当前浏览器的 `localStorage`，默认按应用区分。它们不是 `manifest.json` 的 `app` 配置项：
 
 - 布局：默认「占满宽度」，标准页面铺满可用工作区，保留两侧内边距。切换到「最大宽度」后，页面居中，默认最宽 1280px；窄屏仍随工作区收缩。
-- 显示功能名称：仅双栏布局（`dual`）提供。模块栏默认只显示图标，开启后在图标下方显示模块名称，不影响页面标签页。
+- 显示功能名称：仅双栏布局（`dual`）提供。模块栏默认只显示图标，开启后在图标下方显示模块名称，悬停时不再重复提示。
+- 标签跟随菜单：启用标签页且有多个可切换的一级菜单时提供，默认关闭。开启后，双栏按当前模块、单栏按最外层目录或独立菜单项显示标签。首页和没有菜单归属的页面始终可见；进入没有归属的页面时显示全部标签。切换菜单不会关闭其他标签，批量关闭只影响当前显示的标签。
 
 ### 工作区
 

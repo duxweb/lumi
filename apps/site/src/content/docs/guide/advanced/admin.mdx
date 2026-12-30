@@ -136,7 +136,9 @@ export function PageTrail() {
 
 `useShell().display` 与账号菜单的[布局偏好](/guide/menus/#导航与布局偏好)共用状态。`fullWidth` 默认为 `true`；在事件回调中调用 `display.set({ fullWidth: false })`，标准页面就会居中并默认限宽 1280px。`moduleLabels` 默认为 `false`，双栏可用 `display.set({ moduleLabels: true })` 在模块图标下显示名称。`set` 只更新传入的字段，不必另存一份。
 
-`createAdmin` 默认以 `lumi:<app.id>:shell` 为前缀，可通过 `shellStorageKey` 覆盖。显示偏好与折叠状态保存在 `localStorage` 的 `<prefix>:preferences`，已打开的标签页保存在 `sessionStorage` 的 `<prefix>:tabs`。多面板 `mountAdmin` 未指定前缀时按面板的 `cacheKey` 隔离。
+自定义外壳可在 `tabs.enabled && tabs.canFollowMenu` 时显示「标签跟随菜单」开关。调用 `display.set({ tabsFollowMenu: true })` 后，`tabs.items` 只返回当前可见的标签。关闭开关即可恢复完整列表。
+
+`createAdmin` 默认以 `lumi:<app.id>:shell` 为前缀，可通过 `shellStorageKey` 覆盖。标签跟随菜单的偏好保存在 `localStorage` 的 `<prefix>:tabsScope`，在同一应用的浏览器窗口间同步。其他显示偏好与折叠状态保存在 `<prefix>:preferences`，已打开的标签页保存在 `sessionStorage` 的 `<prefix>:tabs`。多面板 `mountAdmin` 未指定前缀时按面板的 `cacheKey` 隔离。
 
 ## 加自己的组件和动作
 

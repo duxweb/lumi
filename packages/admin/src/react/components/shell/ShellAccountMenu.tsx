@@ -296,6 +296,7 @@ export function ShellAccountMenu({
       ?? translate('lumi.admin.user', undefined, 'User')
   const themeLabelId = useId()
   const labelsId = useId()
+  const tabsFollowMenuId = useId()
   const brand = useContext(AdminBrandContext)
   const brandLabel = translate('lumi.admin.brand', undefined, 'Brand color')
   const layoutLabel = translate('lumi.admin.layout', undefined, 'Layout')
@@ -388,6 +389,12 @@ export function ShellAccountMenu({
           <div className="flex min-h-9 items-center justify-between gap-2 px-2 text-label">
             <label htmlFor={labelsId} className="cursor-pointer">{translate('lumi.admin.moduleLabels', undefined, 'Show module names')}</label>
             <LumiSwitch id={labelsId} value={shell.display.moduleLabels} onChange={value => shell.display.set({ moduleLabels: Boolean(value) })} />
+          </div>
+        )}
+        {shell.tabs.enabled && shell.tabs.canFollowMenu && (
+          <div className="flex min-h-9 items-center justify-between gap-2 px-2 text-label">
+            <label htmlFor={tabsFollowMenuId} className="cursor-pointer">{translate('lumi.admin.tabsFollowMenu', undefined, 'Tabs follow menu')}</label>
+            <LumiSwitch id={tabsFollowMenuId} value={shell.display.tabsFollowMenu} onChange={value => shell.display.set({ tabsFollowMenu: Boolean(value) })} />
           </div>
         )}
         {shell.locale.options.length > 1

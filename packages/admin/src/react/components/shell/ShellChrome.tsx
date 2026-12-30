@@ -236,28 +236,27 @@ export function ShellModuleEntry({
   const active = shell.active.module?.name === module.name
   const first = flattenAdminMenuPages(module.groups[0]?.items ?? [])[0]
   const label = text(module.label)
-  return (
-    <LumiTooltip content={label} side="right">
-      <Link
-        to={first?.path ?? '/'}
-        data-testid={`module-${module.name}`}
-        aria-label={label}
-        data-active={active || undefined}
-        className="lumi-shell-module relative mx-auto grid size-9 shrink-0 place-items-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        onClick={(event) => {
-          event.preventDefault()
-          shell.navigation.navigate(first?.path ?? '/')
-        }}
-      >
-        <ShellIcon
-          name={module.icon}
-          className="size-4.5"
-          fallback={<ShellChrome name="folder" className="size-4.5" />}
-        />
-        {shell.display.moduleLabels && <span className="w-full min-w-0 truncate text-center text-caption leading-4">{label}</span>}
-      </Link>
-    </LumiTooltip>
+  const link = (
+    <Link
+      to={first?.path ?? '/'}
+      data-testid={`module-${module.name}`}
+      aria-label={label}
+      data-active={active || undefined}
+      className="lumi-shell-module relative mx-auto grid size-9 shrink-0 place-items-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      onClick={(event) => {
+        event.preventDefault()
+        shell.navigation.navigate(first?.path ?? '/')
+      }}
+    >
+      <ShellIcon
+        name={module.icon}
+        className="size-4.5"
+        fallback={<ShellChrome name="folder" className="size-4.5" />}
+      />
+      {shell.display.moduleLabels && <span className="w-full min-w-0 truncate text-center text-caption leading-4">{label}</span>}
+    </Link>
   )
+  return shell.display.moduleLabels ? link : <LumiTooltip content={label} side="right">{link}</LumiTooltip>
 }
 
 /** Separates page tools from the assistant toggle; absent with the toggle. */

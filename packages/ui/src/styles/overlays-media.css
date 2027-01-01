@@ -68,6 +68,11 @@
   transform-origin: center;
   will-change: transform;
 }
+/* A thumbnail can be smaller than the viewer even at its natural size. */
+.lumi-table-preview [data-slot="lightbox-image"] {
+  min-width: min(20rem, 100%);
+  min-height: min(20rem, 100%);
+}
 [data-slot="lightbox-stage"][data-zoomed] [data-slot="lightbox-image"] {
   transition: opacity 0.2s ease-out;
 }

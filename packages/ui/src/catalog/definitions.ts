@@ -639,6 +639,8 @@ export const uiComponentDefinitions = {
             imageFit: z.enum(['cover', 'contain']).optional(),
             /** Aspect frame for an `entity` thumbnail: `square` (default, 36×36), `landscape` (56×36, ~16:10), or `portrait` (32×40). */
             imageRatio: z.enum(['square', 'landscape', 'portrait']).optional(),
+            /** Open a loaded `entity` thumbnail or avatar in the lightbox. Off by default; placeholders and drawn avatars are not interactive. */
+            imagePreview: z.boolean().optional(),
             /** Icon name for an `entity` column (renders a rounded icon tile beside the name). */
             iconField: z.string().optional(),
             /** Hex color (`#rrggbb`) for an `entity` icon tile: tinted translucent background with the icon in that color. */

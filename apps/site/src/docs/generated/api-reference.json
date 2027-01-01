@@ -38442,7 +38442,7 @@
               },
               {
                 "name": "columns",
-                "type": "{ field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; bold?: boolean | undefined; kind?: \"number\" | ... 12 more ... | undefined; ... 32 more ...; actions?: { ...; }[] | undefined; }[]",
+                "type": "{ field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; bold?: boolean | undefined; kind?: \"number\" | ... 12 more ... | undefined; ... 33 more ...; actions?: { ...; }[] | undefined; }[]",
                 "required": true,
                 "description": ""
               },
@@ -38822,7 +38822,7 @@
           },
           {
             "name": "columns",
-            "type": "{ field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; bold?: boolean | undefined; kind?: \"number\" | ... 12 more ... | undefined; ... 32 more ...; actions?: { ...; }[] | undefined; }[]",
+            "type": "{ field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; bold?: boolean | undefined; kind?: \"number\" | ... 12 more ... | undefined; ... 33 more ...; actions?: { ...; }[] | undefined; }[]",
             "required": true,
             "description": ""
           },
@@ -45025,7 +45025,7 @@
               },
               {
                 "name": "columns",
-                "type": "{ field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; bold?: boolean | undefined; kind?: \"number\" | ... 12 more ... | undefined; ... 32 more ...; actions?: { ...; }[] | undefined; }[]",
+                "type": "{ field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; bold?: boolean | undefined; kind?: \"number\" | ... 12 more ... | undefined; ... 33 more ...; actions?: { ...; }[] | undefined; }[]",
                 "required": true,
                 "description": ""
               },
@@ -45171,7 +45171,7 @@
           },
           {
             "name": "columns",
-            "type": "{ field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; bold?: boolean | undefined; kind?: \"number\" | ... 12 more ... | undefined; ... 32 more ...; actions?: { ...; }[] | undefined; }[]",
+            "type": "{ field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; bold?: boolean | undefined; kind?: \"number\" | ... 12 more ... | undefined; ... 33 more ...; actions?: { ...; }[] | undefined; }[]",
             "required": true,
             "description": ""
           },
@@ -124811,7 +124811,7 @@
         "parameters": [
           {
             "name": "props",
-            "type": "{ rows: Record<string, unknown>[]; columns: { field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; ... 34 more ...; actions?: { ...; }[] | undefined; }[]; ... 36 more ...; 'aria-label'?: string | undefined; } & { ...; ...",
+            "type": "{ rows: Record<string, unknown>[]; columns: { field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; ... 35 more ...; actions?: { ...; }[] | undefined; }[]; ... 36 more ...; 'aria-label'?: string | undefined; } & { ...; ...",
             "required": true,
             "description": "",
             "fields": [
@@ -124877,7 +124877,7 @@
               },
               {
                 "name": "columns",
-                "type": "{ field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; bold?: boolean | undefined; kind?: \"number\" | ... 12 more ... | undefined; ... 32 more ...; actions?: { ...; }[] | undefined; }[]",
+                "type": "{ field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; bold?: boolean | undefined; kind?: \"number\" | ... 12 more ... | undefined; ... 33 more ...; actions?: { ...; }[] | undefined; }[]",
                 "required": true,
                 "description": ""
               },
@@ -125148,7 +125148,7 @@
         "parameters": [
           {
             "name": "props",
-            "type": "{ rows: Record<string, unknown>[]; columns: { field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; ... 34 more ...; actions?: { ...; }[] | undefined; }[]; ... 36 more ...; 'aria-label'?: string | undefined; } & { ...; ...",
+            "type": "{ rows: Record<string, unknown>[]; columns: { field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; ... 35 more ...; actions?: { ...; }[] | undefined; }[]; ... 36 more ...; 'aria-label'?: string | undefined; } & { ...; ...",
             "required": true,
             "description": "",
             "fields": [
@@ -125214,7 +125214,7 @@
               },
               {
                 "name": "columns",
-                "type": "{ field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; bold?: boolean | undefined; kind?: \"number\" | ... 12 more ... | undefined; ... 32 more ...; actions?: { ...; }[] | undefined; }[]",
+                "type": "{ field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; bold?: boolean | undefined; kind?: \"number\" | ... 12 more ... | undefined; ... 33 more ...; actions?: { ...; }[] | undefined; }[]",
                 "required": true,
                 "description": ""
               },
@@ -146844,6 +146844,12 @@
             "description": "How the thumbnail fills its frame on an `entity` column: `cover` (default, center-cropped fill) or `contain` (fit inside with padding)."
           },
           {
+            "name": "imagePreview",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": "Open a loaded `entity` thumbnail or avatar in the lightbox. Off by default; placeholders and drawn avatars are not interactive."
+          },
+          {
             "name": "imageRatio",
             "type": "\"square\" | \"landscape\" | \"portrait\" | undefined",
             "required": false,
@@ -147089,6 +147095,12 @@
             "type": "\"cover\" | \"contain\" | undefined",
             "required": false,
             "description": "How the thumbnail fills its frame on an `entity` column: `cover` (default, center-cropped fill) or `contain` (fit inside with padding)."
+          },
+          {
+            "name": "imagePreview",
+            "type": "boolean | undefined",
+            "required": false,
+            "description": "Open a loaded `entity` thumbnail or avatar in the lightbox. Off by default; placeholders and drawn avatars are not interactive."
           },
           {
             "name": "imageRatio",
@@ -147659,7 +147671,7 @@
           },
           {
             "name": "columns",
-            "type": "{ field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; bold?: boolean | undefined; kind?: \"number\" | ... 12 more ... | undefined; ... 32 more ...; actions?: { ...; }[] | undefined; }[]",
+            "type": "{ field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; bold?: boolean | undefined; kind?: \"number\" | ... 12 more ... | undefined; ... 33 more ...; actions?: { ...; }[] | undefined; }[]",
             "required": true,
             "description": ""
           },
@@ -147942,7 +147954,7 @@
           },
           {
             "name": "columns",
-            "type": "{ field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; bold?: boolean | undefined; kind?: \"number\" | ... 12 more ... | undefined; ... 32 more ...; actions?: { ...; }[] | undefined; }[]",
+            "type": "{ field: string; label?: string | undefined; width?: string | undefined; sortable?: boolean | undefined; align?: \"left\" | \"right\" | \"center\" | undefined; bold?: boolean | undefined; kind?: \"number\" | ... 12 more ... | undefined; ... 33 more ...; actions?: { ...; }[] | undefined; }[]",
             "required": true,
             "description": ""
           },

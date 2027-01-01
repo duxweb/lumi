@@ -150,6 +150,8 @@ export interface TableColumn {
   imageFit?: 'cover' | 'contain'
   /** Aspect frame for an `entity` thumbnail: `square` (default, 36×36), `landscape` (56×36, ~16:10), or `portrait` (32×40). */
   imageRatio?: 'square' | 'landscape' | 'portrait'
+  /** Open a loaded `entity` thumbnail or avatar in the lightbox. Off by default; placeholders and drawn avatars are not interactive. */
+  imagePreview?: boolean
   iconField?: string
   colorField?: string
   /**

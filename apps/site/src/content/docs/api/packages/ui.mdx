@@ -9509,7 +9509,7 @@ LumiTable(props: TableProps & TableSlots & HostProps): ReactElement
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `props` | `{ rows: Record<string, unknown>[]; columns: { field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; ... 34 more ...; actions?: { ...; }[] \| undefined; }[]; ... 36 more ...; 'aria-label'?: string \| undefined; } & { ...; ...` | 是 |  |
+| `props` | `{ rows: Record<string, unknown>[]; columns: { field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; ... 35 more ...; actions?: { ...; }[] \| undefined; }[]; ... 36 more ...; 'aria-label'?: string \| undefined; } & { ...; ...` | 是 |  |
 
 `props` 的字段：
 
@@ -9525,7 +9525,7 @@ LumiTable(props: TableProps & TableSlots & HostProps): ReactElement
 | `className` | `string \| undefined` | 否 |  |
 | `columnDividers` | `boolean \| undefined` | 否 | Separate adjacent columns independently of the outer frame. Defaults to false. |
 | `columnOrder` | `string[] \| undefined` | 否 |  |
-| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; bold?: boolean \| undefined; kind?: "number" \| ... 12 more ... \| undefined; ... 32 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
+| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; bold?: boolean \| undefined; kind?: "number" \| ... 12 more ... \| undefined; ... 33 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
 | `data-testid` | `string \| undefined` | 否 |  |
 | `defaultAlign` | `"left" \| "right" \| "center" \| undefined` | 否 |  |
 | `defaultExpandDepth` | `number \| undefined` | 否 | Levels open at first sight: 0 shows only top-level rows, 1 also their children. |
@@ -9582,7 +9582,7 @@ LumiTable(props: TableProps & TableSlots & HostProps): ReactElement
 
 | 参数 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
-| `props` | `{ rows: Record<string, unknown>[]; columns: { field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; ... 34 more ...; actions?: { ...; }[] \| undefined; }[]; ... 36 more ...; 'aria-label'?: string \| undefined; } & { ...; ...` | 是 |  |
+| `props` | `{ rows: Record<string, unknown>[]; columns: { field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; ... 35 more ...; actions?: { ...; }[] \| undefined; }[]; ... 36 more ...; 'aria-label'?: string \| undefined; } & { ...; ...` | 是 |  |
 
 `props` 的字段：
 
@@ -9598,7 +9598,7 @@ LumiTable(props: TableProps & TableSlots & HostProps): ReactElement
 | `className` | `string \| undefined` | 否 |  |
 | `columnDividers` | `boolean \| undefined` | 否 | Separate adjacent columns independently of the outer frame. Defaults to false. |
 | `columnOrder` | `string[] \| undefined` | 否 |  |
-| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; bold?: boolean \| undefined; kind?: "number" \| ... 12 more ... \| undefined; ... 32 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
+| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; bold?: boolean \| undefined; kind?: "number" \| ... 12 more ... \| undefined; ... 33 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
 | `data-testid` | `string \| undefined` | 否 |  |
 | `defaultAlign` | `"left" \| "right" \| "center" \| undefined` | 否 |  |
 | `defaultExpandDepth` | `number \| undefined` | 否 | Levels open at first sight: 0 shows only top-level rows, 1 also their children. |
@@ -17836,6 +17836,7 @@ interface TableColumn
 | `iconField` | `string \| undefined` | 否 |  |
 | `imageField` | `string \| undefined` | 否 | Image URL field for an `entity` column; renders a uniform thumbnail frame with a placeholder when empty or broken so every row aligns. |
 | `imageFit` | `"cover" \| "contain" \| undefined` | 否 | How the thumbnail fills its frame on an `entity` column: `cover` (default, center-cropped fill) or `contain` (fit inside with padding). |
+| `imagePreview` | `boolean \| undefined` | 否 | Open a loaded `entity` thumbnail or avatar in the lightbox. Off by default; placeholders and drawn avatars are not interactive. |
 | `imageRatio` | `"square" \| "landscape" \| "portrait" \| undefined` | 否 | Aspect frame for an `entity` thumbnail: `square` (default, 36×36), `landscape` (56×36, ~16:10), or `portrait` (32×40). |
 | `initials` | `boolean \| undefined` | 否 | Same as `avatar`. |
 | `kind` | `"number" \| "date" \| "text" \| "badge" \| "actions" \| "datetime" \| "code" \| "tags" \| "entity" \| "metrics" \| "percent" \| "currency" \| "switch" \| undefined` | 否 | `code` is a machine identifier — a SKU, a reference, an id. It reads in a monospace face and steps back, because nobody scans it for meaning; they scan it for a match. `switch` shows a boolean as a switch, which the reader flips in the row when the column is `editable`. |
@@ -17886,6 +17887,7 @@ interface TableColumn
 | `iconField` | `string \| undefined` | 否 |  |
 | `imageField` | `string \| undefined` | 否 | Image URL field for an `entity` column; renders a uniform thumbnail frame with a placeholder when empty or broken so every row aligns. |
 | `imageFit` | `"cover" \| "contain" \| undefined` | 否 | How the thumbnail fills its frame on an `entity` column: `cover` (default, center-cropped fill) or `contain` (fit inside with padding). |
+| `imagePreview` | `boolean \| undefined` | 否 | Open a loaded `entity` thumbnail or avatar in the lightbox. Off by default; placeholders and drawn avatars are not interactive. |
 | `imageRatio` | `"square" \| "landscape" \| "portrait" \| undefined` | 否 | Aspect frame for an `entity` thumbnail: `square` (default, 36×36), `landscape` (56×36, ~16:10), or `portrait` (32×40). |
 | `initials` | `boolean \| undefined` | 否 | Same as `avatar`. |
 | `kind` | `"number" \| "date" \| "text" \| "badge" \| "actions" \| "datetime" \| "code" \| "tags" \| "entity" \| "metrics" \| "percent" \| "currency" \| "switch" \| undefined` | 否 | `code` is a machine identifier — a SKU, a reference, an id. It reads in a monospace face and steps back, because nobody scans it for meaning; they scan it for a match. `switch` shows a boolean as a switch, which the reader flips in the row when the column is `editable`. |
@@ -26954,7 +26956,7 @@ type TableProps = TableProps
 | `className` | `string \| undefined` | 否 |  |
 | `columnDividers` | `boolean \| undefined` | 否 | Separate adjacent columns independently of the outer frame. Defaults to false. |
 | `columnOrder` | `string[] \| undefined` | 否 |  |
-| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; bold?: boolean \| undefined; kind?: "number" \| ... 12 more ... \| undefined; ... 32 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
+| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; bold?: boolean \| undefined; kind?: "number" \| ... 12 more ... \| undefined; ... 33 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
 | `data-testid` | `string \| undefined` | 否 |  |
 | `defaultAlign` | `"left" \| "right" \| "center" \| undefined` | 否 |  |
 | `defaultExpandDepth` | `number \| undefined` | 否 | Levels open at first sight: 0 shows only top-level rows, 1 also their children. |
@@ -27010,7 +27012,7 @@ type TableProps = TableProps
 | `className` | `string \| undefined` | 否 |  |
 | `columnDividers` | `boolean \| undefined` | 否 | Separate adjacent columns independently of the outer frame. Defaults to false. |
 | `columnOrder` | `string[] \| undefined` | 否 |  |
-| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; bold?: boolean \| undefined; kind?: "number" \| ... 12 more ... \| undefined; ... 32 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
+| `columns` | `{ field: string; label?: string \| undefined; width?: string \| undefined; sortable?: boolean \| undefined; align?: "left" \| "right" \| "center" \| undefined; bold?: boolean \| undefined; kind?: "number" \| ... 12 more ... \| undefined; ... 33 more ...; actions?: { ...; }[] \| undefined; }[]` | 是 |  |
 | `data-testid` | `string \| undefined` | 否 |  |
 | `defaultAlign` | `"left" \| "right" \| "center" \| undefined` | 否 |  |
 | `defaultExpandDepth` | `number \| undefined` | 否 | Levels open at first sight: 0 shows only top-level rows, 1 also their children. |

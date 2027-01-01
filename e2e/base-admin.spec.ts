@@ -30,6 +30,52 @@ test('boots a complete Admin from the prebuilt base and JSON', { tag: '@smoke' }
   expect(errors).toEqual([])
 })
 
+test('previews entity thumbnails and avatars in a JSON ListPage alongside extensions', async ({ page }) => {
+  const image = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><circle cx="16" cy="16" r="14" fill="blue"/></svg>')}`
+  await page.route('**/pages/home.json', route => route.fulfill({
+    json: {
+      root: 'list',
+      elements: {
+        list: {
+          type: 'ListPage',
+          props: {
+            title: 'Directory',
+            resource: 'orders',
+            columns: [
+              { field: 'club', kind: 'entity', imageField: 'logo', imagePreview: true, imageFit: 'contain' },
+              { field: 'player', kind: 'entity', imageField: 'portrait', imagePreview: true, avatar: true },
+            ],
+          },
+        },
+      },
+    },
+  }))
+  await page.route('**/orders?*', route => route.fulfill({
+    json: { data: [{ id: 1, club: 'North Club', logo: image, player: 'Alex', portrait: image }], total: 1 },
+  }))
+  await page.goto('/')
+  await page.getByTestId('admin-login-username').fill('admin')
+  await page.getByTestId('admin-login-password').fill('admin')
+  await page.getByTestId('admin-login-submit').click()
+  const buttons = page.locator('[data-slot="table-entity-preview"]')
+  const viewer = page.locator('[data-slot="lightbox"]')
+  for (const [index, key] of ['click', 'Enter', 'Space'].entries()) {
+    const trigger = buttons.nth(index === 0 ? 0 : 1)
+    await expect(trigger).toBeEnabled()
+    if (key === 'click')
+      await trigger.locator('img').click()
+    else
+      await trigger.press(key)
+    await expect(viewer.locator('[data-slot="lightbox-caption"]')).toHaveText(index === 0 ? 'North Club' : 'Alex')
+    const preview = viewer.locator('[data-slot="lightbox-image"]')
+    await expect(preview).toHaveAttribute('src', image)
+    await expect.poll(async () => (await preview.boundingBox())?.width ?? 0).toBeGreaterThan(200)
+    await page.keyboard.press('Escape')
+    await expect(viewer).toBeHidden()
+    await expect(trigger).toBeFocused()
+  }
+})
+
 // The same JSON with `auth.mode: "cookie"`: the server keeps the session
 // in a cookie, the page stores no token, and writes echo the CSRF cookie.
 test('signs in with a cookie session from config.json alone', { tag: '@smoke' }, async ({ page }) => {

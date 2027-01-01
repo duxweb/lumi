@@ -6,7 +6,7 @@
   "tableHeaderBold": "将表头标题（含可排序列）的字重设为 600，不影响数据行。",
   "tableHoverHighlight": "鼠标悬停时高对比度突出当前数据行：浅色模式用品牌色背景和白色文字，深色模式用白色背景和黑色文字。不影响表头和表尾。默认保留普通悬停效果。",
   "tableDefaultAlign": "未单独设置 `align` 的列采用此对齐方式：`left`、`center` 或 `right`。",
-  "tableColumns": "每列用 `field` 对应数据字段，`label` 指定表头，`kind` 选择 `badge`、`tags`、`currency`、`date`、`entity`、`actions` 等类型。`bold: true` 将数据文字或实体主标题的字重设为 600，不改变控件。`percent` 将比率乘以 100；已换算的百分数用 `number` 和 `suffix: \"%\"`。`precision` 为 0 到 20 的整数，`thousands` 控制千分位（这两种类型默认关闭），`prefix`、`suffix` 添加前后缀。`summary` 可选 `sum`、`avg`、`count`、`min`、`max`、`none`。",
+  "tableColumns": "每列用 `field` 对应数据字段，`label` 指定表头，`kind` 选择 `badge`、`tags`、`currency`、`date`、`entity`、`actions` 等类型。`entity` 列配置 `imageField` 和 `imagePreview: true` 后，可点击缩略图或头像，或聚焦后按 Enter 或空格键预览大图。默认关闭；占位图和自动绘制的头像不支持预览。`bold: true` 将数据文字或实体主标题的字重设为 600，不改变控件。`percent` 将比率乘以 100；已换算的百分数用 `number` 和 `suffix: \"%\"`。`precision` 为 0 到 20 的整数，`thousands` 控制千分位（这两种类型默认关闭），`prefix`、`suffix` 添加前后缀。`summary` 可选 `sum`、`avg`、`count`、`min`、`max`、`none`。",
   "tableShowSummary": "根据各列的 `summary` 计算本页合计，只统计顶层记录，不重复计算树形子行。",
   "tableSummaryLabel": "本页合计行的标题，省略时跟随界面语言。",
   "tablePageTotal": "本页合计",

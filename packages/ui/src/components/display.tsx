@@ -1,6 +1,6 @@
 import type { ColumnDef, ExpandedState, Row, RowSelectionState, SortingState, TableOptions } from '@tanstack/react-table'
 import type { CSSProperties, FormEvent, ReactElement, ReactNode, PointerEvent as ReactPointerEvent } from 'react'
-import type { AlertProps, BadgeProps, BadgeTone, DescriptionListProps, PaginationProps, TableAction, TableColumn, TableProps, TextProps } from '../catalog/types-public.js'
+import type { AlertProps, BadgeProps, BadgeTone, DescriptionListProps, LightboxItem, PaginationProps, TableAction, TableColumn, TableProps, TextProps } from '../catalog/types-public.js'
 import type { LumiDataTableFeatures } from '../internal/data-table/features.js'
 import type { FixedPin, FixedSide } from '../internal/fixed-columns.js'
 import type { TableNumberOptions } from '../internal/number-format.js'
@@ -24,12 +24,13 @@ import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '../inter
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../internal/shadcn/select.js'
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow, TableScrollOwnedContext } from '../internal/shadcn/table.js'
 import { cn } from '../internal/utils.js'
-import { LumiAvatar } from './avatar.js'
+import { LumiAvatar, readAvatar } from './avatar.js'
 import { copyText } from './code-block.js'
 import { EMPTY_TEXT, FIELD_TRIGGER_CLASS, MENU_PANEL_CLASS, MENU_SCROLL_CLASS, OPTION_CLASS, text } from './control.js'
 import { LumiSwitch } from './controls.js'
 import { LumiEmpty } from './empty.js'
 import { LumiInlineEdit } from './inline-edit.js'
+import { LumiLightbox } from './media.js'
 import { LumiSkeletonShape } from './skeleton.js'
 import { useUiText } from './text.js'
 import { OverflowText } from './tooltip-hint.js'
@@ -282,7 +283,44 @@ function EntityImage({ src, fit, ratio }: { src?: string, fit?: 'cover' | 'conta
   )
 }
 
-function EntityCell({ column, row }: { column: TableColumn, row: Record<string, unknown> }): ReactElement {
+type PreviewImage = (item: LightboxItem) => void
+
+function EntityPreview({ src, name, column, onPreview }: { src: string, name: string, column: TableColumn, onPreview: PreviewImage }): ReactElement {
+  const { t } = useUiText()
+  const [status, setStatus] = useState<'loading' | 'loaded' | 'error'>('loading')
+  const avatar = column.avatar || column.initials
+  const thumbnail = entityThumbnail(column, status === 'error' ? undefined : src, name)
+  if (status === 'error')
+    return thumbnail
+  return (
+    <button
+      type="button"
+      data-slot="table-entity-preview"
+      aria-label={t('lumi.image.preview', 'Preview {name}', { name: name || t('lumi.image.image', 'image') })}
+      aria-haspopup="dialog"
+      className={cn('inline-flex shrink-0 enabled:cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid', avatar ? 'rounded-full' : 'rounded-control')}
+      disabled={status !== 'loaded'}
+      onLoadCapture={() => setStatus('loaded')}
+      onErrorCapture={() => setStatus('error')}
+      onKeyDown={event => event.stopPropagation()}
+      onClick={(event) => {
+        event.stopPropagation()
+        event.currentTarget.focus({ preventScroll: true })
+        onPreview({ url: src, alt: name, caption: name })
+      }}
+    >
+      {thumbnail}
+    </button>
+  )
+}
+
+function entityThumbnail(column: TableColumn, src: string | undefined, name: string): ReactElement {
+  return column.avatar || column.initials
+    ? <span aria-hidden className="inline-flex shrink-0" data-slot="table-entity-avatar"><LumiAvatar name={name} src={src} /></span>
+    : <EntityImage src={src} fit={column.imageFit} ratio={column.imageRatio} />
+}
+
+function EntityCell({ column, row, onPreview, onEdit }: { column: TableColumn, row: Record<string, unknown>, onPreview: PreviewImage, onEdit?: EditHandler | undefined }): ReactElement {
   const image = stringValue(row, column.imageField)
   const icon = stringValue(row, column.iconField)
   const rawColor = stringValue(row, column.colorField)
@@ -290,28 +328,34 @@ function EntityCell({ column, row }: { column: TableColumn, row: Record<string, 
   const description = stringValue(row, column.descriptionField)
   const name = stringValue(row, column.labelField) ?? cellValue(row, column.field, column.valueMap)
   const person = column.avatar || column.initials
+  const label = String(name ?? '')
+  const avatar = person && column.imagePreview ? readAvatar(image) : null
+  const src = person ? (avatar && 'image' in avatar ? avatar.image : undefined) : image?.trim()
+  const details = (
+    <span className="min-w-0 flex-1">
+      <OverflowText slot="table-entity-name" className="block truncate font-medium" enabled={column.truncate} text={typeof name === 'string' ? name : undefined}>{name}</OverflowText>
+      {description && <OverflowText slot="table-entity-description" className="block truncate text-[length:var(--lumi-fs-caption)] font-normal text-muted-foreground" enabled={column.truncate} text={description}>{description}</OverflowText>}
+    </span>
+  )
   return (
     <span className="flex min-w-0 items-center gap-2.5" data-slot="table-entity">
-      {person
-        ? <span aria-hidden className="inline-flex shrink-0" data-slot="table-entity-avatar"><LumiAvatar name={typeof name === 'string' ? name : String(name ?? '')} src={image} /></span>
-        : column.iconField
-          ? (
-              <span
-                aria-hidden
-                data-slot="table-entity-icon"
-                className="inline-flex size-9 shrink-0 items-center justify-center rounded-control"
-                style={color
-                  ? { backgroundColor: `color-mix(in oklab, ${color} 15%, transparent)`, color }
-                  : { backgroundColor: 'var(--muted)', color: 'var(--muted-foreground)' }}
-              >
-                <LumiIcon name={icon || 'sparkles'} size={18} />
-              </span>
-            )
-          : column.imageField && <EntityImage src={image} fit={column.imageFit} ratio={column.imageRatio} />}
-      <span className="min-w-0 flex-1">
-        <OverflowText slot="table-entity-name" className="block truncate font-medium" enabled={column.truncate} text={typeof name === 'string' ? name : undefined}>{name}</OverflowText>
-        {description && <OverflowText slot="table-entity-description" className="block truncate text-[length:var(--lumi-fs-caption)] font-normal text-muted-foreground" enabled={column.truncate} text={description}>{description}</OverflowText>}
-      </span>
+      {!person && column.iconField
+        ? (
+            <span
+              aria-hidden
+              data-slot="table-entity-icon"
+              className="inline-flex size-9 shrink-0 items-center justify-center rounded-control"
+              style={color
+                ? { backgroundColor: `color-mix(in oklab, ${color} 15%, transparent)`, color }
+                : { backgroundColor: 'var(--muted)', color: 'var(--muted-foreground)' }}
+            >
+              <LumiIcon name={icon || 'sparkles'} size={18} />
+            </span>
+          )
+        : column.imagePreview && src
+          ? <EntityPreview key={src} src={src} name={label} column={column} onPreview={onPreview} />
+          : (person || column.imageField) && entityThumbnail(column, image, label)}
+      {onEdit ? <EditableCell row={row} column={column} onEdit={onEdit}>{details}</EditableCell> : details}
     </span>
   )
 }
@@ -852,6 +896,10 @@ function CellCopyButton({ value }: { value: string }): ReactElement {
   )
 }
 
+function hasCellValue(row: Record<string, unknown>, column: TableColumn): boolean {
+  return !blank(row[column.field]) || !blank(column.labelField ? row[column.labelField] : undefined)
+}
+
 function blank(value: unknown): boolean {
   return value === null || value === undefined || value === '' || (Array.isArray(value) && value.length === 0)
 }
@@ -1254,9 +1302,10 @@ export function LumiTable(props: TableProps & TableSlots & HostProps): ReactElem
   }
   const allSelected = table.getIsAllPageRowsSelected()
   const someSelected = table.getIsSomePageRowsSelected() && !allSelected
+  const [preview, setPreview] = useState<LightboxItem | null>(null)
   const renderValue = useCallback((row: Record<string, unknown>, column: TableColumn, key: string | number, index: number): ReactNode => {
     // An empty value reads the same in every kind of column.
-    if (column.kind !== 'actions' && column.kind !== 'switch' && column.kind !== 'metrics' && blank(row[column.field]) && blank(column.labelField ? row[column.labelField] : undefined))
+    if (column.kind !== 'actions' && column.kind !== 'switch' && column.kind !== 'metrics' && !hasCellValue(row, column))
       return EMPTY_CELL
     if (column.kind === 'badge')
       return <LumiBadge dot label={stringValue(row, column.labelField) ?? column.valueMap?.[String(row[column.field])] ?? String(row[column.field] ?? '')} tone={column.toneMap?.[String(row[column.field])]} />
@@ -1285,7 +1334,7 @@ export function LumiTable(props: TableProps & TableSlots & HostProps): ReactElem
       return codeNode
     }
     if (column.kind === 'entity')
-      return <EntityCell column={column} row={row} />
+      return <EntityCell column={column} row={row} onPreview={setPreview} />
     if (column.kind === 'metrics')
       return <MetricsCell column={column} row={row} />
     if (column.kind === 'date') {
@@ -1348,8 +1397,12 @@ export function LumiTable(props: TableProps & TableSlots & HostProps): ReactElem
     }
     if (column.kind === 'switch')
       return <SwitchCell row={row} column={column} onEdit={onCellEdit} />
-    if (column.editable && onCellEdit && column.kind !== 'actions' && !rowLocked(row, column))
+    if (column.editable && onCellEdit && column.kind !== 'actions' && !rowLocked(row, column)) {
+      // Keep preview and edit as sibling buttons, never nested controls.
+      if (column.kind === 'entity' && column.imagePreview && column.imageField && hasCellValue(row, column))
+        return <EntityCell column={column} row={row} onPreview={setPreview} onEdit={onCellEdit} />
       return <EditableCell row={row} column={column} onEdit={onCellEdit}>{renderValue(row, column, key, index)}</EditableCell>
+    }
     return renderValue(row, column, key, index)
   }, [customRenderCell, onCellEdit, renderValue])
   const selectionBar = selectable && (bulkActions?.length || extras.length) && selectedKeys.length > 0
@@ -1524,6 +1577,8 @@ export function LumiTable(props: TableProps & TableSlots & HostProps): ReactElem
           </TableFooter>
         )}
       </Table>
+      {/* Keep the portal outside clickable rows so viewer controls never open a record. */}
+      {preview && <LumiLightbox className="lumi-table-preview" items={[preview]} open onOpenChange={open => !open && setPreview(null)} />}
       {(summary || countShown) && (
         <p data-slot="table-summary" className="m-0 flex items-center justify-between gap-3 border-t border-border px-4 py-3 text-[length:var(--lumi-fs-label)] text-muted-foreground">
           <span>{summary}</span>

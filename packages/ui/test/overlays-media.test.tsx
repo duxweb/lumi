@@ -12,6 +12,7 @@ import { uiComponentDefinitions } from '../src/catalog/definitions.js'
 import { LumiButton } from '../src/components/base.js'
 import { LumiBreadcrumb } from '../src/components/breadcrumb.js'
 import { LumiCarousel } from '../src/components/carousel.js'
+import { LumiTable } from '../src/components/display.js'
 import { LumiImage, LumiLightbox } from '../src/components/media.js'
 import { LumiPopconfirm, LumiPopover } from '../src/components/popover.js'
 import { LumiImageGrid } from '../src/components/upload.js'
@@ -194,6 +195,78 @@ describe('lumiImage and lightbox', () => {
     expect(document.querySelector('[data-slot="lightbox-caption"]')?.textContent).toBe('Studio desk')
     await key(document.querySelector('[data-slot="lightbox"]')!, 'Escape')
     await vi.waitFor(() => expect(document.activeElement).toBe(trigger))
+  })
+
+  it.each([false, true])('previews entity images without opening the row (avatar: %s)', async (avatar) => {
+    const onRowClick = vi.fn()
+    const onSelectionChange = vi.fn()
+    const host = await mount(
+      <LumiTable
+        columns={[{ field: 'id', labelField: 'name', kind: 'entity', imageField: 'icon', imagePreview: true, avatar }]}
+        rows={[{ id: 1, name: 'North Club', icon: '/club.png' }]}
+        selectable
+        onRowClick={onRowClick}
+        onSelectionChange={onSelectionChange}
+      />,
+    )
+    const trigger = host.querySelector<HTMLButtonElement>('[data-slot="table-entity-preview"]')!
+    expect(trigger.disabled).toBe(true)
+    const thumbnail = trigger.querySelector('img')!
+    await act(async () => thumbnail.dispatchEvent(new Event('load')))
+    expect(trigger.getAttribute('aria-label')).toBe('Preview North Club')
+    await click(thumbnail)
+    const viewer = document.querySelector<HTMLElement>('[data-slot="lightbox"]')!
+    expect(viewer.querySelector('img')?.getAttribute('src')).toBe('/club.png')
+    expect(viewer.querySelector('[data-slot="lightbox-caption"]')?.textContent).toBe('North Club')
+    await key(viewer, '+')
+    expect(viewer.querySelector('[data-slot="lightbox-zoom"]')?.textContent).toBe('150%')
+    await key(viewer, 'Escape')
+    await vi.waitFor(() => expect(document.activeElement).toBe(trigger))
+    expect(onRowClick).not.toHaveBeenCalled()
+    expect(onSelectionChange).not.toHaveBeenCalled()
+    await click(host.querySelector('[data-slot="table-entity-name"]'))
+    expect(onRowClick).toHaveBeenCalledOnce()
+  })
+
+  it('keeps previews opt-in and excludes broken, missing and drawn images', async () => {
+    const column = { field: 'name', kind: 'entity' as const, imageField: 'icon' }
+    const props = { rows: [{ id: 1, name: 'Record', icon: '/icon.png' }], columns: [{ ...column, imagePreview: true }] }
+    expect(uiComponentDefinitions.Table.props.parse(props).columns[0]?.imagePreview).toBe(true)
+    expect(uiComponentDefinitions.Table.props.safeParse({ ...props, columns: [{ ...column, imagePreview: 'true' }] }).success).toBe(false)
+    const host = await mount(
+      <LumiTable
+        columns={[
+          column,
+          { ...column, field: 'off', imagePreview: false },
+          { ...column, field: 'missing', imagePreview: true, imageField: 'absent' },
+          { ...column, field: 'drawn', imagePreview: true, imageField: 'seed', avatar: true },
+          { ...column, field: 'broken', imagePreview: true },
+          { ...column, field: 'portrait', imagePreview: true, avatar: true },
+        ]}
+        rows={[{ ...props.rows[0], off: 'Off', missing: 'Missing', drawn: 'Drawn', seed: '{"seed":"Ada"}', broken: 'Broken', portrait: 'Portrait' }]}
+      />,
+    )
+    const previews = host.querySelectorAll('[data-slot="table-entity-preview"] img')
+    expect(previews).toHaveLength(2)
+    await act(async () => previews.forEach(image => image.dispatchEvent(new Event('error'))))
+    expect(host.querySelector('[data-slot="table-entity-preview"]')).toBeNull()
+    expect(host.querySelectorAll('[data-slot="table-entity-image"][data-placeholder]')).toHaveLength(2)
+    expect(host.querySelectorAll('[data-slot="avatar"][data-drawn]')).toHaveLength(2)
+  })
+
+  it('keeps the preview and inline edit triggers separate', async () => {
+    const host = await mount(
+      <LumiTable
+        columns={[{ field: 'code', labelField: 'name', kind: 'entity', imageField: 'icon', imagePreview: true, editable: true }]}
+        rows={[{ id: 1, code: '', name: 'North Club', icon: '/club.png' }]}
+        onCellEdit={vi.fn()}
+      />,
+    )
+    expect(host.querySelector('button button')).toBeNull()
+    expect(host.querySelector('[data-slot="table-entity-preview"]')).not.toBeNull()
+    await click(host.querySelector('[data-slot="table-entity-name"]'))
+    expect(host.querySelector('[data-slot="inline-edit"][data-editing]')).not.toBeNull()
+    expect(document.querySelector('[data-slot="lightbox"]')).toBeNull()
   })
 
   it('steps, zooms and closes from the keyboard', async () => {

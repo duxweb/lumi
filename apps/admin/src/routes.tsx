@@ -33,7 +33,6 @@ import { AdminHooksListsRoute } from './pages/hooks-lists.js'
 import { AdminHooksLiveRoute } from './pages/hooks-live.js'
 import { AdminHooksTransferRoute } from './pages/hooks-transfer.js'
 import { AdminJsonActionsRoute, AdminJsonQueryRoute, AdminJsonStartRoute, AdminJsonStateRoute } from './pages/json-guide.js'
-import { AdminJsonCatalogRoute, AdminJsonPlaygroundRoute } from './pages/json-tools.js'
 import { AdminArticleSearchRoute, AdminProjectCardsRoute } from './pages/lists.js'
 import { AdminOrderDetailRoute } from './pages/orders.js'
 import { AdminPermissionsRoute, AdminStatsRoute, AdminUploadRoute } from './pages/platform.js'
@@ -649,7 +648,9 @@ export function AdminSettingsRoute(): ReactElement {
   )
 }
 
-// Only the gallery needs the full collection of live thumbnail Specs.
+// Load the developer tools and gallery only when their routes are opened.
+const AdminJsonCatalogRoute = lazyAdminPanel(() => import('./pages/json-tools.js'), 'AdminJsonCatalogRoute')
+const AdminJsonPlaygroundRoute = lazyAdminPanel(() => import('./pages/json-tools.js'), 'AdminJsonPlaygroundRoute')
 const AdminComponentOverviewRoute = lazyAdminPanel(() => import('./pages/overview.js'), 'AdminComponentOverviewRoute')
 
 export const adminRouteComponents = {

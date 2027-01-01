@@ -288,17 +288,15 @@ type PreviewImage = (item: LightboxItem) => void
 function EntityPreview({ src, name, column, onPreview }: { src: string, name: string, column: TableColumn, onPreview: PreviewImage }): ReactElement {
   const { t } = useUiText()
   const [status, setStatus] = useState<'loading' | 'loaded' | 'error'>('loading')
-  const avatar = column.avatar || column.initials
-  const thumbnail = entityThumbnail(column, status === 'error' ? undefined : src, name)
   if (status === 'error')
-    return thumbnail
+    return entityThumbnail(column, undefined, name)
   return (
     <button
       type="button"
       data-slot="table-entity-preview"
       aria-label={t('lumi.image.preview', 'Preview {name}', { name: name || t('lumi.image.image', 'image') })}
       aria-haspopup="dialog"
-      className={cn('inline-flex shrink-0 enabled:cursor-zoom-in focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid', avatar ? 'rounded-full' : 'rounded-control')}
+      className={column.avatar || column.initials ? 'rounded-full' : 'rounded-control'}
       disabled={status !== 'loaded'}
       onLoadCapture={() => setStatus('loaded')}
       onErrorCapture={() => setStatus('error')}
@@ -309,7 +307,7 @@ function EntityPreview({ src, name, column, onPreview }: { src: string, name: st
         onPreview({ url: src, alt: name, caption: name })
       }}
     >
-      {thumbnail}
+      {entityThumbnail(column, src, name)}
     </button>
   )
 }

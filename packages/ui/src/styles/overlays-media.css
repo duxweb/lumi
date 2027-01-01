@@ -68,6 +68,13 @@
   transform-origin: center;
   will-change: transform;
 }
+[data-slot="table-entity-preview"] {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+[data-slot="table-entity-preview"]:enabled {
+  cursor: zoom-in;
+}
 /* A thumbnail can be smaller than the viewer even at its natural size. */
 .lumi-table-preview [data-slot="lightbox-image"] {
   min-width: min(20rem, 100%);
@@ -77,6 +84,7 @@
   transition: opacity 0.2s ease-out;
 }
 
+[data-slot="table-entity-preview"]:focus-visible,
 [data-slot="carousel-content"]:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;

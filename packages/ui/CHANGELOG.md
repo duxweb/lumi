@@ -1,5 +1,11 @@
 # @duxweb/lumi-ui
 
+## 0.3.0
+
+### Minor Changes
+
+- 999912b: Add `imagePreview` to entity columns in Table, DataGrid and ListPage. Set it to `true` to open an image or avatar in the built-in lightbox without activating the row.
+
 ## 0.2.2
 
 ### Patch Changes

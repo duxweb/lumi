@@ -1,5 +1,11 @@
 # @duxweb/lumi
 
+## 0.3.0
+
+### Patch Changes
+
+- Align the core package with Lumi UI, Admin and the checker for the 0.3.0 release. No core API changes.
+
 ## 0.2.2
 
 ### Patch Changes

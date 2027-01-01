@@ -1,5 +1,11 @@
 # @duxweb/create-lumi
 
+## 0.3.0
+
+### Patch Changes
+
+- Scaffold projects with the matching Lumi 0.3.0 packages and document `imagePreview` for entity columns.
+
 ## 0.2.2
 
 ### Patch Changes

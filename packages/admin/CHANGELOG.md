@@ -1,5 +1,11 @@
 # @duxweb/lumi-admin
 
+## 0.3.0
+
+### Patch Changes
+
+- b1405af: Add an optional Tabs follow menu preference to single and dual layouts. Keep other sections open when closing visible tabs, and avoid repeating module names in tooltips when labels are shown.
+
 ## 0.2.2
 
 ### Patch Changes
